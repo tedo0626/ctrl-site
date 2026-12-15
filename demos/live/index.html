@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarketDemo: დღის გაყიდვები ცოცხლად · Ctrl დემო</title>
+<meta name="description" content="ინტერაქტიული დემო: სუპერმარკეტების ქსელის დღევანდელი გაყიდვები ცოცხლად, ოფისის ტელევიზორისთვის. გამოგონილი მონაცემები.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
+@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
+@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+/* Wallboard: built to be read from across the room on an office TV. Near-black, one bright green for "ahead", amber for "behind". */
+:root{color-scheme:dark;--bg:#07090d;--p:#0f141b;--p2:#151c25;--ln:#1f2832;--tx:#e8eef5;--mu:#7d8a99;--go:#35e08e;--go2:#1b7a4d;--warn:#ffb020;--bad:#ff5d5d;--ly:#3b4756;--num:SG,NSG,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 NSG,SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 20px;border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.brand i{width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--go) 0 70%,#1e2a35 0);display:grid;place-items:center}
+.brand i:after{content:"";width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.brand small{display:block;font-size:12px;font-weight:400;color:var(--mu)}
+.live{display:inline-flex;align-items:center;gap:7px;font:700 12px var(--num);letter-spacing:.12em;color:var(--go);padding:4px 10px;border:1px solid var(--go2);border-radius:99px}
+.live:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--go);animation:pulse 1.4s infinite}
+.paused .live{color:var(--mu);border-color:var(--ln)}.paused .live:before{background:var(--mu);animation:none}
+@keyframes pulse{50%{opacity:.25}}
+.clock{font:700 34px/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.ctl{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{padding:7px 11px;font:700 13px var(--num);color:var(--mu)}
+.seg button[aria-pressed=true]{background:var(--p2);color:var(--tx)}
+.ib{border:1px solid var(--ln);border-radius:10px;padding:7px 12px;font-size:13px;color:var(--mu)}
+.ib:hover{color:var(--tx)}
+:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+main{padding:16px 20px 24px;display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.p{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:16px 18px}
+.p h2{font-size:13px;font-weight:700;color:var(--mu);margin-bottom:12px;display:flex;justify-content:space-between;gap:10px}
+.p h2 span{font-weight:400}
+.kpi{grid-column:span 3}
+.kpi .v{font:700 clamp(30px,3.4vw,52px)/1.05 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .v small{font-size:.45em;color:var(--mu);font-weight:500;margin-left:4px}
+.kpi .d{margin-top:8px;font:700 14px var(--num)}
+.up{color:var(--go)}.dn{color:var(--bad)}.wa{color:var(--warn)}
+.prog{height:10px;border-radius:6px;background:var(--p2);margin-top:12px;position:relative;overflow:hidden}
+.prog i{position:absolute;inset:0 auto 0 0;background:var(--go);border-radius:6px;transition:width .6s}
+.prog b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx);opacity:.8}
+.hours{grid-column:span 8}
+.feed{grid-column:span 4;grid-row:span 2;display:flex;flex-direction:column}
+.stores{grid-column:span 8}
+.prod{grid-column:span 5}
+.alerts{grid-column:span 7}
+@media(max-width:1100px){.kpi{grid-column:span 6}.hours,.stores,.feed,.prod,.alerts{grid-column:span 12}.feed{grid-row:auto}}
+@media(max-width:560px){main{padding:12px;gap:10px}.kpi{grid-column:span 12}.clock{font-size:26px}.top{padding:12px}}
+svg{display:block;width:100%}
+.lg{display:flex;gap:16px;font-size:12px;color:var(--mu);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--p2);border-radius:12px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;border:1px solid transparent;transition:border-color .4s}
+.tile.flash{border-color:var(--go2)}
+.ring{grid-row:span 3;width:58px;height:58px}
+.tile .n{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .r{font:700 20px var(--num);font-variant-numeric:tabular-nums}
+.tile .s{font:500 12px var(--num)}
+.ticker{flex:1;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-height:260px}
+.rc{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:var(--p2);font-size:13px;animation:in .45s cubic-bezier(.2,.9,.3,1)}
+.rc.big{box-shadow:inset 3px 0 0 var(--warn)}
+.rc time{font:500 12px var(--num);color:var(--mu)}
+.rc em{font-style:normal;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc b{font:700 15px var(--num);font-variant-numeric:tabular-nums}
+.rc.old{animation:none}
+@keyframes in{from{opacity:0;transform:translateY(-12px)}}
+.row{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.bar{height:12px;border-radius:6px;background:var(--p2);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--go2),var(--go));border-radius:6px;transition:width .6s}
+.row b{font:700 14px var(--num);font-variant-numeric:tabular-nums;min-width:5.5em;text-align:right}
+.al{display:grid;gap:8px}
+.al div{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:baseline;padding:9px 12px;border-radius:10px;background:var(--p2);font-size:14px;animation:in .45s}
+.al time{font:500 12px var(--num);color:var(--mu)}
+.al i{font-style:normal;font:700 11px var(--num);padding:2px 7px;border-radius:6px;letter-spacing:.04em}
+.al .w i{background:#3a2a0a;color:var(--warn)}.al .g i{background:#0f3323;color:var(--go)}.al .b i{background:#3a1414;color:var(--bad)}
+.empty{color:var(--mu);font-size:13px;padding:6px 0}
+.foot{grid-column:span 12;color:var(--mu);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="../../assets/demo-bar.js" data-name="MarketDemo · ცოცხალი ეკრანი"></script>
+<div class="top" id="top">
+ <div class="brand"><i></i><div>MarketDemo<small id="sub"></small></div></div>
+ <span class="live" id="live">LIVE</span>
+ <span class="clock" id="clock">--:--</span>
+ <div class="ctl">
+  <div class="seg" role="group" aria-label="speed" id="speed"><button data-s="1">×1</button><button data-s="60" aria-pressed="true">×60</button><button data-s="300">×300</button></div>
+  <button class="ib" id="pause"></button>
+  <div class="seg" role="group" aria-label="language"><button id="lka" aria-pressed="true">ქარ</button><button id="len">ENG</button></div>
+  <button class="ib" id="fs"></button>
+ </div>
+</div>
+<main id="m">
+ <div class="p kpi"><h2 id="k1t"></h2><div class="v" id="k1"></div><div class="d" id="k1d"></div></div>
+ <div class="p kpi"><h2 id="k2t"></h2><div class="v" id="k2"></div><div class="d" id="k2d"></div></div>
+ <div class="p kpi"><h2 id="k3t"></h2><div class="v" id="k3"></div><div class="d" id="k3d"></div></div>
+ <div class="p kpi"><h2 id="k4t"></h2><div class="v" id="k4"></div><div class="prog"><i id="k4b"></i><b id="k4m"></b></div><div class="d" id="k4d"></div></div>
+ <div class="p hours"><h2><b id="ht"></b><span id="hs"></span></h2><svg id="hc" height="230" role="img"></svg><div class="lg"><span><i style="background:var(--go)"></i><span id="lg1"></span></span><span><i style="background:var(--ly)"></i><span id="lg2"></span></span></div></div>
+ <div class="p feed"><h2><b id="ft"></b><span id="fs2"></span></h2><div class="ticker" id="tk"></div></div>
+ <div class="p stores"><h2><b id="stt"></b><span id="sts"></span></h2><div class="tiles" id="tiles"></div></div>
+ <div class="p prod"><h2><b id="pt"></b></h2><div id="pr"></div></div>
+ <div class="p alerts"><h2><b id="at"></b><span id="as"></span></h2><div class="al" id="al"></div></div>
+ <div class="foot"><span id="f1"></span><span id="f2"></span></div>
+</main>
+<script>
+(()=>{
+const T={
+ka:{sub:'სუპერმარკეტების ქსელი · დღეს',k1:'ბრუნვა დღეს, ₾',k2:'ჩეკები',k3:'საშუალო ჩეკი, ₾',k4:'დღის გეგმა',vs:'გასულ კვირასთან ამ დროს',pace:p=>`გეგმის ტემპით: ${p}`,ht:'საათების მიხედვით',hs:'დღეს და გასულ კვირას',lg1:'დღეს',lg2:'იგივე დღე, გასულ კვირას',ft:'ბოლო ჩეკები',fs:'ყველა მაღაზია',stt:'მაღაზიები',sts:'რგოლი = გეგმა ამ საათისთვის',pt:'ყველაზე გაყიდვადი დღეს',at:'რას უნდა მიაქციოთ ყურადღება',as:'ავტომატური შეტყობინებები',pause:'პაუზა',play:'გაგრძელება',fs1:'სრულ ეკრანზე',items:n=>`${n} პროდუქტი`,none:'ჯერ ყველაფერი რიგზეა.',f1:'სადემონსტრაციო მონაცემები: კომპანია, მაღაზიები და ციფრები გამოგონილია. ×60 = ერთი წუთი წამში.',f2:'წყარო: სალაროები → 1C → Ctrl, განახლება ყოველ წუთში',
+ stores:['ვაკე','საბურთალო','დიდუბე','ისანი','გლდანი','ვარკეთილი','რუსთავი','მცხეთა'],
+ prods:['პური, თეთრი','რძე 3,2%','კვერცხი, 10 ც','ყველი, იმერული','ქათმის ფილე','წყალი 1,5 ლ','ყავა, დაფქვილი','ბანანი, 1 კგ'],
+ a:{behind:(s,p)=>`${s} ამ საათის გეგმას ${p}-ით ჩამორჩება.`,ahead:(s,p)=>`${s} გეგმას ${p}-ით უსწრებს. დღეს საუკეთესო ტემპია.`,quiet:(s,m)=>`${s}: ${m} წუთია ჩეკი არ გატარებულა. სალარო ხომ მუშაობს?`,stock:(s,p)=>`${s}: „${p}“ საღამომდე ამოიწურება მიმდინარე ტემპით.`,big:(s,v)=>`${s}: დიდი ჩეკი, ${v} ₾. სავარაუდოდ, კორპორატიული კლიენტი.`,plan:p=>`ქსელმა დღის გეგმის ${p} შეასრულა.`},tag:{w:'ყურადღება',g:'კარგი',b:'პრობლემა'},days:['კვირა','ორშაბათი','სამშაბათი','ოთხშაბათი','ხუთშაბათი','პარასკევი','შაბათი']},
+en:{sub:'Supermarket chain · today',k1:'Revenue today, ₾',k2:'Receipts',k3:'Avg. basket, ₾',k4:'Daily target',vs:'vs last week at this time',pace:p=>`On-pace target: ${p}`,ht:'By hour',hs:'today and last week',lg1:'Today',lg2:'Same day last week',ft:'Latest receipts',fs:'all stores',stt:'Stores',sts:'ring = target for this hour',pt:'Best sellers today',at:'What needs attention',as:'automatic alerts',pause:'Pause',play:'Resume',fs1:'Full screen',items:n=>`${n} items`,none:'All quiet so far.',f1:'Demo data: the company, stores and figures are invented. ×60 = one minute per second.',f2:'Source: tills → 1C → Ctrl, refreshed every minute',
+ stores:['Vake','Saburtalo','Didube','Isani','Gldani','Varketili','Rustavi','Mtskheta'],
+ prods:['White bread','Milk 3.2%','Eggs, 10 pcs','Imeretian cheese','Chicken fillet','Water 1.5 l','Ground coffee','Bananas, 1 kg'],
+ a:{behind:(s,p)=>`${s} is ${p} behind the target for this hour.`,ahead:(s,p)=>`${s} is ${p} ahead of target, the best pace today.`,quiet:(s,m)=>`${s}: no receipt for ${m} minutes. Is the till working?`,stock:(s,p)=>`${s}: "${p}" runs out before evening at the current pace.`,big:(s,v)=>`${s}: large receipt, ${v} ₾. Probably a business customer.`,plan:p=>`The chain has reached ${p} of today's target.`},tag:{w:'WATCH',g:'GOOD',b:'ISSUE'},days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']}};
+let L='ka';try{L=localStorage.getItem('ctrl-live-l')||'ka'}catch(e){}
+const $=id=>document.getElementById(id);
+const ts=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
+const fp=x=>(x*100).toFixed(1).replace('.',L==='ka'?',':'.')+'%';
+let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const HW={8:.45,9:.65,10:.8,11:.9,12:1.1,13:1.2,14:1,15:.9,16:1,17:1.3,18:1.65,19:1.75,20:1.45,21:1,22:.6};
+const OPEN=8*60,CLOSE=23*60;
+const SZ=[1.25,1.15,.9,.85,1.05,.8,.95,.55];/* store size */
+const SL=[1,1.02,.97,1.01,.93,1.04,1.06,.99];/* today vs last week tendency */
+const BASKET=27.5,RPM=1.05,BM=BASKET*1.072*1.03;/* receipts per minute per size unit at weight 1 */
+const hw=m=>HW[Math.floor(m/60)]||0;
+const totW=Object.values(HW).reduce((a,b)=>a+b,0)*60;
+const target=SZ.map(z=>z*RPM*totW*BM*1.03);
+const lwMin=(i,m)=>SZ[i]*RPM*hw(m)*BM/SL[i];/* expected last week ₾ per minute */
+const S={fid:0,min:OPEN,rev:SZ.map(()=>0),rc:SZ.map(()=>0),lw:SZ.map(()=>0),hr:{},lwh:{},last:SZ.map(()=>OPEN),pr:T.ka.prods.map(()=>0),feed:[],alerts:[],said:{}};
+const PW=[.16,.15,.1,.08,.07,.14,.05,.12],PP=[1.6,3.9,5.8,14,13.5,1.3,9.9,4.6];
+function stepMinute(silent){const m=S.min,w=hw(m);
+ for(let i=0;i<SZ.length;i++){
+  S.lw[i]+=lwMin(i,m);const h=Math.floor(m/60);S.lwh[h]=(S.lwh[h]||0)+lwMin(i,m);
+  let lam=SZ[i]*RPM*w*(SL[i]*(.96+.08*Math.sin(m/37+i)));
+  if(i===4&&m>14*60&&m<14*60+26)lam=0;/* a quiet till in Gldani for the demo alert */
+  let n=0;const p0=Math.exp(-lam);let p=1;do{n++;p*=R()}while(p>p0);n--;
+  for(let k=0;k<n;k++){let v=BASKET*Math.exp((R()-.5)*1.3)*(.8+R()*.4);if(R()<.0015)v*=16;
+   S.rev[i]+=v;S.rc[i]++;S.hr[h]=(S.hr[h]||0)+v;S.last[i]=m;
+   const it=Math.max(1,Math.round(v/PP[Math.floor(R()*PP.length)]/1.8));
+   for(let j=0;j<PW.length;j++)if(R()<PW[j]*1.6)S.pr[j]+=1+Math.floor(R()*2);
+   if(!silent){S.feed.unshift({id:++S.fid,m,i,v,it});if(S.feed.length>14)S.feed.pop()}
+   if(v>380)note('big'+i+m,'w',(s,x)=>T[L].a.big(s,x),i,fm(v))}
+ }
+ checkAlerts();
+ S.min++}
+function note(key,kind,fn,i,arg){if(S.said[key])return;S.said[key]=1;S.alerts.unshift({m:S.min,kind,fn,i,arg});if(S.alerts.length>5)S.alerts.pop();renderAlerts()}
+function checkAlerts(){const m=S.min;
+ SZ.forEach((_,i)=>{const pace=S.rev[i]/paceTarget(i)-1;
+  if(m%30===0&&pace<-.07&&m>10*60)note('beh'+i+Math.floor(m/120),'b',(s,p)=>T[L].a.behind(s,p),i,()=>fp(-pace));
+  if(m%45===0&&pace>.06&&m>11*60)note('ah'+i+Math.floor(m/180),'g',(s,p)=>T[L].a.ahead(s,p),i,()=>fp(pace));
+  const q=m-S.last[i];if(q>=18&&m<CLOSE-30)note('q'+i+S.last[i],'b',(s,x)=>T[L].a.quiet(s,x),i,q)});
+ if(m===15*60+10)note('st1','w',(s,p)=>T[L].a.stock(s,T[L].prods[1]),2);
+ const tp=sum(S.rev)/sum(target);[.25,.5,.75,1].forEach(x=>{if(tp>=x)note('pl'+x,'g',(s,p)=>T[L].a.plan(fp(x)),-1)})}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const cumW=m=>{let s=0;for(let t=OPEN;t<m;t++)s+=hw(t);return s};
+const paceTarget=i=>target[i]*cumW(S.min)/totW+1;
+/* start: open the board mid-day, the morning already played */
+const now=new Date();const tb=(now.getUTCHours()+4)%24*60+now.getUTCMinutes();
+const START=Math.min(Math.max(tb,11*60+40),20*60+30);
+while(S.min<START)stepMinute(true);
+for(let k=0;k<8;k++){/* seed the feed */const i=Math.floor(R()*SZ.length);S.feed.push({id:-k,m:S.min-k*1-Math.floor(R()*2),i,v:BASKET*Math.exp((R()-.5)*1.2),it:2+Math.floor(R()*9)})}
+/* drawing */
+const shown={rev:0,rc:0},drawn={ids:new Set()};
+function ring(p,pt){const r=24,c=2*Math.PI*r,a=Math.min(1,p),b=Math.min(1,pt);const col=p>=pt?'var(--go)':p>=pt*.95?'var(--warn)':'var(--bad)';
+ return`<svg class="ring" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" fill="none" stroke="#1e2833" stroke-width="7"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c*a).toFixed(1)} ${c}" transform="rotate(-90 29 29)"/><line x1="29" y1="1" x2="29" y2="11" stroke="#e8eef5" stroke-width="2" transform="rotate(${b*360} 29 29)"/><text x="29" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#e8eef5" font-family="SG,system-ui">${Math.round(p*100)}%</text></svg>`}
+function draw(){const t=T[L],m=S.min,R1=sum(S.rev),RC=sum(S.rc),LW=sum(S.lw),TG=sum(target);
+ $('clock').textContent=ts(m);
+ shown.rev+=(R1-shown.rev)*.35;shown.rc+=(RC-shown.rc)*.35;
+ $('k1').textContent=fm(shown.rev);$('k2').textContent=fm(shown.rc);$('k3').textContent=(R1/RC).toFixed(2).replace('.',L==='ka'?',':'.');
+ const d=R1/LW-1;$('k1d').innerHTML=`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${fp(Math.abs(d))}</span> <span style="color:var(--mu);font-weight:500">${t.vs}</span>`;
+ const lwrc=LW/(BM*.99),d2=RC/lwrc-1;$('k2d').innerHTML=`<span class="${d2>=0?'up':'dn'}">${d2>=0?'▲':'▼'} ${fp(Math.abs(d2))}</span>`;
+ const d3=(R1/RC)/(BM*1.01)-1;$('k3d').innerHTML=`<span class="${d3>=0?'up':'dn'}">${d3>=0?'▲':'▼'} ${fp(Math.abs(d3))}</span>`;
+ const tp=R1/TG,pp=cumW(m)/totW;$('k4').innerHTML=`${Math.round(tp*100)}<small>%</small>`;$('k4b').style.width=Math.min(100,tp*100)+'%';$('k4m').style.left=Math.min(99.5,pp*100)+'%';
+ $('k4d').innerHTML=`<span class="${tp>=pp?'up':'wa'}">${t.pace(Math.round(pp*100)+'%')}</span> · ${fm(TG)} ₾`;
+ /* hours chart */
+ const sv=$('hc'),W=sv.clientWidth||600,H=230,pd=[8,6,24,40],hs=[];for(let h=8;h<23;h++)hs.push(h);
+ const mx=Math.max(...hs.map(h=>Math.max(S.hr[h]||0,(S.lwh[h]||0)*1.0,sum(SZ)*RPM*HW[h]*BM*60*1.12)));
+ const bw=(W-pd[3]-pd[1])/hs.length,Y=v=>pd[0]+(H-pd[0]-pd[2])*(1-v/mx);
+ let g='';for(let j=0;j<=3;j++){const v=mx*j/3;g+=`<line x1="${pd[3]}" x2="${W-pd[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1a222c"/><text x="${pd[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#7d8a99" font-family="SG">${v>=1000?Math.round(v/1000)+'K':0}</text>`}
+ const lwFull=h=>SZ.reduce((s,z,i)=>s+z*RPM*HW[h]*BM*60/SL[i],0);
+ hs.forEach((h,k)=>{const x=pd[3]+k*bw,cur=h===Math.floor(m/60);
+  g+=`<rect x="${x+bw*.12}" y="${Y(lwFull(h))}" width="${bw*.76}" height="${H-pd[2]-Y(lwFull(h))}" fill="none" stroke="#3b4756" stroke-width="1.5" rx="3"/>`;
+  const v=S.hr[h]||0;if(v)g+=`<rect x="${x+bw*.22}" y="${Y(v)}" width="${bw*.56}" height="${H-pd[2]-Y(v)}" fill="${cur?'#35e08e':'#1fa866'}" rx="3"/>`;
+  if(k%2===0||W>700)g+=`<text x="${x+bw/2}" y="${H-7}" text-anchor="middle" font-size="11" fill="${cur?'#e8eef5':'#7d8a99'}" font-family="SG">${h}</text>`});
+ sv.innerHTML=g;
+ /* stores */
+ $('tiles').innerHTML=SZ.map((_,i)=>{const p=S.rev[i]/target[i],pt=cumW(m)/totW,dd=S.rev[i]/S.lw[i]-1;
+  return`<div class="tile" data-i="${i}">${ring(p,pt)}<span class="n">${t.stores[i]}</span><span class="r">${fm(S.rev[i])}</span><span class="s ${dd>=0?'up':'dn'}">${dd>=0?'▲':'▼'} ${fp(Math.abs(dd))}</span></div>`}).join('');
+ /* products */
+ const pm=Math.max(...S.pr);$('pr').innerHTML=S.pr.map((v,j)=>({v,j})).sort((a,b)=>b.v-a.v).slice(0,6).map(x=>`<div class="row"><span>${t.prods[x.j]}</span><div class="bar"><i style="width:${(x.v/pm*100).toFixed(1)}%"></i></div><b>${fm(x.v)}</b></div>`).join('');
+ /* feed: only new receipts animate */
+ const top=S.feed[0]&&S.feed[0].id;if(top!==drawn.top||L!==drawn.L){const seen=drawn.ids;drawn.ids=new Set();
+  $('tk').innerHTML=S.feed.slice(0,9).map(f=>{drawn.ids.add(f.id);return`<div class="rc${f.v>150?' big':''}${seen.has(f.id)||drawn.top===undefined?' old':''}"><time>${ts(f.m)}</time><em>${t.stores[f.i]} · ${t.items(f.it)}</em><b>${f.v.toFixed(2).replace('.',L==='ka'?',':'.')} ₾</b></div>`}).join('');drawn.top=top;drawn.L=L}
+}
+function renderAlerts(){const t=T[L];$('al').innerHTML=S.alerts.length?S.alerts.map(a=>`<div class="${a.kind}"><time>${ts(a.m)}</time><i>${t.tag[a.kind]}</i><span>${a.fn(a.i>=0?t.stores[a.i]:'',typeof a.arg==='function'?a.arg():a.arg)}</span></div>`).join(''):`<div class="empty" style="display:block;background:none;padding:0">${t.none}</div>`}
+function texts(){const t=T[L];document.documentElement.lang=L;
+ const day=t.days[new Date(Date.now()+4*36e5).getUTCDay()];
+ $('sub').textContent=t.sub+', '+day.toLowerCase();['k1','k2','k3','k4'].forEach(k=>$(k+'t').textContent=t[k]);
+ $('ht').textContent=t.ht;$('hs').textContent=t.hs;$('lg1').textContent=t.lg1;$('lg2').textContent=t.lg2;$('ft').textContent=t.ft;$('fs2').textContent=t.fs;$('stt').textContent=t.stt;$('sts').textContent=t.sts;$('pt').textContent=t.pt;$('at').textContent=t.at;$('as').textContent=t.as;
+ $('pause').textContent=run?t.pause:t.play;$('fs').textContent=t.fs1;$('f1').textContent=t.f1;$('f2').textContent=t.f2;
+ $('hc').setAttribute('aria-label',t.ht);$('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');renderAlerts();draw()}
+let speed=60,run=true,acc=0;
+document.querySelectorAll('#speed button').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.s;document.querySelectorAll('#speed button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+$('pause').addEventListener('click',()=>{run=!run;document.body.classList.toggle('paused',!run);texts()});
+$('lka').addEventListener('click',()=>{L='ka';try{localStorage.setItem('ctrl-live-l',L)}catch(e){}texts()});
+$('len').addEventListener('click',()=>{L='en';try{localStorage.setItem('ctrl-live-l',L)}catch(e){}texts()});
+$('fs').addEventListener('click',()=>{const d=document.documentElement;document.fullscreenElement?document.exitFullscreen():d.requestFullscreen&&d.requestFullscreen()});
+texts();
+/* draw at ~5 fps: enough for a wallboard, cheap for phones */
+let lt=performance.now();(function tick(now){const dt=Math.min(1000,now-lt);lt=now;if(run&&S.min<CLOSE){acc+=dt*speed/60000;let n=0;while(acc>=1&&n<60){stepMinute(false);acc--;n++}}requestAnimationFrame(tick)})(lt);
+setInterval(draw,250);
+addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>

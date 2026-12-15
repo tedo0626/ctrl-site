@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>დეშბორდები: ყველა ციფრი ერთ ეკრანზე · Ctrl</title>
+<meta name="description" content="გაყიდვები, მარჟა, მარაგი და ვალები ერთ დეშბორდზე, რომელიც 1C-დან, Excel-იდან ან სალაროდან თავისით ახლდება. მხოლოდ კითხვის უფლებით.">
+<meta property="og:title" content="დეშბორდები: ყველა ციფრი ერთ ეკრანზე · Ctrl">
+<meta property="og:description" content="გაყიდვები, მარჟა, მარაგი და ვალები ერთ დეშბორდზე, რომელიც 1C-დან, Excel-იდან ან სალაროდან თავისით ახლდება. მხოლოდ კითხვის უფლებით.">
+<meta property="og:image" content="https://tedo0626.github.io/ctrl-site/assets/og.png">
+<meta name="theme-color" content="#15161A">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.hero2{display:grid;grid-template-columns:1.05fr 1fr;gap:40px 56px;align-items:center}
+@media(max-width:920px){.hero2{grid-template-columns:1fr}}
+.mini{border:1px solid var(--line);border-radius:var(--r);background:#1b1d22;overflow:hidden;position:relative;aspect-ratio:16/11}
+.mini iframe{border:0;width:1120px;height:770px;transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none}
+.mini a{position:absolute;inset:0;z-index:2}
+.mini span{position:absolute;right:12px;bottom:12px;z-index:3;background:var(--mint);color:var(--deep);font:700 14px var(--sans);padding:6px 12px;border-radius:10px;box-shadow:0 3px 0 var(--mint-d);pointer-events:none}
+.qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 48px;margin-top:30px}
+@media(max-width:920px){.qa{grid-template-columns:1fr}}
+.qs{display:flex;flex-direction:column;border-top:1px solid var(--rule-p)}
+.qs button{text-align:left;padding:15px 34px 15px 0;border-bottom:1px solid var(--rule-p);font:700 17px/1.4 var(--sans);color:var(--ink);position:relative}
+.qs button:after{content:"→";position:absolute;right:6px;top:15px;font-family:var(--latin);color:var(--mute-p)}
+.qs button[aria-pressed=true]{color:var(--mint-d)}
+.qs button[aria-pressed=true]:after{color:var(--mint-d)}
+.ans{background:#fff;border:1px solid var(--rule-p);border-radius:var(--r);box-shadow:0 2px 0 var(--rule-p);align-self:start}
+.ans .h{padding:12px 16px;background:var(--paper2);border-bottom:1px solid var(--rule-p);font:700 14px var(--sans);color:var(--mute-p)}
+.ans .cmp{display:grid;grid-template-columns:1fr 1fr}
+.ans .cmp div{padding:16px;font-size:15px;color:var(--ink-2)}
+.ans .cmp div+div{border-left:1px solid var(--rule-p);background:#f6fcf9}
+.ans .cmp b{display:block;font:700 26px/1.2 var(--latin);color:var(--ink);margin:2px 0 6px}
+.ans .cmp div+div b{color:var(--mint-d)}
+.ans .cmp small{font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--mute-p)}
+.ans .go{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--rule-p);font-size:15px}
+@media(max-width:520px){.ans .cmp{grid-template-columns:1fr}.ans .cmp div+div{border-left:0;border-top:1px solid var(--rule-p)}}
+.tools .rw h3 a{text-decoration:none}
+.tools .rw h3 a:after{content:" ↗";font:500 14px var(--latin);color:var(--mint)}
+.sec{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;border-top:1px solid var(--line);margin-top:34px}
+@media(max-width:820px){.sec{grid-template-columns:1fr}}
+.sec div{padding:20px 0;border-bottom:1px solid var(--line)}
+.sec p{font-size:15px;color:#c9cbd2;margin-top:4px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo" href="../" aria-label="Ctrl · კონტროლი"><i><svg width="19" height="12" viewBox="0 0 40 24"><path d="M4 20 L20 4 L36 20" stroke="#3ED6A6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ctrl <small>· კონტროლი</small></a>
+ <nav class="nav-l" aria-label="გვერდები"><a href="../dashboards/" aria-current="page">დეშბორდები</a><a href="../automation/">ავტომატიზაცია</a><a href="../1c/">1C და მონაცემები</a><a href="../demos/">დემოები</a><a href="../reklama/">რეკლამა</a></nav>
+ <nav><a class="btn p" href="../#audit">უფასო აუდიტი</a></nav>
+</div></header>
+<main>
+
+<section class="page-top"><div class="wrap hero2">
+ <div>
+  <p class="crumb"><a href="../">Ctrl</a> / დეშბორდები</p>
+  <h1>ყველა ციფრი ერთ ეკრანზე, ყოველ დილით.</h1>
+  <p class="lead" style="margin-top:20px">გაყიდვები, მარჟა, მარაგი, ვალები და პერსონალი. ვუკავშირდები თქვენს 1C-ს, Excel-ს ან სალაროს, მხოლოდ კითხვის უფლებით, და ვაწყობ დეშბორდს, რომელიც თავისით ახლდება და თავად გეუბნებათ, რა შეიცვალა.</p>
+  <div class="cta-row" style="margin-top:28px"><a class="btn p" href="../demos/">7 დემოს ნახვა</a><a class="tl" href="#questions">რა კითხვებზე პასუხობს</a></div>
+ </div>
+ <div class="mini" id="mini"><iframe src="../demos/retail/" title="დემო დეშბორდი" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a href="../demos/retail/" aria-label="დემოს გახსნა"></a><span>გახსენით და სცადეთ ↗</span></div>
+</div></section>
+
+<section id="questions" class="paper"><div class="wrap">
+ <h2>ციფრები გაქვთ. პასუხები არა.</h2>
+ <p class="lead">ასეთ კითხვებზე პასუხი წამებში უნდა გქონდეთ და არა ორ დღეში. აირჩიეთ კითხვა.</p>
+ <div class="qa">
+  <div class="qs" id="qs"><button type="button" aria-pressed="true" data-i="0">„რამდენი გავყიდეთ გუშინ ბათუმში?“</button><button type="button" aria-pressed="false" data-i="1">„რომელი პროდუქტი დევს საწყობში 4 თვეა?“</button><button type="button" aria-pressed="false" data-i="2">„ვინ გვმართებს 60 დღეზე მეტს?“</button><button type="button" aria-pressed="false" data-i="3">„დღეს გეგმას ვასრულებთ თუ ჩამოვრჩებით?“</button><button type="button" aria-pressed="false" data-i="4">„რომელ საათში გვაკლია ხალხი?“</button><button type="button" aria-pressed="false" data-i="5">„რა შევუკვეთოთ ამ კვირაში და რამდენი?“</button><button type="button" aria-pressed="false" data-i="6">„რომელი კატეგორია გაიზარდა შარშანდელთან?“</button></div>
+  <div class="ans" aria-live="polite"><div class="h" id="qh"></div><div class="cmp"><div><small>ახლა</small><b id="qn"></b><span id="q1"></span></div><div><small>დეშბორდით</small><b>წამებში</b><span id="q2"></span></div></div><div class="go"><span>ნახეთ, როგორ გამოიყურება:</span><a class="btn p" style="min-height:44px;font-size:15px" id="qg" href="#">დემოს გახსნა</a></div></div>
+ </div>
+</div></section>
+
+<section class="tools"><div class="wrap">
+ <h2>რას ვაწყობ</h2>
+ <p class="lead">ამ ხელსაწყოების უმეტესობა უკვე მუშაობს რეალურ საცალო და საბითუმო ბიზნესში. თუ სხვა რამ გჭირდებათ, მითხარით.</p>
+ <div class="rows"><div class="rw"><h3><a href=../demos/retail/>გაყიდვები და მარჟა</a></h3><p>მაღაზიების, კატეგორიების, ბრენდების და გამყიდველების მიხედვით, შარშანდელთან შედარებით.</p></div><div class="rw"><h3><a href=../demos/live/>ცოცხალი ეკრანი</a></h3><p>დღის გაყიდვები ყოველ წუთში, გეგმასთან შედარებით. ოფისის ტელევიზორისთვის ან ტელეფონისთვის.</p></div><div class="rw"><h3><a href=../demos/stock/>მარაგი და შეკვეთა</a></h3><p>რა იწურება, რა გაჩერდა, რამდენი ფული დგას საწყობში და რა შევუკვეთოთ.</p></div><div class="rw"><h3><a href=../demos/distribution/>დებიტორები და გადახდები</a></h3><p>ვინ რამდენს გვმართებს, რა ვადაგადაცილდა და რამდენი ფული შემოვა მომდევნო კვირებში.</p></div><div class="rw"><h3><a href=../demos/cafe/>პერსონალი და საათები</a></h3><p>როდის მოდის ხალხი, სად აკლია თანამშრომელი და სად ზედმეტია.</p></div><div class="rw"><h3><a href=../demos/cafe/>მენიუ ან ასორტიმენტი</a></h3><p>რა იყიდება ბევრი და რა გიტოვებთ ფულს. რა უნდა გაძვირდეს და რა ამოიღოთ.</p></div><div class="rw"><h3><a href=../demos/explorer/>ანგარიში, რომელსაც თავად ააწყობთ</a></h3><p>აირჩიეთ სტრიქონები და სვეტები, ჩაუღრმავდით ციფრს, ჩამოტვირთეთ Excel-ში.</p></div><div class="rw"><h3><a href=../demos/retail/>მოკლე კომენტარი სიტყვებით</a></h3><p>დეშბორდი თავად გეუბნებათ, რა შეიცვალა და რას მიაქციოთ ყურადღება.</p></div><div class="rw"><h3>გამყიდველების გეგმა და ბონუსი</h3><p>ვინ რამდენი გაყიდა, ვინ შეასრულა გეგმა და რამდენი ეკუთვნის თვის ბოლოს.</p></div></div>
+</div></section>
+
+<section class="paper"><div class="wrap">
+ <h2>ერთი და იგივე ციფრები, სხვადასხვა სახე</h2>
+ <p class="lead">დეშბორდი თქვენი ფერებით და იმ ეკრანისთვის კეთდება, სადაც მას უყურებთ: ოფისის კომპიუტერი, ტელეფონი გზაში თუ ტელევიზორი კედელზე.</p>
+ <div class="dstrip"><a href="../demos/retail/"><b>საცალო ქსელი: გაყიდვები და მარაგი</b><span>ElektroDemo · ელექტრონიკის 6 მაღაზია</span><em>ღია სტილი →</em></a><a href="../demos/live/"><b>ცოცხალი ეკრანი ოფისის ტელევიზორისთვის</b><span>MarketDemo · სუპერმარკეტების ქსელი</span><em>ბნელი სტილი →</em></a><a href="../demos/distribution/"><b>დებიტორები და აგენტები</b><span>DistriDemo · საბითუმო დისტრიბუცია</span><em>ფინანსური სტილი →</em></a><a href="../demos/cafe/"><b>კაფე: საათები, მენიუ, პერსონალი</b><span>KafeDemo · 3 კაფე</span><em>თბილი სტილი →</em></a><a href="../demos/stock/"><b>რა და რამდენი შევუკვეთოთ</b><span>BuildDemo · სამშენებლო მასალები</span><em>სამუშაო სტილი →</em></a><a href="../demos/explorer/"><b>ანგარიშის კონსტრუქტორი 1C-დან</b><span>PharmaDemo · აფთიაქების ქსელი</span><em>BI სტილი →</em></a><a href="../demos/your-file/"><b>თქვენი ფაილი, დეშბორდად</b><span>თქვენი Excel ან CSV</span><em>Ctrl სტილი →</em></a><a href="../#audit" style="background:var(--ink);color:var(--paper)"><b>თქვენი იდეა</b><span style="color:#c9cbd2">სხვა რამ გჭირდებათ? მითხარით, რას უყურებთ ყოველ დღე.</span><em style="color:var(--mint)">უფასო აუდიტი →</em></a></div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>პირველი დეშბორდი 10 სამუშაო დღეში</h2>
+ <div class="rows">
+  <div class="rw rw3"><span class="t">დღე 0</span><h3>20-წუთიანი საუბარი</h3><p>რა გჭირდებათ, რა სისტემა გაქვთ და ვინ უყურებს ციფრებს.</p></div>
+  <div class="rw rw3"><span class="t">დღე 1–2</span><h3>წვდომა და NDA</h3><p>კონფიდენციალურობის შეთანხმება, მერე წაკითხვის წვდომა ან პირველი ექსპორტი.</p></div>
+  <div class="rw rw3"><span class="t">დღე 5</span><h3>პირველი ვერსია</h3><p>დეშბორდი თქვენს ციფრებზე. ერთად ვამოწმებთ, ემთხვევა თუ არა 1C-ს.</p></div>
+  <div class="rw rw3"><span class="t">დღე 10</span><h3>ჩაშვება</h3><p>ავტომატური განახლება, შესვლა გუნდისთვის, ერთსაათიანი სწავლება.</p></div>
+  <div class="rw rw3"><span class="t">ყოველ თვე</span><h3>მოვლა</h3><p>ცვლილებები, ახალი ანგარიშები და შემოწმება, რომ ყველაფერი მუშაობს.</p></div>
+ </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+ <h2>თქვენი მონაცემები თქვენთან რჩება</h2>
+ <p class="lead">ბიზნესის ციფრები ყველაზე მგრძნობიარე ინფორმაციაა. ამ წესებით ვმუშაობ და ყველა მათგანს ხელშეკრულებაში ვწერ.</p>
+ <div class="sec">
+  <div><h3>მხოლოდ კითხვის უფლება</h3><p>ცალკე მომხმარებელი, რომელსაც 1C-ში და ბაზაში არაფრის შეცვლა არ შეუძლია.</p></div>
+  <div><h3>თქვენს სერვერზე, თუ გსურთ</h3><p>ყველაფერი შეიძლება თქვენს ოფისში მუშაობდეს და გარეთ არაფერი გავიდეს.</p></div>
+  <div><h3>დაშიფრული კავშირი</h3><p>VPN ან დაშიფრული არხი, ღია პორტების გარეშე.</p></div>
+  <div><h3>პაროლებს არ ვითხოვ</h3><p>წვდომას თქვენ ქმნით და ნებისმიერ დროს გათიშავთ.</p></div>
+  <div><h3>NDA პირველ დღეს</h3><p>კონფიდენციალურობის შეთანხმებას ვაწერთ ხელს, სანამ ერთ ციფრს ვნახავ.</p></div>
+  <div><h3>ვინ რას ხედავს</h3><p>ყველას თავისი შესვლა აქვს. მაღაზიის მენეჯერი მხოლოდ თავის მაღაზიას ხედავს.</p></div>
+  <div><h3>AI თქვენს მონაცემებზე არ სწავლობს</h3><p>ვიყენებ ბიზნეს-API-ს, რომლის პირობებით მონაცემები მოდელის სწავლებაში არ გამოიყენება.</p></div>
+  <div><h3>ყველაფერი თქვენია</h3><p>კოდი, დეშბორდი და ინსტრუქცია თქვენია. თუ წახვალთ, ჩემს ასლებს ვშლი.</p></div>
+ </div>
+</div></section>
+
+<section class="paper" id="faq"><div class="wrap">
+ <h2>კითხვები</h2>
+ <div class="faq">
+  <details><summary>1C-ში რამე შეიცვლება?</summary><p>არა. ვკითხულობ მხოლოდ მონაცემებს, კონფიგურაციას არ ვეხები და თქვენს 1C პროგრამისტთან შეთანხმებით ვმუშაობ.</p></details>
+  <details><summary>ჩვენი 1C ძალიან შეცვლილია. იმუშავებს?</summary><p>დიახ. ჯერ თქვენს ბაზას ვსწავლობ და შედეგს 1C-ის ანგარიშებს ვადარებ. სანამ ციფრები არ დაემთხვევა, არ ჩავუშვებთ.</p></details>
+  <details><summary>Power BI-ს ლიცენზია გვჭირდება?</summary><p>არა. დეშბორდი ვებ-გვერდია, რომელიც კომპიუტერზე და ტელეფონზე იხსნება. თუ Power BI გირჩევნიათ, მასშიც ავაწყობ.</p></details>
+  <details><summary>1C არ გვაქვს, მხოლოდ Excel.</summary><p>არაუშავს. Excel-იდან, Google Sheets-იდან ან სალაროს ექსპორტიდანაც ვაწყობ. <a class="tl" href="../demos/your-file/">სცადეთ თქვენი ფაილით</a>.</p></details>
+  <details><summary>რა ღირს?</summary><p>ფასი დამოკიდებულია წყაროებზე და ეკრანების რაოდენობაზე. აუდიტის შემდეგ წერილობით მიიღებთ ფიქსირებულ ფასს და ვადას, რომელიც აღარ იცვლება. აუდიტი უფასოა და ვალდებულებას არ გაკისრებთ.</p></details>
+  <details><summary>რა მოხდება, თუ თანამშრომლობას შევწყვეტთ?</summary><p>ყველაფერი თქვენთან რჩება: კოდი, დეშბორდი და ინსტრუქცია. ჩემს ასლებს ვშლი.</p></details>
+ </div>
+</div></section>
+
+<section class="close"><div class="wrap">
+ <div><h2>მაჩვენეთ ერთი ანგარიში, რომელსაც ყოველ კვირას ხელით აწყობთ.</h2><p class="lead">20 წუთში გეტყვით, როგორ გამოიყურება ის დეშბორდად და რა დასჭირდება.</p></div>
+ <div class="cta-row"><a class="btn p" href="../#audit">უფასო აუდიტი</a><a class="tl" href="../1c/">1C და მონაცემები</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+ <a class="logo" href="../"><i><svg width="19" height="12" viewBox="0 0 40 24"><path d="M4 20 L20 4 L36 20" stroke="#3ED6A6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ctrl <small>· კონტროლი</small></a>
+ <nav aria-label="ქვედა მენიუ"><a href="../dashboards/">დეშბორდები</a><a href="../automation/">ავტომატიზაცია</a><a href="../1c/">1C და მონაცემები</a><a href="../demos/">დემოები</a><a href="../reklama/">რეკლამა</a></nav>
+ <span>ყველაფერი კონტროლზეა. · თბილისი · 2026</span>
+</div></footer>
+<script>
+(()=>{const Q=[["ექსპორტი 1C-დან, ფილტრი, ჯამი", "ერთი ეკრანი, ყოველ დილით", "retail", "ნახევარი დღე"], ["ნაშთების და გაყიდვების შედარება ხელით", "სია ფულის თანხით და სტატუსით", "retail", "2–3 საათი"], ["ანგარიშსწორების ამონაწერი და დახარისხება", "დასარეკი სია, აგენტების მიხედვით", "distribution", "1–2 საათი"], ["საღამოს ზარი მაღაზიებში", "ცოცხალი ეკრანი, საათობრივად", "live", "ბოლო საათამდე არ იცით"], ["გრაფიკი და ჩეკები ორ სხვადასხვა ფაილში", "კვირის რუკა, ერთი შეხედვით", "cafe", "ვერ ითვლება"], ["გამოცდილება და კალკულატორი", "შეკვეთის ფაილი ბიუჯეტის ფარგლებში", "stock", "1 დღე"], ["პროგრამისტს ახალი ანგარიში სთხოვეთ", "თავად აირჩევთ სტრიქონებს და სვეტებს", "explorer", "1–2 კვირა"]];const b=[...document.querySelectorAll('#qs button')];
+const set=i=>{b.forEach((x,k)=>x.setAttribute('aria-pressed',k===i));const q=Q[i];document.getElementById('qh').textContent=b[i].textContent;document.getElementById('qn').textContent=q[3];document.getElementById('q1').textContent=q[0];document.getElementById('q2').textContent=q[1];document.getElementById('qg').href='../demos/'+q[2]+'/'};
+b.forEach((x,i)=>x.addEventListener('click',()=>set(i)));set(0);
+const m=document.getElementById('mini'),f=m.querySelector('iframe');const fit=()=>{f.style.transform=`scale(${m.clientWidth/1120})`};addEventListener('resize',fit);fit();
+})();
+</script>
+</body>
+</html>

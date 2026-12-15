@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BuildDemo: შეკვეთის გეგმა · Ctrl დემო</title>
+<meta name="description" content="ინტერაქტიული დემო: რა და რამდენი შევუკვეთოთ. მიწოდების ვადა, მარაგის რეზერვი და ბიუჯეტი მოძრავი სლაიდერებით. გამოგონილი მონაცემები.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
+@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
+@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+/* Ops style: a planner's tool. White grid, grey chrome, one green for "order", red for "runs out", yellow for "held by budget". Dense on purpose. */
+:root{color-scheme:light;--bg:#eef0f2;--w:#fff;--ink:#16191d;--i2:#4b525b;--mu:#7d858f;--ln:#dde1e6;--ln2:#c8cdd4;--gr:#0d8a55;--gr2:#dff3e9;--rd:#d63c3c;--rd2:#fbe4e4;--yl:#b98300;--yl2:#fdf2cf;--bl:#2f6fd6;--num:SG,NSG,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 NSG,SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.top{background:var(--w);border-bottom:1px solid var(--ln);padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.top h1{font:700 18px NSG,SG,system-ui,sans-serif}.top h1 b{display:inline-grid;place-items:center;width:26px;height:26px;background:var(--ink);color:#fff;border-radius:5px;font:700 14px var(--num);margin-right:8px;vertical-align:-3px}
+.top p{color:var(--mu);font-size:13px}
+.r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lang{display:flex;border:1px solid var(--ln2);border-radius:6px;overflow:hidden}
+.lang button{border:0;background:var(--w);padding:6px 10px;cursor:pointer;color:var(--i2);font-size:13px}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn{border:1px solid var(--gr);background:var(--gr);color:#fff;border-radius:6px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+.lay{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;padding:14px 18px;max-width:1500px;margin:0 auto}
+@media(max-width:980px){.lay{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.lay{padding:10px}}
+.pn{background:var(--w);border:1px solid var(--ln);border-radius:8px;padding:14px 16px}
+.pn h2{font:700 13px NSG,SG,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--i2);margin-bottom:12px}
+.sl{margin-bottom:16px}
+.sl label{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:4px}
+.sl label b{font:700 15px var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl small{display:block;font-size:12px;color:var(--mu);margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--gr);height:22px}
+.side{display:flex;flex-direction:column;gap:14px;align-self:start;position:sticky;top:10px}
+@media(max-width:980px){.side{position:static}}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:700px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kp>div{background:var(--w);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
+.kp span{font-size:12px;color:var(--mu)}
+.kp b{display:block;font:700 26px/1.2 var(--num);font-variant-numeric:tabular-nums}
+.kp em{font-style:normal;font-size:12px;color:var(--i2)}
+.kp .g b{color:var(--gr)}.kp .x b{color:var(--rd)}
+.bud{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-top:6px;display:flex}
+.bud i{background:var(--gr)}.bud s{background:var(--yl);text-decoration:none}
+.grid{overflow-x:auto;background:var(--w);border:1px solid var(--ln);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:#f5f6f8;text-align:left;font-weight:700;color:var(--i2);font-size:12px;padding:7px 8px;border-bottom:1px solid var(--ln2);border-right:1px solid var(--ln);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--ln);border-right:1px solid var(--ln);white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#f7f9fb}
+tbody tr.sel td{background:#eaf2ff}
+td.q{font-weight:700;color:var(--gr)}
+td.q.z{color:var(--mu);font-weight:400}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 7px}
+.p-r{background:var(--rd2);color:var(--rd)}.p-o{background:var(--gr2);color:var(--gr)}.p-y{background:var(--yl2);color:var(--yl)}.p-n{background:#eef0f2;color:var(--mu)}.p-x{background:#e9e2f7;color:#6544b0}
+.cov{display:inline-block;width:54px;height:6px;background:#eef0f2;border-radius:3px;position:relative;vertical-align:middle;margin-right:6px;overflow:hidden}
+.cov i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+svg{display:block;width:100%}
+.chart{margin-top:14px}
+.chart h3{font:700 15px NSG,SG,system-ui,sans-serif}
+.chart p{font-size:13px;color:var(--i2);margin:2px 0 8px}
+.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--i2);margin-top:6px}.lg i{display:inline-block;width:14px;height:3px;vertical-align:3px;margin-right:6px}
+.foot{color:var(--mu);font-size:12px;padding:4px 18px 30px;max-width:1500px;margin:0 auto}
+.why{font-size:13px;background:#f5f6f8;border-left:3px solid var(--bl);padding:8px 10px;margin-top:8px;border-radius:0 6px 6px 0}
+</style>
+</head>
+<body>
+<script src="../../assets/demo-bar.js" data-name="BuildDemo · შეკვეთის გეგმა"></script>
+<div class="top"><h1><b>B</b>BuildDemo · <span id="h1"></span></h1><p id="hp"></p>
+ <div class="r"><div class="lang"><button id="lka" aria-pressed="true">ქარ</button><button id="len">ENG</button></div><button class="btn" id="csv"></button></div></div>
+<div class="lay">
+ <div class="side">
+  <div class="pn"><h2 id="pt"></h2>
+   <div class="sl"><label for="s1"><span id="l1"></span><b id="v1"></b></label><input type="range" id="s1" min="7" max="90" step="1" value="35"><small id="d1"></small></div>
+   <div class="sl"><label for="s2"><span id="l2"></span><b id="v2"></b></label><input type="range" id="s2" min="0" max="30" step="1" value="10"><small id="d2"></small></div>
+   <div class="sl"><label for="s3"><span id="l3"></span><b id="v3"></b></label><input type="range" id="s3" min="14" max="90" step="1" value="30"><small id="d3"></small></div>
+   <div class="sl"><label for="s4"><span id="l4"></span><b id="v4"></b></label><input type="range" id="s4" min="-30" max="50" step="5" value="10"><small id="d4"></small></div>
+   <div class="sl" style="margin-bottom:0"><label for="s5"><span id="l5"></span><b id="v5"></b></label><input type="range" id="s5" min="20000" max="250000" step="5000" value="120000"><small id="d5"></small></div>
+  </div>
+  <div class="pn"><h2 id="st"></h2><select id="sup" style="width:100%;min-height:34px;border:1px solid var(--ln2);border-radius:6px;padding:0 8px;background:#fff"></select><p id="why" class="why"></p></div>
+ </div>
+ <div>
+  <div class="kp" id="kp"></div>
+  <div class="grid"><table id="tb"><thead></thead><tbody></tbody></table></div>
+  <div class="pn chart"><h3 id="ct"></h3><p id="cp"></p><svg id="ch" height="240" role="img"></svg><div class="lg" id="clg"></div></div>
+ </div>
+</div>
+<p class="foot" id="ft"></p>
+<script>
+(()=>{
+const T={ka:{h1:'რა და რამდენი შევუკვეთოთ',hp:'სამშენებლო მასალების მაღაზია · გაყიდვები ბოლო 90 დღე · განახლდა დღეს 07:00',csv:'შეკვეთის ფაილი (CSV)',pt:'წესები',
+ l:['მიწოდების ვადა','რეზერვი, დღე','შეკვეთა ფარავს','გაყიდვების ცვლილება','ბიუჯეტი'],u:{d:n=>`${n} დღე`,p:n=>`${n>0?'+':''}${n}%`,g:n=>`${fm(n)} ₾`},
+ dd:['შეკვეთიდან მაღაზიამდე. იმპორტზე, როგორც წესი, 30–45 დღე.','დამატებითი მარაგი მოულოდნელი მოთხოვნისთვის.','რამდენი დღის გაყიდვას ყიდულობთ ერთ შეკვეთაში.','სეზონი ან აქცია: შემდეგი თვე რამდენით განსხვავდება.','რამდენი ფულის დახარჯვა შეგიძლიათ ახლა.'],
+ st:'მომწოდებელი',sall:'ყველა მომწოდებელი',
+ k:['შესაკვეთი პოზიცია','შეკვეთის ღირებულება','ამოიწურება მიწოდებამდე','ზედმეტი მარაგი'],ke:[n=>`${n} პოზიციიდან`,(a,b)=>`ბიუჯეტის ${a} · ${b} გადაიდო`,()=>'თუ დღეს არ შევუკვეთეთ',()=>'120 დღეზე მეტი, ₾'],
+ cols:['პროდუქტი','მომწოდებელი','დღეში','მარაგი','გზაში','დღე','შეკვეთა','შეფუთვა','თანხა, ₾','სტატუსი'],
+ s:{r:'სასწრაფო',o:'შეუკვეთე',y:'ბიუჯეტი',n:'საკმარისია',x:'ზედმეტია'},
+ ct:p=>`${p}: მარაგის პროგნოზი 120 დღეზე`,cp:'ნაცრისფერი: თუ არაფერს შევუკვეთავთ. მწვანე: ამ გეგმით. წყვეტილი: შეკვეთის წერტილი.',lg:['შეკვეთის გარეშე','ამ გეგმით','შეკვეთის წერტილი','მიწოდება'],
+ why:(r,lt,ss)=>r.q>0?`${r.n}: დღეში ~${fd(r.d)} ${r.un}. ${lt} დღეში, სანამ შეკვეთა ჩამოვა, გაიყიდება ${fm(r.d*lt)}, რეზერვი ${fm(r.d*ss)}. მარაგი + გზაში = ${fm(r.pos)}, ამიტომ ვუკვეთავთ ${fm(r.q)} (${r.pk}-ის ჯერადი).`:`${r.n}: მარაგი + გზაში (${fm(r.pos)}) ფარავს მიწოდების ვადას და რეზერვს. ახლა შეკვეთა არ სჭირდება.`,
+ day:'დღე',ft:'სადემონსტრაციო მონაცემები: მაღაზია, პროდუქტები და ციფრები გამოგონილია. რეალურ პროექტში: გაყიდვები და მარაგი 1C-დან, ფასები და შეფუთვა მომწოდებლის ფაილიდან, შეკვეთა ავტომატურად იგზავნება ელფოსტით.'},
+en:{h1:'What to order, and how much',hp:'Building materials store · sales of the last 90 days · updated today 07:00',csv:'Order file (CSV)',pt:'Rules',
+ l:['Lead time','Safety stock, days','Order covers','Demand change','Budget'],u:{d:n=>`${n} days`,p:n=>`${n>0?'+':''}${n}%`,g:n=>`${fm(n)} ₾`},
+ dd:['From order to shelf. Imports usually take 30–45 days.','Extra stock for surprise demand.','How many days of sales one order buys.','Season or promo: how next month differs.','How much cash you can spend now.'],
+ st:'Supplier',sall:'All suppliers',
+ k:['Lines to order','Order value','Run out before delivery','Excess stock'],ke:[n=>`of ${n} lines`,(a,b)=>`${a} of budget · ${b} held`,()=>'if we don\'t order today',()=>'over 120 days, ₾'],
+ cols:['Product','Supplier','Per day','Stock','On order','Days','Order','Pack','Value, ₾','Status'],
+ s:{r:'Urgent',o:'Order',y:'Budget',n:'Enough',x:'Excess'},
+ ct:p=>`${p}: stock forecast, next 120 days`,cp:'Grey: if we order nothing. Green: with this plan. Dashed: reorder point.',lg:['No order','With this plan','Reorder point','Delivery'],
+ why:(r,lt,ss)=>r.q>0?`${r.n}: about ${fd(r.d)} ${r.un} a day. In the ${lt} days until delivery we sell ${fm(r.d*lt)}, plus ${fm(r.d*ss)} safety. Stock + on order = ${fm(r.pos)}, so we order ${fm(r.q)} (multiple of ${r.pk}).`:`${r.n}: stock + on order (${fm(r.pos)}) covers the lead time and safety stock. No order needed now.`,
+ day:'day',ft:'Demo data: the store, products and figures are invented. In a real project: sales and stock from 1C, prices and pack sizes from the supplier file, and the order goes out by email automatically.'}};
+const P={ka:[['ცემენტი M400, 50 კგ','ტომარა'],['ფითხი, თაბაშირის 25 კგ','ტომარა'],['ფილის წებო, 25 კგ','ტომარა'],['თაბაშირმუყაო 12,5 მმ','ფურცელი'],['პროფილი CD 60, 3 მ','ცალი'],['ხრახნი 3,5×25, 1000 ც','ყუთი'],['საღებავი, თეთრი 10 ლ','ვედრო'],['გრუნტი, 10 ლ','ვედრო'],['ლამინატი 8 მმ, მუხა','მ²'],['კერამიკული ფილა 30×60','მ²'],['მინაბამბა 50 მმ','რულონი'],['PPR მილი 20 მმ, 4 მ','ცალი'],['შემრევი, სამზარეულო','ცალი'],['სილიკონი, გამჭვირვალე','ცალი'],['სამონტაჟო ქაფი 750 მლ','ცალი'],['ელ. კაბელი 3×2,5, 100 მ','კოჭა'],['როზეტი, ორმაგი','ცალი'],['LED ნათურა 12W','ცალი']],
+ en:[['Cement M400, 50 kg','bag'],['Gypsum plaster, 25 kg','bag'],['Tile adhesive, 25 kg','bag'],['Drywall 12.5 mm','sheet'],['Profile CD 60, 3 m','pc'],['Screws 3.5×25, 1000 pcs','box'],['Paint, white 10 l','bucket'],['Primer, 10 l','bucket'],['Laminate 8 mm, oak','m²'],['Ceramic tile 30×60','m²'],['Mineral wool 50 mm','roll'],['PPR pipe 20 mm, 4 m','pc'],['Kitchen mixer tap','pc'],['Silicone, clear','pc'],['Mounting foam 750 ml','pc'],['Cable 3×2.5, 100 m','coil'],['Double socket','pc'],['LED bulb 12W','pc']]};
+const SUP=['CemDemo','GipsDemo','FixDemo','PaintDemo','FloorDemo','AquaDemo','VoltDemo'];
+/* [supplier, avg/day, stock, on order, cost, pack] */
+const D=[[0,38,456,0,14.2,40],[1,22,308,200,11.5,50],[2,26,1170,0,9.8,50],[1,31,279,0,12.9,60],[1,55,990,600,3.1,100],[2,4.2,168,0,24,10],[3,9.5,238,0,48,12],[3,6.1,317,0,31,12],[4,24,1320,0,22,48],[4,19,2470,0,27,36],[1,7.8,47,0,38,24],[5,33,1155,0,4.6,50],[5,2.1,10,0,89,6],[2,14,308,0,6.2,24],[2,17,646,0,11.9,12],[6,1.3,62,0,168,5],[6,11,66,0,7.4,20],[6,26,4290,0,4.9,50]];
+let L='ka';try{L=localStorage.getItem('ctrl-stock-l')||'ka'}catch(e){}
+const $=id=>document.getElementById(id);
+const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
+const fd=x=>(Math.round(x*10)/10).toString().replace('.',L==='ka'?',':'.');
+let sel=12,sup=-1;
+const V=()=>({lt:+$('s1').value,ss:+$('s2').value,cy:+$('s3').value,gr:+$('s4').value,bud:+$('s5').value});
+function plan(){const v=V(),rows=D.map((x,i)=>{const d=x[1]*(1+v.gr/100),pos=x[2]+x[3],rop=d*(v.lt+v.ss),up=d*(v.lt+v.ss+v.cy);
+ let q=pos<=rop?Math.ceil(Math.max(0,up-pos)/x[5])*x[5]:0;const cover=x[2]/d,ex=Math.max(0,x[2]-d*120)*x[4];
+ return{i,n:P[L][i][0],un:P[L][i][1],s:x[0],d,stock:x[2],oo:x[3],cost:x[4],pk:x[5],pos,rop,q,cover,ex,risk:x[2]+x[3]<d*v.lt,held:false}});
+ /* budget: urgent first, then by days of cover */
+ let left=v.bud;[...rows].filter(r=>r.q>0).sort((a,b)=>(b.risk-a.risk)||(a.cover-b.cover)).forEach(r=>{const c=r.q*r.cost;if(c<=left)left-=c;else{const can=Math.floor(left/r.cost/r.pk)*r.pk;if(can>0&&r.risk){r.q0=r.q;r.q=can;left-=can*r.cost}else{r.held=true;r.q0=r.q;r.q=0}}});
+ rows.forEach(r=>r.st=r.held?'y':r.q>0?(r.risk?'r':'o'):r.ex>0?'x':'n');return{rows,v,spent:v.bud-left}}
+function render(){const t=T[L],{rows,v,spent}=plan();
+ $('v1').textContent=t.u.d(v.lt);$('v2').textContent=t.u.d(v.ss);$('v3').textContent=t.u.d(v.cy);$('v4').textContent=t.u.p(v.gr);$('v5').textContent=t.u.g(v.bud);
+ const vis=rows.filter(r=>sup<0||r.s===sup),ord=vis.filter(r=>r.q>0),val=ord.reduce((a,r)=>a+r.q*r.cost,0),held=vis.filter(r=>r.held).length,risk=vis.filter(r=>r.risk).length,ex=vis.reduce((a,r)=>a+r.ex,0);
+ $('kp').innerHTML=`<div class="g"><span>${t.k[0]}</span><b>${ord.length}</b><em>${t.ke[0](vis.length)}</em></div><div><span>${t.k[1]}</span><b>${fm(val)} ₾</b><em>${t.ke[1](Math.round(spent/v.bud*100)+'%',held)}</em><div class="bud"><i style="flex:${spent}"></i><s style="flex:${vis.filter(r=>r.held).reduce((a,r)=>a+r.q0*r.cost,0)}"></s><span style="flex:${Math.max(0,v.bud-spent)}"></span></div></div><div class="x"><span>${t.k[2]}</span><b>${risk}</b><em>${t.ke[2]()}</em></div><div><span>${t.k[3]}</span><b>${fm(ex)}</b><em>${t.ke[3]()}</em></div>`;
+ $('tb').tHead.innerHTML='<tr>'+t.cols.map((c,i)=>`<th class="${i>=2&&i<=8?'n':''}">${c}</th>`).join('')+'</tr>';
+ const order={r:0,o:1,y:2,n:3,x:4};
+ $('tb').tBodies[0].innerHTML=[...vis].sort((a,b)=>order[a.st]-order[b.st]||a.cover-b.cover).map(r=>{const c=Math.min(1,r.cover/90),cl=r.cover<v.lt?'var(--rd)':r.cover>120?'#6544b0':'var(--gr)';
+  return`<tr data-i="${r.i}" class="${r.i===sel?'sel':''}"><td>${r.n}</td><td>${SUP[r.s]}</td><td class="n">${fd(r.d)}</td><td class="n">${fm(r.stock)}</td><td class="n">${r.oo?fm(r.oo):'–'}</td><td class="n"><span class="cov"><i style="width:${c*100}%;background:${cl}"></i></span>${r.cover>365?'365+':Math.round(r.cover)}</td><td class="n q${r.q?'':' z'}">${r.q?fm(r.q):r.held?'('+fm(r.q0)+')':'–'}</td><td class="n">${r.pk}</td><td class="n">${r.q?fm(r.q*r.cost):'–'}</td><td><span class="pill p-${r.st}">${t.s[r.st]}</span></td></tr>`}).join('');
+ $('tb').tBodies[0].querySelectorAll('tr').forEach(tr=>tr.onclick=()=>{sel=+tr.dataset.i;render()});
+ const r=rows[sel];$('why').textContent=t.why(r,v.lt,v.ss);
+ $('csv').disabled=!ord.length;chart(r,v)}
+function chart(r,v){const t=T[L];$('ct').textContent=t.ct(r.n);$('cp').textContent=t.cp;
+ const sv=$('ch'),W=sv.clientWidth||700,H=240,p=[10,10,26,46],N=120;
+ const a=[],b=[];let s1=r.stock,s2=r.stock;for(let d=0;d<=N;d++){if(d===Math.min(v.lt,N)&&r.oo){s1+=r.oo;s2+=r.oo}if(d===v.lt&&r.q)s2+=r.q;
+  /* the plan keeps reordering every cycle after the first delivery */
+  if(r.q&&d>v.lt&&(d-v.lt)%v.cy===0)s2+=Math.ceil(r.d*v.cy/r.pk)*r.pk;
+  a.push(Math.max(0,s1));b.push(Math.max(0,s2));s1-=r.d;s2-=r.d}
+ const mx=Math.max(...a,...b,r.rop)*1.1,X=d=>p[3]+(W-p[3]-p[1])*d/N,Y=x=>p[0]+(H-p[0]-p[2])*(1-x/mx);
+ let g='';for(let j=0;j<=3;j++){const y=mx*j/3;g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(y)}" y2="${Y(y)}" stroke="#eef0f2"/><text x="${p[3]-6}" y="${Y(y)+4}" text-anchor="end" font-size="11" fill="#7d858f" font-family="SG">${fm(y)}</text>`}
+ for(let d=0;d<=N;d+=30)g+=`<text x="${X(d)}" y="${H-7}" text-anchor="${d===N?'end':'middle'}" font-size="11" fill="#7d858f" font-family="SG">${d?d+' '+t.day:''}</text>`;
+ const zero=a.findIndex(x=>x<=0);if(zero>0)g+=`<rect x="${X(zero)}" y="${p[0]}" width="${W-p[1]-X(zero)}" height="${H-p[0]-p[2]}" fill="#fbe4e4" opacity=".55"/>`;
+ g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(r.rop)}" y2="${Y(r.rop)}" stroke="#2f6fd6" stroke-dasharray="5 5"/>`;
+ if(v.lt<=N)g+=`<line x1="${X(v.lt)}" x2="${X(v.lt)}" y1="${p[0]}" y2="${H-p[2]}" stroke="#16191d" stroke-dasharray="2 3"/>`;
+ const path=s=>s.map((x,d)=>(d?'L':'M')+X(d).toFixed(1)+' '+Y(x).toFixed(1)).join('');
+ g+=`<path d="${path(a)}" fill="none" stroke="#a9b0b9" stroke-width="2"/><path d="${path(b)}" fill="none" stroke="#0d8a55" stroke-width="2.5"/>`;
+ sv.innerHTML=g;sv.setAttribute('aria-label',t.ct(r.n));
+ $('clg').innerHTML=`<span><i style="background:#a9b0b9"></i>${t.lg[0]}</span><span><i style="background:#0d8a55"></i>${t.lg[1]}</span><span><i style="background:repeating-linear-gradient(90deg,#2f6fd6 0 5px,transparent 5px 9px)"></i>${t.lg[2]}</span><span><i style="background:#16191d;width:2px;height:12px;vertical-align:-1px"></i>${t.lg[3]}</span>`}
+function csv(){const t=T[L],{rows}=plan();const o=rows.filter(r=>r.q>0&&(sup<0||r.s===sup)).sort((a,b)=>a.s-b.s);
+ const head=[t.cols[1],t.cols[0],t.cols[6],t.cols[7],t.cols[8]].join(';');
+ const lines=[head].concat(o.map(r=>[SUP[r.s],r.n,r.q,r.pk,Math.round(r.q*r.cost)].join(';')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));a.download='BuildDemo-order.csv';a.click()}
+function texts(){const t=T[L];document.documentElement.lang=L;$('h1').textContent=t.h1;$('hp').textContent=t.hp;$('csv').textContent=t.csv;$('pt').textContent=t.pt;$('st').textContent=t.st;$('ft').textContent=t.ft;
+ t.l.forEach((x,i)=>{$('l'+(i+1)).textContent=x;$('d'+(i+1)).textContent=t.dd[i]});
+ $('sup').innerHTML=`<option value="-1">${t.sall}</option>`+SUP.map((s,i)=>`<option value="${i}">${s}</option>`).join('');$('sup').value=sup;
+ $('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');render()}
+['s1','s2','s3','s4','s5'].forEach(id=>$(id).addEventListener('input',render));
+$('sup').onchange=e=>{sup=+e.target.value;render()};$('csv').onclick=csv;
+const setL=l=>{L=l;try{localStorage.setItem('ctrl-stock-l',l)}catch(e){}texts()};$('lka').onclick=()=>setL('ka');$('len').onclick=()=>setL('en');
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
+texts();
+})();
+</script>
+</body>
+</html>

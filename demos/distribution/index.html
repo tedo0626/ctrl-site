@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DistriDemo: დებიტორები და აგენტები · Ctrl დემო</title>
+<meta name="description" content="ინტერაქტიული დემო: დისტრიბუტორის დებიტორული დავალიანება, ვადაგადაცილება, ფულის შემოსვლის პროგნოზი და აგენტების გეგმა. გამოგონილი მონაცემები.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
+@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
+@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+/* Ledger style: a finance director's printout. Warm paper, ink, one green for money in, one rust for money late. Rules instead of boxes. */
+:root{color-scheme:light;--bg:#f6f2e9;--pa:#fbf9f4;--ink:#1c2521;--i2:#4a544f;--mu:#7b827d;--ln:#d9d2c3;--ln2:#c4bba8;--gr:#1f6b4c;--gr2:#cfe5d8;--ru:#b4532a;--ru2:#f3d9cb;--am:#c98a17;--am2:#f4e6c4;--dk:#8c2f1a;--num:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 NSG,SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.mast{border-bottom:3px double var(--ink);padding:22px 0 14px}
+.mast .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
+.mast h1{font:700 30px/1.1 NSG,serif;letter-spacing:-.01em}
+.mast h1 em{font-style:normal;color:var(--gr)}
+.mast p{color:var(--i2);font-size:14px}
+.ctl{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=search]{min-height:36px;border:1px solid var(--ln2);background:var(--pa);border-radius:3px;padding:0 10px;font-size:14px}
+.lang{display:flex;border:1px solid var(--ln2);border-radius:3px;overflow:hidden}
+.lang button{border:0;background:none;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--i2)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--gr);outline-offset:2px}
+.kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--ln)}
+@media(max-width:900px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kp div{padding:18px 18px 16px 0;border-right:1px solid var(--ln);margin-right:18px}
+.kp div:last-child{border-right:0}
+@media(max-width:900px){.kp div{border-right:0;border-bottom:1px solid var(--ln)}}
+.kp span{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.kp b{display:block;font:400 36px/1.15 var(--num);font-variant-numeric:lining-nums tabular-nums;margin:4px 0 2px}
+.kp small{font-size:13px;color:var(--i2)}
+.kp .bad b{color:var(--ru)}
+section{padding:26px 0;border-bottom:1px solid var(--ln)}
+h2{font:700 19px/1.3 NSG,serif;margin-bottom:4px}
+.sub{color:var(--i2);font-size:14px;margin-bottom:16px;max-width:780px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
+.aging{display:flex;height:54px;border:1px solid var(--ink);margin:10px 0 8px}
+.aging button{border:0;border-right:1px solid var(--ink);cursor:pointer;display:flex;flex-direction:column;justify-content:center;padding:0 10px;text-align:left;font-size:12px;overflow:hidden;white-space:nowrap;transition:filter .15s}
+.aging button:last-child{border-right:0}
+.aging button b{font:700 15px var(--num)}
+.aging button:hover{filter:brightness(.95)}
+.aging button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
+.akey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--i2)}
+.akey i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border:1px solid var(--ink)}
+svg{display:block;width:100%}
+.reps{display:grid;gap:12px}
+.rep{display:grid;grid-template-columns:7.5em 1fr 5.5em;gap:12px;align-items:center;font-size:14px;cursor:pointer;padding:4px 0}
+.rep:hover .bl{background:#efe9dc}
+.rep.on{font-weight:700}
+.bl{position:relative;height:22px;background:#ece6d8}
+.bl i{position:absolute;left:0;top:5px;bottom:5px;background:var(--ink)}
+.bl u{position:absolute;top:0;bottom:0;width:2px;background:var(--ru)}
+.bl s{position:absolute;left:0;top:0;bottom:0;background:var(--gr2);text-decoration:none}
+.rep em{font-style:normal;font:400 15px var(--num);text-align:right}
+.note{font-size:13px;color:var(--mu);margin-top:10px}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tbar label{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:3px;cursor:pointer;font-size:14px;font-weight:700}
+.btn.g{background:none;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:700;color:var(--i2);text-transform:uppercase;letter-spacing:.04em;padding:8px 8px;border-bottom:1.5px solid var(--ink);white-space:nowrap;cursor:pointer;user-select:none}
+th.n,td.n{text-align:right}
+th[aria-sort=ascending]:after{content:" ▲"}th[aria-sort=descending]:after{content:" ▼"}
+td{padding:9px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+td.n{font:400 15px var(--num);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#f0ebdf}
+tbody tr.sel td{background:#e8e1d0}
+.lim{width:90px;height:8px;background:#ebe4d4;position:relative;display:inline-block;vertical-align:middle;margin-right:6px}
+.lim i{position:absolute;left:0;top:0;bottom:0;background:var(--gr)}
+.lim.o i{background:var(--ru)}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:2px;white-space:nowrap}
+.s0{background:var(--gr2);color:var(--gr)}.s1{background:var(--am2);color:#7a520a}.s2{background:var(--ru2);color:var(--dk)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--pa);border-left:1px solid var(--ink);box-shadow:-20px 0 40px #0002;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1);z-index:50;overflow-y:auto;padding:22px 24px}
+.drawer.on{transform:none}
+.drawer h3{font:700 20px/1.25 NSG,serif;margin:6px 0 2px}
+.drawer .x{position:absolute;right:14px;top:12px;border:0;background:none;font-size:26px;cursor:pointer;line-height:1}
+.dl{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:16px 0;font-size:14px}
+.dl dt{color:var(--i2)}.dl dd{font:400 15px var(--num);text-align:right}
+.adv{border-left:3px solid var(--ru);background:#f6e9e0;padding:10px 12px;font-size:14px;margin-top:14px}
+.adv.ok{border-color:var(--gr);background:#e6f0ea}
+.pays{margin-top:12px;font-size:13px}
+.pays div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--ln2);padding:5px 0}
+footer{padding:22px 0 40px;color:var(--mu);font-size:13px}
+@media(max-width:700px){.wrap{padding:0 14px}.mast h1{font-size:24px}.kp b{font-size:28px}.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<script src="../../assets/demo-bar.js" data-name="DistriDemo · დებიტორები"></script>
+<header class="mast"><div class="wrap">
+ <div><h1>DistriDemo <em id="h1s"></em></h1><p id="hp"></p></div>
+ <div class="ctl"><select id="fr" aria-label="Region"></select><select id="fa" aria-label="Agent"></select><div class="lang"><button id="lka" aria-pressed="true">ქარ</button><button id="len" aria-pressed="false">ENG</button></div></div>
+</div></header>
+<main class="wrap">
+ <div class="kp" id="kp"></div>
+ <section><div class="two">
+  <div><h2 id="t1"></h2><p class="sub" id="t1s"></p><div class="aging" id="aging"></div><div class="akey" id="akey"></div></div>
+  <div><h2 id="t2"></h2><p class="sub" id="t2s"></p><svg id="cf" height="210" role="img"></svg></div>
+ </div></section>
+ <section><h2 id="t3"></h2><p class="sub" id="t3s"></p><div class="reps" id="reps"></div><p class="note" id="t3n"></p></section>
+ <section><h2 id="t4"></h2><p class="sub" id="t4s"></p>
+  <div class="tbar"><input type="search" id="q" aria-label="search"><label><input type="checkbox" id="od"> <span id="odl"></span></label><button class="btn" id="dl"></button><span class="note" id="cnt" style="margin:0"></span></div>
+  <div class="scroll"><table id="tb"><thead></thead><tbody></tbody></table></div><button class="btn g" id="more" style="margin-top:14px"></button>
+ </section>
+</main>
+<aside class="drawer" id="dr" aria-live="polite"><button class="x" id="dx" aria-label="close">×</button><div id="dc"></div></aside>
+<footer class="wrap" id="ft"></footer>
+<script>
+(()=>{
+const T={ka:{h1s:'დებიტორები და აგენტები',hp:'განახლდა დღეს, 08:30 · 1C-ის ანგარიშსწორებიდან',all:'ყველა რეგიონი',alla:'ყველა აგენტი',k:['დებიტორული დავალიანება','ვადაგადაცილებული','საშუალო ინკასაცია (DSO)','შემოსული ამ თვეში','ლიმიტს გადაცდა'],ks:[n=>`${n} კლიენტი`,p=>`${p} მთლიანიდან`,()=>'დღე, ბოლო 90 დღეში',p=>`თვის გეგმის ${p}`,()=>'კლიენტი'],
+ t1:'ვის რამდენი ხნის ვალი აქვს',t1s:'დააჭირეთ ზოლს და ცხრილში მხოლოდ ის კლიენტები დარჩება.',b:['ვადაში','1–30 დღე','31–60 დღე','61–90 დღე','90+ დღე'],
+ t2:'რამდენი ფული შემოვა: 6 კვირის პროგნოზი',t2s:'გადახდის ვადებიდან და თითოეული კლიენტის რეალური ქცევიდან (საშუალოდ რამდენით აგვიანებს).',due:'ვადით',exp:'რეალურად მოსალოდნელი',wk:'კვ.',
+ t3:'აგენტები: თვის გეგმა და შეგროვება',t3s:'შავი ხაზი = გაყიდვა, მწვანე ფონი = ამოღებული თანხა, წითელი ნიშნული = გეგმა. დააჭირეთ აგენტს ფილტრისთვის.',t3n:'გეგმა თვის 15 დღეზეა გადათვლილი.',
+ t4:'კლიენტები',t4s:'დააჭირეთ სტრიქონს დეტალებისთვის. სვეტის სათაურზე დაჭერით ალაგებთ.',q:'კლიენტის ძებნა',od:'მხოლოდ ვადაგადაცილებული',dl:'დასარეკი სია (CSV)',cnt:n=>`${n} კლიენტი`,more:n=>`ყველას ჩვენება (${n})`,
+ cols:['კლიენტი','რეგიონი','აგენტი','ვალი, ₾','ვადაგად., ₾','ლიმიტი','ბოლო გადახდა','სტატუსი'],ago:d=>`${d} დღის წინ`,st:['რიგზეა','ყურადღება','გააჩერეთ'],
+ d:{bal:'ვალი',od:'ვადაგადაცილებული',lim:'ლიმიტი',terms:'გადახდის ვადა',days:d=>`${d} დღე`,late:'საშუალოდ აგვიანებს',sales:'გაყიდვები, 6 თვე',pays:'ბოლო გადახდები',agent:'აგენტი',
+  adv:{stop:(n,d)=>`ლიმიტი გადაჭარბებულია და ბოლო გადახდიდან ${d} დღე გავიდა. ახალი მიწოდება შეაჩერეთ, სანამ ${n} ₾ არ შემოვა.`,call:(n)=>`${n} ₾ ვადაგადაცილებულია. აგენტმა ამ კვირაში დარეკოს და გადახდის თარიღი დააფიქსიროს.`,ok:()=>'კლიენტი დროულად იხდის. ლიმიტის გაზრდა შეიძლება.'}},
+ regs:['თბილისი','იმერეთი','აჭარა','კახეთი','ქვემო ქართლი'],types:['მარკეტი','მინიმარკეტი','სუპერმარკეტი','საცალო ქსელი','HoReCa','აფთიაქი'],
+ ft:'სადემონსტრაციო მონაცემები: კომპანია, კლიენტები და ციფრები გამოგონილია. მონაცემთა წყარო რეალურ პროექტში: 1C-ის ანგარიშსწორება და გადახდები, ყოველ დილით.'},
+en:{h1s:'Receivables and sales agents',hp:'Updated today, 08:30 · from 1C settlements',all:'All regions',alla:'All agents',k:['Receivables','Overdue','Days sales outstanding','Collected this month','Over credit limit'],ks:[n=>`${n} clients`,p=>`${p} of total`,()=>'days, last 90 days',p=>`${p} of monthly plan`,()=>'clients'],
+ t1:'Who owes what, and for how long',t1s:'Click a band to keep only those clients in the table.',b:['Not due','1–30 days','31–60 days','61–90 days','90+ days'],
+ t2:'Cash coming in: 6-week forecast',t2s:'From due dates and each client\'s real habits (how late they usually pay).',due:'By due date',exp:'Realistically expected',wk:'wk',
+ t3:'Agents: monthly target and collections',t3s:'Black line = sales, green background = cash collected, red mark = target. Click an agent to filter.',t3n:'Target pro-rated to day 15 of the month.',
+ t4:'Clients',t4s:'Click a row for details. Click a column header to sort.',q:'Search client',od:'Overdue only',dl:'Call list (CSV)',cnt:n=>`${n} clients`,more:n=>`Show all (${n})`,
+ cols:['Client','Region','Agent','Owed, ₾','Overdue, ₾','Limit','Last payment','Status'],ago:d=>`${d} days ago`,st:['OK','Watch','Stop'],
+ d:{bal:'Owed',od:'Overdue',lim:'Credit limit',terms:'Payment terms',days:d=>`${d} days`,late:'Usually pays late by',sales:'Sales, 6 months',pays:'Latest payments',agent:'Agent',
+  adv:{stop:(n,d)=>`Over the limit and ${d} days since the last payment. Hold new deliveries until ${n} ₾ comes in.`,call:(n)=>`${n} ₾ is overdue. The agent should call this week and agree a payment date.`,ok:()=>'Pays on time. A higher limit is safe.'}},
+ regs:['Tbilisi','Imereti','Adjara','Kakheti','Kvemo Kartli'],types:['Market','Minimarket','Supermarket','Retail chain','HoReCa','Pharmacy'],
+ ft:'Demo data: the company, clients and figures are invented. In a real project the source is 1C settlements and payments, refreshed every morning.'}};
+const AG={ka:['ნიკა','ანა','გიორგი','მარიამ','ლევან'],en:['Nika','Ana','Giorgi','Mariam','Levan']};
+const PL={ka:[['ვაკე','საბურთალო','დიდუბე','ისანი','გლდანი','ნაძალადევი','ვარკეთილი'],['ქუთაისი','ზესტაფონი','სამტრედია','ჭიათურა'],['ბათუმი','ქობულეთი','ხელვაჩაური'],['თელავი','გურჯაანი','სიღნაღი'],['რუსთავი','მარნეული','გარდაბანი']],en:[['Vake','Saburtalo','Didube','Isani','Gldani','Nadzaladevi','Varketili'],['Kutaisi','Zestaponi','Samtredia','Chiatura'],['Batumi','Kobuleti','Khelvachauri'],['Telavi','Gurjaani','Sighnaghi'],['Rustavi','Marneuli','Gardabani']]};
+let L='ka';try{L=localStorage.getItem('ctrl-dist-l')||'ka'}catch(e){}
+const $=id=>document.getElementById(id);
+const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
+const fp=x=>Math.round(x*100)+'%';
+let sd=23;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const C=[];const used={};
+for(let k=0;k<46;k++){const rg=k<20?0:k<29?1:k<36?2:k<41?3:4,ag=rg===0?Math.floor(R()*3):rg===1||rg===4?3:4;const pl=Math.floor(R()*PL.ka[rg].length),ty=Math.floor(R()*6);
+ const key=ty+'-'+rg+'-'+pl;used[key]=(used[key]||0)+1;
+ const size=Math.exp(R()*2.2)*4200,terms=[14,21,30,45][Math.floor(R()*4)],beh=R();/* beh: 0 = pays early, 1 = chronic late */
+ const lateBy=Math.round(beh<.55?R()*5:beh<.85?5+R()*20:20+R()*55);
+ const bal=size*(1.1+beh*1.6)*(terms/30);
+ const sh=beh<.55?[.93,.07,0,0,0]:beh<.85?[.64,.24,.09,.03,0]:[.3,.22,.18,.12,.18];
+ const bk=sh.map(x=>x*bal*(.85+R()*.3));const b=bk.reduce((a,c)=>a+c,0);
+ const lim=Math.round(size*2.2*(terms/30)/500)*500+500;
+ const lastPay=beh<.55?1+Math.floor(R()*9):beh<.85?6+Math.floor(R()*22):18+Math.floor(R()*60);
+ const sales=[...Array(6)].map((_,i)=>size*(.75+R()*.5)*(1+i*.03*(beh<.85?1:-1.5)));
+ C.push({k,rg,pl,ty,n:used[key],ag,terms,lateBy,bk,b,lim,lastPay,sales,beh})}
+const name=c=>{const t=T[L];return`${t.types[c.ty]} · ${PL[L][c.rg][c.pl]}${c.n>1?' #'+c.n:''}`};
+const od=c=>c.b-c.bk[0];
+const status=c=>(c.b>c.lim&&c.lastPay>30)||c.bk[4]>0&&c.lastPay>45?2:od(c)>c.b*.3||c.b>c.lim?1:0;
+let F={rg:-1,ag:-1,bk:-1,q:'',od:false},sort={k:4,d:-1},sel=null,more=false;
+const vis=()=>C.filter(c=>(F.rg<0||c.rg===F.rg)&&(F.ag<0||c.ag===F.ag)&&(F.bk<0||c.bk[F.bk]>1)&&(!F.od||od(c)>1)&&(!F.q||name(c).toLowerCase().includes(F.q.toLowerCase())));
+const base=()=>C.filter(c=>(F.rg<0||c.rg===F.rg)&&(F.ag<0||c.ag===F.ag));
+const BC=['var(--gr2)','var(--am2)','#eec6a6','#dc8f68','var(--dk)'],BT=['var(--gr)','#7a520a','#7a3412','#fff','#fff'];
+function kpis(){const t=T[L],cs=base(),tot=cs.reduce((a,c)=>a+c.b,0),o=cs.reduce((a,c)=>a+od(c),0),sales=cs.reduce((a,c)=>a+c.sales[5],0);
+ const dso=Math.round(tot/(sales/30)),col=cs.reduce((a,c)=>a+c.sales[4]*(c.beh<.55?.62:c.beh<.85?.48:.3),0),plan=sales*.55,over=cs.filter(c=>c.b>c.lim).length;
+ const v=[[fm(tot)+' ₾',t.ks[0](cs.length)],[fm(o)+' ₾',t.ks[1](fp(o/tot))],[dso,t.ks[2]()],[fm(col)+' ₾',t.ks[3](fp(col/plan))],[over,t.ks[4]()]];
+ $('kp').innerHTML=v.map((x,i)=>`<div class="${i===1||i===4?'bad':''}"><span>${t.k[i]}</span><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}
+function aging(){const t=T[L],cs=base(),s=[0,1,2,3,4].map(i=>cs.reduce((a,c)=>a+c.bk[i],0)),tot=s.reduce((a,b)=>a+b,0);
+ $('aging').innerHTML=s.map((v,i)=>`<button style="flex:${Math.max(v/tot,.06)};background:${BC[i]};color:${BT[i]}" aria-pressed="${F.bk===i}" data-b="${i}" title="${t.b[i]}"><b>${fp(v/tot)}</b>${t.b[i]}</button>`).join('');
+ $('akey').innerHTML=s.map((v,i)=>`<span><i style="background:${BC[i]}"></i>${t.b[i]}: <b style="font-family:var(--num);font-weight:400">${fm(v)} ₾</b></span>`).join('');
+ $('aging').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.bk=F.bk===+b.dataset.b?-1:+b.dataset.b;F.od=false;$('od').checked=false;all()})}
+function cash(){const t=T[L],cs=base(),due=[0,0,0,0,0,0],exp=[0,0,0,0,0,0];
+ cs.forEach(c=>{const wkly=c.sales[5]/4.3;for(let w=0;w<6;w++){due[w]+=wkly*(w===0?1+od(c)/wkly*.5:1);const sh=Math.min(5,Math.floor(c.lateBy/7));if(w+sh<6)exp[w+sh]+=wkly*(c.beh>.85?.7:.97)}
+  exp[0]+=od(c)*(c.beh<.85?.35:.08)});
+ const sv=$('cf'),W=sv.clientWidth||500,H=210,p=[10,4,26,52],mx=Math.max(...due,...exp)*1.1,bw=(W-p[3]-p[1])/6,Y=v=>p[0]+(H-p[0]-p[2])*(1-v/mx);
+ let g='';for(let j=0;j<=3;j++){const v=mx*j/3;g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd5c4"/><text x="${p[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#7b827d" font-family="Georgia">${Math.round(v/1000)}K</text>`}
+ for(let w=0;w<6;w++){const x=p[3]+w*bw;g+=`<rect x="${x+bw*.14}" y="${Y(due[w])}" width="${bw*.34}" height="${H-p[2]-Y(due[w])}" fill="none" stroke="#1c2521" stroke-width="1.2"/><rect x="${x+bw*.52}" y="${Y(exp[w])}" width="${bw*.34}" height="${H-p[2]-Y(exp[w])}" fill="#1f6b4c"/><text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#4a544f">${w+1} ${t.wk}</text>`}
+ g+=`<g font-size="12" fill="#4a544f"><rect x="${p[3]}" y="${H-p[2]+0}" width="0" height="0"/></g>`;
+ sv.innerHTML=g;sv.setAttribute('aria-label',t.t2);
+ sv.insertAdjacentHTML('afterend','');
+ $('t2s').innerHTML=`${t.t2s} <span style="white-space:nowrap"><span style="display:inline-block;width:11px;height:11px;border:1.2px solid #1c2521;vertical-align:-1px"></span> ${t.due}</span> <span style="white-space:nowrap"><span style="display:inline-block;width:11px;height:11px;background:#1f6b4c;vertical-align:-1px"></span> ${t.exp}</span>`}
+function reps(){const t=T[L];const cs=C.filter(c=>F.rg<0||c.rg===F.rg);
+ const r=AG[L].map((n,i)=>{const mine=cs.filter(c=>c.ag===i),sales=mine.reduce((a,c)=>a+c.sales[5],0)*.5,plan=mine.reduce((a,c)=>a+c.sales[4],0)*.5*1.06,col=mine.reduce((a,c)=>a+c.sales[4]*(c.beh<.55?.62:c.beh<.85?.48:.3),0)*.5;return{n,i,sales,plan,col}}).filter(x=>x.plan>0);
+ const mx=Math.max(...r.map(x=>Math.max(x.sales,x.plan)))*1.08;
+ $('reps').innerHTML=r.map(x=>`<div class="rep${F.ag===x.i?' on':''}" data-a="${x.i}" role="button" tabindex="0"><span>${x.n}</span><div class="bl"><s style="width:${x.col/mx*100}%"></s><i style="width:${x.sales/mx*100}%"></i><u style="left:${x.plan/mx*100}%"></u></div><em>${fp(x.sales/x.plan)}</em></div>`).join('');
+ $('reps').querySelectorAll('.rep').forEach(e=>{const f=()=>{F.ag=F.ag===+e.dataset.a?-1:+e.dataset.a;$('fa').value=F.ag;all()};e.onclick=f;e.onkeydown=k=>{if(k.key==='Enter')f()}})}
+function table(){const t=T[L],rows=vis();const key=[c=>name(c),c=>t.regs[c.rg],c=>AG[L][c.ag],c=>c.b,c=>od(c),c=>c.b/c.lim,c=>c.lastPay,c=>status(c)][sort.k];
+ rows.sort((a,b)=>{const x=key(a),y=key(b);return(typeof x==='string'?x.localeCompare(y):x-y)*sort.d});
+ $('tb').tHead.innerHTML='<tr>'+t.cols.map((c,i)=>`<th class="${[3,4,6].includes(i)?'n':''}${[1,2].includes(i)?' hide-s':''}" data-k="${i}" aria-sort="${sort.k===i?(sort.d>0?'ascending':'descending'):'none'}">${c}</th>`).join('')+'</tr>';
+ const n=rows.length;$('more').hidden=more||n<=15;$('more').textContent=t.more(n);
+ $('tb').tBodies[0].innerHTML=rows.slice(0,more?999:15).map(c=>{const s=status(c),u=c.b/c.lim;return`<tr data-k="${c.k}" class="${sel===c.k?'sel':''}"><td>${name(c)}</td><td class="hide-s">${t.regs[c.rg]}</td><td class="hide-s">${AG[L][c.ag]}</td><td class="n">${fm(c.b)}</td><td class="n" style="color:${od(c)>1?'var(--ru)':'inherit'}">${od(c)>1?fm(od(c)):'–'}</td><td style="white-space:nowrap"><span class="lim${u>1?' o':''}"><i style="width:${Math.min(100,u*100)}%"></i></span><span style="font-size:12px">${fp(u)}</span></td><td class="n" style="font-size:13px">${t.ago(c.lastPay)}</td><td><span class="st s${s}">${t.st[s]}</span></td></tr>`}).join('');
+ $('cnt').textContent=t.cnt(rows.length);
+ $('tb').tHead.querySelectorAll('th').forEach(h=>h.onclick=()=>{const k=+h.dataset.k;sort={k,d:sort.k===k?-sort.d:(k<3?1:-1)};table()});
+ $('tb').tBodies[0].querySelectorAll('tr').forEach(r=>r.onclick=()=>open(+r.dataset.k))}
+function spark(v){const W=380,H=70,mx=Math.max(...v)*1.1,mn=Math.min(...v)*.85;const X=i=>8+i*(W-16)/(v.length-1),Y=x=>6+(H-16)*(1-(x-mn)/(mx-mn));
+ return`<svg viewBox="0 0 ${W} ${H}" height="${H}"><path d="${v.map((x,i)=>(i?'L':'M')+X(i)+' '+Y(x)).join('')}" fill="none" stroke="#1c2521" stroke-width="2"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="3" fill="${i===v.length-1?'#1f6b4c':'#1c2521'}"/>`).join('')}</svg>`}
+function open(k){const t=T[L],d=t.d,c=C[k];sel=k;const s=status(c);
+ const pays=[...Array(4)].map((_,i)=>({ago:c.lastPay+i*(c.terms+c.lateBy*.6|0),v:c.sales[4-i]*(.5+((k*7+i*3)%5)/10)}));
+ $('dc').innerHTML=`<span class="st s${s}">${t.st[s]}</span><h3>${name(c)}</h3><div style="color:var(--i2);font-size:14px">${t.regs[c.rg]} · ${d.agent}: ${AG[L][c.ag]}</div>
+ <dl class="dl"><dt>${d.bal}</dt><dd>${fm(c.b)} ₾</dd><dt>${d.od}</dt><dd style="color:var(--ru)">${fm(od(c))} ₾</dd><dt>${d.lim}</dt><dd>${fm(c.lim)} ₾ · ${fp(c.b/c.lim)}</dd><dt>${d.terms}</dt><dd>${d.days(c.terms)}</dd><dt>${d.late}</dt><dd>${d.days(c.lateBy)}</dd></dl>
+ <div style="font-size:13px;color:var(--i2)">${d.sales}</div>${spark(c.sales)}
+ <div class="adv${s===0?' ok':''}">${s===2?d.adv.stop(fm(od(c)),c.lastPay):s===1?d.adv.call(fm(od(c))):d.adv.ok()}</div>
+ <div class="pays"><div style="font-weight:700;border-bottom:1px solid var(--ink)"><span>${d.pays}</span><span></span></div>${pays.map(p=>`<div><span>${t.ago(p.ago)}</span><span style="font-family:var(--num)">${fm(p.v)} ₾</span></div>`).join('')}</div>`;
+ $('dr').classList.add('on');table()}
+$('dx').onclick=()=>{$('dr').classList.remove('on');sel=null;table()};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('dx').click()});
+function csv(){const t=T[L],rows=vis().filter(c=>od(c)>1).sort((a,b)=>od(b)-od(a));
+ const lines=[[t.cols[0],t.cols[1],t.cols[2],t.cols[3],t.cols[4],t.cols[6],t.cols[7]].join(';')].concat(rows.map(c=>[name(c),t.regs[c.rg],AG[L][c.ag],Math.round(c.b),Math.round(od(c)),c.lastPay,t.st[status(c)]].join(';')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));a.download='DistriDemo-call-list.csv';a.click()}
+function texts(){const t=T[L];document.documentElement.lang=L;
+ ['h1s','hp','t1','t1s','t2','t3','t3s','t3n','t4','t4s','ft'].forEach(k=>$(k).textContent=t[k]);
+ $('q').placeholder=t.q;$('odl').textContent=t.od;$('dl').textContent=t.dl;
+ $('fr').innerHTML=`<option value="-1">${t.all}</option>`+t.regs.map((r,i)=>`<option value="${i}">${r}</option>`).join('');$('fr').value=F.rg;
+ $('fa').innerHTML=`<option value="-1">${t.alla}</option>`+AG[L].map((r,i)=>`<option value="${i}">${r}</option>`).join('');$('fa').value=F.ag;
+ $('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');all();if(sel!=null)open(sel)}
+function all(){kpis();aging();cash();reps();table()}
+$('fr').onchange=e=>{F.rg=+e.target.value;all()};$('fa').onchange=e=>{F.ag=+e.target.value;all()};
+$('q').oninput=e=>{F.q=e.target.value;table()};$('od').onchange=e=>{F.od=e.target.checked;F.bk=-1;all()};$('dl').onclick=csv;$('more').onclick=()=>{more=true;table()};
+const setL=l=>{L=l;try{localStorage.setItem('ctrl-dist-l',l)}catch(e){}texts()};$('lka').onclick=()=>setL('ka');$('len').onclick=()=>setL('en');
+addEventListener('resize',cash);
+texts();
+})();
+</script>
+</body>
+</html>

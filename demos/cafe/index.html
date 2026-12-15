@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KafeDemo: საათები, მენიუ და პერსონალი · Ctrl დემო</title>
+<meta name="description" content="ინტერაქტიული დემო: კაფეების ქსელის გაყიდვები საათების მიხედვით, მენიუს ანალიზი და პერსონალის გრაფიკი. გამოგონილი მონაცემები.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
+@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
+@font-face{font-family:NSG;font-weight:900;font-display:swap;src:url(../../assets/fonts/noto-sans-georgian-georgian-900-normal.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+/* Café style: warm cream, espresso brown, terracotta for heat, sage for "fine". Soft round cards, like a menu board. */
+:root{color-scheme:light;--bg:#f8efe2;--card:#fffaf2;--ink:#33231a;--i2:#6d5546;--mu:#9b8577;--ln:#ecdcc8;--tc:#d4683a;--tc2:#f6d5c2;--sg:#6f9468;--sg2:#dbe8d3;--cr:#efe2cf;--num:SG,NSG,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 NSG,SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit;cursor:pointer}
+.top{max-width:1320px;margin:0 auto;padding:24px 22px 8px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.logo{display:flex;align-items:center;gap:12px}
+.cup{width:44px;height:44px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:var(--bg);font:900 20px NSG,SG,system-ui,sans-serif}
+.logo h1{font:900 24px/1.1 NSG,SG,system-ui,sans-serif}.logo p{font-size:13px;color:var(--i2)}
+.ctl{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.pills{display:flex;background:var(--cr);border-radius:99px;padding:4px}
+.pills button{border:0;background:none;border-radius:99px;padding:6px 14px;font-size:14px;color:var(--i2)}
+.pills button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+main{max-width:1320px;margin:0 auto;padding:10px 22px 30px;display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c{background:var(--card);border-radius:22px;padding:18px 20px;box-shadow:0 1px 0 var(--ln),0 8px 24px #6d554612}
+.c h2{font:900 17px/1.3 NSG,SG,system-ui,sans-serif;margin-bottom:2px}
+.c .s{font-size:13px;color:var(--i2);margin-bottom:12px}
+.k{grid-column:span 3;display:flex;flex-direction:column;gap:2px}
+.k span{font-size:13px;color:var(--i2)}
+.k b{font:700 32px/1.15 var(--num);font-variant-numeric:tabular-nums}
+.k em{font-style:normal;font:700 13px var(--num)}
+.up{color:var(--sg)}.dn{color:var(--tc)}
+.heat{grid-column:span 8}.side{grid-column:span 4}.menu{grid-column:span 7}.mi{grid-column:span 5}.ch{grid-column:span 12}
+@media(max-width:1000px){.k{grid-column:span 6}.heat,.side,.menu,.mi,.ch{grid-column:span 12}}
+@media(max-width:520px){main{padding:8px 12px 24px;gap:12px}.top{padding:16px 12px 4px}.k b{font-size:26px}.ctl{margin-left:0}}
+.hm{display:grid;grid-template-columns:2.4em repeat(16,minmax(0,1fr));gap:3px;font:500 11px var(--num);color:var(--mu)}
+.hm .d{display:flex;align-items:center;font:700 12px NSG,SG,system-ui,sans-serif;color:var(--i2)}
+.hm .h{text-align:center}
+.cell{aspect-ratio:1.25;border-radius:6px;border:0;padding:0;position:relative;transition:transform .12s}
+.cell:hover{transform:scale(1.15);z-index:2}
+.cell[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:1px;z-index:3}
+.cell.gap:after{content:"";position:absolute;inset:30%;border-radius:50%;background:var(--ink)}
+.cell.over:after{content:"";position:absolute;inset:35%;border-radius:50%;border:2px solid var(--ink)}
+.scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--i2);margin-top:12px;flex-wrap:wrap}
+.scale i{display:block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,#f6ecde,#f3c9a6,#e48a55,#b8461c)}
+.scale .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);margin:0 2px 0 10px}
+.scale .ring{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);margin:0 2px 0 10px}
+.det h3{font:900 22px/1.2 NSG,SG,system-ui,sans-serif;margin-bottom:10px}
+.det dl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px}
+.det dt{color:var(--i2)}.det dd{font:700 15px var(--num);text-align:right}
+.tip{margin-top:16px;background:var(--cr);border-radius:14px;padding:12px 14px;font-size:14px}
+.tip b{display:block;font-size:12px;color:var(--tc);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.staff{display:flex;gap:4px;margin-top:10px}.staff i{width:22px;height:30px;border-radius:11px 11px 4px 4px;background:var(--ink)}.staff i.n{background:none;border:2px dashed var(--tc)}.staff i.x{background:#c9b8a8}
+svg{display:block;width:100%}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.cats button{border:1.5px solid var(--ln);background:none;border-radius:99px;padding:4px 12px;font-size:13px}
+.cats button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.dotb{cursor:pointer}
+.mi h3{font:900 20px/1.25 NSG,SG,system-ui,sans-serif;margin:4px 0 6px}
+.badge{display:inline-block;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700}
+.q0{background:#fbe3a2;color:#7a5200}.q1{background:var(--sg2);color:#3c6036}.q2{background:#e5dcf3;color:#55418a}.q3{background:#eadfd6;color:#7d6656}
+.lst{margin-top:12px;display:grid;gap:6px}
+.lst div{display:grid;grid-template-columns:1fr auto auto;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--ln)}
+.lst span:not(:first-child){font:500 14px var(--num);text-align:right}
+.chan{display:grid;gap:10px}
+.chr{display:grid;grid-template-columns:6.5em 1fr;gap:12px;align-items:center;font-size:13px;color:var(--i2)}
+.stk{display:flex;height:26px;border-radius:8px;overflow:hidden}
+.stk i{display:flex;align-items:center;justify-content:center;font:700 11px var(--num);color:#fff;font-style:normal;min-width:0;overflow:hidden}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--i2);margin-top:12px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+footer{max-width:1320px;margin:0 auto;padding:0 22px 40px;color:var(--mu);font-size:13px}
+</style>
+</head>
+<body>
+<script src="../../assets/demo-bar.js" data-name="KafeDemo · კაფეების ქსელი"></script>
+<div class="top">
+ <div class="logo"><div class="cup">კ</div><div><h1>KafeDemo</h1><p id="sub"></p></div></div>
+ <div class="ctl"><div class="pills" id="br"></div><div class="pills"><button id="lka" aria-pressed="true">ქარ</button><button id="len">ENG</button></div></div>
+</div>
+<main>
+ <div class="c k"><span id="k1t"></span><b id="k1"></b><em id="k1d"></em></div>
+ <div class="c k"><span id="k2t"></span><b id="k2"></b><em id="k2d"></em></div>
+ <div class="c k"><span id="k3t"></span><b id="k3"></b><em id="k3d"></em></div>
+ <div class="c k"><span id="k4t"></span><b id="k4"></b><em id="k4d"></em></div>
+ <div class="c heat"><h2 id="ht"></h2><p class="s" id="hs"></p><div class="pills" id="hmode" style="display:inline-flex;margin-bottom:12px"></div><div class="hm" id="hm"></div><div class="scale" id="sc"></div></div>
+ <div class="c side det" id="det"></div>
+ <div class="c menu"><h2 id="mt"></h2><p class="s" id="ms"></p><div class="cats" id="cats"></div><svg id="sp" height="360" role="img"></svg></div>
+ <div class="c mi" id="mi"></div>
+ <div class="c ch"><h2 id="ct"></h2><p class="s" id="cs"></p><div class="chan" id="chan"></div><div class="lg" id="clg"></div></div>
+</main>
+<footer id="ft"></footer>
+<script>
+(()=>{
+const T={ka:{sub:'3 კაფე · ბოლო 4 კვირა',br:['ყველა','ვაკე','ძველი ქალაქი','საბურთალო'],k:['ბრუნვა, ₾','შეკვეთები','საშუალო ჩეკი, ₾','შემოსავალი პერსონალის 1 საათზე, ₾'],vs:'წინა 4 კვირასთან',
+ ht:'როდის მოდის ხალხი',hs:'კვირის დღე × საათი. დააჭირეთ უჯრას დეტალებისთვის.',modes:['ბრუნვა','შეკვეთები','პერსონალი'],lo:'ცოტა',hi:'ბევრი',gap:'პერსონალი აკლია',over:'ზედმეტი პერსონალი',
+ days:['ორშ','სამ','ოთხ','ხუთ','პარ','შაბ','კვი'],daysL:['ორშაბათი','სამშაბათი','ოთხშაბათი','ხუთშაბათი','პარასკევი','შაბათი','კვირა'],
+ det:{rev:'ბრუნვა, საშუალოდ',ord:'შეკვეთები',chk:'საშუალო ჩეკი',top:'ყველაზე პოპულარული',st:'პერსონალი ცვლაში',need:'საჭიროა',tip:'რჩევა',gap:(n)=>`ამ საათში ${n} თანამშრომელი აკლია: რიგი დგება და შეკვეთები იკარგება. ცვლა 1 საათით ადრე დაიწყეთ.`,over:(n)=>`ამ საათში ${n} თანამშრომელი ზედმეტია. ცვლის შემოკლება ან მომზადების სამუშაოს აქ გადატანა.`,ok:()=>'პერსონალი და შეკვეთები ერთმანეთს ემთხვევა.'},
+ mt:'მენიუ: რა მოაქვს ფული',ms:'ჰორიზონტალურად: რამდენი გაიყიდა. ვერტიკალურად: რამდენს გიტოვებთ ერთი ცალი. დააჭირეთ წერტილს.',cats:['ყველა','ყავა','საჭმელი','დესერტი','სასმელი'],
+ q:['ვარსკვლავი','სამუშაო ცხენი','თავსატეხი','სუსტი'],qd:['ბევრი იყიდება და კარგი მოგება აქვს. შეინარჩუნეთ, მენიუში საუკეთესო ადგილზე.','ბევრი იყიდება, მოგება დაბალია. ფასი 5–10%-ით აწიეთ ან ულუფის თვითღირებულება შეამცირეთ.','მოგება კარგია, მაგრამ ცოტა იყიდება. გადაარქვით სახელი, აჩვენეთ ფოტო, შესთავაზეთ გამყიდველმა.','ცოტა იყიდება, ცოტას იძლევა. ამოიღეთ მენიუდან ან ჩაანაცვლეთ.'],
+ pop:'გაყიდული, ცალი',mar:'მოგება ცალზე, ₾',sold:'გაიყიდა',price:'ფასი',cost:'თვითღირებულება',margin:'მოგება ცალზე',
+ ct:'საიდან მოდის შეკვეთა',cs:'დარბაზი, წაღება და მიწოდება კვირების მიხედვით. მიწოდების აპლიკაციის საკომისიო უკვე გამოკლებულია.',chn:['დარბაზი','წაღება','მიწოდება'],wk:n=>`${n} კვირის წინ`,wk0:'ამ კვირაში',
+ items:['ესპრესო','კაპუჩინო','ფლეთ უაითი','რაფ ყავა','აჭარული ხაჭაპური','იმერული ხაჭაპური','ომლეტი','ავოკადოს ტოსტი','სალათი, ბოსტნეულის','ჩიზქეიქი','ბრაუნი','ნაპოლეონი','ლიმონათი','ცივი ჩაი','ფრეში','მაჩა ლატე'],
+ ft:'სადემონსტრაციო მონაცემები: კაფეები, მენიუ და ციფრები გამოგონილია. რეალურ პროექტში წყარო: სალაროს პროგრამა (POS), პერსონალის გრაფიკი და კალკულაციები.'},
+en:{sub:'3 cafés · last 4 weeks',br:['All','Vake','Old Town','Saburtalo'],k:['Revenue, ₾','Orders','Avg. check, ₾','Revenue per staff hour, ₾'],vs:'vs previous 4 weeks',
+ ht:'When people come in',hs:'Weekday × hour. Click a cell for details.',modes:['Revenue','Orders','Staffing'],lo:'quiet',hi:'busy',gap:'understaffed',over:'overstaffed',
+ days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],daysL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+ det:{rev:'Revenue, average',ord:'Orders',chk:'Avg. check',top:'Most popular',st:'Staff on shift',need:'Needed',tip:'Suggestion',gap:(n)=>`${n} staff short in this hour: queues form and orders are lost. Start the shift an hour earlier.`,over:(n)=>`${n} more staff than needed in this hour. Shorten the shift or move prep work here.`,ok:()=>'Staffing matches demand.'},
+ mt:'Menu: what makes money',ms:'Across: how many sold. Up: what one portion leaves you. Click a dot.',cats:['All','Coffee','Food','Dessert','Drinks'],
+ q:['Star','Plowhorse','Puzzle','Dog'],qd:['Sells a lot and earns well. Keep it, give it the best spot on the menu.','Sells a lot, earns little. Raise the price 5–10% or cut the portion cost.','Earns well but sells little. Rename it, add a photo, have staff suggest it.','Sells little, earns little. Drop it or replace it.'],
+ pop:'Sold, pcs',mar:'Profit per portion, ₾',sold:'Sold',price:'Price',cost:'Cost',margin:'Profit per portion',
+ ct:'Where orders come from',cs:'Dine-in, takeaway and delivery by week. Delivery-app commission already taken off.',chn:['Dine-in','Takeaway','Delivery'],wk:n=>`${n} weeks ago`,wk0:'This week',
+ items:['Espresso','Cappuccino','Flat white','Raf coffee','Adjarian khachapuri','Imeretian khachapuri','Omelette','Avocado toast','Garden salad','Cheesecake','Brownie','Napoleon cake','Lemonade','Iced tea','Fresh juice','Matcha latte'],
+ ft:'Demo data: the cafés, menu and figures are invented. In a real project the sources are the till system (POS), staff rota and recipe costs.'}};
+let L='ka';try{L=localStorage.getItem('ctrl-cafe-l')||'ka'}catch(e){}
+const $=id=>document.getElementById(id);
+const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
+const fd=x=>x.toFixed(2).replace('.',L==='ka'?',':'.');
+const fp=x=>(x*100).toFixed(1).replace('.',L==='ka'?',':'.')+'%';
+let sd=5;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const H0=8,HS=16;/* 08..23 */
+const curve=[.35,.8,1,.75,.6,.75,1.05,1,.65,.55,.6,.75,.85,.7,.45,.22];
+const dayF=[.85,.82,.86,.9,1.08,1.35,1.25];
+const BRF=[[1.05,1,1,1,1.05,1.1,1.1],[.75,.75,.8,.85,1.2,1.65,1.55],[1.1,1.1,1.05,1.05,1,.85,.8]];/* office area, tourist area, students */
+const LATE=[[1,1,1,1,1,1,1,1,1,1,1,.9,.8,.7,.5,.4],[.6,.7,.8,.9,1,1.1,1.1,1.1,1.15,1.2,1.25,1.3,1.4,1.45,1.5,1.6],[.8,1,1.1,1.1,1,1,1,1,1,1.05,1.1,1.1,1.05,1,.9,.8]];
+const BASE=[11,9,10];
+const orders=[0,1,2].map(b=>[...Array(7)].map((_,d)=>[...Array(HS)].map((_,h)=>BASE[b]*curve[h]*dayF[d]*BRF[b][d]*LATE[b][h]*(.85+R()*.3))));
+const CHECK=[17.5,22.8,14.9];
+const SCHED=[0,1,2].map(b=>[...Array(7)].map((_,d)=>[...Array(HS)].map((_,h)=>{const need=orders[b][d][h]/9;let s=Math.round(need+(R()-.5)*1.2);if(h<2)s=Math.max(1,Math.round(need+.4));if(b===1&&d>=5&&h>=9&&h<=12)s=Math.max(1,Math.round(need-1.6));if(b===0&&d<5&&h>=12&&h<=14)s=Math.round(need+1.4);return Math.max(1,s)})));
+let br=-1,mode=0,selC=[5,2],cat=0,selI=4;
+const agg=f=>{let s=0;for(let b=0;b<3;b++)if(br<0||br===b)s+=f(b);return s};
+const cellOrd=(d,h)=>agg(b=>orders[b][d][h]),cellRev=(d,h)=>agg(b=>orders[b][d][h]*CHECK[b]),cellStaff=(d,h)=>agg(b=>SCHED[b][d][h]),cellNeed=(d,h)=>agg(b=>Math.max(1,Math.round(orders[b][d][h]/9)));
+/* menu: [cat, price, cost, popularity weight] */
+const MENU=[[1,4.5,.9,1.5],[1,7.5,1.6,2.6],[1,8.5,1.9,1.4],[1,9.5,2.4,.5],[2,18,5.8,2.2],[2,14,4.6,1.1],[2,11,3.8,.85],[2,16,6.9,.6],[2,13,6.4,.5],[3,11,3.1,1.3],[3,7.5,2.7,1.0],[3,9.5,3.9,.3],[4,7,1.1,.75],[4,6.5,1.9,.45],[4,9,5,.62],[4,11,2.6,.25]];
+const weeks=4;
+function menuRows(){const ordAll=agg(b=>orders[b].flat().reduce((a,c)=>a+c,0))*weeks;const tw=MENU.reduce((a,m)=>a+m[3],0);
+ return MENU.map((m,i)=>{const sold=ordAll*1.6*m[3]/tw;return{i,cat:m[0],price:m[1],cost:m[2],mg:m[1]-m[2],sold}})}
+function quad(rows){const ms=rows.reduce((a,r)=>a+r.sold,0)/rows.length*.7,mm=rows.reduce((a,r)=>a+r.mg*r.sold,0)/rows.reduce((a,r)=>a+r.sold,0);
+ rows.forEach(r=>r.q=r.sold>=ms?(r.mg>=mm?0:1):(r.mg>=mm?2:3));return{ms,mm}}
+function kpis(){const t=T[L];const o=agg(b=>orders[b].flat().reduce((a,c)=>a+c,0))*weeks,rv=agg(b=>orders[b].flat().reduce((a,c)=>a+c,0)*CHECK[b])*weeks,sh=agg(b=>SCHED[b].flat().reduce((a,c)=>a+c,0))*weeks;
+ const v=[[fm(rv),.072],[fm(o),.041],[fd(rv/o),.03],[fd(rv/sh),.055]];
+ v.forEach((x,i)=>{$('k'+(i+1)+'t').textContent=t.k[i];$('k'+(i+1)).textContent=x[0];const d=x[1]*(br===2?-1:1)*(i===3&&br===1?-.6:1);$('k'+(i+1)+'d').innerHTML=`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${fp(Math.abs(d))}</span> <span style="color:var(--mu);font-weight:500;font-family:NSG">${t.vs}</span>`})}
+function heat(){const t=T[L];let mx=0;const val=(d,h)=>mode===0?cellRev(d,h):mode===1?cellOrd(d,h):cellStaff(d,h)-cellNeed(d,h);
+ for(let d=0;d<7;d++)for(let h=0;h<HS;h++)mx=Math.max(mx,Math.abs(val(d,h)));
+ const col=v=>{if(mode===2){if(v===0)return'#efe6da';return v<0?`rgba(184,70,28,${.35+Math.min(1,-v/3)*.6})`:`rgba(111,148,104,${.3+Math.min(1,v/3)*.6})`}const x=v/mx;return x<.33?mix('#f6ecde','#f3c9a6',x/.33):x<.66?mix('#f3c9a6','#e48a55',(x-.33)/.33):mix('#e48a55','#b8461c',(x-.66)/.34)};
+ let g='<span></span>'+[...Array(HS)].map((_,h)=>`<span class="h">${(h+H0)%2===0||innerWidth>700?h+H0:''}</span>`).join('');
+ for(let d=0;d<7;d++){g+=`<span class="d">${t.days[d]}</span>`;for(let h=0;h<HS;h++){const v=val(d,h),gp=cellStaff(d,h)-cellNeed(d,h);g+=`<button class="cell${mode!==2&&gp<=-1?' gap':''}${mode!==2&&gp>=2?' over':''}" style="background:${col(v)}" data-d="${d}" data-h="${h}" aria-pressed="${selC[0]===d&&selC[1]===h}" aria-label="${t.daysL[d]} ${h+H0}:00"></button>`}}
+ $('hm').innerHTML=g;$('hm').querySelectorAll('.cell').forEach(c=>c.onclick=()=>{selC=[+c.dataset.d,+c.dataset.h];heat();det()});
+ $('sc').innerHTML=mode===2?`<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(184,70,28,.8)"></span> ${t.gap} <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(111,148,104,.8);margin-left:10px"></span> ${t.over}`:`${t.lo}<i></i>${t.hi}<span class="dot"></span>${t.gap}<span class="ring"></span>${t.over}`;
+ $('hmode').innerHTML=t.modes.map((m,i)=>`<button aria-pressed="${mode===i}" data-m="${i}">${m}</button>`).join('');$('hmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=+b.dataset.m;heat()})}
+function mix(a,b,x){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*x)).join(',')})`}
+function det(){const t=T[L],d=t.det,[dd,h]=selC,o=cellOrd(dd,h),rv=cellRev(dd,h),st=cellStaff(dd,h),nd=cellNeed(dd,h),gp=st-nd;
+ const top=h<3?0:h<7?4:h<10?1:h<13?9:12;
+ $('det').innerHTML=`<p class="s" style="margin:0">${t.daysL[dd]}</p><h3>${h+H0}:00–${h+H0+1}:00</h3><dl><dt>${d.rev}</dt><dd>${fm(rv)} ₾</dd><dt>${d.ord}</dt><dd>${fm(o)}</dd><dt>${d.chk}</dt><dd>${fd(rv/o)} ₾</dd><dt>${d.top}</dt><dd style="font-family:NSG;font-weight:700">${t.items[top]}</dd><dt>${d.st} / ${d.need}</dt><dd>${st} / ${nd}</dd></dl>
+ <div class="staff">${[...Array(Math.max(st,nd))].map((_,i)=>`<i class="${i>=st?'n':i>=nd?'x':''}"></i>`).join('')}</div>
+ <div class="tip"><b>${d.tip}</b>${gp<0?d.gap(-gp):gp>=2?d.over(gp):d.ok()}</div>`}
+function scatter(){const t=T[L],rows=menuRows(),{ms,mm}=quad(rows),vis=rows.filter(r=>cat===0||r.cat===cat);
+ const sv=$('sp'),W=sv.clientWidth||600,H=360,p=[16,16,40,46],mxS=Math.max(...rows.map(r=>r.sold))*1.08,mxM=Math.max(...rows.map(r=>r.mg))*1.12;
+ const X=v=>p[3]+(W-p[3]-p[1])*v/mxS,Y=v=>p[0]+(H-p[0]-p[2])*(1-v/mxM);
+ const qc=['#e9a400','#6f9468','#7b62b8','#a8907e'];
+ let g=`<rect x="${X(ms)}" y="${p[0]}" width="${W-p[1]-X(ms)}" height="${Y(mm)-p[0]}" fill="#fdf3d8"/><rect x="${p[3]}" y="${p[0]}" width="${X(ms)-p[3]}" height="${Y(mm)-p[0]}" fill="#f1ecf8"/><rect x="${X(ms)}" y="${Y(mm)}" width="${W-p[1]-X(ms)}" height="${H-p[2]-Y(mm)}" fill="#eef4ea"/><rect x="${p[3]}" y="${Y(mm)}" width="${X(ms)-p[3]}" height="${H-p[2]-Y(mm)}" fill="#f6efe8"/>`;
+ g+=`<g font-size="12" font-weight="700" font-family="NSG"><text x="${W-p[1]-8}" y="${p[0]+18}" text-anchor="end" fill="#a06f00">${t.q[0]}</text><text x="${p[3]+8}" y="${p[0]+18}" fill="#55418a">${t.q[2]}</text><text x="${W-p[1]-8}" y="${H-p[2]-8}" text-anchor="end" fill="#3c6036">${t.q[1]}</text><text x="${p[3]+8}" y="${H-p[2]-8}" fill="#7d6656">${t.q[3]}</text></g>`;
+ for(let j=0;j<=4;j++){const v=mxM*j/4;g+=`<text x="${p[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#9b8577" font-family="SG">${v.toFixed(0)}</text>`}
+ for(let j=0;j<=4;j++){const v=mxS*j/4;g+=`<text x="${X(v)}" y="${H-p[2]+16}" text-anchor="middle" font-size="11" fill="#9b8577" font-family="SG">${v>=1000?(v/1000).toFixed(1)+'K':Math.round(v)}</text>`}
+ g+=`<text x="${(W+p[3])/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="#6d5546">${t.pop}</text><text transform="translate(12 ${(H-p[2]+p[0])/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#6d5546">${t.mar}</text>`;
+ const placed=[];const ord=[...vis].sort((a,b)=>(b.i===selI)-(a.i===selI)||b.sold-a.sold);const lab={};
+ ord.forEach(r=>{const x=X(r.sold),y=Y(r.mg),w=t.items[r.i].length*6.6+6,left=x+13+w>W-4,lx=left?x-13-w:x+13;const box=[lx,y-9,lx+w,y+7];
+  if(r.i===selI||(W>560&&!placed.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))){placed.push(box);lab[r.i]=[left?x-13:x+13,left?'end':'start']}});
+ vis.forEach(r=>{const on=r.i===selI,l=lab[r.i];g+=`<g class="dotb" data-i="${r.i}" tabindex="0" role="button" aria-label="${t.items[r.i]}"><circle cx="${X(r.sold)}" cy="${Y(r.mg)}" r="${on?11:8}" fill="${qc[r.q]}" stroke="${on?'#33231a':'#fff'}" stroke-width="${on?3:2}"/>${l?`<text x="${l[0]}" y="${Y(r.mg)+4}" text-anchor="${l[1]}" font-size="12" fill="#33231a" font-weight="${on?700:400}">${t.items[r.i]}</text>`:''}<title>${t.items[r.i]}</title></g>`});
+ sv.innerHTML=g;sv.setAttribute('aria-label',t.mt);sv.querySelectorAll('.dotb').forEach(e=>{const f=()=>{selI=+e.dataset.i;scatter();item()};e.onclick=f;e.onkeydown=k=>{if(k.key==='Enter')f()}});
+ $('cats').innerHTML=t.cats.map((c,i)=>`<button aria-pressed="${cat===i}" data-c="${i}">${c}</button>`).join('');$('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=+b.dataset.c;scatter()})}
+function item(){const t=T[L],rows=menuRows();quad(rows);const r=rows[selI];
+ const same=rows.filter(x=>x.q===r.q&&x.i!==r.i).slice(0,4);
+ $('mi').innerHTML=`<span class="badge q${r.q}">${t.q[r.q]}</span><h3>${t.items[r.i]}</h3><p style="font-size:14px;color:var(--i2)">${t.qd[r.q]}</p>
+ <div class="lst"><div><span>${t.sold}</span><span>${fm(r.sold)}</span><span></span></div><div><span>${t.price}</span><span>${fd(r.price)} ₾</span><span></span></div><div><span>${t.cost}</span><span>${fd(r.cost)} ₾</span><span>${Math.round(r.cost/r.price*100)}%</span></div><div><span>${t.margin}</span><span>${fd(r.mg)} ₾</span><span>${fm(r.mg*r.sold)} ₾</span></div></div>
+ ${same.length?`<p class="s" style="margin:14px 0 4px">${t.q[r.q]}: ${same.map(x=>t.items[x.i]).join(', ')}</p>`:''}`}
+function chan(){const t=T[L];const base=[[.62,.24,.14],[.6,.24,.16],[.57,.25,.18],[.55,.25,.2]];const col=['#33231a','#d4683a','#6f9468'];
+ $('chan').innerHTML=base.map((w,i)=>{const tot=agg(b=>orders[b].flat().reduce((a,c)=>a+c,0)*CHECK[b])*(.94+i*.03);return`<div class="chr"><span>${i===3?t.wk0:t.wk(3-i)}</span><div class="stk">${w.map((x,j)=>`<i style="flex:${x};background:${col[j]}">${Math.round(x*100)}%</i>`).join('')}</div></div>`}).join('');
+ $('clg').innerHTML=t.chn.map((c,j)=>`<span><i style="background:${col[j]}"></i>${c}</span>`).join('')}
+function texts(){const t=T[L];document.documentElement.lang=L;$('sub').textContent=t.sub;
+ ['ht','hs','mt','ms','ct','cs','ft'].forEach(k=>$(k).textContent=t[k]);
+ $('br').innerHTML=t.br.map((b,i)=>`<button aria-pressed="${br===i-1}" data-b="${i-1}">${b}</button>`).join('');$('br').querySelectorAll('button').forEach(b=>b.onclick=()=>{br=+b.dataset.b;texts()});
+ $('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');kpis();heat();det();scatter();item();chan()}
+const setL=l=>{L=l;try{localStorage.setItem('ctrl-cafe-l',l)}catch(e){}texts()};$('lka').onclick=()=>setL('ka');$('len').onclick=()=>setL('en');
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{scatter();heat()},120)});
+texts();
+})();
+</script>
+</body>
+</html>

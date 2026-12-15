@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1C და მონაცემები: ანგარიშები, რომლებსაც 1C ვერ აკეთებს · Ctrl</title>
+<meta name="description" content="ვუკავშირდები თქვენს 1C-ს მხოლოდ კითხვის უფლებით, ვასუფთავებ მონაცემებს და ვაწყობ ანგარიშებს და დეშბორდებს. კონფიგურაციას არ ვეხები.">
+<meta property="og:title" content="1C და მონაცემები: ანგარიშები, რომლებსაც 1C ვერ აკეთებს · Ctrl">
+<meta property="og:description" content="ვუკავშირდები თქვენს 1C-ს მხოლოდ კითხვის უფლებით, ვასუფთავებ მონაცემებს და ვაწყობ ანგარიშებს და დეშბორდებს. კონფიგურაციას არ ვეხები.">
+<meta property="og:image" content="https://tedo0626.github.io/ctrl-site/assets/og.png">
+<meta name="theme-color" content="#15161A">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:34px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+@media(max-width:860px){.pipe{grid-template-columns:1fr}}
+.st{text-align:left;padding:18px 18px 20px;border-right:1px solid var(--line);position:relative;background:#1b1d22;transition:background .15s}
+.st:last-child{border-right:0}
+@media(max-width:860px){.st{border-right:0;border-bottom:1px solid var(--line)}.st:last-child{border-bottom:0}}
+.st .n{font:700 13px var(--latin);color:var(--mute)}
+.st b{display:block;font:700 17px/1.35 var(--sans);margin:6px 0 4px}
+.st span{font-size:14px;color:#c9cbd2}
+.st:after{content:"→";position:absolute;right:-9px;top:22px;z-index:2;font:700 16px var(--latin);color:var(--mute);background:var(--ink);padding:0 2px}
+.st:last-child:after{display:none}
+@media(max-width:860px){.st:after{content:"↓";right:auto;left:18px;top:auto;bottom:-12px}}
+.st[aria-pressed=true]{background:#203a33}
+.st[aria-pressed=true] .n{color:var(--mint)}
+.det{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px 48px;padding:22px 0;border-bottom:1px solid var(--line)}
+@media(max-width:820px){.det{grid-template-columns:1fr}}
+.det h3{font-size:15px;color:var(--mute);margin-bottom:4px}
+.det p{color:#c9cbd2;font-size:16px}
+.traps{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 56px;margin-top:30px;align-items:start}
+@media(max-width:920px){.traps{grid-template-columns:1fr}}
+.tr{display:grid;grid-template-columns:28px 1fr;gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--rule-p);cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.tr:first-child{border-top:1px solid var(--rule-p)}
+.tr i{grid-row:span 2;width:24px;height:24px;border-radius:6px;border:2px solid #c4c0b6;display:grid;place-items:center;font-style:normal;font-weight:700;color:transparent;margin-top:2px;transition:background .15s}
+.tr[aria-pressed=true] i{background:var(--mint-d);border-color:var(--mint-d);color:#fff}
+.tr b{font-size:17px}
+.tr span{font-size:15px;color:var(--ink-2)}
+.panel{background:#fff;border:1px solid var(--rule-p);border-radius:var(--r);box-shadow:0 2px 0 var(--rule-p);overflow:hidden}
+.panel .top{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 16px;background:var(--paper2);border-bottom:1px solid var(--rule-p);font:700 14px var(--sans);color:var(--mute-p)}
+.kc{display:inline-flex;align-items:flex-end;position:relative;border-radius:var(--r-key);background:linear-gradient(#4be3b4,var(--mint));color:var(--deep);box-shadow:0 6px 0 var(--mint-d);font:700 20px var(--latin);padding:0 0 8px 12px;width:92px;height:52px;margin:0 0 6px auto;transition:transform .08s,box-shadow .08s;user-select:none}
+.kc:after{content:"";position:absolute;right:10px;top:9px;width:13px;height:8px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cpath d='M4 20 L20 4 L36 20' stroke='%2308090B' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.kc:active,.kc.down{transform:translateY(5px);box-shadow:0 1px 0 var(--mint-d)}
+.num{padding:18px 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.num div{font-size:14px;color:var(--mute-p)}
+.num b{display:block;font:700 34px/1.15 var(--latin);color:var(--ink);font-variant-numeric:tabular-nums;transition:color .3s}
+.num .ok b{color:var(--mint-d)}
+.diff{padding:0 16px 16px;font-size:14px;color:var(--ink-2)}
+.ver{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.ver span{border:1px solid var(--line);border-radius:var(--r);padding:6px 12px;font-size:14px;color:#c9cbd2}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo" href="../" aria-label="Ctrl · კონტროლი"><i><svg width="19" height="12" viewBox="0 0 40 24"><path d="M4 20 L20 4 L36 20" stroke="#3ED6A6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ctrl <small>· კონტროლი</small></a>
+ <nav class="nav-l" aria-label="გვერდები"><a href="../dashboards/">დეშბორდები</a><a href="../automation/">ავტომატიზაცია</a><a href="../1c/" aria-current="page">1C და მონაცემები</a><a href="../demos/">დემოები</a><a href="../reklama/">რეკლამა</a></nav>
+ <nav><a class="btn p" href="../#audit">უფასო აუდიტი</a></nav>
+</div></header>
+<main>
+
+<section class="page-top"><div class="wrap">
+ <p class="crumb"><a href="../">Ctrl</a> / 1C და მონაცემები</p>
+ <h1>1C-ში ყველაფერი წერია. დაგეხმარებით, რომ წაიკითხოთ.</h1>
+ <p class="lead" style="margin-top:20px">1C კარგად ინახავს მონაცემებს, მაგრამ ძნელად გაძლევთ პასუხს. ვუკავშირდები თქვენს 1C-ს მხოლოდ კითხვის უფლებით, ვასუფთავებ მონაცემებს და ვაწყობ ანგარიშებს, რომლებსაც 1C თავად ვერ აკეთებს. კონფიგურაციას არ ვეხები.</p>
+ <div class="cta-row" style="margin-top:28px"><a class="btn p" href="../demos/explorer/">ანგარიშის კონსტრუქტორი, SQL-ით</a><a class="tl" href="#how">როგორ ვუკავშირდები</a></div>
+</div></section>
+
+<section id="how" style="padding-top:20px"><div class="wrap">
+ <h2>როგორ მიდის ციფრი 1C-დან თქვენამდე</h2>
+ <p class="lead">ხუთი ნაბიჯი. დააჭირეთ თითოეულს: რა ხდება და რა გვიცავს შეცდომისგან.</p>
+ <div class="pipe" id="pipe"><button class="st" type="button" aria-pressed="true" data-i="0"><span class="n">01</span><b>1C ბაზა</b><span>თქვენი 1C, როგორც არის</span></button><button class="st" type="button" aria-pressed="false" data-i="1"><span class="n">02</span><b>წაკითხვის მომხმარებელი</b><span>ცალკე შესვლა, მხოლოდ კითხვა</span></button><button class="st" type="button" aria-pressed="false" data-i="2"><span class="n">03</span><b>ღამის ასლი</b><span>მუშაობა 1C-ს არ ანელებს</span></button><button class="st" type="button" aria-pressed="false" data-i="3"><span class="n">04</span><b>გასუფთავება და წესები</b><span>ციფრები, რომლებსაც ენდობით</span></button><button class="st" type="button" aria-pressed="false" data-i="4"><span class="n">05</span><b>დეშბორდი, Excel, Telegram</b><span>იქ, სადაც კითხულობთ</span></button></div>
+ <div class="det" aria-live="polite"><div><h3>რა ხდება</h3><p id="d1"></p></div><div><h3>რა გიცავთ</h3><p id="d2"></p></div></div>
+ <div class="ver"><span>1C 8.3 და 8.2</span><span>1C 7.7</span><span>ვაჭრობის მართვა (УТ)</span><span>ბუღალტერია</span><span>УНФ</span><span>MS SQL Server</span><span>PostgreSQL</span><span>ფაილური ბაზა, ექსპორტით</span><span>ORIS და სხვა</span></div>
+</div></section>
+
+<section class="paper"><div class="wrap">
+ <h2>რატომ არ ემთხვევა ციფრები</h2>
+ <p class="lead">1C-ის „ნედლი“ ციფრები ხშირად უკეთესს აჩვენებს, ვიდრე სინამდვილეა. ეს ოთხი ხაფანგი თითქმის ყველა ბაზაში გვხვდება. მონიშნეთ ან დააჭირეთ <kbd>ctrl</kbd>-ს.</p>
+ <div class="traps">
+  <div><button class="tr" type="button" aria-pressed="false" data-i="0"><i>✓</i><b>ნულოვანი თვითღირებულება</b><span>ზოგ სტრიქონს თვითღირებულება 0 აქვს და მარჟა ხელოვნურად იზრდება.</span></button><button class="tr" type="button" aria-pressed="false" data-i="1"><i>✓</i><b>დაბრუნებები არ არის გამოკლებული</b><span>გაყიდვების ექსპორტში დაბრუნებული საქონელი ისევ გაყიდულად ჩანს.</span></button><button class="tr" type="button" aria-pressed="false" data-i="2"><i>✓</i><b>აქსესუარები ძირითად ჯგუფში</b><span>სამაგრები და კაბელები ძირითად კატეგორიაშია და ერთეულები და მარჟა ირევა.</span></button><button class="tr" type="button" aria-pressed="false" data-i="3"><i>✓</i><b>ბანკის და განვადების ხარჯი</b><span>ქეშბექის და განვადების საკომისიო გაყიდვის სტრიქონში არ ჩანს.</span></button></div>
+  <div class="panel"><div class="top"><span>მარჟა, ნოემბერი · სადემონსტრაციო</span><button class="kc" id="key" aria-label="ყველა ხაფანგის გასწორება">ctrl</button></div>
+   <div class="num"><div>1C-ის ექსპორტი<b id="raw"></b></div><div class="ok" id="okc">გასწორების შემდეგ<b id="fix"></b></div></div>
+   <p class="diff" id="diff"></p></div>
+ </div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>რას ვაკეთებ 1C-ის მონაცემებით</h2>
+ <div class="rows">
+  <div class="rw"><h3>ანგარიშები, რომლებსაც 1C არ აჩვენებს</h3><p>შარშანდელთან შედარება მაღაზიების და კატეგორიების მიხედვით, მარჟა ყველა ხარჯის შემდეგ, ბრენდების წილი, საათობრივი გაყიდვები.</p></div>
+  <div class="rw"><h3>დეშბორდები</h3><p>გაყიდვები, მარაგი, დებიტორები და გეგმა ერთ ეკრანზე, თავისით განახლებადი. <a class="tl" href="../dashboards/">დეშბორდები</a></p></div>
+  <div class="rw"><h3>1C და სხვა წყაროები ერთად</h3><p>RS.ge-ს ზედნადებები, საბანკო ამონაწერები, საიტის შეკვეთები, მომწოდებლის ფაილები და Excel, ერთ სურათში.</p></div>
+  <div class="rw"><h3>ექსპორტი სხვა სისტემებისთვის</h3><p>ფაილები მომწოდებლებისთვის, ბრენდებისთვის და მარკეტპლეისებისთვის, მათ ფორმატში, ავტომატურად.</p></div>
+  <div class="rw"><h3>ისტორიული ანალიზი</h3><p>5–8 წლის გაყიდვები: სეზონები, ტრენდები, რომელი პროდუქტი და კლიენტი მოაქვს ფული და რომელი არა. წერილობითი დასკვნით.</p></div>
+  <div class="rw"><h3>მონაცემების შემოწმება</h3><p>სანამ ახალ სისტემაზე გადახვალთ ან წლის ბოლოს დახურავთ: დუბლიკატები, ცარიელი ველები, არასწორი ჯგუფები.</p></div>
+ </div>
+</div></section>
+
+<section class="paper"><div class="wrap two">
+ <div><h2>1C-ის მონაცემებთან წლებია ვმუშაობ.</h2></div>
+ <div><p class="lead">საცალო და საბითუმო ბიზნესში ყოველდღე ვკითხულობ 1C-ის გაყიდვებს, მარაგს და ანგარიშსწორებას. ვიცი, სად იმალება ხაფანგები და რატომ არ ემთხვევა ორი ანგარიში ერთმანეთს. თქვენი 1C პროგრამისტის ნაცვლად არ ვმუშაობ, მის გვერდით ვმუშაობ.</p></div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>კითხვები</h2>
+ <div class="faq">
+  <details><summary>1C შენელდება?</summary><p>არა. მონაცემებს ღამით ან ყოველ საათში ვიღებ ცალკე ასლში და მძიმე მოთხოვნები იქ ეშვება. 1C-ის ბაზაზე სამუშაო საათებში დატვირთვა თითქმის არ არის.</p></details>
+  <details><summary>ჩვენს 1C პროგრამისტთან როგორ შეთანხმდებით?</summary><p>მას ვუხსნი, რას ვკითხულობ და რომელ ცხრილებს. კონფიგურაციაში ცვლილება არ მჭირდება. თუ ახალი ანგარიში 1C-ში უნდა გაჩნდეს, მას ის აკეთებს.</p></details>
+  <details><summary>ბაზა ღრუბელშია ან ფაილურია.</summary><p>მაშინ ვმუშაობ 1C-ის ექსპორტზე: ანგარიში ავტომატურად ინახება ფაილად და იქიდან ვკითხულობ. შედეგი იგივეა, უბრალოდ ნაკლებად ხშირად ახლდება.</p></details>
+  <details><summary>რამდენად უსაფრთხოა?</summary><p>მხოლოდ კითხვის მომხმარებელი, დაშიფრული კავშირი, NDA პირველ დღეს, პაროლებს არ ვითხოვ. სურვილის შემთხვევაში ყველაფერი თქვენს სერვერზე მუშაობს და გარეთ არაფერი გადის.</p></details>
+  <details><summary>რა ღირს?</summary><p>დამოკიდებულია ბაზაზე და ანგარიშების რაოდენობაზე. აუდიტის შემდეგ მიიღებთ ფიქსირებულ ფასს და ვადას წერილობით.</p></details>
+ </div>
+</div></section>
+
+<section class="close"><div class="wrap">
+ <div><h2>რომელ კითხვაზე ვერ გპასუხობთ 1C?</h2><p class="lead">მომწერეთ. 20-წუთიან აუდიტზე ვნახავთ, საიდან ავიღოთ ციფრი და რამდენ ხანში მიიღებთ პასუხს.</p></div>
+ <div class="cta-row"><a class="btn p" href="../#audit">უფასო აუდიტი</a><a class="tl" href="../demos/explorer/">ნახეთ დემო</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+ <a class="logo" href="../"><i><svg width="19" height="12" viewBox="0 0 40 24"><path d="M4 20 L20 4 L36 20" stroke="#3ED6A6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ctrl <small>· კონტროლი</small></a>
+ <nav aria-label="ქვედა მენიუ"><a href="../dashboards/">დეშბორდები</a><a href="../automation/">ავტომატიზაცია</a><a href="../1c/">1C და მონაცემები</a><a href="../demos/">დემოები</a><a href="../reklama/">რეკლამა</a></nav>
+ <span>ყველაფერი კონტროლზეა. · თბილისი · 2026</span>
+</div></footer>
+<script>
+(()=>{const S=[["1C 8.x ან 7.7, SQL Server, PostgreSQL ან ფაილური ბაზა.", "კონფიგურაციას არ ვეხები. 1C პროგრამისტი იცის, რას ვაკეთებ, და ყველაფერი მასთან შეთანხმებით ხდება."], ["თქვენი ადმინისტრატორი ქმნის მომხმარებელს, რომელსაც მხოლოდ კითხვა შეუძლია.", "ჩაწერა, წაშლა და ცვლილება ტექნიკურად შეუძლებელია. წვდომას ნებისმიერ დროს გათიშავთ."], ["მონაცემები ღამით ან ყოველ საათში გადმოდის ცალკე ბაზაში, დაშიფრული არხით.", "მძიმე მოთხოვნები 1C-ის ბაზაზე სამუშაო საათებში არ ეშვება. თუ ბაზა მიუწვდომელია, ასლი ძველ ციფრებს ინახავს და ამას აჩვენებს."], ["დუბლიკატები, ნულოვანი თვითღირებულება, დაბრუნებები, არასწორი ჯგუფები.", "ყოველი წესი წერილობითაა და ჯამები 1C-ის ანგარიშებს ედარება. თუ სხვაობაა, ანგარიში არ ახლდება."], ["დეშბორდი ბრაუზერში, დილის წერილი, Excel ფაილი ან შეტყობინება ტელეფონზე.", "ყველას თავისი შესვლა და თავისი ნაწილი. მაღაზიის მენეჯერი მხოლოდ თავის მაღაზიას ხედავს."]],D=[-1.9, -0.6, -0.9, -2.1];const $=id=>document.getElementById(id);
+const st=[...document.querySelectorAll('.st')];const sel=i=>{st.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('d1').textContent=S[i][0];$('d2').textContent=S[i][1]};
+st.forEach((b,i)=>b.addEventListener('click',()=>sel(i)));sel(0);
+const RAW=31.4,tr=[...document.querySelectorAll('.tr')];const f=x=>x.toFixed(1).replace('.',',')+'%';
+function upd(){const on=tr.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>+b.dataset.i);const v=RAW+on.reduce((a,i)=>a+D[i],0);
+ $('raw').textContent=f(RAW);$('fix').textContent=f(v);$('okc').style.opacity=on.length?1:.45;
+ $('diff').textContent=on.length?`სხვაობა ${f(RAW-v)} პუნქტი. 1 მილიონი ლარის ბრუნვაზე ეს ${Math.round((RAW-v)*10000).toLocaleString('en-US').replace(/,/g,' ')} ₾ მოგებაა, რომელიც სინამდვილეში არ არსებობს.`:'მონიშნეთ ხაფანგი მარცხნივ და ნახეთ, როგორ იცვლება მარჟა.'}
+tr.forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');upd()}));
+$('key').addEventListener('click',()=>{const all=tr.every(b=>b.getAttribute('aria-pressed')==='true');tr.forEach((b,i)=>setTimeout(()=>{b.setAttribute('aria-pressed',all?'false':'true');upd()},all?0:i*160))});
+upd();
+})();
+</script>
+</body>
+</html>

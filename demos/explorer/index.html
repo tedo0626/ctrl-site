@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PharmaDemo: თავად ააწყვეთ ანგარიში · Ctrl დემო</title>
+<meta name="description" content="ინტერაქტიული დემო: აირჩიეთ სტრიქონები, სვეტები და მაჩვენებელი და ნახეთ ანგარიში 1C-ის მონაცემებიდან, SQL მოთხოვნასთან ერთად. გამოგონილი მონაცემები.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
+@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
+@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+/* Self-service BI look: a field pane on the left, a white report canvas, a matrix with heat shading, and the SQL that produced it. */
+:root{color-scheme:light;--bg:#f3f4f7;--w:#fff;--ink:#1b1f27;--i2:#4f5665;--mu:#868d9a;--ln:#e2e5eb;--ln2:#cfd4dc;--ac:#0f7c8c;--ac2:#e0f1f3;--pu:#5b4bc4;--num:SG,NSG,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 NSG,SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit;cursor:pointer}
+.top{height:52px;background:#1f2430;color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px}
+.top b{font:700 16px var(--num)}.top span{color:#aab1bf;font-size:13px}
+.top .r{margin-left:auto;display:flex;gap:6px}
+.top .r button{border:1px solid #3a4150;background:none;color:#cfd4dc;border-radius:6px;padding:4px 10px;font-size:13px}
+.top .r button[aria-pressed=true]{background:#fff;color:#1f2430}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.lay{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 52px)}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
+.pane{background:var(--w);border-right:1px solid var(--ln);padding:14px 14px 24px}
+@media(max-width:900px){.pane{border-right:0;border-bottom:1px solid var(--ln)}}
+.pane h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:14px 0 6px}
+.pane h3:first-child{margin-top:0}
+.well{border:1px dashed var(--ln2);border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px}
+.f{border:1px solid var(--ln2);background:var(--w);border-radius:6px;padding:4px 10px;font-size:13px;color:var(--i2)}
+.f[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.f.m[aria-pressed=true]{background:var(--pu);border-color:var(--pu)}
+.vis{display:flex;gap:6px}
+.vis button{width:42px;height:36px;border:1px solid var(--ln2);background:var(--w);border-radius:6px;display:grid;place-items:center}
+.vis button[aria-pressed=true]{border-color:var(--ac);background:var(--ac2)}
+.canvas{padding:16px;display:flex;flex-direction:column;gap:14px}
+@media(max-width:520px){.canvas{padding:10px}}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--i2)}
+.crumbs button{border:1px solid var(--ln2);background:var(--w);border-radius:99px;padding:2px 10px;font-size:12px}
+.crumbs button:after{content:" ×";color:var(--mu)}
+.card{background:var(--w);border:1px solid var(--ln);border-radius:10px;padding:14px 16px}
+.card h2{font:700 16px NSG,SG,system-ui,sans-serif;margin-bottom:2px}
+.card .s{font-size:12px;color:var(--mu);margin-bottom:10px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.kp{grid-template-columns:1fr 1fr}}
+.kp .card span{font-size:12px;color:var(--mu)}
+.kp .card b{display:block;font:700 24px/1.2 var(--num);font-variant-numeric:tabular-nums}
+.kp em{font-style:normal;font:700 12px var(--num)}
+.up{color:#138a4b}.dn{color:#c43b3b}
+svg{display:block;width:100%}
+.bar{cursor:pointer}.bar:hover rect{opacity:.8}
+.mx{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:#f7f8fa;text-align:right;font-weight:700;color:var(--i2);font-size:12px;padding:7px 10px;border-bottom:1px solid var(--ln2);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit}
+td{padding:6px 10px;border-bottom:1px solid var(--ln);text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--w)}
+td:first-child{font-family:NSG,SG,system-ui,sans-serif;cursor:pointer;color:var(--ac);font-weight:700}
+tr.tot td{font-weight:700;background:#f7f8fa;border-top:1.5px solid var(--ink)}
+tr.tot td:first-child{color:var(--ink);cursor:default}
+pre{background:#161a22;color:#d7dce5;border-radius:10px;padding:14px 16px;font:12.5px/1.55 ui-monospace,Consolas,monospace;overflow-x:auto;white-space:pre}
+pre .k{color:#7fc8d6}pre .s{color:#e7c27d}pre .c{color:#7d8696}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.btn{border:1px solid var(--ln2);background:var(--w);border-radius:6px;padding:6px 12px;font-size:13px}
+.foot{font-size:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<script src="../../assets/demo-bar.js" data-name="PharmaDemo · ანალიზი 1C-დან"></script>
+<div class="top"><b>PharmaDemo</b><span id="sub"></span><div class="r"><button id="lka" aria-pressed="true">ქარ</button><button id="len">ENG</button></div></div>
+<div class="lay">
+ <aside class="pane">
+  <h3 id="hr"></h3><div class="well" id="rows"></div>
+  <h3 id="hc"></h3><div class="well" id="cols"></div>
+  <h3 id="hm"></h3><div class="well" id="meas"></div>
+  <h3 id="hy"></h3><div class="well" id="yrs"></div>
+  <h3 id="hch"></h3><div class="well" id="chs"></div>
+  <h3 id="hv"></h3><div class="vis" id="vis"></div>
+ </aside>
+ <div class="canvas">
+  <div class="crumbs" id="cr"></div>
+  <div class="kp" id="kp"></div>
+  <div class="card"><h2 id="ct"></h2><p class="s" id="cs"></p><div id="viz"></div></div>
+  <div class="card"><div class="row"><h2 id="mt"></h2><button class="btn" id="csv"></button></div><div class="mx"><table id="mx"></table></div></div>
+  <div class="card"><div class="row"><h2 id="qt"></h2><span class="foot" id="qs"></span></div><pre id="sql" style="margin-top:10px"></pre></div>
+  <p class="foot" id="ft"></p>
+ </div>
+</div>
+<script>
+(()=>{
+const T={ka:{sub:'აფთიაქების ქსელი · ანგარიშის კონსტრუქტორი',hr:'სტრიქონები',hc:'სვეტები',hm:'მაჩვენებელი',hy:'წელი',hch:'არხი',hv:'ვიზუალი',none:'არაფერი',
+ dims:{br:'ფილიალი',cat:'კატეგორია',sup:'მომწოდებელი',ch:'არხი',mon:'თვე',q:'კვარტალი'},
+ ms:{rev:'ბრუნვა, ₾',gp:'მოგება, ₾',mg:'მარჟა, %',qty:'რაოდენობა, ც',yoy:'ზრდა შარშანდელთან'},
+ k:['ბრუნვა','მოგება','მარჟა','რაოდენობა'],vs:'შარშან',all:'სულ',
+ ct:(m,r)=>`${m} · ${r}`,cs:'დააჭირეთ სვეტს ან სტრიქონს, რომ ჩაუღრმავდეთ (ფილიალი → კატეგორია → მომწოდებელი).',mt:'ცხრილი',csv:'Excel-ში (CSV)',qt:'SQL მოთხოვნა',qs:'ეშვება 1C-ის ბაზის ასლზე, მხოლოდ კითხვის უფლებით',
+ vis:['სვეტები','ხაზი','ცხრილი','ფილები'],
+ brs:['ვაკე','საბურთალო','დიდუბე','გლდანი','ისანი','ბათუმი','ქუთაისი','ონლაინ'],cats:['რეცეპტური','ურეცეპტო','ვიტამინები','კოსმეტიკა','ბავშვის მოვლა','სამედიცინო ნაწარმი'],chs:['აფთიაქი','ონლაინ','კორპორატიული'],
+ mon:['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ'],
+ ft:'სადემონსტრაციო მონაცემები: აფთიაქები, მომწოდებლები და ციფრები გამოგონილია. ცხრილების სახელები SQL-ში პირობითია; რეალურ პროექტში ისინი თქვენი 1C-ის კონფიგურაციიდან მოდის.'},
+en:{sub:'Pharmacy chain · report builder',hr:'Rows',hc:'Columns',hm:'Measure',hy:'Year',hch:'Channel',hv:'Visual',none:'None',
+ dims:{br:'Branch',cat:'Category',sup:'Supplier',ch:'Channel',mon:'Month',q:'Quarter'},
+ ms:{rev:'Revenue, ₾',gp:'Profit, ₾',mg:'Margin, %',qty:'Units',yoy:'Growth vs last year'},
+ k:['Revenue','Profit','Margin','Units'],vs:'last year',all:'Total',
+ ct:(m,r)=>`${m} · ${r}`,cs:'Click a bar or a row to drill down (branch → category → supplier).',mt:'Table',csv:'To Excel (CSV)',qt:'SQL query',qs:'runs on a copy of the 1C database, read-only',
+ vis:['Bars','Line','Table','Tiles'],
+ brs:['Vake','Saburtalo','Didube','Gldani','Isani','Batumi','Kutaisi','Online'],cats:['Prescription','Over the counter','Vitamins','Cosmetics','Baby care','Medical supplies'],chs:['Pharmacy','Online','Corporate'],
+ mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+ ft:'Demo data: the pharmacies, suppliers and figures are invented. Table names in the SQL are illustrative; in a real project they come from your 1C configuration.'}};
+const SUP=['MedLine Demo','VitaPlus Demo','DermaCare Demo','BabyWell Demo','Pharmex Demo'];
+let L='ka';try{L=localStorage.getItem('ctrl-exp-l')||'ka'}catch(e){}
+const $=id=>document.getElementById(id);
+const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
+const fk=x=>Math.abs(x)>=1e6?(x/1e6).toFixed(2)+'M':Math.abs(x)>=1e4?Math.round(x/1e3)+'K':fm(x);
+const fp=x=>(x*100).toFixed(1).replace('.',L==='ka'?',':'.')+'%';
+let sd=31;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+/* facts: [br,cat,sup,ch,year,month,rev,cost,qty] */
+const F=[],BW=[1.3,1.2,.9,.85,.8,1,.9,.6],CW=[.34,.24,.13,.14,.08,.07],CM=[.18,.27,.38,.41,.29,.33],PRICE=[24,11,19,27,16,9],CHW=[.78,.14,.08];
+const SUPC=[[0,4,0],[1,4,0],[2,1,4],[2,1,4],[3,1,4],[0,4,4]];
+for(let b=0;b<8;b++)for(let c=0;c<6;c++)for(let ch=0;ch<3;ch++){if(b===7&&ch!==1)continue;if(b!==7&&ch===1)continue;
+ for(let y=2025;y<=2026;y++)for(let m=0;m<12;m++){if(y===2026&&m>10)continue;
+  const se=[1.25,1.15,1.05,.95,.9,.85,.85,.88,.98,1.05,1.12,1.2][m]*(c===2&&(m<3||m>9)?1.3:1)*(c===3&&m>=5&&m<=7?1.15:1);
+  const gr=y===2026?(1.08+(b===7?.35:0)+(c===3?.12:0)-(b===4?.12:0)):1;const sups=SUPC[c];
+  sups.forEach((s,i)=>{const sh=[.55,.3,.15][i];const rev=42000*BW[b]*CW[c]*(b===7?1:CHW[ch])*se*gr*sh*(.85+R()*.3)*(ch===2?1.8:1);
+   const mg=CM[c]*(ch===2?.7:1)*(s===4?.92:1)*(y===2026?1.02:1);F.push([b,c,s,ch,y,m,rev,rev*(1-mg),rev/PRICE[c]])})}}
+const DIMS=['br','cat','sup','ch','mon','q'],MEAS=['rev','gp','mg','qty','yoy'];
+let S={r:'br',c:'',m:'rev',y:2026,ch:-1,v:0,f:{}};
+const lab=(d,v)=>{const t=T[L];return d==='br'?t.brs[v]:d==='cat'?t.cats[v]:d==='sup'?SUP[v]:d==='ch'?t.chs[v]:d==='mon'?t.mon[v]:'Q'+(v+1)};
+const key=(d,f)=>d==='br'?f[0]:d==='cat'?f[1]:d==='sup'?f[2]:d==='ch'?f[3]:d==='mon'?f[5]:Math.floor(f[5]/3);
+const pass=(f,y)=>f[4]===y&&(S.ch<0||f[3]===S.ch)&&Object.entries(S.f).every(([d,v])=>key(d,f)===v)&&(y!==2025||S.y!==2026||f[5]<=10);
+function agg(y){const g=new Map();F.forEach(f=>{if(!pass(f,y))return;const k=key(S.r,f)+'|'+(S.c?key(S.c,f):'');let o=g.get(k);if(!o){o={rev:0,cost:0,qty:0};g.set(k,o)}o.rev+=f[6];o.cost+=f[7];o.qty+=f[8]});return g}
+const val=(o,l,m)=>!o?0:m==='rev'?o.rev:m==='gp'?o.rev-o.cost:m==='mg'?(o.rev-o.cost)/o.rev:m==='qty'?o.qty:(l&&l.rev?o.rev/l.rev-1:0);
+const sum=(g,fn)=>{const o={rev:0,cost:0,qty:0};g.forEach((v,k)=>{if(!fn||fn(k)){o.rev+=v.rev;o.cost+=v.cost;o.qty+=v.qty}});return o};
+const fv=(x,m)=>m==='mg'||m==='yoy'?fp(x):fk(x);
+function model(){const cur=agg(S.y),prev=agg(S.y-1);const rk=[...new Set([...cur.keys()].map(k=>+k.split('|')[0]))].sort((a,b)=>S.r==='mon'||S.r==='q'?a-b:0);
+ const ck=S.c?[...new Set([...cur.keys()].map(k=>+k.split('|')[1]))].sort((a,b)=>a-b):[];
+ const rowT=r=>sum(cur,k=>+k.split('|')[0]===r),rowP=r=>sum(prev,k=>+k.split('|')[0]===r);
+ let rows=rk.map(r=>({r,v:val(rowT(r),rowP(r),S.m),cells:ck.map(c=>val(cur.get(r+'|'+c),prev.get(r+'|'+c),S.m))}));
+ if(!(S.r==='mon'||S.r==='q'))rows.sort((a,b)=>b.v-a.v);
+ return{rows,ck,tot:sum(cur),ptot:sum(prev),colT:ck.map(c=>val(sum(cur,k=>+k.split('|')[1]===c),sum(prev,k=>+k.split('|')[1]===c),S.m))}}
+const next={br:'cat',cat:'sup',sup:'ch',ch:'mon',mon:'br',q:'mon'};
+function drill(r){if(S.r==='mon')return;S.f[S.r]=r;const n=[next[S.r],'cat','sup','br','ch'].find(d=>d!==S.c&&!(d in S.f));S.r=n||'mon';draw()}
+function chips(){const t=T[L];
+ $('rows').innerHTML=DIMS.map(d=>`<button class="f" data-d="${d}" aria-pressed="${S.r===d}">${t.dims[d]}</button>`).join('');
+ $('cols').innerHTML=`<button class="f" data-d="" aria-pressed="${!S.c}">${t.none}</button>`+DIMS.filter(d=>d!==S.r).map(d=>`<button class="f" data-d="${d}" aria-pressed="${S.c===d}">${t.dims[d]}</button>`).join('');
+ $('meas').innerHTML=MEAS.map(m=>`<button class="f m" data-m="${m}" aria-pressed="${S.m===m}">${t.ms[m]}</button>`).join('');
+ $('yrs').innerHTML=[2026,2025].map(y=>`<button class="f" data-y="${y}" aria-pressed="${S.y===y}">${y}${y===2026?(L==='ka'?' (11 თვე)':' (11 mo)'):''}</button>`).join('');
+ $('chs').innerHTML=[-1,0,1,2].map(c=>`<button class="f" data-c="${c}" aria-pressed="${S.ch===c}">${c<0?t.all:t.chs[c]}</button>`).join('');
+ const ic=['<svg width="20" height="16"><rect x="2" y="7" width="4" height="9" fill="currentColor"/><rect x="8" y="2" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="11" fill="currentColor"/></svg>','<svg width="20" height="16"><path d="M1 13 L7 7 L12 10 L19 2" stroke="currentColor" stroke-width="2" fill="none"/></svg>','<svg width="20" height="16"><path d="M1 1h18v14H1zM1 6h18M1 11h18M7 1v14" stroke="currentColor" fill="none"/></svg>','<svg width="20" height="16"><rect x="1" y="1" width="11" height="14" fill="currentColor"/><rect x="13" y="1" width="6" height="8" fill="currentColor" opacity=".6"/><rect x="13" y="10" width="6" height="5" fill="currentColor" opacity=".35"/></svg>'];
+ $('vis').innerHTML=ic.map((s,i)=>`<button data-v="${i}" aria-pressed="${S.v===i}" title="${t.vis[i]}" aria-label="${t.vis[i]}" style="color:${S.v===i?'#0f7c8c':'#4f5665'}">${s}</button>`).join('');
+ $('rows').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.r=b.dataset.d;if(S.c===S.r)S.c='';delete S.f[S.r];if((S.r==='mon'||S.r==='q')&&S.v===0)S.v=1;draw()});
+ $('cols').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.c=b.dataset.d;delete S.f[S.c];draw()});
+ $('meas').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.m=b.dataset.m;draw()});
+ $('yrs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.y=+b.dataset.y;draw()});
+ $('chs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.ch=+b.dataset.c;draw()});
+ $('vis').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.v=+b.dataset.v;draw()})}
+const PAL=['#0f7c8c','#5b4bc4','#e08a2c','#3c9d5d','#c2457a','#6b7f99','#b9a23a','#2d5fa8'];
+function viz(M){const t=T[L],el=$('viz'),W=el.clientWidth||700,rows=M.rows;
+ if(S.v===2){el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${rows.map(r=>`<button class="f" style="text-align:left;padding:10px;border-radius:8px" data-r="${r.r}"><span style="display:block;font-size:12px;color:var(--mu)">${lab(S.r,r.r)}</span><b style="font:700 20px var(--num)">${fv(r.v,S.m)}</b></button>`).join('')}</div>`;el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>drill(+b.dataset.r));return}
+ if(S.v===3){/* treemap, slice-and-dice by rows */const tot=rows.reduce((a,r)=>a+Math.max(0,r.v),0)||1,H=300;let x=0,y=0,g='';const pos=rows.filter(r=>r.v>0);let w0=W,h0=H;
+  pos.forEach((r,i)=>{const share=r.v/tot;let w,h;if(w0>=h0){w=W*share*(H/h0)*(h0/H);w=Math.min(w0,(r.v/pos.slice(i).reduce((a,x)=>a+x.v,0))*w0);h=h0;g+=tile(x,y,w,h,r,i);x+=w;w0-=w}else{h=Math.min(h0,(r.v/pos.slice(i).reduce((a,x)=>a+x.v,0))*h0);w=w0;g+=tile(x,y,w,h,r,i);y+=h;h0-=h}});
+  el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;el.querySelectorAll('.bar').forEach(b=>b.onclick=()=>drill(+b.dataset.r));return}
+ const H=300,p=[12,10,S.v===1?28:64,56],vals=S.c?rows.flatMap(r=>r.cells):rows.map(r=>r.v),mx=Math.max(...vals,0)*1.1||1,mn=Math.min(0,...vals)*1.1;
+ const Y=v=>p[0]+(H-p[0]-p[2])*(1-(v-mn)/(mx-mn));let g='';
+ for(let j=0;j<=4;j++){const v=mn+(mx-mn)*j/4;g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/><text x="${p[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#868d9a" font-family="SG">${fv(v,S.m)}</text>`}
+ const n=rows.length,bw=(W-p[3]-p[1])/Math.max(1,n);
+ if(S.v===1){const series=S.c?M.ck.map((c,ci)=>rows.map(r=>r.cells[ci])):[rows.map(r=>r.v)];const X=i=>p[3]+bw*(i+.5);
+  series.forEach((s,si)=>{g+=`<path d="${s.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}" fill="none" stroke="${PAL[si%8]}" stroke-width="2.5"/>`;s.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${PAL[si%8]}"/>`)});
+  rows.forEach((r,i)=>{if(n<=12||i%2===0)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#4f5665">${lab(S.r,r.r)}</text>`})}
+ else{rows.forEach((r,i)=>{const x=p[3]+i*bw;if(S.c){const k=M.ck.length,sw=bw*.8/k;r.cells.forEach((v,ci)=>g+=`<g class="bar" data-r="${r.r}"><rect x="${x+bw*.1+ci*sw}" y="${Math.min(Y(v),Y(0))}" width="${Math.max(1,sw-1)}" height="${Math.abs(Y(v)-Y(0))}" fill="${PAL[ci%8]}" rx="2"/><title>${lab(S.r,r.r)} · ${lab(S.c,M.ck[ci])}: ${fv(v,S.m)}</title></g>`)}
+  else g+=`<g class="bar" data-r="${r.r}"><rect x="${x+bw*.18}" y="${Math.min(Y(r.v),Y(0))}" width="${bw*.64}" height="${Math.abs(Y(r.v)-Y(0))}" fill="${r.v<0?'#c43b3b':'#0f7c8c'}" rx="3"/><title>${lab(S.r,r.r)}: ${fv(r.v,S.m)}</title>${n<=10?`<text x="${x+bw/2}" y="${Math.min(Y(r.v),Y(0))-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1f27" font-family="SG">${fv(r.v,S.m)}</text>`:''}</g>`;
+  const lb=lab(S.r,r.r);g+=`<text transform="translate(${x+bw/2} ${H-p[2]+14}) rotate(${n>6&&W<900?-28:0})" text-anchor="${n>6&&W<900?'end':'middle'}" font-size="11" fill="#4f5665">${lb.length>16?lb.slice(0,15)+'…':lb}</text>`})}
+ el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`+(S.c?`<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#4f5665;margin-top:6px">${M.ck.map((c,i)=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${PAL[i%8]};margin-right:5px"></i>${lab(S.c,c)}</span>`).join('')}</div>`:'');
+ el.querySelectorAll('.bar').forEach(b=>b.onclick=()=>drill(+b.dataset.r))}
+function tile(x,y,w,h,r,i){const l=lab(S.r,r.r);return`<g class="bar" data-r="${r.r}"><rect x="${x+1}" y="${y+1}" width="${Math.max(0,w-2)}" height="${Math.max(0,h-2)}" fill="${PAL[i%8]}" rx="4"/>${w>70&&h>36?`<text x="${x+10}" y="${y+22}" fill="#fff" font-size="13" font-weight="700">${l}</text><text x="${x+10}" y="${y+40}" fill="#fff" font-size="12" font-family="SG">${fv(r.v,S.m)}</text>`:''}<title>${l}: ${fv(r.v,S.m)}</title></g>`}
+function matrix(M){const t=T[L];const all=S.c?M.rows.flatMap(r=>r.cells):M.rows.map(r=>r.v),mx=Math.max(...all.map(Math.abs))||1;
+ const shade=v=>`background:rgba(15,124,140,${(Math.abs(v)/mx*.32).toFixed(3)})`;
+ const head=`<tr><th>${t.dims[S.r]}</th>${S.c?M.ck.map(c=>`<th>${lab(S.c,c)}</th>`).join(''):''}<th>${S.c?t.all:t.ms[S.m]}</th></tr>`;
+ const body=M.rows.map(r=>`<tr><td data-r="${r.r}">${lab(S.r,r.r)}</td>${S.c?r.cells.map(v=>`<td style="${shade(v)}">${fv(v,S.m)}</td>`).join(''):''}<td style="${S.c?'font-weight:700':shade(r.v)}">${fv(r.v,S.m)}</td></tr>`).join('');
+ const tv=val(M.tot,M.ptot,S.m);
+ $('mx').innerHTML=head+body+`<tr class="tot"><td>${t.all}</td>${S.c?M.colT.map(v=>`<td>${fv(v,S.m)}</td>`).join(''):''}<td>${fv(tv,S.m)}</td></tr>`;
+ $('mx').querySelectorAll('td[data-r]').forEach(td=>td.onclick=()=>drill(+td.dataset.r))}
+function sql(){const col={br:'b.name',cat:'g.category',sup:'s.name',ch:'d.channel',mon:'MONTH(d.doc_date)',q:'DATEPART(quarter, d.doc_date)'};
+ const m={rev:'SUM(l.amount_net)',gp:'SUM(l.amount_net - l.cost_net)',mg:'SUM(l.amount_net - l.cost_net) / NULLIF(SUM(l.amount_net), 0)',qty:'SUM(l.qty)',yoy:'SUM(l.amount_net) /* ÷ same period last year */'}[S.m];
+ const sel=[col[S.r]+' AS '+S.r];if(S.c)sel.push(col[S.c]+' AS '+S.c);
+ const w=[`d.doc_date >= '${S.y}-01-01'`,`d.doc_date <  '${S.y}-12-01'`,"d.posted = 1"];if(S.ch>=0)w.push(`d.channel = '${['pharmacy','online','corporate'][S.ch]}'`);
+ Object.entries(S.f).forEach(([d,v])=>w.push(`${col[d]} = ${d==='mon'||d==='q'?v+1:"'"+lab(d,v).replace(/'/g,"''")+"'"}`));
+ const g=sel.map(s=>s.split(' AS ')[0]);
+ const txt=`-- read-only user: ctrl_reader (SELECT only)\nSELECT ${sel.join(',\n       ')},\n       ${m} AS value\nFROM   sales_lines l\nJOIN   sales_docs d  ON d.id = l.doc_id\nJOIN   branches   b  ON b.id = d.branch_id\nJOIN   goods      g  ON g.id = l.goods_id\nJOIN   suppliers  s  ON s.id = g.supplier_id\nWHERE  ${w.join('\n  AND  ')}\nGROUP BY ${g.join(', ')}\nORDER BY value DESC;`;
+ $('sql').innerHTML=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(--[^\n]*|\/\*.*?\*\/)/g,'<span class="c">$1</span>').replace(/('[^']*')/g,'<span class="s">$1</span>').replace(/\b(SELECT|FROM|JOIN|ON|WHERE|AND|GROUP BY|ORDER BY|AS|SUM|NULLIF|MONTH|DATEPART|DESC)\b/g,'<span class="k">$1</span>')}
+function draw(){const t=T[L];chips();const M=model();
+ $('cr').innerHTML=Object.entries(S.f).map(([d,v])=>`<button data-d="${d}">${t.dims[d]}: ${lab(d,v)}</button>`).join('');$('cr').querySelectorAll('button').forEach(b=>b.onclick=()=>{delete S.f[b.dataset.d];draw()});
+ const c=M.tot,p=M.ptot,ch=(a,b)=>{const x=a/b-1;return isFinite(x)?`<em class="${x>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${fp(Math.abs(x))} ${t.vs}</em>`:''};
+ $('kp').innerHTML=[[t.k[0],fk(c.rev)+' ₾',ch(c.rev,p.rev)],[t.k[1],fk(c.rev-c.cost)+' ₾',ch(c.rev-c.cost,p.rev-p.cost)],[t.k[2],fp((c.rev-c.cost)/c.rev),''],[t.k[3],fk(c.qty),ch(c.qty,p.qty)]].map(x=>`<div class="card"><span>${x[0]}</span><b>${x[1]}</b>${x[2]}</div>`).join('');
+ $('ct').textContent=t.ct(t.ms[S.m],t.dims[S.r]+(S.c?' × '+t.dims[S.c]:''));viz(M);matrix(M);sql()}
+function texts(){const t=T[L];document.documentElement.lang=L;['sub','hr','hc','hm','hy','hch','hv','cs','mt','qt','qs','ft'].forEach(k=>$(k).textContent=t[k]);$('csv').textContent=t.csv;
+ $('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');draw()}
+$('csv').onclick=()=>{const rows=[...$('mx').rows].map(r=>[...r.cells].map(c=>'"'+c.textContent.replace(/"/g,'""')+'"').join(';'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'}));a.download='PharmaDemo-report.csv';a.click()};
+const setL=l=>{L=l;try{localStorage.setItem('ctrl-exp-l',l)}catch(e){}texts()};$('lka').onclick=()=>setL('ka');$('len').onclick=()=>setL('en');
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,120)});
+texts();
+})();
+</script>
+</body>
+</html>

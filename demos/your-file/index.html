@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>თქვენი ფაილი, დეშბორდად · Ctrl დემო</title>
+<meta name="description" content="ჩასვით Excel-ის ცხრილი ან CSV ფაილი და ნახეთ, როგორ სუფთავდება და დეშბორდად იქცევა. ფაილი თქვენს ბრაუზერში რჩება და არსად იგზავნება.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
+@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
+@font-face{font-family:NSG;font-weight:900;font-display:swap;src:url(../../assets/fonts/noto-sans-georgian-georgian-900-normal.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+/* Ctrl's own look: dark desk, paper sheets, mint only on keys and on "done". */
+:root{--ink:#15161A;--deep:#08090B;--key:#2B2E36;--key2:#383b46;--mint:#3ED6A6;--mint-d:#1f8a69;--done:#e3f7ef;--paper:#F4F2ED;--paper2:#E9E6DF;--rule:#d6d2c8;--i2:#44464d;--mute:#9a9da8;--mp:#6b6d74;--line:#2c2e35;--warn:#f6e7b8;--sans:NSG,SG,system-ui,sans-serif;--latin:SG,NSG,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--ink);color:var(--paper);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.hero{padding:48px 0 28px}
+h1{font:900 clamp(28px,3.6vw,44px)/1.15 var(--sans);max-width:840px;text-wrap:balance}
+.lead{color:#c9cbd2;max-width:720px;margin-top:14px;font-size:17px}
+.safe svg{width:16px;flex:none}
+.safe{display:flex;width:fit-content;max-width:100%;gap:10px;align-items:center;margin-top:18px;font-size:14px;color:var(--mint);border:1px solid #2a4a40;border-radius:12px;padding:8px 14px}
+.lang{float:right;display:flex;gap:2px;border:1px solid var(--line);border-radius:12px;padding:3px;margin-top:4px}
+.lang button{padding:4px 10px;border-radius:9px;font-size:13px;color:var(--mute)}
+.lang button[aria-pressed=true]{background:var(--key);color:var(--paper)}
+.in{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+@media(max-width:820px){.in{grid-template-columns:1fr}}
+.drop{border:2px dashed #3a3d47;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:10px;justify-content:center;min-height:180px;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--mint);background:#1b2a25}
+.drop b{font-size:17px}
+.drop p,.pastebox p{font-size:14px;color:var(--mute)}
+.pastebox{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+textarea{width:100%;flex:1;min-height:96px;background:#121317;border:1.5px solid #3a3d47;border-radius:4px;color:var(--paper);font:13px/1.4 ui-monospace,Consolas,monospace;padding:10px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;font:700 15px var(--sans);text-decoration:none}
+.btn.p{background:var(--mint);color:var(--deep);box-shadow:0 4px 0 var(--mint-d)}
+.btn.p:active{transform:translateY(3px);box-shadow:0 1px 0 var(--mint-d)}
+.btn.g{border:1.5px solid #3a3d47;color:var(--paper)}
+.btn.g:hover{border-color:var(--mute)}
+.samples{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:30px}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.out{background:var(--paper);color:var(--ink);padding:36px 0 50px;display:none}
+.out.on{display:block}
+.out h2{font:900 26px/1.2 var(--sans);margin-bottom:6px}
+.out .sub{color:var(--i2);font-size:15px;margin-bottom:20px}
+.log{background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:26px}
+.log h3{font:700 14px var(--sans);padding:10px 16px;background:var(--paper2);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:10px}
+.log ul{list-style:none;padding:6px 16px 10px}
+.log li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid #eeebe4;font-size:14px}
+.log li:last-child{border-bottom:0}
+.log li i{font-style:normal;color:var(--mint-d);font-weight:700}
+.log li em{font-style:normal;font:500 13px var(--latin);color:var(--mp)}
+.pick{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px;font-size:14px}
+select{font:inherit;font-size:14px;min-height:38px;border:1px solid #c4c0b6;border-radius:4px;background:#fff;padding:0 10px;color:var(--ink)}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:16px}
+@media(max-width:700px){.kp{grid-template-columns:1fr 1fr}}
+.kp div{background:var(--ink);color:var(--paper);padding:14px 16px;font-size:13px}
+.kp b{display:block;font:700 24px/1.25 var(--latin);color:var(--mint);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--rule);border-radius:4px;padding:16px}
+.card h4{font:700 15px var(--sans);margin-bottom:10px}
+svg{display:block;width:100%}
+.bars .b{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.bars .b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .t{height:12px;background:var(--paper2);border-radius:2px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--ink)}
+.bars em{font:500 13px var(--latin);font-style:normal;white-space:nowrap}
+.tbl{margin-top:16px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+th,td{border:1px solid #e3e0d8;padding:6px 10px;text-align:left;white-space:nowrap}
+th{background:var(--paper2);font-weight:700;color:var(--mp);font-size:12px}
+td.n{text-align:right;font-family:var(--latin);font-variant-numeric:tabular-nums}
+td.fix{background:var(--done)}
+.note{font-size:13px;color:var(--mp);margin-top:10px}
+.cta{margin-top:30px;border-top:1px solid var(--rule);padding-top:24px;display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center}
+.cta p{max-width:620px;color:var(--i2)}
+.err{color:#ffb4a8;font-size:14px;margin-top:8px}
+footer{color:var(--mute);font-size:13px;padding:24px 0 40px}
+</style>
+</head>
+<body>
+<script src="../../assets/demo-bar.js" data-name="თქვენი ფაილი, დეშბორდად"></script>
+<div class="wrap hero">
+ <div class="lang"><button id="lka" aria-pressed="true">ქარ</button><button id="len">ENG</button></div>
+ <h1 id="h1"></h1><p class="lead" id="lead"></p>
+ <div class="safe"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L15 4 V9 C15 13 12 16 8 17 C4 16 1 13 1 9 V4 Z" fill="none" stroke="#3ED6A6" stroke-width="1.8"/><path d="M5 9 L7.3 11.3 L11 7" stroke="#3ED6A6" stroke-width="1.8" fill="none"/></svg><span id="safe"></span></div>
+</div>
+<div class="wrap">
+ <div class="in">
+  <label class="drop" id="drop"><b id="dt"></b><p id="dp"></p><span class="row"><span class="btn g" id="pickb"></span></span><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden></label>
+  <div class="pastebox"><b id="pt"></b><p id="pp"></p><textarea id="paste" aria-label="paste"></textarea><div class="row"><button class="btn p" id="go"></button></div></div>
+ </div>
+ <div class="samples"><span id="st"></span><button class="btn g" id="s1"></button><button class="btn g" id="s2"></button></div>
+ <p class="err" id="err" role="alert"></p>
+</div>
+<section class="out" id="out"><div class="wrap">
+ <h2 id="oh"></h2><p class="sub" id="os"></p>
+ <div class="log"><h3><span id="lt"></span><span id="lc"></span></h3><ul id="log"></ul></div>
+ <div class="pick"><label><span id="ml"></span> <select id="meas"></select></label><label><span id="dl"></span> <select id="dim"></select></label></div>
+ <div class="kp" id="kp"></div>
+ <div class="g2"><div class="card"><h4 id="c1"></h4><svg id="line" height="240" role="img"></svg></div><div class="card"><h4 id="c2"></h4><div class="bars" id="bars"></div></div></div>
+ <div class="tbl"><table id="prev"></table></div><p class="note" id="pn"></p>
+ <div class="cta"><p id="ctp"></p><a class="btn p" id="cta" target="_blank" rel="noopener"></a></div>
+</div></section>
+<footer class="wrap" id="ft"></footer>
+<script>
+(()=>{
+const T={ka:{h1:'ჩასვით თქვენი ცხრილი და ნახეთ, რას აჩვენებს.',lead:'Excel-იდან დაკოპირებული უჯრები ან CSV ფაილი. პროგრამა თავად იპოვის თარიღებს, თანხებს და კატეგორიებს, გაასწორებს არეულ ჩანაწერებს და ააწყობს დეშბორდს. ასე იწყება ყველა ჩემი ავტომატიზაცია.',
+ safe:'ფაილი თქვენს ბრაუზერში რჩება. არსად იგზავნება და არ ინახება.',dt:'ჩააგდეთ CSV ფაილი აქ',dp:'ან აირჩიეთ კომპიუტერიდან. Excel-ში: ფაილი → შენახვა როგორც → CSV.',pick:'ფაილის არჩევა',pt:'ან ჩასვით Excel-იდან',pp:'Excel-ში მონიშნეთ ცხრილი სათაურებიანად, დააკოპირეთ (Ctrl+C) და ჩასვით აქ (Ctrl+V).',go:'დეშბორდის აწყობა',
+ st:'ფაილი არ გაქვთ ხელთ? სცადეთ:',s1:'არეული გაყიდვები (კაფე)',s2:'მომწოდებლის ინვოისები',
+ oh:'დეშბორდი თქვენი ცხრილიდან',os:(r,c)=>`${r} სტრიქონი, ${c} სვეტი. დააჭირეთ ჩამონათვალს და შეცვალეთ, რას ვითვლით და რით ვაჯგუფებთ.`,
+ lt:'რა გასწორდა ავტომატურად',lc:n=>`${n} ცვლილება`,ml:'ვითვლით:',dl:'ვაჯგუფებთ:',cnt:'სტრიქონების რაოდენობა',
+ k:['სტრიქონი','ჯამი','საშუალო','პერიოდი'],c1:m=>`${m}: დინამიკა`,c1n:'თარიღის სვეტი ვერ ვიპოვე',c2:(m,d)=>`${m}: ${d}-ის მიხედვით`,
+ pn:'პირველი 8 სტრიქონი გასუფთავების შემდეგ. მწვანე უჯრები ავტომატურად გასწორდა.',
+ ctp:'ეს 30 წამიანი ვერსიაა. რეალურ პროექტში ეს ყოველ დილით თავისით ხდება: 1C-დან, Excel-იდან ან Google Sheets-იდან, თქვენი წესებით და თქვენი ტერმინებით.',cta:'მინდა ასე ყოველ დილით',
+ msg:'გამარჯობა! ვცადე „თქვენი ფაილი, დეშბორდად“ დემო. მინდა ჩემი ცხრილები ავტომატურად აეწყოს.',
+ log:{blank:n=>`ცარიელი სტრიქონები წაიშალა`,dup:n=>`გამეორებული სტრიქონები წაიშალა`,total:n=>`„სულ/ჯამი“ სტრიქონი წაიშალა, რომ ორჯერ არ დაითვალოს`,date:(c)=>`„${c}“: სხვადასხვა ფორმატის თარიღები ერთ ფორმატზე`,num:(c)=>`„${c}“: ტექსტად ჩაწერილი თანხები რიცხვად („420 ლ“ → 420)`,trim:(c)=>`„${c}“: ზედმეტი ჰარები და ასოების ზომა`,alias:(c)=>`„${c}“: ერთი და იგივე სახელი სხვადასხვანაირად („Vake“, „ვაკე “ → „ვაკე“)`,none:'გასასწორებელი ვერაფერი ვიპოვე. სუფთა ფაილია.'},
+ e:{empty:'ცხრილი ცარიელია. ჩასვით მინიმუმ 2 სტრიქონი სათაურებით.',read:'ფაილი ვერ წავიკითხე. სცადეთ CSV ან ჩასვით უჯრები Excel-იდან.'},
+ ft:'„კაფეს გაყიდვები“ და „ინვოისები“ გამოგონილი მაგალითებია. თქვენი ფაილი ამ გვერდიდან არსად გადის: ყველაფერი თქვენს კომპიუტერში ითვლება.',per:'დღე',mon:['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ']},
+en:{h1:'Paste your spreadsheet and see what it shows.',lead:'Cells copied from Excel, or a CSV file. The page finds the dates, amounts and categories itself, fixes the messy entries and builds a dashboard. This is how every automation I build starts.',
+ safe:'Your file stays in your browser. It is not sent or stored anywhere.',dt:'Drop a CSV file here',dp:'or pick one from your computer. In Excel: File → Save as → CSV.',pick:'Choose file',pt:'Or paste from Excel',pp:'In Excel select the table with its headers, copy (Ctrl+C) and paste here (Ctrl+V).',go:'Build the dashboard',
+ st:'No file at hand? Try:',s1:'Messy café sales',s2:'Supplier invoices',
+ oh:'A dashboard from your table',os:(r,c)=>`${r} rows, ${c} columns. Use the drop-downs to change what we add up and how we group it.`,
+ lt:'Fixed automatically',lc:n=>`${n} changes`,ml:'Add up:',dl:'Group by:',cnt:'Row count',
+ k:['Rows','Total','Average','Period'],c1:m=>`${m} over time`,c1n:'No date column found',c2:(m,d)=>`${m} by ${d}`,
+ pn:'First 8 rows after cleaning. Green cells were fixed automatically.',
+ ctp:'This is the 30-second version. In a real project it happens by itself every morning: from 1C, Excel or Google Sheets, with your rules and your terms.',cta:'I want this every morning',
+ msg:'Hello! I tried the "Your file as a dashboard" demo. I would like my spreadsheets to build themselves.',
+ log:{blank:n=>`Empty rows removed`,dup:n=>`Duplicate rows removed`,total:n=>`"Total" row removed so it is not counted twice`,date:(c)=>`"${c}": dates in different formats made consistent`,num:(c)=>`"${c}": amounts typed as text turned into numbers ("420 GEL" → 420)`,trim:(c)=>`"${c}": extra spaces and letter case`,alias:(c)=>`"${c}": one name written different ways ("Vake", "ვაკე " → "ვაკე")`,none:'Nothing to fix. A clean file.'},
+ e:{empty:'The table is empty. Paste at least 2 rows with headers.',read:'Could not read the file. Try CSV, or paste the cells from Excel.'},
+ ft:'"Café sales" and "invoices" are invented examples. Your file never leaves this page: everything is computed on your computer.',per:'day',mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']}};
+let L='ka';try{L=localStorage.getItem('ctrl-file-l')||'ka'}catch(e){}
+const $=id=>document.getElementById(id);
+const fm=x=>(Math.abs(x)>=100?Math.round(x):Math.round(x*100)/100).toLocaleString('en-US').replace(/,/g,' ');
+/* ---------- samples ---------- */
+function sampleCafe(){let s=3;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ const br=['ვაკე','საბურთალო','ვაკე ','Vake','საბ.','საბურთალო '],pr=['ხაჭაპური','ყავა','ლობიანი','ნამცხვარი','ლიმონათი','ყავა '],out=['თარიღი;პროდუქტი;ფილიალი;თანხა;რაოდენობა'];
+ const mo=['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ'];
+ for(let i=0;i<140;i++){const d=new Date(Date.UTC(2026,9,1+Math.floor(i/2.3))),dd=d.getUTCDate(),mm=d.getUTCMonth()+1;
+  const f=Math.floor(R()*5),dt=[`${dd}/${mm}`,`${String(dd).padStart(2,'0')}.${String(mm).padStart(2,'0')}.26`,`${dd} ${mo[mm-1]}`,`2026-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`,`${String(dd).padStart(2,'0')}.${String(mm).padStart(2,'0')}.2026`][f];
+  const p=Math.floor(R()*6),q=8+Math.floor(R()*60),price=[6.5,4.5,5,7,3.5,4.5][p],amt=q*price*(1+Math.floor(d.getUTCMonth()-9)*.08);
+  const a=[`${fm(amt)} ლ`,`${amt.toFixed(2).replace('.',',')}`,`₾${Math.round(amt)}`,`${Math.round(amt)}`,`${Math.round(amt)} ლარი`][Math.floor(R()*5)];
+  out.push([dt,pr[p],br[Math.floor(R()*br.length)],a,q].join(';'));
+  if(i%37===5)out.push(out[out.length-1]);if(i%41===9)out.push(';;;;')}
+ out.push('სულ;;;'+'45 210;');return out.join('\n')}
+function sampleInv(){let s=9;const R=()=>(s=(s*16807)%2147483647)/2147483647;const sup=['GreenFarm Demo','AquaPure Demo','PaperLine Demo','MeatPro Demo','DairyDemo'],cat=['ბოსტნეული','სასმელი','შეფუთვა','ხორცი','რძის პროდუქტი'];
+ const out=['Invoice date\tSupplier\tCategory\tAmount, GEL\tPaid'];for(let i=0;i<90;i++){const d=new Date(Date.UTC(2026,6,1+i*1.6|0));const k=Math.floor(R()*5);
+  out.push([`${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.2026`,sup[k],cat[k],(200+R()*2400).toFixed(2),R()<.8?'yes':'no'].join('\t'))}return out.join('\n')}
+/* ---------- parsing ---------- */
+function split(text){text=text.replace(/^﻿/,'').replace(/\r\n?/g,'\n');const first=text.split('\n').slice(0,5).join('\n');
+ const dl=['\t',';',','].map(d=>[d,(first.match(new RegExp(d==='\t'?'\\t':d,'g'))||[]).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const rows=[];let row=[],cell='',q=false;for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"')q=true;else if(c===dl){row.push(cell);cell=''}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}
+ row.push(cell);rows.push(row);return rows}
+const MON={'იან':1,'თებ':2,'მარ':3,'აპრ':4,'მაი':5,'ივნ':6,'ივლ':7,'აგვ':8,'სექ':9,'ოქტ':10,'ნოე':11,'დეკ':12,jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+let YEAR=new Date().getFullYear();
+function pDate(s){s=String(s).trim();if(!s)return null;let m;
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return D(+m[1],+m[2],+m[3]);
+ if(m=s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/))return D(+m[3]<100?2000+ +m[3]:+m[3],+m[2],+m[1]);
+ if(m=s.match(/^(\d{1,2})[./](\d{1,2})$/))return D(YEAR,+m[2],+m[1]);
+ if(m=s.match(/^(\d{1,2})\s+([ა-ჿa-zA-Z]{3})[ა-ჿa-zA-Z]*\.?(?:\s+(\d{4}))?$/)){const mo=MON[m[2].toLowerCase()];if(mo)return D(m[3]?+m[3]:YEAR,mo,+m[1])}
+ if(/^\d{5}$/.test(s)&&+s>36000&&+s<55000){const d=new Date(Date.UTC(1899,11,30)+ +s*864e5);return D(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}
+ return null}
+function D(y,m,d){if(m<1||m>12||d<1||d>31||y<1990||y>2100)return null;return Date.UTC(y,m-1,d)}
+function pNum(s){s=String(s).trim();if(!s)return null;const raw=s;
+ s=s.replace(/(₾|gel|lari|ლარი|ლ\.?|\$|€|usd|eur)/gi,'').replace(/\s| /g,'');
+ if(!/^[-+]?[\d.,]+%?$/.test(s))return null;s=s.replace('%','');
+ if(/,\d{1,2}$/.test(s)&&!/\.\d/.test(s.split(',').pop()))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');
+ const v=parseFloat(s);return isFinite(v)?v:null}
+const fold=s=>String(s).trim().replace(/\s+/g,' ');
+const ALIAS={'vake':'ვაკე','საბ.':'საბურთალო','saburtalo':'საბურთალო','sab.':'საბურთალო'};
+let DATA=null;
+function build(text){const t=T[L];$('err').textContent='';
+ let rows=split(text).map(r=>r.map(c=>c==null?'':String(c)));if(rows.length<2){$('err').textContent=t.e.empty;return}
+ const head=rows.shift().map((h,i)=>fold(h)||'col '+(i+1)),nc=head.length;const log=[];let changes=0;
+ let n0=rows.length;rows=rows.filter(r=>r.some(c=>c.trim()));if(n0-rows.length){log.push([t.log.blank(),n0-rows.length]);changes+=n0-rows.length}
+ n0=rows.length;rows=rows.filter(r=>!/^(სულ|ჯამი|total|итого|sum)(\s|:|$)/i.test(fold(r[0]||'')));if(n0-rows.length){log.push([t.log.total(),n0-rows.length]);changes+=n0-rows.length}
+ const seen=new Set();n0=rows.length;rows=rows.filter(r=>{const k=r.map(fold).join('\u0001');if(seen.has(k))return false;seen.add(k);return true});if(n0-rows.length){log.push([t.log.dup(),n0-rows.length]);changes+=n0-rows.length}
+ if(!rows.length){$('err').textContent=t.e.empty;return}
+ /* column roles */
+ const fixed=rows.map(()=>new Set());
+ const cols=head.map((h,ci)=>{const vals=rows.map(r=>(r[ci]||'').trim()).filter(Boolean);const nd=vals.filter(v=>pDate(v)!=null).length,nn=vals.filter(v=>pNum(v)!=null).length;
+  const isDate=vals.length&&nd/vals.length>=.6&&!vals.every(v=>/^\d+([.,]\d+)?$/.test(v)&&!/^\d{5}$/.test(v)),isNum=!isDate&&vals.length&&nn/vals.length>=.7;return{h,ci,type:isDate?'date':isNum?'num':'cat'}});
+ cols.forEach(c=>{let f=0;rows.forEach((r,ri)=>{const v=(r[c.ci]||'').trim();
+  if(c.type==='date'){const d=pDate(v);r[c.ci]=d;const iso=d!=null&&/^\d{4}-\d{2}-\d{2}$/.test(v);if(d!=null&&!iso){f++;fixed[ri].add(c.ci)}}
+  else if(c.type==='num'){const x=pNum(v);if(x!=null&&!/^-?\d+(\.\d+)?$/.test(v)){f++;fixed[ri].add(c.ci)}r[c.ci]=x}
+  else{let x=fold(v);const a=ALIAS[x.toLowerCase()];if(a)x=a;if(x!==v){f++;fixed[ri].add(c.ci)}r[c.ci]=x}});
+  if(f){changes+=f;log.push([c.type==='date'?t.log.date(c.h):c.type==='num'?t.log.num(c.h):(rows.some(r=>ALIAS[String(r[c.ci]).toLowerCase()])||Object.values(ALIAS).some(a=>rows.some(r=>r[c.ci]===a)))?t.log.alias(c.h):t.log.trim(c.h),f])}});
+ DATA={head,cols,rows,fixed,log,changes};
+ const m=$('meas'),d=$('dim');const nums=cols.filter(c=>c.type==='num'),cats=cols.filter(c=>c.type==='cat'&&new Set(rows.map(r=>r[c.ci])).size<=60);
+ m.innerHTML=nums.map(c=>`<option value="${c.ci}">${c.h}</option>`).join('')+`<option value="-1">${t.cnt}</option>`;
+ const best=nums.find(c=>/თანხ|amount|sum|ჯამ|ფას|price|total|revenue|ბრუნვ/i.test(c.h))||nums[0];m.value=best?best.ci:-1;
+ d.innerHTML=cats.map(c=>`<option value="${c.ci}">${c.h}</option>`).join('')||`<option value="-2">–</option>`;
+ const bd=cats.find(c=>{const u=new Set(rows.map(r=>r[c.ci])).size;return u>1&&u<=20})||cats[0];if(bd)d.value=bd.ci;
+ $('out').classList.add('on');render();$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function render(){if(!DATA)return;const t=T[L],{head,cols,rows,fixed,log,changes}=DATA;
+ const mi=+$('meas').value,di=+$('dim').value,dc=cols.find(c=>c.type==='date');
+ const mName=mi<0?t.cnt:head[mi],dName=di>=0?head[di]:'';const val=r=>mi<0?1:(r[mi]||0);
+ $('os').textContent=t.os(rows.length,head.length);
+ $('log').innerHTML=log.length?log.map(x=>`<li><i>✓</i><span>${x[0]}</span><em>${x[1]}</em></li>`).join(''):`<li><i>✓</i><span>${t.log.none}</span><em></em></li>`;$('lc').textContent=t.lc(changes);
+ const tot=rows.reduce((a,r)=>a+val(r),0);let per='–';
+ if(dc){const ds=rows.map(r=>r[dc.ci]).filter(x=>x!=null);if(ds.length){const a=new Date(Math.min(...ds)),b=new Date(Math.max(...ds));const f=d=>`${d.getUTCDate()} ${t.mon[d.getUTCMonth()]}`;per=f(a)+' – '+f(b)}}
+ $('kp').innerHTML=[[t.k[0],fm(rows.length)],[t.k[1],fm(tot)],[t.k[2],fm(tot/rows.length)],[t.k[3],per]].map(x=>`<div>${x[0]}<b title="${x[1]}">${x[1]}</b></div>`).join('');
+ /* line */
+ const sv=$('line');$('c1').textContent=dc?t.c1(mName):t.c1n;
+ if(dc){const ds=rows.filter(r=>r[dc.ci]!=null);const mn=Math.min(...ds.map(r=>r[dc.ci])),mx=Math.max(...ds.map(r=>r[dc.ci])),span=(mx-mn)/864e5;
+  const step=span>400?'m':span>70?'w':'d';const key=x=>{const d=new Date(x);if(step==='m')return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);if(step==='w'){const wd=(d.getUTCDay()+6)%7;return x-wd*864e5}return x};
+  const agg=new Map();ds.forEach(r=>{const k=key(r[dc.ci]);agg.set(k,(agg.get(k)||0)+val(r))});const pts=[...agg.entries()].sort((a,b)=>a[0]-b[0]);
+  const W=sv.clientWidth||600,H=240,p=[10,10,26,48],ymax=Math.max(...pts.map(x=>x[1]))*1.1||1,X=i=>p[3]+(W-p[3]-p[1])*(pts.length>1?i/(pts.length-1):.5),Y=v=>p[0]+(H-p[0]-p[2])*(1-v/ymax);
+  let g='';for(let j=0;j<=3;j++){const v=ymax*j/3;g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece9e2"/><text x="${p[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#6b6d74" font-family="SG">${v>=1e4?Math.round(v/1e3)+'K':fm(Math.round(v))}</text>`}
+  const nl=Math.min(6,pts.length);for(let j=0;j<nl;j++){const i=Math.round(j*(pts.length-1)/Math.max(1,nl-1)),d=new Date(pts[i][0]);g+=`<text x="${X(i)}" y="${H-7}" text-anchor="${j===0?'start':j===nl-1?'end':'middle'}" font-size="11" fill="#6b6d74" font-family="SG">${step==='m'?t.mon[d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2):d.getUTCDate()+' '+t.mon[d.getUTCMonth()]}</text>`}
+  const path=pts.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('');
+  g+=`<path d="${path} L${X(pts.length-1)} ${H-p[2]} L${X(0)} ${H-p[2]} Z" fill="#3ED6A6" opacity=".18"/><path d="${path}" fill="none" stroke="#15161A" stroke-width="2.2"/>`;sv.innerHTML=g}else sv.innerHTML='';
+ /* bars */
+ $('c2').textContent=di>=0?t.c2(mName,dName):'';
+ if(di>=0){const agg=new Map();rows.forEach(r=>{const k=r[di]||'–';agg.set(k,(agg.get(k)||0)+val(r))});const top=[...agg.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10),mx=top[0]?top[0][1]:1;
+  $('bars').innerHTML=top.map(x=>`<div class="b"><span title="${x[0]}">${x[0]}</span><div class="t"><i style="width:${Math.max(1,x[1]/mx*100)}%"></i></div><em>${fm(x[1])} · ${Math.round(x[1]/tot*100)}%</em></div>`).join('')}else $('bars').innerHTML='';
+ /* preview */
+ const fmt=(c,v)=>v==null||v===''?'':c.type==='date'?(()=>{const d=new Date(v);return`${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${d.getUTCFullYear()}`})():c.type==='num'?fm(v):v;
+ $('prev').innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.slice(0,8).map((r,ri)=>'<tr>'+cols.map(c=>`<td class="${c.type==='num'?'n':''}${fixed[ri].has(c.ci)?' fix':''}">${fmt(c,r[c.ci])}</td>`).join('')+'</tr>').join('')}
+function texts(){const t=T[L];document.documentElement.lang=L;
+ ['h1','lead','safe','dt','dp','pt','pp','st','s1','s2','oh','lt','ml','dl','pn','ctp','ft'].forEach(k=>$(k).textContent=typeof t[k]==='string'?t[k]:'');
+ $('pickb').textContent=t.pick;$('go').textContent=t.go;$('cta').textContent=t.cta;$('cta').href='https://m.me/61594882449936?text='+encodeURIComponent(t.msg);
+ $('paste').placeholder=L==='ka'?'თარიღი\tპროდუქტი\tთანხა\n03.11.2026\tყავა\t185':'Date\tProduct\tAmount\n03.11.2026\tCoffee\t185';
+ $('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');
+ if(DATA){const m=$('meas').value,d=$('dim').value;build(DATA.src);$('meas').value=m;$('dim').value=d;render()}}
+const run=txt=>{build(txt);if(DATA)DATA.src=txt};
+$('go').onclick=()=>{const v=$('paste').value;if(!v.trim()){$('err').textContent=T[L].e.empty;return}run(v)};
+$('s1').onclick=()=>{const s=sampleCafe();$('paste').value=s;run(s)};$('s2').onclick=()=>{const s=sampleInv();$('paste').value=s;run(s)};
+$('meas').onchange=render;$('dim').onchange=render;
+const readFile=f=>{if(!f)return;const r=new FileReader();r.onload=()=>{let s=r.result;if(/�/.test(s.slice(0,2000))){const r2=new FileReader();r2.onload=()=>{$('paste').value=r2.result.slice(0,200000);run(r2.result)};r2.readAsText(f,'windows-1251');return}$('paste').value=s.slice(0,200000);run(s)};r.onerror=()=>$('err').textContent=T[L].e.read;r.readAsText(f,'utf-8')};
+$('file').onchange=e=>readFile(e.target.files[0]);
+const dz=$('drop');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
+const setL=l=>{L=l;try{localStorage.setItem('ctrl-file-l',l)}catch(e){}texts()};$('lka').onclick=()=>setL('ka');$('len').onclick=()=>setL('en');
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
+texts();
+if(location.hash==='#sample')$('s1').click();
+})();
+</script>
+</body>
+</html>

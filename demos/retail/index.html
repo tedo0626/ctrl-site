@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ElektroDemo: გაყიდვები და მარაგი · Ctrl დემო</title>
+<meta name="claude:search" content="A sales and stock dashboard for an invented electronics retailer, built on made-up demo data. Switch period, store and language (Georgian or English) to see revenue, gross profit, store ranking, category mix, stock cover and an automatic written summary. It looks like a business intelligence or Power BI style report.">
+<meta name="description" content="ინტერაქტიული დემო: ელექტრონიკის ქსელის გაყიდვები, მარჟა, მაღაზიები და მარაგი. გამოგონილი მონაცემები.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Noto Sans Georgian";font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format("truetype")}
+@font-face{font-family:"Noto Sans Georgian";font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format("truetype")}
+:root{color-scheme:light;--bg:#F4F5F7;--card:#fff;--card2:#F0F1F4;--ink:#14161A;--ink2:#3E4550;--mute:#6B7280;--line:#E2E5EA;--line2:#CDD2D9;--red:#ED1B35;--redd:#C8102E;--mint:#2a78d6;--ly:#eb6834;--mintd:#006300;--dn:#d03b3b;--grid:#e1e0d9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0F1115;--card:#171A1F;--card2:#1E2228;--ink:#E9EBEE;--ink2:#B8BFC9;--mute:#8A93A0;--line:#2A2F37;--line2:#3A404A;--red:#F0405A;--redd:#FF6B7F;--mint:#3987e5;--ly:#d95926;--mintd:#0ca30c;--dn:#e66767;--grid:#2c2c2a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0F1115;--card:#171A1F;--card2:#1E2228;--ink:#E9EBEE;--ink2:#B8BFC9;--mute:#8A93A0;--line:#2A2F37;--line2:#3A404A;--red:#F0405A;--redd:#FF6B7F;--mint:#3987e5;--ly:#d95926;--mintd:#0ca30c;--dn:#e66767;--grid:#2c2c2a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI Variable Text","Segoe UI","Noto Sans Georgian",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:0 16px;min-height:60px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.logo{display:flex;align-items:center;gap:10px}
+.key{width:28px;height:28px;border-radius:7px;background:var(--red);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.co{font-weight:700;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.co small{font-size:13px;color:var(--mute);font-weight:500;padding-left:10px;border-left:1px solid var(--line)}
+.ctl{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{font:inherit;font-size:14px;min-height:36px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);padding:0 10px}
+button{font:inherit;font-size:13px;min-height:32px;border:1px solid var(--line);background:var(--card);color:var(--ink2);padding:0 12px;cursor:pointer}
+#lka{border-radius:999px 0 0 999px;margin-right:-8px}#len{border-radius:0 999px 999px 0}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(237,27,53,.28);border-radius:8px}
+.demo{background:var(--card2);border-bottom:1px solid var(--line);color:var(--ink2);font-size:12px;padding:5px 16px}
+nav{display:flex;gap:2px;padding:10px 16px 0;max-width:1600px;margin:auto;overflow-x:auto}
+nav a{flex:none;padding:7px 14px;border-radius:8px;color:var(--ink2);text-decoration:none;font-weight:500}
+nav a:hover{background:var(--card2)}nav a.on{background:var(--card);color:var(--ink);font-weight:650;box-shadow:inset 0 -2px 0 var(--red);border-radius:8px 8px 0 0}
+main{padding:16px;max-width:1600px;margin:auto}
+h1{font-size:22px;line-height:1.2;margin:4px 0 14px;font-weight:650}
+h2{font-size:15px;margin:0 0 10px;font-weight:650}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:16px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.k span{color:var(--mute);font-size:12px}.k>span:first-child{text-transform:uppercase;letter-spacing:.04em}
+.k b{display:block;font-size:30px;font-weight:650;line-height:1.15;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.up{color:var(--mintd)!important;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}.dn{color:var(--dn)!important;font-weight:600;font-size:13px}
+.g{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:900px){.g{grid-template-columns:minmax(0,1fr)!important}}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+svg{display:block;width:100%}
+.lg{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin-top:6px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row[data-st]{cursor:pointer;border-radius:6px}.row[data-st]:hover{background:var(--card2)}
+.bar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint);border-radius:4px}
+.bar.m i{background:var(--mint)}
+.row em{font-style:normal;font-size:12px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ai{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:12px;padding:14px 16px}
+.ai ul{margin:0;padding-left:18px}.ai li{margin:8px 0;color:var(--ink2)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;border-bottom:1px solid var(--line2);padding:8px 6px;background:var(--card2)}
+td{padding:8px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-low{background:#FDEAEA;color:#B91C1C}.t-dead{background:#FDF3E3;color:#B45309}.t-ok{background:#E8F5EC;color:#15803D}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mute);margin-top:18px}
+.pipe b{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--ink2);font-weight:500}
+details{margin-top:14px;font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.ctl{margin-left:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<script src="../../assets/demo-bar.js" data-name="ElektroDemo · საცალო ქსელი"></script>
+<header>
+ <div class="logo"><span class="key">E</span><span class="co" id="co">ElektroDemo<small>გაყიდვები და მარაგი</small></span></div>
+ <div class="ctl">
+  <select id="per" aria-label="Period"></select>
+  <select id="st" aria-label="Store"></select>
+  <button id="lka" aria-pressed="true">ქარ</button><button id="len" aria-pressed="false">ENG</button>
+ </div>
+</header>
+<div class="demo" id="demo">სადემონსტრაციო მონაცემები: კომპანია, ბრენდები და ციფრები გამოგონილია.</div>
+<nav id="nav"></nav>
+<main id="m"></main>
+<script>
+{
+const T={ka:{sub:'გაყიდვები და მარაგი',demo:'სადემონსტრაციო მონაცემები: კომპანია, ბრენდები და ციფრები გამოგონილია.',tabs:['მიმოხილვა','მაღაზიები','კატეგორიები','მარაგი','AI ანგარიში'],per:['დეკემბერი (1–14)','ბოლო 30 დღე','IV კვარტალი','2026 წლის დასაწყისიდან'],all:'ყველა მაღაზია',rev:'ბრუნვა',gp:'მთლიანი მოგება',mg:'მარჟა',rc:'ჩეკები',at:'საშუალო ჩეკი',yoy:'შარშან',ty:'წელს',ly:'შარშან',daily:'ბრუნვა დღეების მიხედვით',weekly:'ბრუნვა კვირების მიხედვით',bycat:'კატეგორიები: ბრუნვის წილი და მარჟა',bystore:'მაღაზიები: ბრუნვა და ზრდა',stock:'მარაგი: რა იწურება და რა გაჩერდა',sku:'მოდელი',cat:'კატეგორია',qty:'მარაგი, ც',s30:'30 დღეში გაიყიდა',cov:'დღეები',val:'ღირებულება',stt:'სტატუსი',low:'შეუკვეთე',dead:'გაჩერდა',ok:'ნორმა',ai:'AI ანგარიში: რა უნდა იცოდეთ დღეს',upd:'განახლდა 14.12.2026, 09:15',src:'წყარო',pl:['1C (SQL Server)','მხოლოდ კითხვის უფლება','დაშიფრული არხი','Ctrl ბაზა','დეშბორდი + AI'],paste:'როგორ გამოიყურება თქვენი მონაცემებით?',pastet:'უფასო აუდიტზე მაჩვენეთ ერთი თქვენი ანგარიში (Excel ან 1C) და გეტყვით, როგორ გამოიყურება ეს დეშბორდი თქვენს ციფრებზე და რა დასჭირდება მის აწყობას.',st:'მაღაზია',share:'წილი',deadv:'გაჩერებული მარაგი',lowc:'მალე ამოიწურება',ofrev:'ბრუნვიდან',models:'მოდელი',head:(r,c)=>`ბრუნვა ${c>=0?'გაიზარდა':'შემცირდა'} ${fmtp(Math.abs(c))}-ით, ${r}`,stores:['თბილისი, ცენტრი','თბილისი, საბურთალო','თბილისი, გლდანი','ბათუმი','ქუთაისი','ონლაინ'],cats:['ტელევიზორები','სმარტფონები','ლეპტოპები','დიდი ტექნიკა','მცირე ტექნიკა','აუდიო','აქსესუარები']},
+en:{sub:'Sales and stock',demo:'Demo data: the company, brands and figures are invented.',tabs:['Overview','Stores','Categories','Stock','AI report'],per:['December (1–14)','Last 30 days','Q4','2026 year to date'],all:'All stores',rev:'Revenue',gp:'Gross profit',mg:'Margin',rc:'Receipts',at:'Avg. receipt',yoy:'last year',ty:'This year',ly:'Last year',daily:'Revenue by day',weekly:'Revenue by week',bycat:'Categories: revenue share and margin',bystore:'Stores: revenue and growth',stock:'Stock: what runs out and what sits',sku:'Model',cat:'Category',qty:'Stock, pcs',s30:'Sold in 30 days',cov:'Days',val:'Value',stt:'Status',low:'Reorder',dead:'Not moving',ok:'OK',ai:'AI report: what to know today',upd:'Updated 14.12.2026, 09:15',src:'Source',pl:['1C (SQL Server)','read-only access','encrypted link','Ctrl warehouse','dashboard + AI'],paste:'What would it look like with your data?',pastet:'In a free audit, show me one of your reports (Excel or 1C) and I will tell you how this dashboard would look on your numbers and what it takes to build.',st:'Store',share:'share',deadv:'Stock not moving',lowc:'Running out soon',ofrev:'of revenue',models:'models',head:(r,c)=>`Revenue ${c>=0?'up':'down'} ${fmtp(Math.abs(c))} year on year, ${r}`,stores:['Tbilisi, Centre','Tbilisi, Saburtalo','Tbilisi, Gldani','Batumi','Kutaisi','Online'],cats:['TVs','Smartphones','Laptops','Large appliances','Small appliances','Audio','Accessories']}};
+T.ka.bystore='მაღაზიები: ბრუნვა და ზრდა';
+let L='ka';try{L=localStorage.getItem('ctrl-demo-l')||'ka'}catch(e){}
+const fmtp=x=>(x*100).toFixed(1).replace('.',L==='ka'?',':'.')+'%';
+const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
+const fk=x=>x>=1e6?(x/1e6).toFixed(2)+'M':x>=1e4?Math.round(x/1e3)+'K':fm(x);
+let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+const SW=[1.25,1.05,.8,.9,.7,.55],CS=[.27,.22,.14,.17,.09,.05,.06],CM=[.13,.09,.11,.19,.24,.27,.41];
+const D0=Date.UTC(2025,0,1),END=Date.UTC(2026,11,14),DAY=864e5,ND=Math.round((END-D0)/DAY)+1;
+const BASE=30000;
+const data=[];// data[d][st][c]=rev
+for(let d=0;d<ND;d++){const t=new Date(D0+d*DAY),m=t.getUTCMonth(),dd=t.getUTCDate(),wd=t.getUTCDay(),y=t.getUTCFullYear();
+ let se=[.85,.8,.9,.92,.95,1.0,1.05,1.0,1.02,1.0,1.1,1.45][m];if(m===10&&dd>=20)se*=2.3;if(m===11&&dd>=15)se*=1.3;
+ const wk=[1.25,.85,.88,.9,.95,1.15,1.35][wd],gr=y===2026?1.11:1;const a=[];
+ for(let i=0;i<6;i++){const r=[];let sw=SW[i];if(y===2026&&i===5)sw*=1.3;if(y===2026&&i===2)sw*=.9;if(i===3&&y===2026&&m>=9)sw*=1.12;
+  for(let c=0;c<7;c++){let x=CS[c];if(c===3&&(m>=5&&m<=7))x*=1.5;if(c===0&&m===10&&dd>=20)x*=1.35;r.push(BASE*se*wk*gr*sw*x*(.7+R()*.6))}a.push(r)}data.push(a)}
+const di=t=>Math.round((t-D0)/DAY);
+const PER=[[Date.UTC(2026,11,1),END],[END-29*DAY,END],[Date.UTC(2026,9,1),END],[Date.UTC(2026,0,1),END]];
+const ATK=[1180,980,1050,1120,1240,890];
+const SK=[['Aurion 55" QLED',0,1850,22,31],['Aurion 65" QLED',0,2690,6,18],['Kestrel 43" FHD',0,790,140,9],['Nordvik 75" MiniLED',0,4890,11,3],['Lyra X2 256GB',1,2290,9,46],['Orbis S 128GB',1,899,64,58],['Lyra Mini 128GB',1,1499,88,4],['Vantor Book 14',2,1899,17,21],['Vantor Pro 16',2,3490,25,2],['Frostline NF 360L',3,2190,12,19],['Washly 8kg Inverter',3,1390,7,24],['Aerix 12000 BTU',3,1690,96,1],['Brewa Espresso',4,640,31,12],['Sonra Buds',5,249,210,15],['Sonra Bar 3.1',5,990,48,2],['Charge+ 65W',6,89,320,140]];
+const ST=document.getElementById('st'),PE=document.getElementById('per'),M=document.getElementById('m'),NV=document.getElementById('nav');
+let tab=0,per=0,sto=-1;
+const sum=(a,b,st,c)=>{let r=0;for(let d=a;d<=b;d++){const x=data[d];if(!x)continue;for(let i=0;i<6;i++){if(st>=0&&i!==st)continue;for(let k=0;k<7;k++){if(c>=0&&k!==c)continue;r+=x[i][k]}}}return r};
+const ly=t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear()-1,d.getUTCMonth(),d.getUTCDate())};
+function calc(){const[a,b]=PER[per],ia=di(a),ib=di(b),la=di(ly(a)),lb=di(ly(b));
+ const cats=CS.map((_,c)=>({c,r:sum(ia,ib,sto,c),l:sum(la,lb,sto,c)}));
+ const stores=SW.map((_,i)=>({i,r:sum(ia,ib,i,-1),l:sum(la,lb,i,-1)}));
+ const r=cats.reduce((x,y)=>x+y.r,0),l=cats.reduce((x,y)=>x+y.l,0);
+ const gp=cats.reduce((x,y)=>x+y.r*CM[y.c],0),gpl=cats.reduce((x,y)=>x+y.l*CM[y.c]*.97,0);
+ const at=sto>=0?ATK[sto]:1080;const rc=r/at,rcl=l/(at*.95);
+ const ser=[],w=ib-ia>45?7:1;for(let d=ia;d<=ib;d+=w){const e=Math.min(d+w-1,ib);ser.push([sum(d,e,sto,-1),sum(la+(d-ia),la+(e-ia),sto,-1),d])}
+ return{r,l,gp,gpl,rc,rcl,at,cats,stores,ser,w}}
+const ch=(a,b)=>{const x=a/b-1;return`<span class="${x>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${fmtp(Math.abs(x))} ${T[L].yoy}</span>`};
+function line(ser,w){const t=T[L];return`<div class="c"><h2>${w>1?t.weekly:t.daily}</h2><svg id="ln" height="300" role="img" aria-label="${w>1?t.weekly:t.daily}"></svg><div class="lg"><span><i style="background:var(--mint)"></i>${t.ty}</span><span><i style="background:var(--ly)"></i>${t.ly}</span></div></div>`}
+function draw(){const sv=document.getElementById('ln');if(!sv||!window._ser)return;const W=sv.clientWidth,H=300,p=[10,10,26,46],ser=window._ser;const mx=Math.max(...ser.flatMap(x=>[x[0],x[1]]))*1.08;
+ const X=i=>p[3]+i*(W-p[3]-p[1])/Math.max(1,ser.length-1),Y=v=>p[0]+(H-p[0]-p[2])*(1-v/mx);
+ const pth=k=>ser.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).join('');
+ let g='';for(let j=0;j<=3;j++){const v=mx*j/3;g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${p[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fk(v)}</text>`}
+ const n=Math.min(6,ser.length);for(let j=0;j<n;j++){const i=Math.round(j*(ser.length-1)/Math.max(1,n-1)),d=new Date(D0+ser[i][2]*DAY);g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${j===n-1?'end':j===0?'start':'middle'}" font-size="11" fill="var(--mute)">${d.getUTCDate()}.${String(d.getUTCMonth()+1).padStart(2,'0')}</text>`}
+ sv.innerHTML=g+`<path d="${pth(1)}" fill="none" stroke="var(--ly)" stroke-width="2"/><path d="${pth(0)}" fill="none" stroke="var(--mint)" stroke-width="3"/>`}
+const ro=new ResizeObserver(draw);
+function bars(rows,mxv,cls){return rows.map(x=>`<div class="row"${x.st!=null?` data-st="${x.st}" role="button" tabindex="0" title="${x.n}"`:''}><span>${x.n}</span><div class="bar ${cls||''}"><i style="width:${(x.v/mxv*100).toFixed(1)}%"></i></div><em>${x.t}</em></div>`).join('')}
+function stock(){const t=T[L];return SK.map(k=>{const day=k[4]/30,cov=day?k[3]/day:999,st=cov>120?'dead':cov<10?'low':'ok';return{n:k[0],c:t.cats[k[1]],q:k[3],s:k[4],cov,v:k[3]*k[2]*.82,st}}).sort((a,b)=>({low:0,dead:1,ok:2}[a.st]-{low:0,dead:1,ok:2}[b.st])||a.cov-b.cov)}
+function stockTable(rows){const t=T[L];return`<div class="c"><h2>${t.stock}</h2><div class="scroll"><table class="stack"><thead><tr><th>${t.sku}</th><th>${t.cat}</th><th class="n">${t.qty}</th><th class="n">${t.s30}</th><th class="n">${t.cov}</th><th class="n">${t.val}, ₾</th><th>${t.stt}</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.n}</td><td>${x.c}</td><td class="n">${x.q}</td><td class="n">${x.s}</td><td class="n">${x.cov>500?'500+':Math.round(x.cov)}</td><td class="n">${fm(x.v)}</td><td><span class="tag t-${x.st}">${t[x.st]}</span></td></tr>`).join('')}</tbody></table></div></div>`}
+function aiNotes(o){const t=T[L],st=[...o.stores].sort((a,b)=>(b.r/b.l)-(a.r/a.l)),best=st[0],worst=st[st.length-1];
+ const cm=[...o.cats].sort((a,b)=>(b.r/b.l)-(a.r/a.l));const sk=stock(),low=sk.filter(x=>x.st==='low'),dead=sk.filter(x=>x.st==='dead'),dv=dead.reduce((a,b)=>a+b.v,0);
+ const g=x=>fmtp(Math.abs(x.r/x.l-1));
+ return L==='ka'?[`ყველაზე სწრაფად იზრდება „${t.stores[best.i]}“ (+${g(best)} შარშანდელთან). ყველაზე სუსტია „${t.stores[worst.i]}“ (${worst.r<worst.l?'−':'+'}${g(worst)}): ღირს ნახვა, რა შეიცვალა იქ.`,`კატეგორიებიდან ყველაზე მეტად გაიზარდა „${t.cats[cm[0].c]}“, ყველაზე ნაკლებად „${t.cats[cm[cm.length-1].c]}“.`,`${low.length} მოდელი 10 დღეში ამოიწურება: ${low.map(x=>x.n).join(', ')}. შეკვეთა ახლა უნდა გავიდეს.`,`${dead.length} მოდელი 4 თვეზე მეტის მარაგია და ${fm(dv)} ₾ ფულს აჩერებს: ${dead.map(x=>x.n).join(', ')}. შესაძლო ფასდაკლების ან გადატანის კანდიდატები.`,`მარჟა ${fmtp(o.gp/o.r)}-ია; ${o.gp/o.r>=o.gpl/o.l?'შარშანდელზე მაღალი':'შარშანდელზე დაბალი'} (${fmtp(o.gpl/o.l)}).`]
+ :[`Fastest growth: ${t.stores[best.i]} (+${g(best)} on last year). Weakest: ${t.stores[worst.i]} (${worst.r<worst.l?'−':'+'}${g(worst)}), worth a look at what changed there.`,`Category growing most: ${t.cats[cm[0].c]}; least: ${t.cats[cm[cm.length-1].c]}.`,`${low.length} models run out within 10 days: ${low.map(x=>x.n).join(', ')}. The order should go out now.`,`${dead.length} models hold over 4 months of stock and tie up ${fm(dv)} ₾: ${dead.map(x=>x.n).join(', ')}. Candidates for a markdown or a transfer.`,`Margin is ${fmtp(o.gp/o.r)}, ${o.gp/o.r>=o.gpl/o.l?'above':'below'} last year (${fmtp(o.gpl/o.l)}).`]}
+function render(){const t=T[L],o=calc();document.documentElement.lang=L;
+ document.getElementById('co').innerHTML=`ElektroDemo<small>${t.sub} · ${t.upd}</small>`;document.getElementById('demo').textContent=t.demo;
+ PE.innerHTML=t.per.map((x,i)=>`<option value="${i}"${i===per?' selected':''}>${x}</option>`).join('');
+ ST.innerHTML=`<option value="-1">${t.all}</option>`+t.stores.map((x,i)=>`<option value="${i}"${i===sto?' selected':''}>${x}</option>`).join('');
+ NV.innerHTML=t.tabs.map((x,i)=>`<a href="#${['overview','stores','categories','stock','ai'][i]}" class="${i===tab?'on':''}">${x}</a>`).join('');
+ document.getElementById('lka').setAttribute('aria-pressed',L==='ka');document.getElementById('len').setAttribute('aria-pressed',L==='en');
+ const c=o.r/o.l-1,where=sto>=0?t.stores[sto]:t.per[per].toLowerCase();
+ const kp=`<div class="kp"><div class="k"><span>${t.rev}, ₾</span><b>${fm(o.r)}</b>${ch(o.r,o.l)}</div><div class="k"><span>${t.gp}, ₾</span><b>${fm(o.gp)}</b>${ch(o.gp,o.gpl)}</div><div class="k"><span>${t.mg}</span><b>${fmtp(o.gp/o.r)}</b><span class="${o.gp/o.r>=o.gpl/o.l?'up':'dn'}">${T[L].yoy}: ${fmtp(o.gpl/o.l)}</span></div><div class="k"><span>${t.rc}</span><b>${fm(o.rc)}</b>${ch(o.rc,o.rcl)}</div><div class="k"><span>${t.at}, ₾</span><b>${fm(o.at)}</b></div></div>`;
+ const smx=Math.max(...o.stores.map(x=>x.r));const sb=`<div class="c"><h2>${t.bystore}</h2>${bars([...o.stores].sort((a,b)=>b.r-a.r).map(x=>({st:x.i,n:t.stores[x.i],v:x.r,t:fk(x.r)+' · '+(x.r>=x.l?'+':'−')+fmtp(Math.abs(x.r/x.l-1))})),smx)}</div>`;
+ const cmx=Math.max(...o.cats.map(x=>x.r));const cb=`<div class="c"><h2>${t.bycat}</h2>${bars([...o.cats].sort((a,b)=>b.r-a.r).map(x=>({n:t.cats[x.c],v:x.r,t:fmtp(x.r/o.r)+' · '+t.mg.toLowerCase()+' '+Math.round(CM[x.c]*100)+'%'})),cmx,'m')}</div>`;
+ const ai=`<div class="ai"><h2>${t.ai}</h2><ul>${aiNotes(o).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+ const sk=stock();
+ const h1=`<h1>${t.head(where,c)}</h1>`;
+ let body='';
+ if(tab===0)body=h1+kp+`<div class="g">${line(o.ser,o.w)}${ai}</div><div class="g" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">${sb}${cb}</div>`;
+ if(tab===1)body=h1+kp+sb+`<div style="height:16px"></div>`+line(o.ser,o.w);
+ if(tab===2)body=h1+cb;
+ if(tab===3){const low=sk.filter(x=>x.st==='low'),dead=sk.filter(x=>x.st==='dead');body=`<h1>${t.lowc}: ${low.length} ${t.models} · ${t.deadv}: ${fm(dead.reduce((a,b)=>a+b.v,0))} ₾</h1>`+stockTable(sk)}
+ if(tab===4)body=h1+ai+kp;
+ body+=`<div class="pipe"><span>${t.src}:</span>${t.pl.map(x=>`<b>${x}</b>`).join('<span>→</span>')}</div><details><summary>${t.paste}</summary><p>${t.pastet}</p></details>`;
+ M.innerHTML=body;M.querySelectorAll('[data-st]').forEach(e=>{const f=()=>{sto=sto===+e.dataset.st?-1:+e.dataset.st;render()};e.addEventListener('click',f);e.addEventListener('keydown',k=>{if(k.key==='Enter')f()})});window._ser=o.ser;const sv=document.getElementById('ln');ro.disconnect();if(sv){ro.observe(sv);draw()}}
+const go=()=>{const h=location.hash.slice(1),i=['overview','stores','categories','stock','ai'].indexOf(h);tab=i<0?0:i;render()};
+PE.addEventListener('change',e=>{per=+e.target.value;render()});ST.addEventListener('change',e=>{sto=+e.target.value;render()});
+const setL=l=>{L=l;try{localStorage.setItem('ctrl-demo-l',l)}catch(e){}render()};
+document.getElementById('lka').addEventListener('click',()=>setL('ka'));document.getElementById('len').addEventListener('click',()=>setL('en'));
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>
