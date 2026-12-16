@@ -1,192 +1,1211 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ka">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KafeDemo: საათები, მენიუ და პერსონალი · Ctrl დემო</title>
-<meta name="description" content="ინტერაქტიული დემო: კაფეების ქსელის გაყიდვები საათების მიხედვით, მენიუს ანალიზი და პერსონალის გრაფიკი. გამოგონილი მონაცემები.">
+<title>KafeDemo: საათები, პერსონალი და მენიუ · Ctrl დემო</title>
+<meta name="claude:search" content="A dashboard for an invented chain of three cafés, built on made-up demo data. A weekday by hour heatmap of revenue, orders and staffing gaps, a branch comparison, the channel mix (dine-in, takeaway, delivery) and a menu-engineering map with stars, plowhorses, puzzles and dogs. Switch branch, period, comparison and language (KA or EN).">
+<meta name="description" content="ინტერაქტიული დემო: სამი კაფეს გაყიდვები საათების მიხედვით, პერსონალის გრაფიკი, არხები და მენიუს ანალიზი. გამოგონილი მონაცემები.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/ctrlgo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/demo-kit.css">
 <style>
-@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
-@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
-@font-face{font-family:NSG;font-weight:900;font-display:swap;src:url(../../assets/fonts/noto-sans-georgian-georgian-900-normal.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
-@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
-/* Café style: warm cream, espresso brown, terracotta for heat, sage for "fine". Soft round cards, like a menu board. */
-:root{color-scheme:light;--bg:#f8efe2;--card:#fffaf2;--ink:#33231a;--i2:#6d5546;--mu:#9b8577;--ln:#ecdcc8;--tc:#d4683a;--tc2:#f6d5c2;--sg:#6f9468;--sg2:#dbe8d3;--cr:#efe2cf;--num:SG,NSG,system-ui,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 NSG,SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button,select{font:inherit;color:inherit;cursor:pointer}
-.top{max-width:1320px;margin:0 auto;padding:24px 22px 8px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
-.logo{display:flex;align-items:center;gap:12px}
-.cup{width:44px;height:44px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:var(--bg);font:900 20px NSG,SG,system-ui,sans-serif}
-.logo h1{font:900 24px/1.1 NSG,SG,system-ui,sans-serif}.logo p{font-size:13px;color:var(--i2)}
-.ctl{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
-.pills{display:flex;background:var(--cr);border-radius:99px;padding:4px}
-.pills button{border:0;background:none;border-radius:99px;padding:6px 14px;font-size:14px;color:var(--i2)}
-.pills button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
-:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
-main{max-width:1320px;margin:0 auto;padding:10px 22px 30px;display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
-.c{background:var(--card);border-radius:22px;padding:18px 20px;box-shadow:0 1px 0 var(--ln),0 8px 24px #6d554612}
-.c h2{font:900 17px/1.3 NSG,SG,system-ui,sans-serif;margin-bottom:2px}
-.c .s{font-size:13px;color:var(--i2);margin-bottom:12px}
-.k{grid-column:span 3;display:flex;flex-direction:column;gap:2px}
-.k span{font-size:13px;color:var(--i2)}
-.k b{font:700 32px/1.15 var(--num);font-variant-numeric:tabular-nums}
-.k em{font-style:normal;font:700 13px var(--num)}
-.up{color:var(--sg)}.dn{color:var(--tc)}
-.heat{grid-column:span 8}.side{grid-column:span 4}.menu{grid-column:span 7}.mi{grid-column:span 5}.ch{grid-column:span 12}
-@media(max-width:1000px){.k{grid-column:span 6}.heat,.side,.menu,.mi,.ch{grid-column:span 12}}
-@media(max-width:520px){main{padding:8px 12px 24px;gap:12px}.top{padding:16px 12px 4px}.k b{font-size:26px}.ctl{margin-left:0}}
-.hm{display:grid;grid-template-columns:2.4em repeat(16,minmax(0,1fr));gap:3px;font:500 11px var(--num);color:var(--mu)}
-.hm .d{display:flex;align-items:center;font:700 12px NSG,SG,system-ui,sans-serif;color:var(--i2)}
-.hm .h{text-align:center}
-.cell{aspect-ratio:1.25;border-radius:6px;border:0;padding:0;position:relative;transition:transform .12s}
-.cell:hover{transform:scale(1.15);z-index:2}
-.cell[aria-pressed=true]{outline:2.5px solid var(--ink);outline-offset:1px;z-index:3}
-.cell.gap:after{content:"";position:absolute;inset:30%;border-radius:50%;background:var(--ink)}
-.cell.over:after{content:"";position:absolute;inset:35%;border-radius:50%;border:2px solid var(--ink)}
-.scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--i2);margin-top:12px;flex-wrap:wrap}
-.scale i{display:block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,#f6ecde,#f3c9a6,#e48a55,#b8461c)}
-.scale .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);margin:0 2px 0 10px}
-.scale .ring{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);margin:0 2px 0 10px}
-.det h3{font:900 22px/1.2 NSG,SG,system-ui,sans-serif;margin-bottom:10px}
-.det dl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px}
-.det dt{color:var(--i2)}.det dd{font:700 15px var(--num);text-align:right}
-.tip{margin-top:16px;background:var(--cr);border-radius:14px;padding:12px 14px;font-size:14px}
-.tip b{display:block;font-size:12px;color:var(--tc);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
-.staff{display:flex;gap:4px;margin-top:10px}.staff i{width:22px;height:30px;border-radius:11px 11px 4px 4px;background:var(--ink)}.staff i.n{background:none;border:2px dashed var(--tc)}.staff i.x{background:#c9b8a8}
-svg{display:block;width:100%}
-.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.cats button{border:1.5px solid var(--ln);background:none;border-radius:99px;padding:4px 12px;font-size:13px}
-.cats button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.dotb{cursor:pointer}
-.mi h3{font:900 20px/1.25 NSG,SG,system-ui,sans-serif;margin:4px 0 6px}
-.badge{display:inline-block;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700}
-.q0{background:#fbe3a2;color:#7a5200}.q1{background:var(--sg2);color:#3c6036}.q2{background:#e5dcf3;color:#55418a}.q3{background:#eadfd6;color:#7d6656}
-.lst{margin-top:12px;display:grid;gap:6px}
-.lst div{display:grid;grid-template-columns:1fr auto auto;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px dashed var(--ln)}
-.lst span:not(:first-child){font:500 14px var(--num);text-align:right}
-.chan{display:grid;gap:10px}
-.chr{display:grid;grid-template-columns:6.5em 1fr;gap:12px;align-items:center;font-size:13px;color:var(--i2)}
-.stk{display:flex;height:26px;border-radius:8px;overflow:hidden}
-.stk i{display:flex;align-items:center;justify-content:center;font:700 11px var(--num);color:#fff;font-style:normal;min-width:0;overflow:hidden}
-.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--i2);margin-top:12px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-footer{max-width:1320px;margin:0 auto;padding:0 22px 40px;color:var(--mu);font-size:13px}
+/* KafeDemo personality: warm paper, terracotta wordmark. Data keeps the shared palette. */
+:root{--client:#A8552F;--d-bg:#F6F1EA;--hm-h:60px}
+[data-theme=dark]{--client:#E39A78;--d-bg:#181614}
+.only-sheet{display:none}
+.sheet .only-sheet{display:block}
+.sheet .seg{display:flex;height:48px}
+.sheet .seg button{flex:1 1 0}
+.sheet-l{margin-bottom:calc(var(--s-2) * -1);font-size:var(--d-sm);color:var(--d-tick)}
+.panel.is-col{display:flex;flex-direction:column}
+/* Two columns need 1280px: below that the panels stack, the header wraps its tabs and the tables drop their secondary columns */
+@media (max-width:1279px){
+  .grid > .col-8,.grid > .col-4{grid-column:span 12}
+  .tbl [data-hide~=w]{display:none}
+}
+@media (min-width:900px) and (max-width:1279px){
+  .chead-in{flex-wrap:wrap;padding-top:var(--s-3)}
+  .tabs{order:3;flex-basis:100%;height:44px}
+}
+@media (min-width:900px) and (max-width:1100px){.fbar .sel > span{display:none}}
+/* one line at 1366 with two chips: tighter segments, and the select drops its caption while two chips are up */
+@media (min-width:900px){.fbar .seg button span{padding:0 10px}.fbar-in:has(.chip ~ .chip) .sel > span{display:none}}
+@media (min-width:900px) and (max-width:1365px){.fbar-in:has(.chip) .sel > span{display:none}}
+@media (max-width:639px){.panel-t .t-x{display:none}}
+.chips-n{display:none}
+@media (max-width:899px){.chips-n:not(:empty){display:flex;margin-bottom:var(--s-3)}}
+@media (min-width:640px){.panel-t:has(.t-b){text-wrap:wrap}.panel-t .t-b{display:inline-block}}
+@media (min-width:900px) and (max-width:959px){.fbar .seg button span{padding:0 6px}}
+@media (max-width:1365px){#c-br .tbl,#c-menu .tbl{--cb:56px}}
+/* tablet: four narrow tiles; the absolute change takes its own line instead of leaving a dot at the line end */
+@media (min-width:640px) and (max-width:899px){.kpi-d span{display:block}.kpi-d i{display:none}}
+.foot-n{display:block}
+.foot{margin-top:auto;padding-top:var(--s-3);font-size:var(--d-sm);color:var(--d-tick);text-wrap:pretty}
+
+/* weekday × hour grid */
+.hm-tools{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2) var(--s-5);flex-wrap:wrap;margin-bottom:var(--s-3)}
+.hm-wrap{overflow-x:auto;margin-right:calc(var(--panel-pad) * -1);padding-right:var(--panel-pad);scrollbar-width:thin}
+.hm{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed;font-size:var(--d-sm);font-variant-numeric:tabular-nums lining-nums}
+.hm col.c-d{width:42px}
+.hm th{height:24px;padding:0;font:400 var(--d-sm)/1 var(--sans);color:var(--d-tick);text-align:center}
+.hm th[scope=row],.hm thead th:first-child{position:sticky;left:0;z-index:2;background:var(--d-panel);box-shadow:0 -2px 0 var(--d-panel),0 2px 0 var(--d-panel)}   /* the corner cell is pinned too, so no hour label slides over the weekday column */
+.hm th[scope=row]{text-align:left;font-weight:500;color:var(--d-text-2)}
+.hm td{padding:0}
+.hm td > *{position:relative;display:grid;place-items:center;width:100%;height:var(--hm-h);padding:0;border:0;font:inherit;line-height:1}
+.hm td > span{background:var(--d-sunken);color:var(--d-tick)}
+.hm button.is-zero{color:var(--d-tick)}
+.hm button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--d-text),inset 0 0 0 3.5px var(--d-panel);font-weight:600}
+.hm button:focus-visible{z-index:3;outline:2px solid var(--d-text);outline-offset:1px;box-shadow:0 0 0 1px var(--d-panel)}
+.hm button.is-short::after,.mk{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.mk{position:static;display:inline-block;margin:0 6px 1px 0;color:var(--d-text)}
+.scale-n{display:inline-flex;gap:2px}
+.scale-n i{display:grid;place-items:center;width:28px;height:20px;font-style:normal}
+.scale-n i.div-4{color:var(--d-tick)}
+@media (max-width:1279px){:root{--hm-h:44px}}
+@media (max-width:639px),(hover:none){.hm{min-width:788px}.hm col.c-d{width:44px}}
+
+/* hour detail */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3) var(--s-4);margin:0}
+.stats dt{font-size:var(--d-sm);color:var(--d-tick)}
+.stats dd{margin:0;font:600 var(--d-17)/1.3 var(--sans);font-variant-numeric:tabular-nums lining-nums}
+.stats dd.is-text{font:500 var(--d-14)/1.55 var(--sans)}
+.staff{margin-top:var(--s-4);padding-top:var(--s-3);border-top:1px solid var(--d-rule)}
+.staff-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);font-size:var(--d-14)}
+.staff-h b{font-variant-numeric:tabular-nums lining-nums}
+.pawns{display:flex;flex-wrap:wrap;gap:3px;margin-top:var(--s-2)}
+.pawn{fill:var(--d-text)}
+.pawn.is-extra{fill:var(--d-context)}
+.pawn.is-miss{fill:none;stroke:var(--d-bad);stroke-width:1.25;stroke-dasharray:2 2}
+.crew{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:var(--s-1) var(--s-3);align-items:center;margin:var(--s-2) 0 0;padding:0;list-style:none;font-size:var(--d-sm)}
+.crew li{display:contents}
+.crew .pawns{margin-top:0}
+.crew-n{color:var(--d-text-2)}
+.crew-v{font-weight:500;color:var(--d-text-2);font-variant-numeric:tabular-nums lining-nums}
+.crew-v.bad{color:var(--d-bad)}
+.crew-c{grid-column:2 / -1;color:var(--d-tick)}
+.advice{margin-top:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r-1);background:var(--d-sunken);color:var(--d-text-2);text-wrap:pretty}
+.advice b{color:var(--d-text)}
+.sub-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);margin:var(--s-4) 0 var(--s-2)}
+.sub-h h3{font:500 var(--d-sm)/1.4 var(--sans);color:var(--d-tick)}
+.sub-h .link-go{font-size:var(--d-14);color:var(--d-text-2);white-space:nowrap}
+.sub-k{display:flex;align-items:center;gap:var(--s-2);margin:calc(var(--s-1) * -1) 0 var(--s-2);font-size:var(--d-sm);color:var(--d-tick);font-variant-numeric:tabular-nums lining-nums}
+.sub-k i{flex:none;width:20px;border-top:1.5px dashed var(--d-text-2)}
+#c-br{--row-h:52px}
+#c-br td:first-child,#c-menu td:first-child{white-space:nowrap}
+.cell-grid{display:block}
+#p-cell.is-closed{display:flex;flex-direction:column}
+#p-cell.is-closed > div:last-child,#p-cell.is-closed .empty{flex:1}
+#p-cell.is-closed > div:last-child{display:flex;flex-direction:column}
+@media (min-width:640px) and (max-width:1279px){
+  .cell-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 var(--s-6);align-items:start}
+  .cell-grid > .advice{grid-column:1 / -1;grid-row:2}
+  .cell-grid > .cell-wk{grid-column:2;grid-row:1}
+  .cell-grid .sub-h{margin-top:0}
+  .cell-grid .stats > div:last-child{grid-column:1 / -1}
+}
+
+/* channels: thirteen weeks of share lines beside the table of the chosen period */
+.chn{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s-4) var(--s-6);align-items:start}
+.chn-t{padding-top:var(--s-2)}
+.chn-t .foot{margin-top:0}
+@media (max-width:1279px){.chn{grid-template-columns:minmax(0,1fr)}.chn-t{padding-top:0}}
+
+/* menu map */
+.keyf{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-bottom:var(--s-3)}
+.keyf button{display:inline-flex;align-items:center;height:32px;padding:0;border:0;background:none;font:500 var(--d-14)/1 var(--sans);color:var(--d-text)}
+.keyf button span{display:inline-flex;align-items:center;gap:var(--s-2);height:32px;padding:0 var(--s-3);border-radius:var(--r-1);box-shadow:inset 0 0 0 1px var(--d-rule);transition:background-color 150ms ease,box-shadow 150ms ease}
+.keyf button:hover span{box-shadow:inset 0 0 0 1px var(--d-zero)}
+.keyf button[aria-pressed=true] span{background:var(--d-sunken);box-shadow:inset 0 0 0 1px var(--d-text)}
+.keyf.has-on button[aria-pressed=false]{color:var(--d-tick)}
+.keyf.has-on button[aria-pressed=false] .cdot{background:var(--d-context)}
+.cdot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+td .cdot{margin-right:var(--s-2)}
+@media (hover:none){.keyf button{height:44px}}
+.sc-pt{fill:var(--c);stroke:var(--d-panel);stroke-width:1.5}
+.sc-pt.is-context{fill:var(--d-context)}
+.sc-pt.is-on{stroke:var(--d-text);stroke-width:2}
+.ch text.sc-lab{fill:var(--d-text);paint-order:stroke;stroke:var(--d-panel);stroke-width:3px;stroke-linejoin:round}
+.ch text.sc-lab.is-on{font-weight:600}
+.ch text.sc-q{fill:var(--d-tick);font-weight:500;paint-order:stroke;stroke:var(--d-panel);stroke-width:4px;stroke-linejoin:round}
+.ch text.sc-t{fill:var(--d-text-2)}
+.sc-ring{fill:none;stroke:var(--d-text);stroke-width:1.5}
+.pill.q::before{content:none}
+.pill .qg{flex:none}
+.it-dl{margin-top:var(--s-4)}
+.it-dl dd{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 var(--s-2)}
+.it-dl .t-n{color:var(--d-tick);white-space:nowrap}
+@media (min-width:640px) and (max-width:1279px){
+  .item-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 var(--s-6);align-items:start}
+  .item-grid > .advice{grid-column:1 / -1;margin-top:0}
+  .item-grid .sub-h{margin-top:var(--s-4)}
+}
+.item-h{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s-3)}
+.tb-tools{display:flex;align-items:center;gap:var(--s-2) var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-3)}
+.only-m,.tbl .t-2.only-m,.only-t{display:none}
+@media (min-width:640px) and (max-width:1023px){td .cdot.only-t{display:inline-block}}
+@media (max-width:639px){.tbl .t-2.only-m{display:block}#c-menu .cellbar i,#c-br .cellbar i{display:none}#c-menu .cellbar,#c-br .cellbar{justify-content:flex-end}}
 </style>
 </head>
 <body>
-<script src="../../assets/demo-bar.js" data-name="KafeDemo · კაფეების ქსელი"></script>
-<div class="top">
- <div class="logo"><div class="cup">კ</div><div><h1>KafeDemo</h1><p id="sub"></p></div></div>
- <div class="ctl"><div class="pills" id="br"></div><div class="pills"><button id="lka" aria-pressed="true">ქარ</button><button id="len">ENG</button></div></div>
-</div>
-<main>
- <div class="c k"><span id="k1t"></span><b id="k1"></b><em id="k1d"></em></div>
- <div class="c k"><span id="k2t"></span><b id="k2"></b><em id="k2d"></em></div>
- <div class="c k"><span id="k3t"></span><b id="k3"></b><em id="k3d"></em></div>
- <div class="c k"><span id="k4t"></span><b id="k4"></b><em id="k4d"></em></div>
- <div class="c heat"><h2 id="ht"></h2><p class="s" id="hs"></p><div class="pills" id="hmode" style="display:inline-flex;margin-bottom:12px"></div><div class="hm" id="hm"></div><div class="scale" id="sc"></div></div>
- <div class="c side det" id="det"></div>
- <div class="c menu"><h2 id="mt"></h2><p class="s" id="ms"></p><div class="cats" id="cats"></div><svg id="sp" height="360" role="img"></svg></div>
- <div class="c mi" id="mi"></div>
- <div class="c ch"><h2 id="ct"></h2><p class="s" id="cs"></p><div class="chan" id="chan"></div><div class="lg" id="clg"></div></div>
-</main>
-<footer id="ft"></footer>
+<script src="../../assets/demo-bar.js"
+  data-name="KafeDemo" data-name-en="KafeDemo"
+  data-msg-ka="გამარჯობა! ვნახე KafeDemo-ს დემო (საათები, პერსონალი და მენიუ). მინდა ასეთი დეშბორდი ჩემს მონაცემებზე."
+  data-msg-en="Hello! I saw the KafeDemo demo (hours, staffing and menu). I want a dashboard like this on my own data."></script>
+
+<header class="chead">
+  <div class="wrap chead-in">
+    <div class="chead-id"><span class="chead-w">KafeDemo</span><h1 class="chead-t" id="h-title"></h1></div>
+    <nav class="tabs" id="tabs" aria-label="Views"></nav>
+    <p class="chead-m" id="h-meta"></p>
+  </div>
+</header>
+
+<section class="fbar" id="fbar">
+  <div class="wrap fbar-in">
+    <div id="f-branch"></div>
+    <button type="button" class="btn btn-s btn-line fbar-open" id="f-open"></button>
+    <div class="fbar-more" id="f-more">
+      <span class="only-sheet sheet-l" id="l-period"></span>
+      <div id="f-period"></div>
+      <label class="sel"><span id="l-cmp"></span><select id="f-cmp" data-fk="f-cmp"></select></label>
+    </div>
+    <div class="chips" id="f-chips"></div>
+    <div class="fbar-act" id="f-act">
+      <button type="button" class="btn btn-s btn-line" id="f-csv" data-fk="f-csv"></button>
+      <button type="button" class="btn btn-s btn-line" id="f-link" data-fk="f-link"></button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="main"></main>
+
+<script src="../../assets/demo-kit.js"></script>
 <script>
-(()=>{
-const T={ka:{sub:'3 კაფე · ბოლო 4 კვირა',br:['ყველა','ვაკე','ძველი ქალაქი','საბურთალო'],k:['ბრუნვა, ₾','შეკვეთები','საშუალო ჩეკი, ₾','შემოსავალი პერსონალის 1 საათზე, ₾'],vs:'წინა 4 კვირასთან',
- ht:'როდის მოდის ხალხი',hs:'კვირის დღე × საათი. დააჭირეთ უჯრას დეტალებისთვის.',modes:['ბრუნვა','შეკვეთები','პერსონალი'],lo:'ცოტა',hi:'ბევრი',gap:'პერსონალი აკლია',over:'ზედმეტი პერსონალი',
- days:['ორშ','სამ','ოთხ','ხუთ','პარ','შაბ','კვი'],daysL:['ორშაბათი','სამშაბათი','ოთხშაბათი','ხუთშაბათი','პარასკევი','შაბათი','კვირა'],
- det:{rev:'ბრუნვა, საშუალოდ',ord:'შეკვეთები',chk:'საშუალო ჩეკი',top:'ყველაზე პოპულარული',st:'პერსონალი ცვლაში',need:'საჭიროა',tip:'რჩევა',gap:(n)=>`ამ საათში ${n} თანამშრომელი აკლია: რიგი დგება და შეკვეთები იკარგება. ცვლა 1 საათით ადრე დაიწყეთ.`,over:(n)=>`ამ საათში ${n} თანამშრომელი ზედმეტია. ცვლის შემოკლება ან მომზადების სამუშაოს აქ გადატანა.`,ok:()=>'პერსონალი და შეკვეთები ერთმანეთს ემთხვევა.'},
- mt:'მენიუ: რა მოაქვს ფული',ms:'ჰორიზონტალურად: რამდენი გაიყიდა. ვერტიკალურად: რამდენს გიტოვებთ ერთი ცალი. დააჭირეთ წერტილს.',cats:['ყველა','ყავა','საჭმელი','დესერტი','სასმელი'],
- q:['ვარსკვლავი','სამუშაო ცხენი','თავსატეხი','სუსტი'],qd:['ბევრი იყიდება და კარგი მოგება აქვს. შეინარჩუნეთ, მენიუში საუკეთესო ადგილზე.','ბევრი იყიდება, მოგება დაბალია. ფასი 5–10%-ით აწიეთ ან ულუფის თვითღირებულება შეამცირეთ.','მოგება კარგია, მაგრამ ცოტა იყიდება. გადაარქვით სახელი, აჩვენეთ ფოტო, შესთავაზეთ გამყიდველმა.','ცოტა იყიდება, ცოტას იძლევა. ამოიღეთ მენიუდან ან ჩაანაცვლეთ.'],
- pop:'გაყიდული, ცალი',mar:'მოგება ცალზე, ₾',sold:'გაიყიდა',price:'ფასი',cost:'თვითღირებულება',margin:'მოგება ცალზე',
- ct:'საიდან მოდის შეკვეთა',cs:'დარბაზი, წაღება და მიწოდება კვირების მიხედვით. მიწოდების აპლიკაციის საკომისიო უკვე გამოკლებულია.',chn:['დარბაზი','წაღება','მიწოდება'],wk:n=>`${n} კვირის წინ`,wk0:'ამ კვირაში',
- items:['ესპრესო','კაპუჩინო','ფლეთ უაითი','რაფ ყავა','აჭარული ხაჭაპური','იმერული ხაჭაპური','ომლეტი','ავოკადოს ტოსტი','სალათი, ბოსტნეულის','ჩიზქეიქი','ბრაუნი','ნაპოლეონი','ლიმონათი','ცივი ჩაი','ფრეში','მაჩა ლატე'],
- ft:'სადემონსტრაციო მონაცემები: კაფეები, მენიუ და ციფრები გამოგონილია. რეალურ პროექტში წყარო: სალაროს პროგრამა (POS), პერსონალის გრაფიკი და კალკულაციები.'},
-en:{sub:'3 cafés · last 4 weeks',br:['All','Vake','Old Town','Saburtalo'],k:['Revenue, ₾','Orders','Avg. check, ₾','Revenue per staff hour, ₾'],vs:'vs previous 4 weeks',
- ht:'When people come in',hs:'Weekday × hour. Click a cell for details.',modes:['Revenue','Orders','Staffing'],lo:'quiet',hi:'busy',gap:'understaffed',over:'overstaffed',
- days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],daysL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
- det:{rev:'Revenue, average',ord:'Orders',chk:'Avg. check',top:'Most popular',st:'Staff on shift',need:'Needed',tip:'Suggestion',gap:(n)=>`${n} staff short in this hour: queues form and orders are lost. Start the shift an hour earlier.`,over:(n)=>`${n} more staff than needed in this hour. Shorten the shift or move prep work here.`,ok:()=>'Staffing matches demand.'},
- mt:'Menu: what makes money',ms:'Across: how many sold. Up: what one portion leaves you. Click a dot.',cats:['All','Coffee','Food','Dessert','Drinks'],
- q:['Star','Plowhorse','Puzzle','Dog'],qd:['Sells a lot and earns well. Keep it, give it the best spot on the menu.','Sells a lot, earns little. Raise the price 5–10% or cut the portion cost.','Earns well but sells little. Rename it, add a photo, have staff suggest it.','Sells little, earns little. Drop it or replace it.'],
- pop:'Sold, pcs',mar:'Profit per portion, ₾',sold:'Sold',price:'Price',cost:'Cost',margin:'Profit per portion',
- ct:'Where orders come from',cs:'Dine-in, takeaway and delivery by week. Delivery-app commission already taken off.',chn:['Dine-in','Takeaway','Delivery'],wk:n=>`${n} weeks ago`,wk0:'This week',
- items:['Espresso','Cappuccino','Flat white','Raf coffee','Adjarian khachapuri','Imeretian khachapuri','Omelette','Avocado toast','Garden salad','Cheesecake','Brownie','Napoleon cake','Lemonade','Iced tea','Fresh juice','Matcha latte'],
- ft:'Demo data: the cafés, menu and figures are invented. In a real project the sources are the till system (POS), staff rota and recipe costs.'}};
-let L='ka';try{L=localStorage.getItem('ctrl-cafe-l')||'ka'}catch(e){}
-const $=id=>document.getElementById(id);
-const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
-const fd=x=>x.toFixed(2).replace('.',L==='ka'?',':'.');
-const fp=x=>(x*100).toFixed(1).replace('.',L==='ka'?',':'.')+'%';
-let sd=5;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
-const H0=8,HS=16;/* 08..23 */
-const curve=[.35,.8,1,.75,.6,.75,1.05,1,.65,.55,.6,.75,.85,.7,.45,.22];
-const dayF=[.85,.82,.86,.9,1.08,1.35,1.25];
-const BRF=[[1.05,1,1,1,1.05,1.1,1.1],[.75,.75,.8,.85,1.2,1.65,1.55],[1.1,1.1,1.05,1.05,1,.85,.8]];/* office area, tourist area, students */
-const LATE=[[1,1,1,1,1,1,1,1,1,1,1,.9,.8,.7,.5,.4],[.6,.7,.8,.9,1,1.1,1.1,1.1,1.15,1.2,1.25,1.3,1.4,1.45,1.5,1.6],[.8,1,1.1,1.1,1,1,1,1,1,1.05,1.1,1.1,1.05,1,.9,.8]];
-const BASE=[11,9,10];
-const orders=[0,1,2].map(b=>[...Array(7)].map((_,d)=>[...Array(HS)].map((_,h)=>BASE[b]*curve[h]*dayF[d]*BRF[b][d]*LATE[b][h]*(.85+R()*.3))));
-const CHECK=[17.5,22.8,14.9];
-const SCHED=[0,1,2].map(b=>[...Array(7)].map((_,d)=>[...Array(HS)].map((_,h)=>{const need=orders[b][d][h]/9;let s=Math.round(need+(R()-.5)*1.2);if(h<2)s=Math.max(1,Math.round(need+.4));if(b===1&&d>=5&&h>=9&&h<=12)s=Math.max(1,Math.round(need-1.6));if(b===0&&d<5&&h>=12&&h<=14)s=Math.round(need+1.4);return Math.max(1,s)})));
-let br=-1,mode=0,selC=[5,2],cat=0,selI=4;
-const agg=f=>{let s=0;for(let b=0;b<3;b++)if(br<0||br===b)s+=f(b);return s};
-const cellOrd=(d,h)=>agg(b=>orders[b][d][h]),cellRev=(d,h)=>agg(b=>orders[b][d][h]*CHECK[b]),cellStaff=(d,h)=>agg(b=>SCHED[b][d][h]),cellNeed=(d,h)=>agg(b=>Math.max(1,Math.round(orders[b][d][h]/9)));
-/* menu: [cat, price, cost, popularity weight] */
-const MENU=[[1,4.5,.9,1.5],[1,7.5,1.6,2.6],[1,8.5,1.9,1.4],[1,9.5,2.4,.5],[2,18,5.8,2.2],[2,14,4.6,1.1],[2,11,3.8,.85],[2,16,6.9,.6],[2,13,6.4,.5],[3,11,3.1,1.3],[3,7.5,2.7,1.0],[3,9.5,3.9,.3],[4,7,1.1,.75],[4,6.5,1.9,.45],[4,9,5,.62],[4,11,2.6,.25]];
-const weeks=4;
-function menuRows(){const ordAll=agg(b=>orders[b].flat().reduce((a,c)=>a+c,0))*weeks;const tw=MENU.reduce((a,m)=>a+m[3],0);
- return MENU.map((m,i)=>{const sold=ordAll*1.6*m[3]/tw;return{i,cat:m[0],price:m[1],cost:m[2],mg:m[1]-m[2],sold}})}
-function quad(rows){const ms=rows.reduce((a,r)=>a+r.sold,0)/rows.length*.7,mm=rows.reduce((a,r)=>a+r.mg*r.sold,0)/rows.reduce((a,r)=>a+r.sold,0);
- rows.forEach(r=>r.q=r.sold>=ms?(r.mg>=mm?0:1):(r.mg>=mm?2:3));return{ms,mm}}
-function kpis(){const t=T[L];const o=agg(b=>orders[b].flat().reduce((a,c)=>a+c,0))*weeks,rv=agg(b=>orders[b].flat().reduce((a,c)=>a+c,0)*CHECK[b])*weeks,sh=agg(b=>SCHED[b].flat().reduce((a,c)=>a+c,0))*weeks;
- const v=[[fm(rv),.072],[fm(o),.041],[fd(rv/o),.03],[fd(rv/sh),.055]];
- v.forEach((x,i)=>{$('k'+(i+1)+'t').textContent=t.k[i];$('k'+(i+1)).textContent=x[0];const d=x[1]*(br===2?-1:1)*(i===3&&br===1?-.6:1);$('k'+(i+1)+'d').innerHTML=`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${fp(Math.abs(d))}</span> <span style="color:var(--mu);font-weight:500;font-family:NSG">${t.vs}</span>`})}
-function heat(){const t=T[L];let mx=0;const val=(d,h)=>mode===0?cellRev(d,h):mode===1?cellOrd(d,h):cellStaff(d,h)-cellNeed(d,h);
- for(let d=0;d<7;d++)for(let h=0;h<HS;h++)mx=Math.max(mx,Math.abs(val(d,h)));
- const col=v=>{if(mode===2){if(v===0)return'#efe6da';return v<0?`rgba(184,70,28,${.35+Math.min(1,-v/3)*.6})`:`rgba(111,148,104,${.3+Math.min(1,v/3)*.6})`}const x=v/mx;return x<.33?mix('#f6ecde','#f3c9a6',x/.33):x<.66?mix('#f3c9a6','#e48a55',(x-.33)/.33):mix('#e48a55','#b8461c',(x-.66)/.34)};
- let g='<span></span>'+[...Array(HS)].map((_,h)=>`<span class="h">${(h+H0)%2===0||innerWidth>700?h+H0:''}</span>`).join('');
- for(let d=0;d<7;d++){g+=`<span class="d">${t.days[d]}</span>`;for(let h=0;h<HS;h++){const v=val(d,h),gp=cellStaff(d,h)-cellNeed(d,h);g+=`<button class="cell${mode!==2&&gp<=-1?' gap':''}${mode!==2&&gp>=2?' over':''}" style="background:${col(v)}" data-d="${d}" data-h="${h}" aria-pressed="${selC[0]===d&&selC[1]===h}" aria-label="${t.daysL[d]} ${h+H0}:00"></button>`}}
- $('hm').innerHTML=g;$('hm').querySelectorAll('.cell').forEach(c=>c.onclick=()=>{selC=[+c.dataset.d,+c.dataset.h];heat();det()});
- $('sc').innerHTML=mode===2?`<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(184,70,28,.8)"></span> ${t.gap} <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:rgba(111,148,104,.8);margin-left:10px"></span> ${t.over}`:`${t.lo}<i></i>${t.hi}<span class="dot"></span>${t.gap}<span class="ring"></span>${t.over}`;
- $('hmode').innerHTML=t.modes.map((m,i)=>`<button aria-pressed="${mode===i}" data-m="${i}">${m}</button>`).join('');$('hmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=+b.dataset.m;heat()})}
-function mix(a,b,x){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*x)).join(',')})`}
-function det(){const t=T[L],d=t.det,[dd,h]=selC,o=cellOrd(dd,h),rv=cellRev(dd,h),st=cellStaff(dd,h),nd=cellNeed(dd,h),gp=st-nd;
- const top=h<3?0:h<7?4:h<10?1:h<13?9:12;
- $('det').innerHTML=`<p class="s" style="margin:0">${t.daysL[dd]}</p><h3>${h+H0}:00–${h+H0+1}:00</h3><dl><dt>${d.rev}</dt><dd>${fm(rv)} ₾</dd><dt>${d.ord}</dt><dd>${fm(o)}</dd><dt>${d.chk}</dt><dd>${fd(rv/o)} ₾</dd><dt>${d.top}</dt><dd style="font-family:NSG;font-weight:700">${t.items[top]}</dd><dt>${d.st} / ${d.need}</dt><dd>${st} / ${nd}</dd></dl>
- <div class="staff">${[...Array(Math.max(st,nd))].map((_,i)=>`<i class="${i>=st?'n':i>=nd?'x':''}"></i>`).join('')}</div>
- <div class="tip"><b>${d.tip}</b>${gp<0?d.gap(-gp):gp>=2?d.over(gp):d.ok()}</div>`}
-function scatter(){const t=T[L],rows=menuRows(),{ms,mm}=quad(rows),vis=rows.filter(r=>cat===0||r.cat===cat);
- const sv=$('sp'),W=sv.clientWidth||600,H=360,p=[16,16,40,46],mxS=Math.max(...rows.map(r=>r.sold))*1.08,mxM=Math.max(...rows.map(r=>r.mg))*1.12;
- const X=v=>p[3]+(W-p[3]-p[1])*v/mxS,Y=v=>p[0]+(H-p[0]-p[2])*(1-v/mxM);
- const qc=['#e9a400','#6f9468','#7b62b8','#a8907e'];
- let g=`<rect x="${X(ms)}" y="${p[0]}" width="${W-p[1]-X(ms)}" height="${Y(mm)-p[0]}" fill="#fdf3d8"/><rect x="${p[3]}" y="${p[0]}" width="${X(ms)-p[3]}" height="${Y(mm)-p[0]}" fill="#f1ecf8"/><rect x="${X(ms)}" y="${Y(mm)}" width="${W-p[1]-X(ms)}" height="${H-p[2]-Y(mm)}" fill="#eef4ea"/><rect x="${p[3]}" y="${Y(mm)}" width="${X(ms)-p[3]}" height="${H-p[2]-Y(mm)}" fill="#f6efe8"/>`;
- g+=`<g font-size="12" font-weight="700" font-family="NSG"><text x="${W-p[1]-8}" y="${p[0]+18}" text-anchor="end" fill="#a06f00">${t.q[0]}</text><text x="${p[3]+8}" y="${p[0]+18}" fill="#55418a">${t.q[2]}</text><text x="${W-p[1]-8}" y="${H-p[2]-8}" text-anchor="end" fill="#3c6036">${t.q[1]}</text><text x="${p[3]+8}" y="${H-p[2]-8}" fill="#7d6656">${t.q[3]}</text></g>`;
- for(let j=0;j<=4;j++){const v=mxM*j/4;g+=`<text x="${p[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#9b8577" font-family="SG">${v.toFixed(0)}</text>`}
- for(let j=0;j<=4;j++){const v=mxS*j/4;g+=`<text x="${X(v)}" y="${H-p[2]+16}" text-anchor="middle" font-size="11" fill="#9b8577" font-family="SG">${v>=1000?(v/1000).toFixed(1)+'K':Math.round(v)}</text>`}
- g+=`<text x="${(W+p[3])/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="#6d5546">${t.pop}</text><text transform="translate(12 ${(H-p[2]+p[0])/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#6d5546">${t.mar}</text>`;
- const placed=[];const ord=[...vis].sort((a,b)=>(b.i===selI)-(a.i===selI)||b.sold-a.sold);const lab={};
- ord.forEach(r=>{const x=X(r.sold),y=Y(r.mg),w=t.items[r.i].length*6.6+6,left=x+13+w>W-4,lx=left?x-13-w:x+13;const box=[lx,y-9,lx+w,y+7];
-  if(r.i===selI||(W>560&&!placed.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3])))){placed.push(box);lab[r.i]=[left?x-13:x+13,left?'end':'start']}});
- vis.forEach(r=>{const on=r.i===selI,l=lab[r.i];g+=`<g class="dotb" data-i="${r.i}" tabindex="0" role="button" aria-label="${t.items[r.i]}"><circle cx="${X(r.sold)}" cy="${Y(r.mg)}" r="${on?11:8}" fill="${qc[r.q]}" stroke="${on?'#33231a':'#fff'}" stroke-width="${on?3:2}"/>${l?`<text x="${l[0]}" y="${Y(r.mg)+4}" text-anchor="${l[1]}" font-size="12" fill="#33231a" font-weight="${on?700:400}">${t.items[r.i]}</text>`:''}<title>${t.items[r.i]}</title></g>`});
- sv.innerHTML=g;sv.setAttribute('aria-label',t.mt);sv.querySelectorAll('.dotb').forEach(e=>{const f=()=>{selI=+e.dataset.i;scatter();item()};e.onclick=f;e.onkeydown=k=>{if(k.key==='Enter')f()}});
- $('cats').innerHTML=t.cats.map((c,i)=>`<button aria-pressed="${cat===i}" data-c="${i}">${c}</button>`).join('');$('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=+b.dataset.c;scatter()})}
-function item(){const t=T[L],rows=menuRows();quad(rows);const r=rows[selI];
- const same=rows.filter(x=>x.q===r.q&&x.i!==r.i).slice(0,4);
- $('mi').innerHTML=`<span class="badge q${r.q}">${t.q[r.q]}</span><h3>${t.items[r.i]}</h3><p style="font-size:14px;color:var(--i2)">${t.qd[r.q]}</p>
- <div class="lst"><div><span>${t.sold}</span><span>${fm(r.sold)}</span><span></span></div><div><span>${t.price}</span><span>${fd(r.price)} ₾</span><span></span></div><div><span>${t.cost}</span><span>${fd(r.cost)} ₾</span><span>${Math.round(r.cost/r.price*100)}%</span></div><div><span>${t.margin}</span><span>${fd(r.mg)} ₾</span><span>${fm(r.mg*r.sold)} ₾</span></div></div>
- ${same.length?`<p class="s" style="margin:14px 0 4px">${t.q[r.q]}: ${same.map(x=>t.items[x.i]).join(', ')}</p>`:''}`}
-function chan(){const t=T[L];const base=[[.62,.24,.14],[.6,.24,.16],[.57,.25,.18],[.55,.25,.2]];const col=['#33231a','#d4683a','#6f9468'];
- $('chan').innerHTML=base.map((w,i)=>{const tot=agg(b=>orders[b].flat().reduce((a,c)=>a+c,0)*CHECK[b])*(.94+i*.03);return`<div class="chr"><span>${i===3?t.wk0:t.wk(3-i)}</span><div class="stk">${w.map((x,j)=>`<i style="flex:${x};background:${col[j]}">${Math.round(x*100)}%</i>`).join('')}</div></div>`}).join('');
- $('clg').innerHTML=t.chn.map((c,j)=>`<span><i style="background:${col[j]}"></i>${c}</span>`).join('')}
-function texts(){const t=T[L];document.documentElement.lang=L;$('sub').textContent=t.sub;
- ['ht','hs','mt','ms','ct','cs','ft'].forEach(k=>$(k).textContent=t[k]);
- $('br').innerHTML=t.br.map((b,i)=>`<button aria-pressed="${br===i-1}" data-b="${i-1}">${b}</button>`).join('');$('br').querySelectorAll('button').forEach(b=>b.onclick=()=>{br=+b.dataset.b;texts()});
- $('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');kpis();heat();det();scatter();item();chan()}
-const setL=l=>{L=l;try{localStorage.setItem('ctrl-cafe-l',l)}catch(e){}texts()};$('lka').onclick=()=>setL('ka');$('len').onclick=()=>setL('en');
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{scatter();heat()},120)});
-texts();
+(function () {
+'use strict';
+var F = Kit.fmt, t = Kit.t, esc = Kit.esc;
+var DAY = 864e5, U = Date.UTC, NBSP = ' ';
+
+/* =====================================================================================
+   1. Dictionary
+   ===================================================================================== */
+Kit.dict({
+ka: {
+  title: 'საათები, პერსონალი და მენიუ',
+  meta: function (d) { return 'მონაცემები: ' + d + ', 09:00 · წყარო: POS და ცვლების გრაფიკი'; },
+  'tab.hours': 'საათები და პერსონალი', 'tab.menu': 'მენიუ', views: 'ხედები',
+  branch: 'ფილიალი', all: 'ყველა', period: 'პერიოდი', weeks: function (n) { return n + ' კვირა'; },
+  cmp: 'შედარება', 'cmp.prev': 'წინა პერიოდი', 'cmp.ly': 'შარშან', cat: 'კატეგორია', cls: 'კლასი',
+  'base.prev': function (n) { return 'წინა ' + n + ' კვირა'; }, 'base.ly': 'შარშან',
+  'vs.prev': 'წინა პერიოდთან', 'vs.ly': 'შარშანთან', 'ser.cur': 'ეს პერიოდი', 'ser.prev': 'წინა პერიოდი', 'ser.ly': 'შარშან',
+  'k.rev': 'ბრუნვა', 'k.ord': 'შეკვეთები', 'k.chk': 'საშუალო ჩეკი', 'k.rsh': 'ბრუნვა კაც-საათზე',
+  'k.gp': 'მთლიანი მოგება', 'k.mg': 'მარჟა', 'k.un': 'გაყიდული ულუფა', 'k.mpu': 'მოგება ულუფაზე',
+  staffHours: function (n) { return n + ' სთ'; }, ofRev: function (v) { return 'ბრუნვა ' + v; },
+  n: { vake: 'ვაკე', old: 'ძველი ქალაქი', sab: 'საბურთალო', dine: 'დარბაზი', take: 'წასაღები', deliv: 'მიწოდება',
+    coffee: 'ყავა', food: 'საჭმელი', dessert: 'დესერტი', drinks: 'სასმელი', star: 'ვარსკვლავი', plow: 'მუშა ცხენი', puz: 'თავსატეხი', dog: 'სუსტი',
+    esp: 'ესპრესო', ame: 'ამერიკანო', cap: 'კაპუჩინო', lat: 'ლატე', flw: 'ფლეთ უაითი', raf: 'რაფი',
+    adj: 'აჭარული ხაჭაპური', ime: 'იმერული ხაჭაპური', oml: 'ომლეტი ყველით', avo: 'ავოკადოს ტოსტი', sal: 'ბოსტნეულის სალათი', snd: 'ქათმის სენდვიჩი', cro: 'კრუასანი კარაქით',
+    chz: 'ჩიზქეიქი', brw: 'ბრაუნი', nap: 'ნაპოლეონი', med: 'მედოკი', lem: 'სახლის ლიმონათი', ict: 'ცივი ჩაი', frs: 'ფორთოხლის ფრეში', mat: 'მაჩა ლატე', hot: 'ცხელი შოკოლადი' },
+  gen: { vake: 'ვაკის', old: 'ძველი ქალაქის', sab: 'საბურთალოს', dine: 'დარბაზის', take: 'წასაღების', deliv: 'მიწოდების',
+    esp: 'ესპრესოს', ame: 'ამერიკანოს', cap: 'კაპუჩინოს', lat: 'ლატეს', flw: 'ფლეთ უაითის', raf: 'რაფის', adj: 'აჭარული ხაჭაპურის', ime: 'იმერული ხაჭაპურის', oml: 'ყველიანი ომლეტის', avo: 'ავოკადოს ტოსტის',
+    sal: 'ბოსტნეულის სალათის', snd: 'ქათმის სენდვიჩის', cro: 'კარაქიანი კრუასანის', chz: 'ჩიზქეიქის', brw: 'ბრაუნის', nap: 'ნაპოლეონის', med: 'მედოკის', lem: 'სახლის ლიმონათის', ict: 'ცივი ჩაის', frs: 'ფორთოხლის ფრეშის', mat: 'მაჩა ლატეს', hot: 'ცხელი შოკოლადის' },
+  isCls: { star: 'ვარსკვლავია', plow: 'მუშა ცხენია', puz: 'თავსატეხია', dog: 'სუსტია' },
+  wd: ['ორშ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი'],
+  wdl: ['ორშაბათი', 'სამშაბათი', 'ოთხშაბათი', 'ხუთშაბათი', 'პარასკევი', 'შაბათი', 'კვირა'],
+  wdd: ['ორშაბათს', 'სამშაბათს', 'ოთხშაბათს', 'ხუთშაბათს', 'პარასკევს', 'შაბათს', 'კვირას'],
+  mode: 'მაჩვენებელი', 'm.rev': 'ბრუნვა', 'm.ord': 'შეკვეთები', 'm.staff': 'პერსონალი',
+  'h.heat.rev': function (day, hr, v, ws) { return 'პიკი: ' + day + ', ' + hr + ', საშუალოდ ' + v + '; შაბათ-კვირაზე მოდის ბრუნვის ' + ws; },
+  'h.heat.ord': function (day, hr, v, ws) { return 'პიკი: ' + day + ', ' + hr + ', საშუალოდ ' + v + ' შეკვეთა; შაბათ-კვირაზე მოდის შეკვეთების ' + ws; },
+  'h.heat.staff': function (u, ov, where) { return u ? 'კვირაში ' + u + ' კაც-საათი აკლია, ' + ov + ' ზედმეტია; ყველაზე მეტად აკლია: ' + where
+    : ov ? 'პერსონალი არსად აკლია; კვირაში ' + ov + ' კაც-საათი ზედმეტია' : 'გრაფიკი დატვირთვას ზუსტად ემთხვევა'; },
+  'sub.heat.rev': function (r) { return 'ბრუნვა · ₾ საათში, კვირების საშუალო · ' + r; },
+  'sub.heat.ord': function (r) { return 'შეკვეთები · საათში, კვირების საშუალო · ' + r; },
+  'sub.heat.staff': function (r) { return 'მოქმედი გრაფიკი მინუს საჭიროება · თანამშრომელი საათში · ' + r; },
+  short: 'აკლია', over: 'ზედმეტია', 'mk.short': 'ამ საათში პერსონალი აკლია', closed: 'დაკეტილია',
+  'foot.heat': 'უჯრაზე დაჭერა ხსნის ამ საათის დეტალებს.',
+  'note.heat.gio': 'ორშაბათის საშუალოში შედის გიორგობა (23 ნოე): დასვენების დღე შაბათივით დაიტვირთა.',
+  'note.heat.shut': 'სამშაბათის საშუალოში შედის 1 დეკემბერი: საბურთალო დაკეტილი იყო (სანიტარული დღე).',
+  'foot.staff': 'საჭიროება ითვლება ტიპური (მედიანური) კვირით: 1 თანამშრომელი ≈ 8 შეკვეთა საათში, ცვლაში მინიმუმ 2.',
+  hourCol: 'დღე / საათი', clickCell: 'დააჭირეთ დეტალებისთვის',
+  'aria.heat': function (h, sub) { return h + '. ' + sub; },
+  'cell.rev': 'ბრუნვა, საშუალოდ', 'cell.ord': 'შეკვეთები', 'cell.chk': 'საშუალო ჩეკი', 'cell.top': 'ყველაზე გაყიდვადი',
+  'cell.staff': 'ცვლაში', 'cell.need': 'საჭიროა',
+  'cell.short': function (n) { return n + ' თანამშრომელი აკლია'; }, 'cell.over': function (n) { return n + ' თანამშრომელი ზედმეტია'; }, 'cell.ok': 'გრაფიკი საკმარისია',
+  'cell.sub': function (b, r) { return b + ' · კვირების საშუალო · ' + r; }, allBranches: 'სამივე ფილიალი',
+  'cell.weeks': function (n, m) { return 'ეს საათი ბოლო ' + n + ' კვირაში · ' + m; }, 'u.rev': 'ბრუნვა, ₾', 'u.ord': 'შეკვეთები',
+  capacity: function (n) { return 'ცვლის ზღვარი: ' + n + ' შეკვეთა საათში'; },
+  'cell.closed': function (b) { return b + ' ამ საათში დაკეტილია'; }, 'cell.peak': 'პიკის საათის ჩვენება',
+  'adv.also': function (n, who) { return 'ამავე საათში ' + n + ' ზედმეტია' + (who ? ' (' + who + ')' : '') + '.'; },
+  'adv.short': function (n, day, win, who) { return '<b>' + n + ' თანამშრომელი აკლია' + (who ? ' (' + who + ')' : '') + '.</b> ' + day + ' ' + win + ' შეკვეთები გრაფიკს უსწრებს: რიგი დგება და გაყიდვა იკარგება. ცვლა ერთი საათით ადრე დაიწყეთ ან ამ საათებზე დამხმარე გამოიყვანეთ.'; },
+  'adv.over': function (n, day, win, hrs, who) { return '<b>' + n + ' თანამშრომელი ზედმეტია' + (who ? ' (' + who + ')' : '') + '.</b> ' + day + ' ' + win + ' კვირაში ' + hrs + ' კაც-საათი დატვირთვის გარეშე რჩება. ცვლა შეამოკლეთ ან მომზადების სამუშაო ამ საათებზე გადაიტანეთ.'; },
+  'adv.ok': function (s, o) { return '<b>გრაფიკი დატვირთვას ემთხვევა.</b> ამ საათში ' + s + ' თანამშრომელი საშუალოდ ' + o + ' შეკვეთას ემსახურება.'; },
+  'note.gio': 'გიორგობა · 23 ნოე', 'note.gioL': '23 ნოე გიორგობა იყო: დასვენების დღე შაბათივით დაიტვირთა', 'note.closed': 'დაკეტილი იყო · 1 დეკ', 'note.closedL': 'საბურთალო 1 დეკემბერს დაკეტილი იყო (სანიტარული დღე)',
+  'aria.cell': function (title, st, v) { return title + ': ' + st + '. ' + v; },
+  'h.br': function (n, up, best) { return (up === n ? 'სამივე ფილიალი იზრდება' : n + ' ფილიალიდან ' + up + ' იზრდება') + '; ყველაზე სწრაფად: ' + best; },
+  'h.br0': function (best) { return 'სამივე ფილიალის ბრუნვა შემცირდა; ყველაზე ნაკლებად: ' + best; },
+  'sub.br': function (vs, r) { return 'ფილიალების შედარება ' + vs + ' · ' + r + ' · სტრიქონზე დაჭერა ფილტრავს'; },
+  'col.br': 'ფილიალი', 'col.rev': 'ბრუნვა, ₾', 'col.chg': 'ცვლილება', 'col.ord': 'შეკვეთები', 'col.chk': 'საშ. ჩეკი, ₾', 'col.rsh': 'კაც-საათზე, ₾', 'col.short': 'აკლია, სთ', 'col.over': 'ზედმეტია, სთ',
+  'foot.br': 'აკლია / ზედმეტია: კაც-საათი კვირაში მოქმედი გრაფიკით. ძველი ქალაქი 10:00-ზე იხსნება, დანარჩენი ორი 08:00-ზე.',
+  'f.staff': function (where) { return 'კაც-საათი აკლია კვირაში; ყველაზე მეტად: ' + where; },
+  'f.staff0': function (ov) { return 'კაც-საათი აკლია: გრაფიკი ყველა საათს ფარავს' + (ov ? '; კვირაში ' + ov + ' კაც-საათი ზედმეტია' : ''); },
+  'f.weak': function (b, cur, base, od) { return b + ' ყველაზე სუსტია: ' + cur + ', იყო ' + base + ' (შეკვეთები ' + od + ')'; },
+  'f.split': function (vs, od, cd) { return 'ბრუნვა ' + vs + ': შეკვეთები ' + od + ', საშუალო ჩეკი ' + cd; },
+  'f.plow': function (item, un) { return 'დამატებითი მოგება, თუ ' + item + ' ფასი 5%-ით გაიზრდება: იყიდება ბევრი (' + un + ' ულუფა), ულუფაზე კი საშუალოზე ნაკლებს ტოვებს'; },
+  'h.ch': function (ch, n, a, b, other) { return ch + ' წილი ' + n + ' კვირაში: ' + a + ' → ' + b + (other ? '; ' + other : ''); },
+  'sub.ch': function (n) { return 'არხის წილი ბრუნვაში · ბოლო ' + n + ' კვირა, კვირების მიხედვით'; },
+  'ch.band': function (n) { return 'არჩეული ' + n + ' კვირა'; }, 'foot.ch': function (r, vs) { return 'ცხრილი: ' + r + '; ცვლილება ' + vs + ', პროცენტულ პუნქტებში.'; },
+  'col.ch': 'არხი', share: 'წილი', week: 'კვირა',
+  /* menu */
+  'h.sc': function (ns, gs, np, us, gps) { var st = ns ? ns + ' ვარსკვლავს მოაქვს მოგების ' + gs : 'ვარსკვლავი არ არის';
+    return np ? np + ' მუშა ცხენი: გაყიდვის ' + us + ', მოგების მხოლოდ ' + gps + '; ' + st : st; },
+  'h.scCat': function (cat, us, gs, n, k, cls) { return cat + ': მენიუს გაყიდვის ' + us + ', მოგების ' + gs + '; ' + n + ' პოზიციიდან ' + k + ' ' + cls; },
+  'sub.sc': function (r, b) { return 'მენიუს რუკა · გაყიდული ულუფა და მოგება ულუფაზე · ' + r + ' · ' + b; },
+  'sc.y': 'მოგება ულუფაზე', 'sc.x': 'გაყიდული ულუფა', 'sc.avg': function (v) { return 'საშ. მოგება ულუფაზე: ' + v; }, 'sc.thr': function (v) { return 'პოპულარობის ზღვარი (საშუალოს 70%): ' + v; }, 'sc.thrS': function (v) { return 'ზღვარი: ' + v; }, 'sc.avgS': function (v) { return 'საშუალო: ' + v; },
+  'aria.sc': function (h, avg, thr) { return h + '. საშუალო მოგება ულუფაზე ' + avg + ', პოპულარობის ზღვარი ' + thr + ' ულუფა.'; },
+  sold: 'გაყიდული', pcs: 'ც', 'it.price': 'ფასი', 'it.cost': 'თვითღირებულება', 'it.mpu': 'მოგება ულუფაზე', 'it.gp': 'მოგება სულ', 'it.was': function (v) { return '2 ნოემბრამდე ' + v; },
+  'it.avg': 'პერიოდის საშუალო', 'it.ofGp': function (v) { return 'მენიუს მოგების ' + v; }, 'it.ofPrice': function (v) { return 'ფასის ' + v; },
+  'it.weeks': 'ულუფა კვირების მიხედვით', 'it.none': 'ამ ფილტრით პოზიცია არ არის', 'it.sub': function (cat, b) { return cat + ' · ' + b; },
+  'adv.star': '<b>შეინარჩუნეთ.</b> ბევრი იყიდება და კარგ მოგებას ტოვებს: მენიუში საუკეთესო ადგილი დაუთმეთ, ფასსა და ულუფას ნუ შეცვლით.',
+  'adv.plow': function (v) { return '<b>ფასი 5–10%-ით გაზარდეთ ან თვითღირებულება შეამცირეთ.</b> ბევრი იყიდება, მაგრამ ულუფაზე საშუალოზე ნაკლებს ტოვებს. 5%-იანი ზრდა იმავე გაყიდვით ამ პერიოდში ' + v + ' მოგებაა.'; },
+  'adv.puz': '<b>გაყიდვას სჭირდება ბიძგი.</b> ულუფაზე კარგ მოგებას ტოვებს, მაგრამ ცოტა იყიდება: შეუცვალეთ სახელი, დაამატეთ ფოტო, შესთავაზოს მიმტანმა.',
+  'adv.dog': '<b>ამოიღეთ მენიუდან ან ჩაანაცვლეთ.</b> ცოტა იყიდება და ულუფაზეც ცოტას ტოვებს.',
+  'h.tb': function (n, k, nd, sd, cat) { return (cat ? cat + ': ' : '') + 'მოგების 80% მოაქვს ' + n + ' პოზიციიდან ' + k + '\u2060-\u2060ს' + (nd ? '; ' + nd + ' სუსტი პოზიცია სულ ' + sd + ' იძლევა' : ''); },
+  'h.tbq': function (n, cls, is, gp, sh, cat) { return (cat ? cat + ': ' : '') + n + ' პოზიცია ' + is + ': ' + gp + ' მოგება, მთელი მენიუს მოგების ' + sh; },
+  'sub.tb': function (r, b) { return 'მენიუს პოზიციები · ' + r + ' · ' + b + ' · სტრიქონზე დაჭერა ხსნის პოზიციას'; },
+  'foot.tb': 'ფასი და თვითღირებულება მოქმედია 2 ნოემბრიდან; მოგება ულუფაზე მთელი პერიოდის საშუალოა, ძველი ფასების კვირების ჩათვლით.',
+  'col.item': 'პოზიცია', 'col.cat': 'კატეგორია', 'col.un': 'გაყიდული, ც', 'col.price': 'ფასი, ₾', 'col.cost': 'თვითღირ., ₾', 'col.mpu': 'მოგება/ულუფა, ₾', 'col.gp': 'მოგება, ₾', 'col.unchg': 'გაყიდვის ცვლ.', 'col.cls': 'კლასი',
+  'empty.menu': 'ამ კატეგორიასა და კლასში პოზიცია არ არის', 'empty.tb': 'აირჩიეთ სხვა კლასი ან კატეგორია',
+  'h.tb0': function (cat, cls) { return [cat, cls].filter(Boolean).join(' · ') + ': 0 პოზიცია'; },
+  'csv.wd': 'კვირის დღე', 'csv.hour': 'საათი', 'csv.rev': 'ბრუნვა საშუალოდ, ₾', 'csv.ord': 'შეკვეთები საშუალოდ', 'csv.staff': 'ცვლაში', 'csv.need': 'საჭიროა', 'csv.gap': 'სხვაობა', date: 'თარიღი',
+  built: ['POS: ჩეკები_2026.csv', 'ცვლების გრაფიკი.xlsx', 'კალკულაციები.xlsx', 'მიწოდების აპის ექსპორტი.csv']
+},
+en: {
+  title: 'Hours, staffing and menu',
+  meta: function (d) { return 'Data as of ' + d + ', 09:00 · Source: POS and staff rota'; },
+  'tab.hours': 'Hours and staffing', 'tab.menu': 'Menu', views: 'Views',
+  branch: 'Branch', all: 'All', period: 'Period', weeks: function (n) { return n + ' weeks'; },
+  cmp: 'Compare', 'cmp.prev': 'Previous period', 'cmp.ly': 'Last year', cat: 'Category', cls: 'Class',
+  'base.prev': function (n) { return 'Previous ' + n + ' weeks'; }, 'base.ly': 'Last year',
+  'vs.prev': 'vs the previous period', 'vs.ly': 'vs last year', 'ser.cur': 'This period', 'ser.prev': 'Previous', 'ser.ly': 'Last year',
+  'k.rev': 'Revenue', 'k.ord': 'Orders', 'k.chk': 'Avg. check', 'k.rsh': 'Revenue per staff hour',
+  'k.gp': 'Gross profit', 'k.mg': 'Margin', 'k.un': 'Portions sold', 'k.mpu': 'Profit per portion',
+  staffHours: function (n) { return n + ' h'; }, ofRev: function (v) { return 'revenue ' + v; },
+  n: { vake: 'Vake', old: 'Old Town', sab: 'Saburtalo', dine: 'Dine-in', take: 'Takeaway', deliv: 'Delivery',
+    coffee: 'Coffee', food: 'Food', dessert: 'Dessert', drinks: 'Drinks', star: 'Star', plow: 'Plowhorse', puz: 'Puzzle', dog: 'Dog',
+    esp: 'Espresso', ame: 'Americano', cap: 'Cappuccino', lat: 'Latte', flw: 'Flat white', raf: 'Raf coffee',
+    adj: 'Adjarian khachapuri', ime: 'Imeretian khachapuri', oml: 'Cheese omelette', avo: 'Avocado toast', sal: 'Garden salad', snd: 'Chicken sandwich', cro: 'Butter croissant',
+    chz: 'Cheesecake', brw: 'Brownie', nap: 'Napoleon cake', med: 'Honey cake', lem: 'House lemonade', ict: 'Iced tea', frs: 'Fresh orange juice', mat: 'Matcha latte', hot: 'Hot chocolate' },
+  gen: null, isCls: { star: 'stars', plow: 'plowhorses', puz: 'puzzles', dog: 'dogs' },
+  wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  wdl: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+  wdd: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+  mode: 'Measure', 'm.rev': 'Revenue', 'm.ord': 'Orders', 'm.staff': 'Staffing',
+  'h.heat.rev': function (day, hr, v, ws) { return 'Peak: ' + day + ' ' + hr + ', ' + v + ' on average; weekends bring ' + ws + ' of revenue'; },
+  'h.heat.ord': function (day, hr, v, ws) { return 'Peak: ' + day + ' ' + hr + ', ' + v + ' orders on average; weekends bring ' + ws + ' of orders'; },
+  'h.heat.staff': function (u, ov, where) { return u ? u + ' staff hours short and ' + ov + ' spare every week; the worst gap: ' + where
+    : ov ? 'No hour is short of staff; ' + ov + ' staff hours a week are spare' : 'The rota matches demand exactly'; },
+  'sub.heat.rev': function (r) { return 'Revenue · ₾ per hour, weekly average · ' + r; },
+  'sub.heat.ord': function (r) { return 'Orders · per hour, weekly average · ' + r; },
+  'sub.heat.staff': function (r) { return 'Current rota minus staff needed · people per hour · ' + r; },
+  short: 'short', over: 'spare', 'mk.short': 'Short of staff in this hour', closed: 'Closed',
+  'foot.heat': 'click a cell to open that hour.',
+  'note.heat.gio': 'Monday’s average includes St George’s Day (23 Nov), a day off that traded like a Saturday.',
+  'note.heat.shut': 'Tuesday’s average includes 1 December, when Saburtalo was closed (deep-clean day).',
+  'foot.staff': 'Staff needed comes from a typical (median) week: one person serves about 8 orders an hour, never fewer than 2 on shift.',
+  hourCol: 'Day / hour', clickCell: 'Click for details',
+  'aria.heat': function (h, sub) { return h + '. ' + sub; },
+  'cell.rev': 'Revenue, average', 'cell.ord': 'Orders', 'cell.chk': 'Avg. check', 'cell.top': 'Best seller',
+  'cell.staff': 'On shift', 'cell.need': 'needed',
+  'cell.short': function (n) { return n + (n === 1 ? ' person short' : ' people short'); }, 'cell.over': function (n) { return n + ' more than needed'; }, 'cell.ok': 'the rota is enough',
+  'cell.sub': function (b, r) { return b + ' · weekly average · ' + r; }, allBranches: 'All three branches',
+  'cell.weeks': function (n, m) { return 'This hour in the last ' + n + ' weeks · ' + m; }, 'u.rev': 'revenue, ₾', 'u.ord': 'orders',
+  capacity: function (n) { return 'the shift can serve ' + n + ' orders an hour'; },
+  'cell.closed': function (b) { return b + ' is closed at this hour'; }, 'cell.peak': 'Show the peak hour',
+  'adv.also': function (n, who) { return 'In the same hour ' + n + (n === 1 ? ' is' : ' are') + ' spare' + (who ? ' (' + who + ')' : '') + '.'; },
+  'adv.short': function (n, day, win, who) { return '<b>' + (n === 1 ? '1 person short' : n + ' people short') + (who ? ' (' + who + ')' : '') + '.</b> On ' + day + ' ' + win + ' orders run ahead of the rota: a queue forms and sales are lost. Start the shift an hour earlier or bring in a helper for these hours.'; },
+  'adv.over': function (n, day, win, hrs, who) { return '<b>' + n + ' more than needed' + (who ? ' (' + who + ')' : '') + '.</b> On ' + day + ' ' + win + ' the rota carries ' + hrs + ' idle staff hours a week. Shorten the shift or move prep work to these hours.'; },
+  'adv.ok': function (s, o) { return '<b>The rota matches demand.</b> In this hour ' + s + ' people serve ' + o + ' orders on average.'; },
+  'note.gio': 'St George’s Day · 23 Nov', 'note.gioL': '23 Nov was St George’s Day: a day off that traded like a Saturday', 'note.closed': 'Closed · 1 Dec', 'note.closedL': 'Saburtalo was closed on 1 December (deep-clean day)',
+  'aria.cell': function (title, st, v) { return title + ': ' + st + '. ' + v; },
+  'h.br': function (n, up, best) { return (up === n ? 'All three branches are growing' : up + ' of ' + n + ' branches are growing') + '; fastest: ' + best; },
+  'h.br0': function (best) { return 'All three branches are down; smallest drop: ' + best; },
+  'sub.br': function (vs, r) { return 'Branches ' + vs + ' · ' + r + ' · click a row to filter'; },
+  'col.br': 'Branch', 'col.rev': 'Revenue, ₾', 'col.chg': 'Change', 'col.ord': 'Orders', 'col.chk': 'Avg. check, ₾', 'col.rsh': 'Per staff hour, ₾', 'col.short': 'Short, h', 'col.over': 'Spare, h',
+  'foot.br': 'Short / spare: staff hours per week under the current rota. Old Town opens at 10:00, the other two at 08:00.',
+  'f.staff': function (where) { return 'staff hours short every week; the worst gap: ' + where; },
+  'f.staff0': function (ov) { return 'staff hours short: the rota covers every hour' + (ov ? '; ' + ov + ' staff hours a week are spare' : ''); },
+  'f.weak': function (b, cur, base, od) { return b + ' is the weakest: ' + cur + ', was ' + base + ' (orders ' + od + ')'; },
+  'f.split': function (vs, od, cd) { return 'revenue ' + vs + ': orders ' + od + ', average check ' + cd; },
+  'f.plow': function (item, un) { return 'extra profit from a 5% price rise on ' + item + ': it sells a lot (' + un + ' portions) but leaves less per portion than the average'; },
+  'h.ch': function (ch, n, a, b, other) { return ch + ' share over ' + n + ' weeks: ' + a + ' → ' + b + (other ? '; ' + other : ''); },
+  'sub.ch': function (n) { return 'Channel share of revenue · last ' + n + ' weeks, by week'; },
+  'ch.band': function (n) { return 'the ' + n + ' weeks chosen'; }, 'foot.ch': function (r, vs) { return 'Table: ' + r + '; change ' + vs + ', in percentage points.'; },
+  'col.ch': 'Channel', share: 'Share', week: 'Week',
+  'h.sc': function (ns, gs, np, us, gps) { var st = ns ? ns + (ns === 1 ? ' star brings ' : ' stars bring ') + gs + ' of profit' : 'no stars';
+    return np ? np + (np === 1 ? ' plowhorse: ' : ' plowhorses: ') + us + ' of portions, only ' + gps + ' of profit; ' + st : st.charAt(0).toUpperCase() + st.slice(1); },
+  'h.scCat': function (cat, us, gs, n, k, cls) { return cat + ': ' + us + ' of portions, ' + gs + ' of profit; ' + k + ' of ' + n + ' items are ' + cls; },
+  'sub.sc': function (r, b) { return 'Menu map · portions sold and profit per portion · ' + r + ' · ' + b; },
+  'sc.y': 'Profit per portion', 'sc.x': 'Portions sold', 'sc.avg': function (v) { return 'Avg. profit per portion: ' + v; }, 'sc.thr': function (v) { return 'Popularity line (70% of average): ' + v; }, 'sc.thrS': function (v) { return 'Line: ' + v; }, 'sc.avgS': function (v) { return 'Average: ' + v; },
+  'aria.sc': function (h, avg, thr) { return h + '. Average profit per portion ' + avg + ', popularity line ' + thr + ' portions.'; },
+  sold: 'Sold', pcs: 'pcs', 'it.price': 'Price', 'it.cost': 'Cost', 'it.mpu': 'Profit per portion', 'it.gp': 'Total profit', 'it.was': function (v) { return v + ' before 2 Nov'; },
+  'it.avg': 'period average', 'it.ofGp': function (v) { return v + ' of menu profit'; }, 'it.ofPrice': function (v) { return v + ' of price'; },
+  'it.weeks': 'Portions by week', 'it.none': 'No item under this filter', 'it.sub': function (cat, b) { return cat + ' · ' + b; },
+  'adv.star': '<b>Keep it as it is.</b> It sells a lot and earns well: give it the best spot on the menu and leave the price and the portion alone.',
+  'adv.plow': function (v) { return '<b>Raise the price 5–10% or cut the portion cost.</b> It sells a lot but leaves less per portion than the average. A 5% rise at the same sales is ' + v + ' of profit in this period.'; },
+  'adv.puz': '<b>It needs a push.</b> It earns well per portion but sells little: rename it, add a photo, have the waiters suggest it.',
+  'adv.dog': '<b>Drop it or replace it.</b> It sells little and earns little per portion.',
+  'h.tb': function (n, k, nd, sd, cat) { return (cat ? cat + ': ' : '') + k + ' of ' + n + ' items bring 80% of the profit' + (nd ? '; ' + nd + (nd === 1 ? ' dog brings ' : ' dogs bring ') + sd + ' in total' : ''); },
+  'h.tbq': function (n, cls, is, gp, sh, cat) { return (cat ? cat + ': ' : '') + n + ' ' + (n === 1 ? cls.toLowerCase() : is) + ': ' + gp + ' of profit, ' + sh + ' of the whole menu'; },
+  'sub.tb': function (r, b) { return 'Menu items · ' + r + ' · ' + b + ' · click a row to open the item'; },
+  'foot.tb': 'Price and cost are the ones in force since 2 November; profit per portion is the average for the whole period, weeks at the old prices included.',
+  'col.item': 'Item', 'col.cat': 'Category', 'col.un': 'Sold, pcs', 'col.price': 'Price, ₾', 'col.cost': 'Cost, ₾', 'col.mpu': 'Profit/portion, ₾', 'col.gp': 'Profit, ₾', 'col.unchg': 'Sales change', 'col.cls': 'Class',
+  'empty.menu': 'No item in this category and class', 'empty.tb': 'Pick another class or category',
+  'h.tb0': function (cat, cls) { return [cat, cls].filter(Boolean).join(' · ') + ': 0 items'; },
+  'csv.wd': 'Weekday', 'csv.hour': 'Hour', 'csv.rev': 'Avg. revenue, ₾', 'csv.ord': 'Avg. orders', 'csv.staff': 'On shift', 'csv.need': 'Needed', 'csv.gap': 'Gap', date: 'Date',
+  built: ['POS: receipts_2026.csv', 'staff rota.xlsx', 'recipe costs.xlsx', 'delivery app export.csv']
+}});
+var nm = function (k) { return t('n')[k]; };
+var gen = function (k) { var g = t('gen'); return g ? g[k] : nm(k); };
+
+/* =====================================================================================
+   2. Data model: seeded, day × café × hour × channel and × menu item (spec §7.7)
+   ===================================================================================== */
+var BR = ['vake', 'old', 'sab'], NB = 3, H0 = 8, NH = 16, CH = ['dine', 'take', 'deliv'], NCH = 3;
+var D0 = U(2025, 8, 1), END = U(2026, 11, 13), ND = Math.round((END - D0) / DAY) + 1;
+var OPEN = [[8, 22], [10, 23], [8, 22]];                      // first and last trading hour of each café
+var COST_UP = 1.02;                                           // ingredients cost 2% more under the new price list
+/* [key, category, price until 1 Nov 2026, price from 2 Nov, cost, weight]; c1/c2 and k1/k2 are the same in tetri */
+var ITEMS = [
+  ['esp', 0, 4.5, 5, 1.05, 1.5], ['ame', 0, 5.5, 6, 1.15, 2.0], ['cap', 0, 7.5, 8, 2.2, 3.2], ['lat', 0, 8, 8.5, 2.5, 2.4], ['flw', 0, 8.5, 9, 2.4, 1.3], ['raf', 0, 9.5, 10, 3.2, .5],
+  ['adj', 1, 18, 19, 6.6, 1.9], ['ime', 1, 14, 15, 5.4, 1.1], ['oml', 1, 12, 12, 4.3, .9], ['avo', 1, 17, 17, 7.2, .55], ['sal', 1, 13, 13, 5.9, .5], ['snd', 1, 13, 14, 5.8, 1.2], ['cro', 1, 6, 6.5, 2.6, 1.6],
+  ['chz', 2, 11, 11, 3.8, 1.2], ['brw', 2, 8, 8, 3.2, .9], ['nap', 2, 10, 10, 4.5, .35], ['med', 2, 9, 9.5, 3.3, .7],
+  ['lem', 3, 7, 7.5, 1.6, .9], ['ict', 3, 6.5, 6.5, 2.3, .4], ['frs', 3, 10, 10, 5.8, .6], ['mat', 3, 11, 11, 3.5, .3], ['hot', 3, 9, 9, 2.9, .5]
+].map(function (r, i) { return { i: i, key: r[0], cat: r[1], p1: r[2], p2: r[3], cost: r[4], w: r[5], c1: Math.round(r[2] * 100), c2: Math.round(r[3] * 100), k1: Math.round(r[4] * 100), k2: Math.round(r[4] * COST_UP * 100) }; });
+var NI = ITEMS.length, PRICE_DAY = Math.round((U(2026, 10, 2) - D0) / DAY);   // new price list: Monday 2 Nov 2026
+/* daypart profile of each category: morning 8-10, late morning 11, lunch 12-14, afternoon 15-17, evening 18-23 */
+var PART = [[1.9, 1.3, .8, 1.1, .55], [.75, 1.0, 1.7, .8, 1.15], [.35, .7, .8, 1.6, 1.25], [.35, .7, 1.0, 1.25, 1.5]];
+var ITEMMOD = { vake: { flw: 1.5, avo: 1.7, mat: 1.6, chz: 1.2, raf: 1.2 }, old: { adj: 1.9, ime: 1.5, lem: 1.7, nap: 1.3, esp: .8, cro: .6, frs: 1.3 }, sab: { ame: 1.4, cap: 1.2, cro: 1.6, snd: 1.5, adj: .6, avo: .45, brw: 1.3, ict: 1.3 } };
+var IPO = [[2.05, 1.35, 2.5], [2.3, 1.5, 2.6], [1.7, 1.25, 2.2]];             // items per order by café × channel
+var BASE = [232, 196, 262];                                   // orders on an average day
+var WDF = [[.9, .9, .94, .98, 1.08, 1.26, 1.16], [.74, .74, .8, .86, 1.18, 1.58, 1.46], [1.1, 1.1, 1.06, 1.06, 1.0, .8, .72]];   // Mon..Sun
+var MONTH = [[.9, .92, .98, 1.02, 1.04, 1, .96, .94, 1.02, 1.03, 1.05, 1.12], [.7, .72, .85, 1, 1.1, 1.14, 1.18, 1.18, 1.12, 1.1, .84, .86], [.85, 1, 1.05, 1.05, 1.05, .97, .86, .86, 1.02, 1.06, 1.1, 1.14]];
+var YOY = [.07, .06, .03];
+/* hourly shape, weekday and weekend, hours 8..23 */
+var CURVE = [
+  [[.62, 1.3, 1.25, .95, .95, 1.4, 1.35, .9, .8, .85, .95, 1.05, 1.0, .75, .45, 0], [.3, .7, 1.1, 1.55, 1.75, 1.8, 1.5, 1.15, 1.0, .95, .95, 1.0, .9, .65, .4, 0]],
+  [[0, 0, .5, .8, 1.05, 1.3, 1.35, 1.15, 1.0, 1.0, 1.15, 1.35, 1.4, 1.2, .85, .5], [0, 0, .55, .95, 1.25, 1.5, 1.55, 1.3, 1.15, 1.15, 1.3, 1.55, 1.65, 1.45, 1.05, .6]],
+  [[1.25, 1.75, 1.35, .95, 1.0, 1.45, 1.25, .95, 1.0, 1.1, 1.1, .95, .75, .5, .3, 0], [.45, .8, 1.1, 1.3, 1.35, 1.35, 1.2, 1.05, 1.0, .95, .9, .8, .65, .45, .3, 0]]
+];
+CURVE.forEach(function (b) { b.forEach(function (c) { var s = c.reduce(function (a, x) { return a + x; }, 0); for (var h = 0; h < NH; h++) c[h] /= s; }); });
+var DELIV = [.1, .05, .135], TAKE = [.25, .17, .36];
+var DELIV_M = [1.3, 1.3, 1.15, 1, .9, .85, .8, .8, .88, 1.02, 1.3, 1.5];
+var CLOSED = { b: 2, day: Math.round((U(2026, 11, 1) - D0) / DAY) };   // Saburtalo: one closed day (sanitary day), Tue 1 Dec 2026
+var GIORGOBA = { 2025: U(2025, 10, 23), 2026: U(2026, 10, 23) }, EASTER = U(2026, 3, 12);
+var CAP = 8, PLAN = 1.02;                                                  // orders one person serves in an hour
+
+/* separate generators, so the main series keeps its seed: a weekly weather factor for delivery and takeaway, and the hours
+   really worked (someone leaves early, someone stays late), which differ from the rota on about one day in three */
+var WX = [], HADJ = new Int8Array(ND * NB);
+(function () { var r = Kit.seededRandom(411), i; for (i = 0; i <= ND / 7; i++) WX.push([Math.exp(r.normal() * .075), Math.exp(r.normal() * .04)]);
+  for (i = 0; i < ND * NB; i++) HADJ[i] = r() < .68 ? 0 : r.pick([-4, -3, -2, -2, -1, -1, 1, 1, 2, 3]); })();
+var ORD = new Uint16Array(ND * NB * NH * NCH), REV = new Uint32Array(ND * NB * NH * NCH), UN = new Uint16Array(ND * NB * NH * NI);
+var EXP = new Float32Array(NB * 7 * NH);                      // expected orders, late-November level (what the rota was planned on)
+var mid = function (arr, m, dd) { var a = dd >= 15 ? m : (m + 11) % 12, f = dd >= 15 ? (dd - 15) / 30 : (dd + 15) / 30; return arr[a] + (arr[(a + 1) % 12] - arr[a]) * f; };
+var partOf = function (h) { var hr = h + H0; return hr <= 10 ? 0 : hr === 11 ? 1 : hr <= 14 ? 2 : hr <= 17 ? 3 : 4; };
+(function build() {
+  var rnd = Kit.seededRandom(20261214);
+  for (var d = 0; d < ND; d++) {
+    var ms = D0 + d * DAY, D = new Date(ms), y = D.getUTCFullYear(), m = D.getUTCMonth(), dd = D.getUTCDate(), wd = (D.getUTCDay() + 6) % 7, we = wd >= 5 ? 1 : 0;
+    var yrs = (ms - U(2025, 8, 1)) / (365 * DAY);
+    var gio = ms === GIORGOBA[y], ny = m === 0 && dd === 1 ? .2 : m === 0 && dd === 2 ? .55 : m === 0 && dd === 7 ? .8 : m === 11 && dd === 31 ? .7 : 1;
+    var easter = ms === EASTER ? .6 : 1;
+    for (var b = 0; b < NB; b++) {
+      var level = BASE[b] * mid(MONTH[b], m, dd) * (1 + YOY[b] * (yrs - .25)) * ny * easter * Math.exp(rnd.normal() * .07);
+      var shape = CURVE[b][we], wdf = WDF[b][wd];
+      if (gio) { shape = CURVE[b][1]; wdf = b === 2 ? .78 : WDF[b][5] * .92; }      // St George's day off: a Monday that trades like a Saturday
+      if (b === 1 && y === 2026 && m >= 10) level *= .95;                             // Old Town: weaker tourist season than a year ago
+      var closed = b === CLOSED.b && d === CLOSED.day;
+      var delivM = mid(DELIV_M, m, dd) * (y === 2025 ? .78 : 1);
+      for (var h = 0; h < NH; h++) {
+        var lam = level * wdf * shape[h], hr = h + H0;
+        if (b === 2 && d >= PRICE_DAY && !we && hr <= 10) lam *= 1.2;               // Saburtalo: takeaway window opened 2 Nov 2026
+        var n = closed || lam <= 0 ? 0 : Math.max(0, Math.round(lam * Math.exp(rnd.normal() * .11)));
+        var base4 = ((d * NB + b) * NH + h);
+        if (!n) { rnd(); continue; }
+        /* channels */
+        var sd = DELIV[b] * delivM * (hr <= 10 ? .45 : hr >= 12 && hr <= 14 ? 1.2 : hr >= 18 && hr <= 21 ? 1.5 : 1);
+        var st = TAKE[b] * (hr <= 10 ? 1.6 : hr >= 18 ? .6 : 1) * (b === 2 && d >= PRICE_DAY && hr <= 10 ? 1.15 : 1);
+        sd = Math.min(.45, sd * WX[Math.floor(d / 7)][0] * (1 + rnd.range(-.15, .15))); st = Math.min(.5, st * WX[Math.floor(d / 7)][1] * (1 + rnd.range(-.12, .12)));
+        var nd = Math.round(n * sd), nt = Math.round(n * st); if (nd + nt > n) nt = n - nd;
+        var nc = [n - nd - nt, nt, nd];
+        /* items: expected lines = orders × items per order, split by daypart and café taste */
+        var lines = nc[0] * IPO[b][0] + nc[1] * IPO[b][1] + nc[2] * IPO[b][2], part = partOf(h), mod = ITEMMOD[BR[b]], w = [], ws = 0, i;
+        for (i = 0; i < NI; i++) {
+          var it = ITEMS[i], x = it.w * PART[it.cat][part] * (mod[it.key] || 1);
+          if (it.key === 'hot') x *= m >= 10 || m <= 1 ? 1.7 : m >= 5 && m <= 8 ? .5 : 1;
+          if (it.key === 'lem' || it.key === 'ict') x *= m >= 5 && m <= 8 ? 1.5 : m >= 10 || m <= 1 ? .7 : 1;
+          if (it.key === 'oml' || it.key === 'cro') x *= hr <= 11 ? 1.6 : hr >= 16 ? .35 : 1;
+          w.push(x); ws += x;
+        }
+        var cents = 0, tot = 0;
+        for (i = 0; i < NI; i++) {
+          var e = lines * w[i] / ws * (1 + rnd.range(-.25, .25)), u = Math.floor(e) + (rnd() < e - Math.floor(e) ? 1 : 0);
+          UN[base4 * NI + i] = u; tot += u; cents += u * Math.round((d >= PRICE_DAY ? ITEMS[i].p2 : ITEMS[i].p1) * 100);
+        }
+        if (!tot) { UN[base4 * NI + 2] = 1; cents = Math.round((d >= PRICE_DAY ? ITEMS[2].p2 : ITEMS[2].p1) * 100); }
+        /* revenue by channel: delivery baskets are larger, takeaway smaller; the three parts add up to the hour exactly */
+        var wr = [nc[0], nc[1] * .68, nc[2] * 1.3], wrs = wr[0] + wr[1] + wr[2], r1 = Math.round(cents * wr[1] / wrs), r2 = Math.round(cents * wr[2] / wrs);
+        for (var c = 0; c < NCH; c++) { ORD[base4 * NCH + c] = nc[c]; REV[base4 * NCH + c] = c === 0 ? cents - r1 - r2 : c === 1 ? r1 : r2; }
+      }
+    }
+  }
+  /* expected demand the rota was planned on: an average late-autumn week without noise */
+  for (var b2 = 0; b2 < NB; b2++) for (var w2 = 0; w2 < 7; w2++) for (var h2 = 0; h2 < NH; h2++)
+    EXP[(b2 * 7 + w2) * NH + h2] = BASE[b2] * PLAN * (1 + YOY[b2] * .95) * (b2 === 1 ? .9 : MONTH[b2][10]) * WDF[b2][w2] * CURVE[b2][w2 >= 5 ? 1 : 0][h2];
+})();
+/* The rota in force (per café × weekday × hour): planned on EXP, with the habits a real rota has */
+var ROTA = new Uint8Array(NB * 7 * NH), ROTA_OLD = new Uint8Array(NB * 7 * NH);
+(function rota() {
+  for (var b = 0; b < NB; b++) for (var wd = 0; wd < 7; wd++) for (var h = 0; h < NH; h++) {
+    var k = (b * 7 + wd) * NH + h, e = EXP[k], hr = h + H0, we = wd >= 5;
+    if (!(e > 0)) continue;
+    var s = Math.max(2, Math.ceil(e / CAP));
+    if (b === 0 && we && hr >= 11 && hr <= 13) s -= 1;                 // Vake: weekend brunch outgrew the rota
+    if (b === 0 && wd === 5 && hr === 12) s -= 1;
+    if (b === 0 && !we && (hr === 15 || hr === 16)) s += 1;            // Vake: two shifts overlap in the afternoon
+    if (b === 1 && (wd === 4 || wd === 5) && hr >= 19 && hr <= 21) s -= 1;   // Old Town: Friday and Saturday evenings
+    if (b === 1 && wd === 5 && hr === 20) s -= 1;
+    if (b === 1 && wd <= 2 && hr >= 10 && hr <= 12) s += 1;            // Old Town: opens with a full team on quiet mornings
+    if (b === 2 && !we && hr === 13) s -= 1;                           // Saburtalo: weekday lunch
+    if (b === 2 && we && hr >= 15 && hr <= 18) s += 1;
+    if (b === 2 && !we && hr <= 10) s += 1;                            // Saburtalo: the extra morning barista hired with the takeaway window                 // Saburtalo: quiet weekend afternoons
+    ROTA[k] = Math.max(2, s);
+    var old = ROTA[k];
+    if (b === 2 && !we && hr <= 10) old = Math.max(2, old - 1);        // before 2 Nov 2026: no extra morning barista in Saburtalo
+    if (b === 1 && hr >= 18 && hr <= 22) old += 1;                     // before 2 Nov 2026: Old Town summer terrace team
+    ROTA_OLD[k] = old;
+  }
+})();
+
+/* =====================================================================================
+   3. Aggregation: one pass over the fact tables gives everything both tabs need
+   ===================================================================================== */
+var CATS = ['coffee', 'food', 'dessert', 'drinks'], CLS = ['star', 'plow', 'puz', 'dog'], PERIODS = ['w4', 'w8', 'w13'], MODES = ['rev', 'ord', 'staff'];
+var CCOL = ['var(--d-c1)', 'var(--d-c2)', 'var(--d-c3)', 'var(--d-c4)'];
+var ASOF = END + DAY, dt = function (i) { return D0 + i * DAY; };
+function blank(days, weeks) {
+  return { ord: 0, rev: 0, staffH: 0, chOrd: [0, 0, 0], chRev: [0, 0, 0], un: new Float64Array(NI), irev: new Float64Array(NI), icost: new Float64Array(NI),
+    cOrd: new Float64Array(7 * NH), cRev: new Float64Array(7 * NH), cUn: new Float64Array(7 * NH * NI), cwOrd: new Float64Array(7 * NH * weeks), cwRev: new Float64Array(7 * NH * weeks),
+    wOrd: new Float64Array(weeks), wRev: new Float64Array(weeks), wCh: new Float64Array(weeks * 3), wUn: new Float64Array(weeks * NI),
+    dOrd: new Float64Array(days), dRev: new Float64Array(days), dStaff: new Float64Array(days) };
+}
+/* days a..b (whole weeks, Monday first) for each café; money is summed in tetri and returned in ₾ */
+function scan(a, b) {
+  var days = b - a + 1, weeks = days / 7, out = [];
+  for (var x = 0; x < NB; x++) {
+    var P = blank(days, weeks);
+    for (var d = a; d <= b; d++) {
+      var wd = d % 7, w = Math.floor((d - a) / 7), di = d - a, neu = d >= PRICE_DAY, rota = neu ? ROTA : ROTA_OLD, shut = x === CLOSED.b && d === CLOSED.day;
+      for (var h = 0; h < NH; h++) {
+        var k = (d * NB + x) * NH + h, c = wd * NH + h, so = 0, sr = 0, ch, i;
+        for (ch = 0; ch < NCH; ch++) { var oo = ORD[k * NCH + ch], rr = REV[k * NCH + ch]; so += oo; sr += rr; P.chOrd[ch] += oo; P.chRev[ch] += rr; P.wCh[w * 3 + ch] += rr; }
+        if (so) for (i = 0; i < NI; i++) { var u = UN[k * NI + i]; if (!u) continue; var it = ITEMS[i];
+          P.un[i] += u; P.irev[i] += u * (neu ? it.c2 : it.c1); P.icost[i] += u * (neu ? it.k2 : it.k1); P.cUn[c * NI + i] += u; P.wUn[w * NI + i] += u; }
+        var st = shut ? 0 : rota[(x * 7 + wd) * NH + h];
+        P.ord += so; P.rev += sr; P.staffH += st; P.cOrd[c] += so; P.cRev[c] += sr; P.cwOrd[c * weeks + w] += so; P.cwRev[c * weeks + w] += sr;
+        P.wOrd[w] += so; P.wRev[w] += sr; P.dOrd[di] += so; P.dRev[di] += sr; P.dStaff[di] += st;
+      }
+      if (!shut) { P.staffH += HADJ[d * NB + x]; P.dStaff[di] += HADJ[d * NB + x]; }
+    }
+    ['rev'].forEach(function (f) { P[f] /= 100; });
+    ['chRev', 'irev', 'icost', 'cRev', 'cwRev', 'wRev', 'wCh', 'dRev'].forEach(function (f) { for (var j = 0; j < P[f].length; j++) P[f][j] /= 100; });
+    out.push(P);
+  }
+  return out;
+}
+function merge(list, days, weeks) {
+  if (list.length === 1) return list[0];
+  var M = blank(days, weeks);
+  list.forEach(function (P) { Object.keys(M).forEach(function (f) { if (typeof M[f] === 'number') M[f] += P[f]; else for (var j = 0; j < M[f].length; j++) M[f][j] += P[f][j]; }); });
+  return M;
+}
+function median(a) { a = Array.prototype.slice.call(a).sort(function (x, y) { return x - y; }); var n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; }
+var isOpen = function (b, h) { return h + H0 >= OPEN[b][0] && h + H0 <= OPEN[b][1]; };
+
+var DEF = { tab: 'hours', b: 'all', p: 'w4', cmp: 'prev', m: 'rev', cell: '', cat: 'all', q: 'all', i: '', sort: 'gp:desc', bs: 'rev:desc' };
+var S = Kit.state.init(DEF);
+function clean() {
+  if (['hours', 'menu'].indexOf(S.tab) < 0) S.tab = 'hours';
+  if (S.b !== 'all' && BR.indexOf(S.b) < 0) S.b = 'all';
+  if (PERIODS.indexOf(S.p) < 0) S.p = 'w4';
+  if (S.cmp !== 'ly') S.cmp = 'prev';
+  if (MODES.indexOf(S.m) < 0) S.m = 'rev';
+  if (!/^[0-6]-(\d|1[0-5])$/.test(S.cell)) S.cell = '';
+  if (S.cat !== 'all' && CATS.indexOf(S.cat) < 0) S.cat = 'all';
+  if (S.q !== 'all' && CLS.indexOf(S.q) < 0) S.q = 'all';
+  if (S.i && !ITEMS.some(function (it) { return it.key === S.i; })) S.i = '';
+}
+var dl = function (cur, base) { return base ? cur / base - 1 : NaN; };
+var setS = function (patch) { Kit.state.set(patch); };
+var pad2 = function (n) { return String(n).padStart(2, '0'); };
+var hourText = function (h, to) { return pad2(h + H0) + ':00⁠–⁠' + pad2((to == null ? h : to) + H0 + 1) + ':00'; };
+var gel2 = function (v) { return F.gel(v, 2); };
+
+function compute() {
+  var weeks = +S.p.slice(1), a = ND - weeks * 7, b = ND - 1, days = weeks * 7, sh = S.cmp === 'ly' ? 364 : days;
+  var sel = S.b === 'all' ? [0, 1, 2] : [BR.indexOf(S.b)];
+  var curB = scan(a, b), baseB = scan(a - sh, b - sh), pick = function (L) { return merge(sel.map(function (i) { return L[i]; }), days, weeks); };
+  var o = { a: a, b: b, weeks: weeks, days: days, sh: sh, sel: sel, curB: curB, baseB: baseB, cur: pick(curB), base: pick(baseB) };
+  o.all = merge(curB, days, weeks); o.allBase = merge(baseB, days, weeks);
+  o.trend = weeks === 13 ? o.cur : merge((function (L) { return sel.map(function (i) { return L[i]; }); })(scan(ND - 91, ND - 1)), 91, 13);
+  o.range = F.range(dt(a), dt(b), true); o.baseRange = F.range(dt(a - sh), dt(b - sh), S.cmp === 'ly');
+  o.cmpName = S.cmp === 'ly' ? t('base.ly') : t('base.prev', weeks); o.vs = t('vs.' + S.cmp); o.serBase = t('ser.' + S.cmp);
+  o.bName = S.b === 'all' ? t('allBranches') : nm(S.b);
+
+  /* staffing: the rota in force against the staff a typical week needs */
+  o.need = BR.map(function (_, x) { var N = new Uint8Array(7 * NH);
+    for (var c = 0; c < 7 * NH; c++) if (isOpen(x, c % NH)) N[c] = Math.max(2, Math.ceil(median(curB[x].cwOrd.subarray(c * weeks, c * weeks + weeks)) / CAP));
+    return N; });
+  o.br = BR.map(function (key, x) { var u = 0, ov = 0;
+    for (var c = 0; c < 7 * NH; c++) { var g = ROTA[x * 7 * NH + c] - o.need[x][c]; if (g < 0) u -= g; else ov += g; }
+    return { key: key, x: x, cur: curB[x], base: baseB[x], under: u, over: ov }; });
+  o.cells = [];
+  for (var c = 0; c < 7 * NH; c++) {
+    var cell = { c: c, wd: Math.floor(c / NH), h: c % NH, open: false, staff: 0, need: 0, under: 0, over: 0, parts: [] };
+    sel.forEach(function (x) { var op = isOpen(x, cell.h), st = ROTA[x * 7 * NH + c], nd = o.need[x][c], g = st - nd;
+      cell.parts.push({ key: BR[x], open: op, staff: st, need: nd, gap: g });
+      if (op) { cell.open = true; cell.staff += st; cell.need += nd; if (g < 0) cell.under += g; else cell.over += g; } });
+    cell.ord = o.cur.cOrd[c] / weeks; cell.rev = o.cur.cRev[c] / weeks; cell.gap = cell.under < 0 ? cell.under : cell.over;
+    o.cells.push(cell);
+  }
+  o.under = o.cells.reduce(function (x, q) { return x - q.under; }, 0); o.over = o.cells.reduce(function (x, q) { return x + q.over; }, 0);
+  /* the longest run of short-staffed hours in one café on one weekday */
+  o.worst = null;
+  sel.forEach(function (x) { for (var wd = 0; wd < 7; wd++) for (var h = 0; h < NH; h++) {
+    var s = 0, e = h; while (e < NH && ROTA[(x * 7 + wd) * NH + e] - o.need[x][wd * NH + e] < 0) { s += o.need[x][wd * NH + e] - ROTA[(x * 7 + wd) * NH + e]; e++; }
+    if (s && (!o.worst || s > o.worst.sum)) { var pk = h, lack = function (j) { return o.need[x][wd * NH + j] - ROTA[(x * 7 + wd) * NH + j]; };   // the hour opened by default: the deepest gap, the busier one on a tie
+      for (var j = h; j < e; j++) if (lack(j) > lack(pk) || (lack(j) === lack(pk) && curB[x].cOrd[wd * NH + j] > curB[x].cOrd[wd * NH + pk])) pk = j;
+      o.worst = { x: x, key: BR[x], wd: wd, from: h, to: e - 1, sum: s, peak: pk }; }
+    if (e > h) h = e;
+  } });
+
+  /* menu engineering (Kasavana and Smith): classes come from the whole menu of the selected cafés */
+  var c = o.cur, bs = o.base, totUn = 0, totGp = 0;
+  o.items = ITEMS.map(function (it, i) { var gp = c.irev[i] - c.icost[i]; totUn += c.un[i]; totGp += gp;
+    return { it: it, key: it.key, cat: it.cat, un: c.un[i], rev: c.irev[i], gp: gp, mpu: c.un[i] ? gp / c.un[i] : 0, baseUn: bs.un[i], baseGp: bs.irev[i] - bs.icost[i], baseRev: bs.irev[i] }; });
+  o.thr = totUn / NI * .7; o.avgM = totUn ? totGp / totUn : 0; o.totUn = totUn; o.totGp = totGp;
+  o.items.forEach(function (r) { r.cls = r.un >= o.thr ? (r.mpu >= o.avgM ? 'star' : 'plow') : (r.mpu >= o.avgM ? 'puz' : 'dog'); });
+  o.inCat = o.items.filter(function (r) { return S.cat === 'all' || CATS[r.cat] === S.cat; });
+  o.vis = o.inCat.filter(function (r) { return S.q === 'all' || r.cls === S.q; });
+
+  /* reconciliation (spec §7.7): must hold for every filter combination */
+  var sum = function (arr) { var s = 0; for (var j = 0; j < arr.length; j++) s += arr[j]; return s; };
+  Kit.assert(Math.abs(o.br.reduce(function (x, r) { return x + r.cur.rev; }, 0) - o.all.rev) < .01, 'branch rows must sum to the chain total');
+  Kit.assert(Math.abs(sum(c.chRev) - c.rev) < .01 && sum(c.chOrd) === c.ord, 'channels must sum to the total');
+  Kit.assert(Math.abs(sum(c.cRev) - c.rev) < .01 && Math.abs(sum(c.wRev) - c.rev) < .01 && Math.abs(sum(c.dRev) - c.rev) < .01, 'cells, weeks and days must sum to the KPI');
+  Kit.assert(Math.abs(sum(c.irev) - c.rev) < .01, 'menu item revenue must sum to the revenue');
+  Kit.assert(totGp > 0 && totGp < c.rev && totGp / c.rev > .58 && totGp / c.rev < .72, 'gross margin must stay in the café range');
+  Kit.assert(o.br.filter(function (r) { return sel.indexOf(r.x) >= 0; }).reduce(function (x, r) { return x + r.under; }, 0) === o.under, 'short hours by branch must sum to the grid');
+  Kit.assert(CLS.reduce(function (x, k) { return x + o.items.filter(function (r) { return r.cls === k; }).length; }, 0) === NI, 'every item has one class');
+  return o;
+}
+
+/* =====================================================================================
+   4. Chrome: header, tabs, filter bar
+   ===================================================================================== */
+var $ = function (id) { return document.getElementById(id); };
+var main = $('main'), O = null;
+function chrome(o) {
+  var ka = Kit.lang() === 'ka';
+  document.title = 'KafeDemo: ' + t('title') + (ka ? ' · Ctrl დემო' : ' · Ctrl demo');
+  $('h-title').textContent = t('title'); $('tabs').setAttribute('aria-label', t('views')); $('fbar').setAttribute('aria-label', t('kit.filters'));
+  $('h-meta').textContent = t('meta', F.date(ASOF, 'dmy'));
+  $('tabs').innerHTML = ['hours', 'menu'].map(function (k) {
+    return '<a href="#tab=' + k + '" data-tab="' + k + '" data-fk="tab-' + k + '"' + (S.tab === k ? ' aria-current="page"' : '') + '>' + esc(t('tab.' + k)) + '</a>';
+  }).join('');
+  Kit.seg($('f-branch'), { label: t('branch'), value: S.b, onChange: function (v) { setS({ b: v }); },
+    options: [{ value: 'all', label: t('all') }].concat(BR.map(function (k) { return { value: k, label: nm(k) }; })) });
+  Kit.seg($('f-period'), { label: t('period'), value: S.p, onChange: function (v) { setS({ p: v }); },
+    options: PERIODS.map(function (p) { return { value: p, label: t('weeks', p.slice(1)) }; }) });
+  $('l-period').textContent = t('period'); $('l-cmp').textContent = t('cmp');
+  $('f-cmp').innerHTML = '<option value="prev">' + esc(t('cmp.prev')) + '</option><option value="ly">' + esc(t('cmp.ly')) + '</option>';
+  $('f-cmp').value = S.cmp; $('f-cmp').setAttribute('aria-label', t('cmp')); Kit.fitSelect($('f-cmp'));
+  Kit.chips($('f-chips'), menuChips(), clearFilters);
+  var extra = (S.p !== 'w4' ? 1 : 0) + (S.cmp !== 'prev' ? 1 : 0);                    // what the sheet holds that the bar does not show
+  $('f-open').textContent = t('kit.filters') + (extra > 0 ? ' · ' + extra : '');
+  $('f-csv').textContent = t('kit.csv');
+  if (!$('f-link').__t) $('f-link').textContent = t('kit.link');
+  $('f-link').dataset.label = t('kit.link');
+}
+function clearFilters() { setS({ b: 'all', cat: 'all', q: 'all' }); }
+$('tabs').addEventListener('click', function (e) { var a = e.target.closest('a[data-tab]'); if (a) { e.preventDefault(); setS({ tab: a.dataset.tab }); scrollTo(0, 0); } });
+$('f-cmp').addEventListener('change', function (e) { setS({ cmp: e.target.value }); });
+$('f-link').addEventListener('click', function () { Kit.copyLink($('f-link')); });
+$('f-csv').addEventListener('click', exportCSV);
+Kit.filterSheet($('f-open'), { nodes: [$('f-more'), $('f-act')] });
+Kit.keys({
+  Escape: function () { if (S.b === 'all' && S.cat === 'all' && S.q === 'all') return false; clearFilters(); },
+  ArrowLeft: function () { setS({ p: PERIODS[Math.max(0, PERIODS.indexOf(S.p) - 1)] }); },
+  ArrowRight: function () { setS({ p: PERIODS[Math.min(PERIODS.length - 1, PERIODS.indexOf(S.p) + 1)] }); }
+});
+
+/* =====================================================================================
+   5. Shared pieces
+   ===================================================================================== */
+/* a takeaway is "main point; second point": phones keep the main point, so no title runs past two or three lines */
+function lead(h) { var i = h.indexOf('; '); return i < 0 ? esc(h) : esc(h.slice(0, i)) + '<span class="t-x">;</span> <span class="t-x t-b">' + esc(h.slice(i + 2)) + '</span>'; }
+/* the branch has no chip: its segmented control sits in the bar and shows the choice (a row click in the branch table moves it) */
+function menuChips() {
+  var chips = [];
+  if (S.tab === 'menu' && S.cat !== 'all') chips.push({ label: t('cat'), value: nm(S.cat), onRemove: function () { setS({ cat: 'all' }); } });
+  if (S.tab === 'menu' && S.q !== 'all') chips.push({ label: t('cls'), value: nm(S.q), onRemove: function () { setS({ q: 'all' }); } });
+  return chips;
+}
+function panel(id, cls, title, sub, body) {
+  return '<section class="panel ' + cls + '" id="' + id + '"><header class="panel-h"><div class="panel-hd"><h2 class="panel-t">' + lead(title) + '</h2><p class="panel-s">' + esc(sub).replace(/ · /g, NBSP + '· ') + '</p></div><div class="panel-a"></div></header>' + (body || '') + '</section>';
+}
+function kpi2(v) { var s = esc(F.num(v, 2)); return { html: Kit.lang() === 'ka' ? s + '<small>' + NBSP + '₾</small>' : '<small>₾</small>' + s, title: gel2(v) }; }
+function rnd2(v) { return Math.round(v * 100) / 100; }                             // differences are taken between the figures as shown
+function gelBase(v) { return Math.abs(v) < 1e6 ? F.gel(Math.round(v)) : F.gelShort(v); }
+function signed(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + F.num(Math.abs(v)); }
+/* sparkline points: days for four weeks, weeks for longer periods */
+function sparkOf(o, f) {
+  var pts = function (P) { var out = [], n = o.weeks === 4 ? o.days : o.weeks, per = o.weeks === 4 ? 1 : 7;
+    for (var i = 0; i < n; i++) { var x = { ord: 0, rev: 0, st: 0 }; for (var j = i * per; j < (i + 1) * per; j++) { x.ord += P.dOrd[j]; x.rev += P.dRev[j]; x.st += P.dStaff[j]; } out.push(f(x)); }
+    return out; };
+  return { values: pts(o.cur), compare: pts(o.base) };
+}
+function pill(cls) {
+  var pos = { star: [5, 0], plow: [5, 5], puz: [0, 0], dog: [0, 5] }[cls], st = { star: 'good', plow: 'warn', puz: 'flat', dog: 'bad' }[cls];
+  return '<span class="pill q ' + st + '" data-cls="' + cls + '"><svg class="qg" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/><rect x="' + pos[0] + '" y="' + pos[1] + '" width="5" height="5" fill="currentColor"/></svg>' + esc(nm(cls)) + '</span>';
+}
+var RO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(function (en) { en.forEach(function (e) { var el = e.target;
+  if (!el.isConnected) { RO.unobserve(el); return; } var w = Math.round(e.contentRect.width); if (el.__w2 !== w && el.__draw) { el.__w2 = w; el.__draw(); } }); }) : null;
+var cv = null;
+function measure(text, weight) { if (!cv) cv = document.createElement('canvas').getContext('2d'); cv.font = (weight || 400) + ' ' + (Kit.lang() === 'en' ? 12 : 13) + 'px "Ctrl GO", sans-serif'; return cv.measureText(text).width; }
+var wide = function () { return innerWidth >= 1280; }, phone = function () { return innerWidth < 640; };
+
+/* =====================================================================================
+   6. Hours and staffing
+   ===================================================================================== */
+function hoursKpis(el, o) {
+  var c = o.cur, b = o.base, base = o.cmpName + ', ' + o.baseRange + ': ';
+  var chk = c.ord ? c.rev / c.ord : 0, chkB = b.ord ? b.rev / b.ord : 0, rsh = c.staffH ? c.rev / c.staffH : 0, rshB = b.staffH ? b.rev / b.staffH : 0;
+  Kit.assert(Math.abs(chk * c.ord - c.rev) < .01, 'average check = revenue ÷ orders');
+  Kit.kpis(el, [
+    { key: 'rev', label: t('k.rev'), raw: c.rev, value: Kit.kpiValue(Math.round(c.rev), 'gel'), delta: F.delta(dl(c.rev, b.rev)), abs: F.gelSigned(Math.round(c.rev) - Math.round(b.rev)),
+      base: base + gelBase(b.rev), spark: sparkOf(o, function (x) { return x.rev; }) },
+    { key: 'ord', label: t('k.ord'), raw: c.ord, value: Kit.kpiValue(c.ord, 'num'), delta: F.delta(dl(c.ord, b.ord)), abs: signed(c.ord - b.ord),
+      base: base + F.num(b.ord), spark: sparkOf(o, function (x) { return x.ord; }) },
+    { key: 'chk', label: t('k.chk'), raw: chk, value: kpi2(chk), delta: F.delta(dl(chk, chkB)), abs: F.gelSigned(rnd2(chk) - rnd2(chkB), 2),
+      base: base + gel2(chkB), spark: sparkOf(o, function (x) { return x.ord ? x.rev / x.ord : NaN; }) },
+    { key: 'rsh', label: t('k.rsh'), raw: rsh, value: kpi2(rsh), delta: F.delta(dl(rsh, rshB)), abs: t('staffHours', F.num(c.staffH)),
+      base: base + gel2(rshB), spark: sparkOf(o, function (x) { return x.st ? x.rev / x.st : NaN; }) }
+  ]);
+  var set = function (k, name, v) { el.querySelector('[data-kpi=' + k + ']').dataset[name] = v; };
+  set('rev', 'base', b.rev); set('chk', 'orders', c.ord); set('rsh', 'hours', c.staffH);
+}
+function peakCell(o) {
+  var open = o.cells.filter(function (q) { return q.open; }), key = S.m === 'ord' ? 'ord' : 'rev';
+  if (S.m === 'staff' && o.worst) return o.cells[o.worst.wd * NH + o.worst.peak];
+  return open.slice().sort(function (x, y) { return y[key] - x[key]; })[0];
+}
+function selCell(o) { var p = S.cell ? S.cell.split('-') : null; return p ? o.cells[+p[0] * NH + +p[1]] : peakCell(o); }
+function heatHeadline(o) {
+  if (S.m === 'staff') { var w = o.worst;
+    return t('h.heat.staff', o.under, o.over, w ? (S.b === 'all' ? nm(w.key) + ', ' : '') + t('wdd')[w.wd] + ' ' + hourText(w.from, w.to) : ''); }
+  var key = S.m, pk = peakCell(o), tot = o.cur[key], we = 0;
+  for (var c = 5 * NH; c < 7 * NH; c++) we += o.cur[key === 'rev' ? 'cRev' : 'cOrd'][c];
+  return t('h.heat.' + key, t('wdl')[pk.wd], hourText(pk.h), key === 'rev' ? F.gel(Math.round(pk.rev)) : F.num(Math.round(pk.ord)), F.pct(tot ? we / tot : 0, 0));
+}
+function cellTip(o, q) {
+  var rows = [{ name: t('cell.rev'), value: F.gel(Math.round(q.rev)) }, { name: t('cell.ord'), value: F.num(q.ord, q.ord < 10 ? 1 : 0) }];
+  if (q.ord) rows.push({ name: t('cell.chk'), value: gel2(q.rev / q.ord) });
+  rows.push({ name: t('cell.staff') + ' / ' + t('cell.need').toLowerCase(), value: q.staff + ' / ' + q.need });
+  if (S.b === 'all') q.parts.forEach(function (p) { rows.push({ name: nm(p.key), value: p.open ? p.staff + ' / ' + p.need : t('closed').toLowerCase() }); });
+  return { title: t('wdl')[q.wd] + ', ' + hourText(q.h), rows: rows, note: q.wd === GIO % 7 && gioIn(o) ? t('note.gioL') : q.wd === CLOSED.day % 7 && shutIn(o) ? t('note.closedL') : '', hint: t('clickCell') };
+}
+var GIO = Math.round((U(2026, 10, 23) - D0) / DAY);
+function gioIn(o) { return GIO >= o.a && GIO <= o.b; }
+function shutIn(o) { return CLOSED.day >= o.a && CLOSED.day <= o.b && o.sel.indexOf(CLOSED.b) >= 0; }
+function heatBody(o) {
+  var m = S.m, open = o.cells.filter(function (q) { return q.open; }), sel = selCell(o);
+  var max = Math.max.apply(null, open.map(function (q) { return m === 'ord' ? q.ord : q.rev; }).concat([1]));
+  var legend = m === 'staff'
+    ? '<span class="scale"><span>' + esc(t('short')) + '</span><span class="scale-n" aria-hidden="true">' + [-3, -2, -1, 0, 1, 2, 3].map(function (v) { return '<i class="div-' + (v + 4) + '">' + (v ? signed(v) : '0') + '</i>'; }).join('') + '</span><span>' + esc(t('over')) + '</span></span>'
+    : Kit.scale.legend('seq', '0', m === 'rev' ? F.gel(Math.round(max)) : F.num(Math.round(max)));
+  var h = '<div class="hm-tools"><div id="hm-seg"></div>' + legend + '</div><div class="hm-wrap" id="hm-wrap"><table class="hm" id="hm" aria-label="' + esc(t('aria.heat', heatHeadline(o), t('sub.heat.' + m, o.range))) + '"><colgroup><col class="c-d">' +
+    new Array(NH + 1).join('<col>') + '</colgroup><thead><tr><th scope="col"><span class="sr">' + esc(t('hourCol')) + '</span></th>';
+  for (var x = 0; x < NH; x++) h += '<th scope="col">' + pad2(x + H0) + '</th>';
+  h += '</tr></thead><tbody>';
+  for (var wd = 0; wd < 7; wd++) {
+    h += '<tr><th scope="row" title="' + esc(t('wdl')[wd]) + '">' + esc(t('wd')[wd]) + '</th>';
+    for (x = 0; x < NH; x++) {
+      var q = o.cells[wd * NH + x], on = q === sel;
+      if (!q.open) { h += '<td><span title="' + esc(t('closed')) + '">–</span></td>'; continue; }
+      var v = m === 'staff' ? q.gap : m === 'ord' ? q.ord : q.rev, cls = m === 'staff' ? Kit.scale.div(v, 3) + (v ? '' : ' is-zero') : Kit.scale.seq(v, 0, max) + (q.under < 0 ? ' is-short' : '');
+      var text = m === 'staff' ? (v ? signed(v) : '0') : F.num(Math.round(v));
+      var st = q.under < 0 ? t('cell.short', -q.under) : q.over > 0 ? t('cell.over', q.over) : t('cell.ok');
+      h += '<td><button type="button" class="' + cls + '" data-c="' + wd + '-' + x + '" data-fk="hm-' + wd + '-' + x + '" tabindex="' + (on ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' +
+        esc(t('wdl')[wd] + ', ' + hourText(x) + ': ' + (m === 'ord' ? F.num(Math.round(q.ord)) + ' ' + t('u.ord') : F.gel(Math.round(q.rev))) + ', ' + st) + '">' + text + '</button></td>';
+    }
+    h += '</tr>';
+  }
+  h += '</tbody></table></div><p class="foot">' + (m === 'staff' ? esc(t('foot.staff')) :
+    '<span class="mk" aria-hidden="true"></span>' + esc(t('mk.short')) + ' · ' + esc(t('foot.heat')) +
+    (gioIn(o) ? '<span class="foot-n">' + esc(t('note.heat.gio')) + '</span>' : '') + (shutIn(o) ? '<span class="foot-n">' + esc(t('note.heat.shut')) + '</span>' : '')) + '</p>';
+  return h;
+}
+var hmScroll = null;
+function heatMount(o) {
+  Kit.seg($('hm-seg'), { label: t('mode'), value: S.m, options: MODES.map(function (k) { return { value: k, label: t('m.' + k) }; }), onChange: function (v) { setS({ m: v, cell: '' }); } });
+  var tbl = $('hm'), wrap = $('hm-wrap');
+  tbl.addEventListener('click', function (e) { var b = e.target.closest('button[data-c]'); if (!b) return;
+    hmScroll = wrap.scrollLeft; setS({ cell: b.dataset.c });
+    if (phone()) openCellSheet(); });
+  tbl.addEventListener('keydown', function (e) {
+    var b = e.target.closest('button[data-c]'), dx = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, dy = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (!b || (!dx && !dy)) return;
+    e.preventDefault(); e.stopPropagation();
+    var p = b.dataset.c.split('-'), wd = +p[0], h = +p[1], n = null;
+    while (!n) { wd += dy; h += dx; if (wd < 0 || wd > 6 || h < 0 || h >= NH) break; n = tbl.querySelector('button[data-c="' + wd + '-' + h + '"]'); }
+    if (n) n.focus();
+  });
+  wrap.addEventListener('scroll', function () { hmScroll = wrap.scrollLeft; }, { passive: true });
+  Kit.tooltip.bind(tbl, 'button[data-c]', function (b) { var p = b.dataset.c.split('-'); return cellTip(o, o.cells[+p[0] * NH + +p[1]]); });
+  if (wrap.scrollWidth > wrap.clientWidth) {                                         // phones: keep the scroll position, start on the selected hour
+    var on = tbl.querySelector('[aria-pressed=true]');
+    var x = on ? Math.max(0, on.offsetLeft - wrap.clientWidth / 2) : 0, td = on && on.parentNode, nb = td && (td.nextElementSibling || td.previousElementSibling);
+    var step = nb ? Math.abs(nb.getBoundingClientRect().left - td.getBoundingClientRect().left) : 0;   // land on a column edge, not mid-cell
+    wrap.scrollLeft = hmScroll != null ? hmScroll : step ? Math.round(x / step) * step : x;
+    if (hmScroll == null && td && wrap.scrollLeft > 0) {                             // no sliver of a half-hidden hour beside the pinned weekday column
+      var edge = td.parentNode.firstElementChild.getBoundingClientRect().right, cut = [].filter.call(td.parentNode.children, function (c, i) { var r = c.getBoundingClientRect(); return i && r.left < edge && r.right > edge; })[0];
+      if (cut) { var cr = cut.getBoundingClientRect(); wrap.scrollLeft += cr.right - edge < step / 2 ? cr.right - edge : cr.left - edge - 2; }
+    }
+  }
+}
+/* desktop: when the hour panel beside it is taller, the grid rows take up the slack instead of leaving a hole */
+function fitHeat() {
+  var tbl = $('hm'), foot = $('p-heat').querySelector('.foot'); tbl.style.removeProperty('--hm-h');
+  if (!wide()) return;
+  var slack = foot.getBoundingClientRect().top - $('hm-wrap').getBoundingClientRect().bottom;
+  if (slack >= 7) tbl.style.setProperty('--hm-h', 60 + Math.min(10, Math.floor(slack / 7)) + 'px');
+}
+function pawns(q) {
+  var miss = q.gap == null ? -q.under : Math.max(0, -q.gap), extra = q.gap == null ? q.over : Math.max(0, q.gap), base = q.staff - extra, h = '', p = function (c) { return '<svg class="pawn' + c + '" width="14" height="20" viewBox="0 0 14 20"><circle cx="7" cy="4.5" r="3.5"/><path d="M1.5 19.5v-5.5a5.5 5.5 0 0 1 11 0v5.5z"/></svg>'; };
+  for (var i = 0; i < base; i++) h += p('');
+  for (i = 0; i < extra; i++) h += p(' is-extra');
+  for (i = 0; i < miss; i++) h += p(' is-miss');
+  return '<div class="pawns" aria-hidden="true">' + h + '</div>';
+}
+function cellStatus(q) { return q.under < 0 ? t('cell.short', -q.under) : q.over > 0 ? t('cell.over', q.over) : t('cell.ok'); }
+/* the hours around the selected one, on the same weekday, with the same kind of gap */
+function gapWindow(o, q) {
+  var f = function (z) { return q.under < 0 ? z.under < 0 : z.over > 0 && z.under === 0; }, a = q.h, b = q.h, hrs = 0;
+  while (a > 0 && o.cells[q.wd * NH + a - 1].open && f(o.cells[q.wd * NH + a - 1])) a--;
+  while (b < NH - 1 && o.cells[q.wd * NH + b + 1].open && f(o.cells[q.wd * NH + b + 1])) b++;
+  for (var j = a; j <= b; j++) hrs += q.under < 0 ? -o.cells[q.wd * NH + j].under : o.cells[q.wd * NH + j].over;
+  return { from: a, to: b, hours: hrs };
+}
+function cellData(o, q) {
+  var top = 0, c = q.c, i, weeksArr = [];
+  for (i = 1; i < NI; i++) if (o.cur.cUn[c * NI + i] > o.cur.cUn[c * NI + top]) top = i;
+  for (var w = 0; w < o.weeks; w++) { var day = o.a + w * 7 + q.wd;
+    weeksArr.push({ day: day, rev: o.cur.cwRev[c * o.weeks + w], ord: o.cur.cwOrd[c * o.weeks + w], gio: day === GIO, shut: day === CLOSED.day && o.sel.indexOf(CLOSED.b) >= 0 }); }
+  return { top: ITEMS[top].key, weeks: weeksArr };
+}
+function cellHTML(o, q, pre) {
+  if (!q.open) return '<div id="' + pre + 'empty"></div>';
+  var d = cellData(o, q), w = gapWindow(o, q), day = t('wdd')[q.wd], win = hourText(w.from, w.to);
+  var who = function (sign) { return S.b !== 'all' ? '' : q.parts.filter(function (p) { return p.open && p.gap * sign > 0; }).map(function (p) { return nm(p.key); }).join(', '); };
+  var adv = q.under < 0 ? t('adv.short', -q.under, day, win, who(-1)) + (q.over > 0 ? ' ' + t('adv.also', q.over, who(1)) : '') : q.over > 0 ? t('adv.over', q.over, day, win, w.hours, who(1)) : t('adv.ok', q.staff, F.num(q.ord, q.ord < 10 ? 1 : 0));
+  /* all cafés: one row of pawns per café, so "11 on shift, 11 needed, 1 short" explains itself (staff do not move between cafés) */
+  var crew = S.b !== 'all' ? pawns(q) : '<ul class="crew">' + q.parts.map(function (p) {
+    return '<li><span class="crew-n">' + esc(nm(p.key)) + '</span>' + (p.open ? pawns(p) + '<span class="crew-v' + (p.gap < 0 ? ' bad' : '') + '">' + p.staff + ' / ' + p.need + '</span>' : '<span class="crew-c">' + esc(t('closed').toLowerCase()) + '</span>') + '</li>'; }).join('') + '</ul>';
+  return '<div class="cell-grid"><div><dl class="stats"><div><dt>' + esc(t('cell.rev')) + '</dt><dd>' + F.gel(Math.round(q.rev)) + '</dd></div><div><dt>' + esc(t('cell.ord')) + '</dt><dd>' + F.num(q.ord, q.ord < 10 ? 1 : 0) + '</dd></div>' +
+    '<div><dt>' + esc(t('cell.chk')) + '</dt><dd>' + (q.ord ? gel2(q.rev / q.ord) : '–') + '</dd></div><div><dt>' + esc(t('cell.top')) + '</dt><dd class="is-text">' + esc(nm(d.top)) + '</dd></div></dl>' +
+    '<div class="staff"><div class="staff-h"><span>' + esc(t('cell.staff')) + ' <b>' + q.staff + '</b> · ' + esc(t('cell.need').toLowerCase()) + ' <b>' + q.need + '</b></span></div>' + crew + '</div></div>' +
+    '<p class="advice">' + adv + '</p>' +
+    '<div class="cell-wk" id="' + pre + 'wk"><div class="sub-h"><h3>' + esc(t('cell.weeks', o.weeks, t(S.m === 'rev' ? 'u.rev' : 'u.ord'))) + '</h3><span class="panel-a"></span></div>' + (S.m === 'staff' ? '<p class="sub-k"><i aria-hidden="true"></i>' + esc(t('capacity', F.num(q.staff * CAP))) + '</p>' : '') + '<div data-view="chart" id="' + pre + 'chart"></div></div></div>';
+}
+function cellMount(o, q, pre, root, fill) {
+  if (!q.open) { Kit.empty(root.querySelector('#' + pre + 'empty'), { height: 220, text: t('cell.closed', o.bName), resetLabel: t('cell.peak'), onReset: function () { Kit.sheet.close(); setS({ cell: '' }); } }); return; }
+  var d = cellData(o, q), rev = S.m === 'rev', vals = d.weeks.map(function (w) { return rev ? Math.round(w.rev) : w.ord; }), el = root.querySelector('#' + pre + 'chart');
+  var ann = []; d.weeks.forEach(function (w, i) { if (w.gio) ann.push({ i: i, label: t('note.gio'), short: t('note.gio') }); else if (w.shut) ann.push({ i: i, label: t('note.closed'), short: t('note.closed') }); });
+  var step = Math.ceil(o.weeks / (el.clientWidth / 68 || 4));
+  Kit.chart.bars(el, {
+    x: d.weeks.map(function (w) { return dt(w.day); }), grain: 'day', yKind: rev ? 'gel' : 'num', height: 170, ticks: 3, annotations: ann,
+    xTicks: d.weeks.map(function (w, i) { return { i: i, label: F.date(dt(w.day), 'd') }; }).filter(function (_, i) { return (o.weeks - 1 - i) % step === 0; }),
+    series: [{ name: t(rev ? 'k.rev' : 'k.ord'), values: vals }], barLabels: S.m !== 'staff',
+    target: S.m === 'staff' ? { value: q.staff * CAP } : null,
+    fill: fill, ariaLabel: t('aria.cell', t('wdl')[q.wd] + ', ' + hourText(q.h), cellStatus(q), t('cell.rev') + ' ' + F.gel(Math.round(q.rev))),
+    tooltip: function (i) { var w = d.weeks[i];
+      return { title: F.date(dt(w.day), 'wdy') + ', ' + hourText(q.h), rows: [{ name: t('k.rev'), value: F.gel(Math.round(w.rev)), color: rev ? 'var(--d-primary-fill)' : '' }, { name: t('k.ord'), value: F.num(w.ord), color: rev ? '' : 'var(--d-primary-fill)' }],
+        note: w.gio ? t('note.gioL') : w.shut ? t('note.closedL') : '', short: F.gel(Math.round(w.rev)) + ' · ' + F.num(w.ord) + ' ' + t('u.ord') }; }
+  });
+  Kit.asTable(root.querySelector('#' + pre + 'wk'), { id: pre + 'wk', actions: root.querySelector('#' + pre + 'wk .panel-a'), label: t('cell.weeks', o.weeks, ''), columns: [{ label: t('date') }, { label: t('col.rev'), num: true }, { label: t('k.ord'), num: true }],
+    rows: d.weeks.map(function (w) { return [F.date(dt(w.day), 'wdy'), F.num(Math.round(w.rev)), F.num(w.ord)]; }) });
+}
+function openCellSheet() {
+  var o = O, q = selCell(o);
+  var s = Kit.sheet.open({ title: t('wdl')[q.wd] + ', ' + hourText(q.h), sub: (q.open ? cellStatus(q) + ' · ' : '') + o.bName, html: cellHTML(o, q, 'sh-') });
+  cellMount(o, q, 'sh-', s.body, null);
+}
+function brHeadline(o) {
+  var rows = o.br.filter(function (r) { return r.base.rev > 0; }), up = rows.filter(function (r) { return r.cur.rev > r.base.rev; }).length;
+  var best = rows.slice().sort(function (x, y) { return dl(y.cur.rev, y.base.rev) - dl(x.cur.rev, x.base.rev); })[0], bt = nm(best.key) + ' ' + F.delta(dl(best.cur.rev, best.base.rev)).text;
+  return up ? t('h.br', rows.length, up, bt) : t('h.br0', bt);
+}
+function brTable(el, o) {
+  var max = Math.max.apply(null, o.br.map(function (r) { return r.cur.rev; })), so = S.bs.split(':'), A = o.all, B = o.allBase;
+  var chg = function (c, b) { var d = F.delta(dl(c, b)); return '<span class="' + d.cls + '">' + d.text + '</span>'; };
+  Kit.table(el, {
+    rows: o.br, rowKey: function (r) { return r.key; }, sort: { key: so[0], dir: so[1] }, onSort: function (k, d) { setS({ bs: k + ':' + d }); },
+    onRow: function (r) { setS({ b: S.b === r.key ? 'all' : r.key }); },
+    rowClass: function (r) { return S.b === 'all' ? '' : S.b === r.key ? 'is-on' : 'is-context'; },
+    columns: [
+      { key: 'name', label: t('col.br'), value: function (r) { return nm(r.key); }, html: function (r) { return esc(nm(r.key)); } },
+      { key: 'rev', label: t('col.rev'), num: true, value: function (r) { return r.cur.rev; }, html: function (r) { return '<span class="cellbar" data-value="' + r.cur.rev.toFixed(2) + '"><i style="--f:' + (r.cur.rev / max).toFixed(3) + '"></i><span class="num">' + F.num(Math.round(r.cur.rev)) + '</span></span>'; } },
+      { key: 'chg', label: t('col.chg'), num: true, value: function (r) { return dl(r.cur.rev, r.base.rev); }, html: function (r) { return chg(r.cur.rev, r.base.rev); } },
+      { key: 'chk', label: t('col.chk'), num: true, hide: 't', value: function (r) { return r.cur.rev / r.cur.ord; }, html: function (r) { return F.num(r.cur.rev / r.cur.ord, 2); } },
+      { key: 'rsh', label: t('col.rsh'), num: true, hide: 'm', value: function (r) { return r.cur.rev / r.cur.staffH; }, html: function (r) { return F.num(r.cur.rev / r.cur.staffH, 2); } },
+      { key: 'under', label: t('col.short'), num: true, value: function (r) { return r.under; }, html: function (r) { return '<span class="' + (r.under ? 'bad' : '') + '">' + F.num(r.under) + '</span>'; } },
+      { key: 'over', label: t('col.over'), num: true, hide: 'm', value: function (r) { return r.over; }, html: function (r) { return F.num(r.over); } }
+    ],
+    total: { rev: F.num(Math.round(A.rev)), chg: chg(A.rev, B.rev), chk: F.num(A.rev / A.ord, 2), rsh: F.num(A.rev / A.staffH, 2),
+      under: F.num(o.br.reduce(function (x, r) { return x + r.under; }, 0)), over: F.num(o.br.reduce(function (x, r) { return x + r.over; }, 0)) }
+  });
+}
+function hoursFindings(el, o) {
+  var rows = [], c = o.cur, b = o.base, w = o.worst;
+  if (o.under && w) rows.push({ status: 'bad', num: F.num(o.under), text: t('f.staff', (S.b === 'all' ? nm(w.key) + ', ' : '') + t('wdd')[w.wd] + ' ' + hourText(w.from, w.to)),
+    onShow: function () { setS({ m: 'staff', b: w.key, cell: w.wd + '-' + w.peak }); } });
+  else rows.push({ status: 'good', num: '0', text: t('f.staff0', o.over), onShow: S.m === 'staff' ? null : function () { setS({ m: 'staff', cell: '' }); } });
+  if (S.b === 'all') {
+    var weak = o.br.slice().sort(function (x, y) { return dl(x.cur.rev, x.base.rev) - dl(y.cur.rev, y.base.rev); })[0], g = dl(weak.cur.rev, weak.base.rev);
+    rows.push({ status: g < 0 ? 'bad' : 'warn', num: F.delta(g).text, text: t('f.weak', nm(weak.key), F.gelShort(weak.cur.rev), F.gelShort(weak.base.rev), F.delta(dl(weak.cur.ord, weak.base.ord)).text),
+      onShow: function () { setS({ b: weak.key }); } });
+  } else {
+    var gr = dl(c.rev, b.rev);
+    rows.push({ status: gr < -.005 ? 'bad' : gr > .005 ? 'good' : 'warn', num: F.delta(gr).text, text: t('f.split', o.vs, F.delta(dl(c.ord, b.ord)).text, F.delta(dl(c.rev / c.ord, b.rev / b.ord)).text) });
+  }
+  var plow = o.items.filter(function (r) { return r.cls === 'plow'; }).sort(function (x, y) { return y.un - x.un; })[0];
+  if (plow) rows.push({ status: 'warn', num: F.gelSigned(Math.round(plow.rev * .05)), text: t('f.plow', gen(plow.key), F.num(plow.un)),
+    onShow: function () { setS({ tab: 'menu', i: plow.key, cat: 'all', q: 'all' }); scrollTo(0, 0); } });
+  Kit.findings(el, rows);
+}
+var NW = 13;                                                     // the channel trend always shows thirteen weeks
+function channels(o) {
+  var c = o.cur, b = o.base, T = o.trend, rows = CH.map(function (key, j) {
+    var wk = []; for (var w = 0; w < NW; w++) wk.push(T.wRev[w] ? T.wCh[w * 3 + j] / T.wRev[w] : NaN);
+    return { key: key, j: j, share: c.rev ? c.chRev[j] / c.rev : 0, baseShare: b.rev ? b.chRev[j] / b.rev : 0, rev: c.chRev[j], ord: c.chOrd[j], chk: c.chOrd[j] ? c.chRev[j] / c.chOrd[j] : NaN, wk: wk, first: wk[0], last: wk[NW - 1] };
+  });
+  Kit.assert(Math.abs(rows.reduce(function (x, r) { return x + r.share; }, 0) - 1) < .001, 'channel shares must sum to 100%');
+  /* the headline leads with the channel that gained the most share, then names the one that paid for it */
+  var by = rows.slice().sort(function (x, y) { return (y.last - y.first) - (x.last - x.first); }), up = by[0], down = by[by.length - 1];
+  return { rows: rows, title: t('h.ch', gen(up.key), NW, F.pct(up.first), F.pct(up.last), nm(down.key) + ' ' + F.deltaPP(down.last - down.first).text) };
+}
+function channelsMount(o, ch) {
+  var a0 = ND - NW * 7, xs = [], T = o.trend; for (var w = 0; w < NW; w++) xs.push(dt(a0 + w * 7));
+  Kit.chart.line($('c-ch'), { x: xs, grain: 'week', yKind: 'pct', height: 264, ariaLabel: ch.title,
+    series: ch.rows.map(function (r) { return { name: nm(r.key) + NBSP + F.pct(r.last), values: r.wk, role: 'c' + (r.j + 1) }; }),
+    annotations: o.weeks < NW ? [{ from: NW - o.weeks, to: NW - 1, label: t('ch.band', o.weeks), short: t('ch.band', o.weeks) }] : [],
+    tooltip: function (i) { return { title: F.range(xs[i], xs[i] + 6 * DAY, true),
+      rows: ch.rows.map(function (r) { return { name: nm(r.key), value: F.pct(r.wk[i]) + ' · ' + F.gel(Math.round(T.wCh[i * 3 + r.j])), color: 'var(--d-c' + (r.j + 1) + ')' }; }),
+      short: ch.rows.map(function (r) { return nm(r.key) + ' ' + F.pct(r.wk[i]); }).join(' · ') }; } });
+  Kit.table($('c-cht'), { rows: ch.rows, rowKey: function (r) { return r.key; }, columns: [
+    { key: 'name', label: t('col.ch'), html: function (r) { return '<i class="cdot" style="--c:var(--d-c' + (r.j + 1) + ')"></i>' + esc(nm(r.key)); } },
+    { key: 'share', label: t('share'), num: true, html: function (r) { return F.pct(r.share, 1, false, true); } },
+    { key: 'chg', label: t('col.chg'), num: true, html: function (r) { var d = F.deltaPP(r.share - r.baseShare); return '<span class="' + d.cls + '">' + d.text + '</span>'; } },
+    { key: 'rev', label: t('col.rev'), num: true, html: function (r) { return F.num(Math.round(r.rev)); } },
+    { key: 'chk', label: t('col.chk'), num: true, hide: 'm', html: function (r) { return F.num(r.chk, 2); } }
+  ], total: { share: F.pct(1, 1, false, true), rev: F.num(Math.round(o.cur.rev)), chk: F.num(o.cur.rev / o.cur.ord, 2) } });
+  Kit.asTable($('p-ch'), { id: 'ch', columns: [{ label: t('week') }].concat(ch.rows.map(function (r) { return { label: nm(r.key), num: true }; })),
+    rows: xs.map(function (x, i) { return [F.range(x, x + 6 * DAY, true)].concat(ch.rows.map(function (r) { return F.pct(r.wk[i], 1, false, true); })); }) });
+}
+function viewHours(o) {
+  var q = selCell(o), ch = channels(o);
+  var chn = '<div class="chn"><div data-view="chart" id="c-ch"></div><div class="chn-t"><div id="c-cht"></div><p class="foot">' + esc(t('foot.ch', o.range, o.vs)) + '</p></div></div>';
+  main.innerHTML = '<div id="kpis"></div><div class="grid">' +
+    panel('p-heat', 'col-8 is-col', heatHeadline(o), t('sub.heat.' + S.m, o.range), heatBody(o)) +
+    panel('p-cell', 'col-4' + (q.open ? '' : ' is-closed'), t('wdl')[q.wd] + ', ' + hourText(q.h) + (q.open ? ': ' + cellStatus(q) : ''), t('cell.sub', o.bName, o.range), cellHTML(o, q, 'c-')) + '</div><div class="grid">' +
+    panel('p-br', 'col-8 is-col', brHeadline(o), t('sub.br', o.vs, o.range), '<div id="c-br"></div><p class="foot">' + esc(t('foot.br')) + '</p>') +
+    panel('p-find', 'col-4', t('kit.main'), o.range + ' · ' + o.bName, '<div id="c-find"></div>') + '</div>' +
+    panel('p-ch', '', ch.title, t('sub.ch', NW), chn) + '<div id="built"></div>';
+  $('p-cell').querySelector('.panel-a').remove();
+  hoursKpis($('kpis'), o); heatMount(o);
+  cellMount(o, q, 'c-', main, function (box) { var nb = $('p-heat'); return wide() && nb ? nb.getBoundingClientRect().bottom - 20 - box.getBoundingClientRect().top : 0; });
+  fitHeat();
+  brTable($('c-br'), o); hoursFindings($('c-find'), o); channelsMount(o, ch);
+  Kit.builtFrom($('built'), t('built'));
+}
+
+/* =====================================================================================
+   7. Menu: KPI strip, menu-engineering map, item panel, table
+   ===================================================================================== */
+function menuKpis(el, o) {
+  var V = o.vis, s = function (f) { return V.reduce(function (x, r) { return x + f(r); }, 0); }, base = o.cmpName + ', ' + o.baseRange + ': ';
+  var gp = s(function (r) { return r.gp; }), rev = s(function (r) { return r.rev; }), un = s(function (r) { return r.un; });
+  var gpB = s(function (r) { return r.baseGp; }), revB = s(function (r) { return r.baseRev; }), unB = s(function (r) { return r.baseUn; });
+  var dash = { html: '–', title: '' };
+  if (!V.length) { Kit.kpis(el, ['gp', 'mg', 'un', 'mpu'].map(function (k) { return { key: k, label: t('k.' + k), value: dash }; })); return; }
+  var mg = gp / rev, mgB = gpB / revB, mpu = gp / un, mpuB = gpB / unB;
+  /* weekly sparklines: a week is wholly under the old or the new price list (the list changed on a Monday) */
+  var wk = function (f) { var cur = [], bs = []; for (var w = 0; w < o.weeks; w++) { cur.push(f(o.cur, w, o.a + w * 7 >= PRICE_DAY)); bs.push(f(o.base, w, o.a - o.sh + w * 7 >= PRICE_DAY)); } return { values: cur, compare: bs }; };
+  var wsum = function (P, w, g) { return V.reduce(function (x, r) { return x + g(P.wUn[w * NI + r.it.i], r.it); }, 0); };
+  var pr = function (it, neu) { return (neu ? it.c2 : it.c1) / 100; }, mgn = function (it, neu) { return ((neu ? it.c2 : it.c1) - (neu ? it.k2 : it.k1)) / 100; };
+  Kit.kpis(el, [
+    { key: 'gp', label: t('k.gp'), raw: gp, value: Kit.kpiValue(Math.round(gp), 'gel'), delta: F.delta(dl(gp, gpB)), abs: F.gelSigned(Math.round(gp) - Math.round(gpB)), base: base + gelBase(gpB),
+      spark: wk(function (P, w, neu) { return wsum(P, w, function (u, it) { return u * mgn(it, neu); }); }) },
+    { key: 'mg', label: t('k.mg'), raw: mg, value: Kit.kpiValue(mg, 'pct'), delta: F.deltaPP(mg - mgB), abs: t('ofRev', F.gelShort(rev)), base: base + F.pct(mgB),
+      spark: wk(function (P, w, neu) { var r = wsum(P, w, function (u, it) { return u * pr(it, neu); }); return r ? wsum(P, w, function (u, it) { return u * mgn(it, neu); }) / r : NaN; }) },
+    { key: 'un', label: t('k.un'), raw: un, value: Kit.kpiValue(un, 'num'), delta: F.delta(dl(un, unB)), abs: signed(un - unB), base: base + F.num(unB),
+      spark: wk(function (P, w) { return wsum(P, w, function (u) { return u; }); }) },
+    { key: 'mpu', label: t('k.mpu'), raw: mpu, value: kpi2(mpu), delta: F.delta(dl(mpu, mpuB)), abs: F.gelSigned(rnd2(mpu) - rnd2(mpuB), 2), base: base + gel2(mpuB),
+      spark: wk(function (P, w, neu) { var u = wsum(P, w, function (x) { return x; }); return u ? wsum(P, w, function (x, it) { return x * mgn(it, neu); }) / u : NaN; }) }
+  ]);
+  el.querySelector('[data-kpi=gp]').dataset.rev = rev; el.querySelector('[data-kpi=mpu]').dataset.units = un;
+}
+function scHeadline(o) {
+  var share = function (rows, f, tot) { return F.pct(tot ? rows.reduce(function (x, r) { return x + f(r); }, 0) / tot : 0, 0); };
+  var un = function (r) { return r.un; }, gp = function (r) { return r.gp; };
+  if (S.cat !== 'all') { var L = o.inCat, cnt = CLS.map(function (k) { return { k: k, n: L.filter(function (r) { return r.cls === k; }).length }; }).sort(function (x, y) { return y.n - x.n; })[0];
+    return t('h.scCat', nm(S.cat), share(L, un, o.totUn), share(L, gp, o.totGp), L.length, cnt.n, t('isCls')[cnt.k]); }
+  var st = o.items.filter(function (r) { return r.cls === 'star'; }), pl = o.items.filter(function (r) { return r.cls === 'plow'; });
+  return t('h.sc', st.length, share(st, gp, o.totGp), pl.length, share(pl, un, o.totUn), share(pl, gp, o.totGp));
+}
+function selItem(o) {
+  var r = S.i ? o.items.filter(function (x) { return x.key === S.i; })[0] : null;
+  if (r) return r;
+  var pl = o.vis.filter(function (x) { return x.cls === 'plow'; }).sort(function (x, y) { return y.un - x.un; })[0];
+  return pl || o.vis.slice().sort(function (x, y) { return y.gp - x.gp; })[0] || null;
+}
+function itemTip(o, r) {
+  return { title: nm(r.key), rows: [{ name: t('sold'), value: F.num(r.un) + ' ' + t('pcs'), color: CCOL[r.cat] }, { name: t('it.mpu'), value: gel2(r.mpu) }, { name: t('it.gp'), value: F.gel(Math.round(r.gp)) }, { name: t('cls'), value: nm(r.cls) }],
+    hint: t('clickCell'), short: F.num(r.un) + ' ' + t('pcs') + ' · ' + gel2(r.mpu) + ' · ' + nm(r.cls) };
+}
+/* custom SVG chart on the kit's classes: quadrant lines, labels with collision avoidance, nearest-point tooltip */
+var scTap = '';
+function scatter(el, o) {
+  el.classList.add('chart');
+  var sel = selItem(o), visK = {}; o.vis.forEach(function (r) { visK[r.key] = 1; });
+  function draw() {
+    var W = Math.round(el.clientWidth); if (!W) return;
+    if (!o.vis.length) { Kit.empty(el, { height: W < 520 ? 220 : 280, text: t('empty.menu'), onReset: function () { setS({ cat: 'all', q: 'all' }); } }); return; }
+    var narrow = W < 520, H = narrow ? 320 : wide() ? 460 : 420, touch = matchMedia('(hover: none)').matches;
+    var xt = Kit.niceTicks(0, Math.max.apply(null, o.items.map(function (r) { return r.un; })) * 1.03, narrow ? 4 : 5), yt = Kit.niceTicks(0, Math.max.apply(null, o.items.map(function (r) { return r.mpu; })) * 1.04, 4);
+    var ylab = F.axis(yt.ticks, 'gel'), x0 = Math.ceil(Math.max.apply(null, ylab.slice(0, -1).map(function (s) { return measure(s); }))) + 12, x1 = W - 12, y0 = 40, y1 = H - 44;
+    var X = function (v) { return x0 + (x1 - x0) * v / xt.max; }, Y = function (v) { return y1 - (y1 - y0) * v / yt.max; }, r1 = function (v) { return Math.round(v * 10) / 10; };
+    var g = '<text class="sc-t" x="0" y="13">' + esc(t('sc.y')) + '</text>';
+    yt.ticks.forEach(function (v, i) { var y = Math.round(Y(v)) + .5;
+      g += '<line class="' + (v === 0 ? 'ch-zero' : 'ch-grid') + '" x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '"/><text class="ch-ylab" data-tick="' + v + '" x="0" y="' + (y - 4.5) + '">' + esc(ylab[i]) + '</text>'; });
+    xt.ticks.forEach(function (v, i) { var last = i === xt.ticks.length - 1;
+      g += '<text class="ch-xlab" data-xtick="' + v + '" text-anchor="' + (last ? 'end' : 'middle') + '" x="' + r1(last ? x1 + 8 : X(v)) + '" y="' + (y1 + 17) + '">' + esc(F.num(v)) + '</text>'; });
+    g += '<text class="sc-t" x="' + x0 + '" y="' + (y1 + 36) + '">' + esc(t('sc.x')) + ', ' + esc(t('pcs')) + '</text>';
+    /* quadrant lines with their labels, and the four class names in the corners */
+    var tx = Math.round(X(o.thr)) + .5, ty = Math.round(Y(o.avgM)) + .5, boxes = [];
+    var thrText = (narrow ? t('sc.thrS', F.num(Math.round(o.thr))) : t('sc.thr', F.num(Math.round(o.thr)))), tw = measure(thrText), avgText = t('sc.avg', gel2(o.avgM)), aw = measure(avgText);
+    /* a narrow left half: tuck the class name against the popularity line; where even that has no room, the line starts clear of the name */
+    var QN = [['puz', narrow ? 2 : x0 + 4, y0 + 13, 'start'], ['star', x1, y0 + 13, 'end'], ['dog', x0 + 4, y1 - 7, 'start'], ['plow', x1, y1 - 7, 'end']].map(function (q) {
+      q[4] = measure(nm(q[0]), 500);
+      if (q[3] === 'start' && q[1] + q[4] + 3 > tx - 3) { if (tx - 6 - q[4] >= (q[0] === 'puz' ? 0 : x0 - 14)) { q[3] = 'end'; q[1] = tx - 6; } else q[5] = 1; }
+      return q; });
+    var vTop = QN[0][5] ? y0 + 21 : y0, vBot = QN[2][5] ? y1 - 21 : y1;
+    g += '<line class="ch-target sc-qline" data-q="x" x1="' + tx + '" x2="' + tx + '" y1="' + vTop + '" y2="' + vBot + '"/><line class="ch-target sc-qline" data-q="y" x1="' + x0 + '" x2="' + x1 + '" y1="' + ty + '" y2="' + ty + '"/>';
+    /* the two line labels go where no dot sits under them: first free spot of a few, the short wording on phones */
+    var dots = o.items.map(function (r) { return [X(r.un) - 7, Y(r.mpu) - 7, X(r.un) + 7, Y(r.mpu) + 7]; });
+    var free = function (b) { return !dots.some(function (q) { return b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]; }); };
+    var thrY = [y1 - 28, y1 - 48, y0 + 34, y0 + 54].filter(function (y) { return free([tx + 4, y - 12, tx + 8 + tw, y + 4]); })[0] || y1 - 28;
+    if (narrow) { avgText = t('sc.avgS', gel2(o.avgM)); aw = measure(avgText); }
+    var avgY = [ty - 6, ty + 16].filter(function (y) { return free([x1 - aw - 2, y - 12, x1, y + 4]); })[0] || ty - 6;
+    g += '<text class="ch-ann" x="' + (tx + 6) + '" y="' + thrY + '">' + esc(thrText) + '</text><text class="ch-ann" text-anchor="end" x="' + x1 + '" y="' + avgY + '">' + esc(avgText) + '</text>';
+    boxes.push([tx + 2, thrY - 14, tx + 10 + tw, thrY + 6], [x1 - aw - 4, avgY - 14, x1, avgY + 6]);
+    QN.forEach(function (q) {
+      var w = q[4];
+      g += '<text class="sc-q" text-anchor="' + q[3] + '" x="' + q[1] + '" y="' + q[2] + '">' + esc(nm(q[0])) + '</text>';
+      boxes.push(q[3] === 'end' ? [q[1] - w - 4, q[2] - 13, q[1], q[2] + 4] : [q[1] - 2, q[2] - 13, q[1] + w + 4, q[2] + 4]);
+    });
+    var qlines = [[x0, ty - 1, x1, ty + 1], [tx - 1, y0, tx + 1, y1]];
+    var pts = o.items.map(function (r) { return { r: r, x: X(r.un), y: Y(r.mpu), on: !!visK[r.key], sel: sel && r.key === sel.key }; });
+    pts.forEach(function (p) { p.rad = p.sel ? 8 : 6; boxes.push([p.x - p.rad - 1, p.y - p.rad - 1, p.x + p.rad + 1, p.y + p.rad + 1, p]); });
+    /* labels: the selected item, then the biggest earners; first free spot around the dot, a leader when it has to move away */
+    var want = pts.filter(function (p) { return p.on && !p.sel; }).sort(function (a, b) { return b.r.gp - a.r.gp; }).slice(0, narrow ? 3 : 6), labs = '';
+    if (sel) want.unshift(pts.filter(function (p) { return p.sel; })[0]);
+    want.forEach(function (p) {
+      var text = nm(p.r.key), w = measure(text, p.sel ? 600 : 400) + 2, best = null;
+      /* names stay off the two dotted lines and clear of other items' dots, so each reads as its own dot's name; one with no such spot is left
+         to the tooltip. The selected item is always named: it may then cross a line, move further out on a leader, or as a last resort sit over other dots. */
+      var near = narrow ? [p.rad + 5, p.rad + 18] : [p.rad + 5, p.rad + 18, p.rad + 32], out = near.concat([p.rad + 46, p.rad + 60, p.rad + 76]);
+      (p.sel ? [[qlines, 9, near], [[], 2, out], [[], -1, out]] : [[qlines, 9, near]]).some(function (tr) { var lines = tr[0], mx = tr[1]; return tr[2].some(function (dist) {
+        return [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 1], [-1, -1], [-1, 1]].some(function (d) {
+          if (d[0] && d[1] && dist < p.rad + 18) return false;                      // a corner spot only with a leader: unattached, it reads as a neighbour's name
+          var cx = p.x + d[0] * dist, cy = p.y + d[1] * dist * (d[0] ? .8 : 1), bx = d[0] > 0 ? cx : d[0] < 0 ? cx - w : cx - w / 2, by = d[1] < 0 ? cy - 14 : d[1] > 0 ? cy : cy - 7;
+          var box = [bx, by, bx + w, by + 14];
+          if (box[0] < x0 + 2 || box[2] > x1 - 2 || box[1] < y0 + 2 || box[3] > y1 - 2) return false;
+          if (boxes.concat(lines).some(function (q) { var m = q[4] ? mx : 2; return q[4] !== p && !(q[4] && mx < 0) && box[0] < q[2] + m && box[2] > q[0] - m && box[1] < q[3] + 1 && box[3] > q[1] - 1; })) return false;
+          best = { box: box, far: dist > p.rad + 5, d: d }; return true;
+        });
+      }); });
+      if (!best) return;
+      boxes.push(best.box);
+      if (best.far) labs += '<line class="ch-leader" x1="' + r1(p.x + best.d[0] * p.rad) + '" y1="' + r1(p.y + best.d[1] * p.rad) + '" x2="' + r1(best.d[0] > 0 ? best.box[0] - 2 : best.d[0] < 0 ? best.box[2] + 2 : (best.box[0] + best.box[2]) / 2) + '" y2="' + r1(best.d[1] < 0 ? best.box[3] : best.d[1] > 0 ? best.box[1] : (best.box[1] + best.box[3]) / 2) + '"/>';
+      labs += '<text class="sc-lab' + (p.sel ? ' is-on' : '') + '" data-lab="' + p.r.key + '" x="' + r1(best.box[0] + 1) + '" y="' + r1(best.box[1] + 11) + '">' + esc(text) + '</text>';
+    });
+    pts.slice().sort(function (a, b) { return (a.on - b.on) || (a.sel - b.sel); }).forEach(function (p) {
+      g += '<circle class="sc-pt' + (p.on ? '' : ' is-context') + (p.sel ? ' is-on' : '') + '" data-i="' + p.r.key + '" style="--c:' + CCOL[p.r.cat] + '" cx="' + r1(p.x) + '" cy="' + r1(p.y) + '" r="' + p.rad + '"/>'; });
+    g += labs + '<g class="sc-hover"></g><rect class="ch-hit" x="0" y="0" width="' + W + '" height="' + H + '"/>';
+    el.innerHTML = (touch ? '<div class="ch-readout" role="status">' + esc(t('kit.tap')) + '</div>' : '') +
+      '<svg class="ch is-click" role="img" tabindex="0" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-label="' + esc(t('aria.sc', scHeadline(o), gel2(o.avgM), F.num(Math.round(o.thr)))) + '">' + g + '</svg>';
+    var svg = el.querySelector('svg'), hover = svg.querySelector('.sc-hover'), readout = el.querySelector('.ch-readout'), order = pts.slice().sort(function (a, b) { return a.x - b.x; }), cur = null, byTouch = false;
+    function set(p) {
+      if (p === cur) return; cur = p;
+      if (!p) { hover.innerHTML = ''; Kit.tooltip.hide(el); return; }
+      var cx = Math.round(p.x) + .5, cy = Math.round(p.y) + .5;
+      hover.innerHTML = '<line class="ch-cross" x1="' + cx + '" x2="' + cx + '" y1="' + r1(p.y + p.rad) + '" y2="' + y1 + '"/><line class="ch-cross" x1="' + x0 + '" x2="' + r1(p.x - p.rad) + '" y1="' + cy + '" y2="' + cy + '"/><circle class="sc-ring" cx="' + r1(p.x) + '" cy="' + r1(p.y) + '" r="' + (p.rad + 3) + '"/>';
+      var c = itemTip(o, p.r);
+      if (readout && (byTouch || touch)) { readout.innerHTML = '<div class="tip-h">' + esc(c.title) + '</div><div class="tip-r"><b>' + esc(c.short) + '</b></div>'; Kit.tooltip.hide(el); return; }
+      var sr = svg.getBoundingClientRect(), hr = el.getBoundingClientRect();
+      Kit.tooltip.show(el, c, sr.left - hr.left + p.x + p.rad, sr.top - hr.top + p.y);
+    }
+    function nearest(e) { var r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = null, bd = Infinity;
+      pts.forEach(function (p) { var d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = p; } }); return best; }
+    svg.addEventListener('pointermove', function (e) { byTouch = e.pointerType === 'touch'; set(nearest(e)); });
+    svg.addEventListener('pointerdown', function (e) { byTouch = e.pointerType === 'touch'; set(nearest(e)); });
+    svg.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') set(null); });
+    svg.addEventListener('click', function (e) { var p = nearest(e); if (p) { scTap = byTouch || touch ? p.r.key : ''; setS({ i: p.r.key }); } });
+    if (readout && scTap) { var tp = pts.filter(function (p) { return p.r.key === scTap; })[0]; if (tp) { byTouch = true; set(tp); } }
+    svg.addEventListener('focus', function () { if (!cur && svg.matches(':focus-visible')) set(pts.filter(function (p) { return p.sel; })[0] || order[0]); });   // like every kit chart: the selected point, else the first
+    svg.addEventListener('blur', function () { set(null); });
+    svg.addEventListener('keydown', function (e) {
+      var i = cur ? order.indexOf(cur) : 0;
+      if (e.key === 'ArrowRight') i = Math.min(order.length - 1, cur ? i + 1 : i);
+      else if (e.key === 'ArrowLeft') i = Math.max(0, cur ? i - 1 : i);
+      else if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = order.length - 1;
+      else if (e.key === 'Escape') { if (cur) { set(null); e.stopPropagation(); } return; }
+      else if (e.key === 'Enter' || e.key === ' ') { if (cur) { e.preventDefault(); setS({ i: cur.r.key }); } return; }
+      else return;
+      e.preventDefault(); e.stopPropagation(); set(order[i]);
+    });
+  }
+  el.__draw = draw; el.__w2 = Math.round(el.clientWidth); if (RO) RO.observe(el);
+  draw();
+}
+function itemHTML(o, r) {
+  if (!r) return '<div id="it-empty"></div>';
+  var it = r.it, cost = it.cost * COST_UP, adv = r.cls === 'plow' ? t('adv.plow', F.gelSigned(Math.round(r.rev * .05))) : t('adv.' + r.cls);
+  var row = function (k, v, note) { return '<dt>' + esc(k) + '</dt><dd><span>' + v + '</span>' + (note ? '<span class="t-n">' + note + '</span>' : '') + '</dd>'; };
+  var d = F.delta(dl(r.un, r.baseUn));
+  return '<div class="item-grid"><p class="advice">' + adv + '</p><dl class="dl it-dl">' +
+    row(t('sold'), F.num(r.un) + ' ' + esc(t('pcs')), '<span class="' + d.cls + '">' + d.text + '</span>') +
+    row(t('it.price'), gel2(it.p2), it.p2 !== it.p1 ? esc(t('it.was', gel2(it.p1))) : '') +
+    row(t('it.cost'), gel2(cost), esc(t('it.ofPrice', F.pct(cost / it.p2, 0)))) +
+    row(t('it.mpu'), gel2(r.mpu), o.a < PRICE_DAY ? esc(t('it.avg')) : '') +
+    row(t('it.gp'), F.gel(Math.round(r.gp)), esc(t('it.ofGp', F.pct(o.totGp ? r.gp / o.totGp : 0)))) + '</dl>' +
+    '<div id="it-wk"><div class="sub-h"><h3>' + esc(t('it.weeks')) + '</h3><span class="panel-a"></span></div><div data-view="chart" id="it-chart"></div></div></div>';
+}
+function itemMount(o, r) {
+  if (!r) return;
+  var xs = [], cur = [], bs = [], i = r.it.i, el = $('it-chart');
+  for (var w = 0; w < o.weeks; w++) { xs.push(dt(o.a + w * 7)); cur.push(o.cur.wUn[w * NI + i]); bs.push(o.base.wUn[w * NI + i]); }
+  var step = Math.ceil(o.weeks / (el.clientWidth / 68 || 4));
+  Kit.chart.bars(el, { x: xs, grain: 'day', yKind: 'num', height: 170, ticks: 3,
+    xTicks: xs.map(function (x, k) { return { i: k, label: F.date(x, 'd') }; }).filter(function (_, k) { return (o.weeks - 1 - k) % step === 0; }),
+    series: [{ name: t('ser.cur'), values: cur, type: 'bar', role: 'primary' }, { name: o.serBase, values: bs, type: 'tick', role: 'compare' }],
+    fill: function (box) { var nb = $('p-sc'); return wide() && nb ? nb.getBoundingClientRect().bottom - 20 - box.getBoundingClientRect().top : 0; },
+    ariaLabel: nm(r.key) + ': ' + F.num(r.un) + ' ' + t('pcs') + ', ' + F.delta(dl(r.un, r.baseUn)).text + ' ' + o.vs,
+    tooltip: function (k) { return { title: F.range(xs[k], xs[k] + 6 * DAY, true), rows: [{ name: t('ser.cur'), value: F.num(cur[k]), color: 'var(--d-primary-fill)' }, { name: o.serBase, value: F.num(bs[k]), color: 'var(--d-text)' }],
+      note: F.delta(dl(cur[k], bs[k])).text + ' ' + o.vs, short: F.num(cur[k]) + ' ' + t('pcs') + ' · ' + o.serBase + ' ' + F.num(bs[k]) }; } });
+  Kit.asTable($('it-wk'), { id: 'itwk', actions: $('it-wk').querySelector('.panel-a'), label: t('it.weeks'), columns: [{ label: t('week') }, { label: t('ser.cur'), num: true }, { label: o.serBase, num: true }],
+    rows: xs.map(function (x, k) { return [F.range(x, x + 6 * DAY, true), F.num(cur[k]), F.num(bs[k])]; }) });
+}
+var CLS_ORDER = { star: 0, plow: 1, puz: 2, dog: 3 };
+function menuTable(el, o, sel) {
+  var rows = o.vis, so = S.sort.split(':'), max = Math.max.apply(null, rows.map(function (r) { return r.gp; }).concat([1]));
+  if (!rows.length) { Kit.empty(el, { height: 120, text: t('empty.tb'), onReset: function () { setS({ cat: 'all', q: 'all' }); } }); return; }
+  var un = rows.reduce(function (x, r) { return x + r.un; }, 0), gp = rows.reduce(function (x, r) { return x + r.gp; }, 0), unB = rows.reduce(function (x, r) { return x + r.baseUn; }, 0);
+  var cat = function (r) { return '<i class="cdot" style="--c:' + CCOL[r.cat] + '" aria-hidden="true"></i>' + esc(nm(CATS[r.cat])); };
+  Kit.table(el, {
+    rows: rows, rowKey: function (r) { return r.key; }, sort: { key: so[0], dir: so[1] }, onSort: function (k, d) { setS({ sort: k + ':' + d }); },
+    onRow: function (r) { setS({ i: r.key }); }, rowClass: function (r) { return sel && r.key === sel.key ? 'is-on' : ''; },
+    columns: [
+      { key: 'name', label: t('col.item'), value: function (r) { return nm(r.key); }, html: function (r) { return '<i class="cdot only-t" style="--c:' + CCOL[r.cat] + '" aria-hidden="true"></i>' + esc(nm(r.key)) + '<span class="t-2 only-m"><i class="cdot" style="--c:' + CCOL[r.cat] + '" aria-hidden="true"></i>' + esc(nm(r.cls)) + '</span>'; } },
+      { key: 'cat', label: t('col.cat'), hide: 't', value: function (r) { return r.cat; }, html: cat },
+      { key: 'un', label: t('col.un'), num: true, value: function (r) { return r.un; }, html: function (r) { return F.num(r.un); } },
+      { key: 'price', label: t('col.price'), num: true, hide: 't w', value: function (r) { return r.it.p2; }, html: function (r) { return F.num(r.it.p2, 2); } },
+      { key: 'cost', label: t('col.cost'), num: true, hide: 't w', value: function (r) { return r.it.cost; }, html: function (r) { return F.num(r.it.cost * COST_UP, 2); } },
+      { key: 'mpu', label: t('col.mpu'), num: true, hide: 'm', value: function (r) { return r.mpu; }, html: function (r) { return F.num(r.mpu, 2); } },
+      { key: 'gp', label: t('col.gp'), num: true, value: function (r) { return r.gp; }, html: function (r) { return '<span class="cellbar" data-value="' + r.gp.toFixed(2) + '"><i style="--f:' + (r.gp / max).toFixed(3) + '"></i><span class="num">' + F.num(Math.round(r.gp)) + '</span></span>'; } },
+      { key: 'chg', label: t('col.unchg'), num: true, hide: 't w', value: function (r) { return dl(r.un, r.baseUn); }, html: function (r) { var d = F.delta(dl(r.un, r.baseUn)); return '<span class="' + d.cls + '">' + d.text + '</span>'; } },
+      { key: 'cls', label: t('col.cls'), hide: 'm', value: function (r) { return CLS_ORDER[r.cls]; }, html: function (r) { return pill(r.cls); } }
+    ],
+    total: { name: esc(t('kit.total')) + ' · ' + rows.length, un: F.num(un), mpu: F.num(un ? gp / un : 0, 2), gp: F.num(Math.round(gp)), chg: (function () { var d = F.delta(dl(un, unB)); return '<span class="' + d.cls + '">' + d.text + '</span>'; })() }
+  });
+}
+/* the table's takeaway is about the rows it shows: the category's Pareto, or what one class adds up to */
+function tbHeadline(o) {
+  var V = o.vis, gp = V.reduce(function (x, r) { return x + r.gp; }, 0);
+  if (!V.length) return t('h.tb0', S.cat === 'all' ? '' : nm(S.cat), S.q === 'all' ? '' : nm(S.q));
+  if (S.q !== 'all') return t('h.tbq', V.length, nm(S.q), t('isCls')[S.q], F.gel(Math.round(gp)), F.pct(o.totGp ? gp / o.totGp : 0), S.cat === 'all' ? '' : nm(S.cat));
+  var L = V.slice().sort(function (x, y) { return y.gp - x.gp; }), acc = 0, k = 0;
+  while (k < L.length && acc < gp * .8) acc += L[k++].gp;
+  var dogs = V.filter(function (r) { return r.cls === 'dog'; });
+  return t('h.tb', L.length, k, dogs.length, F.pct(gp ? dogs.reduce(function (x, r) { return x + r.gp; }, 0) / gp : 0), S.cat === 'all' ? '' : nm(S.cat));
+}
+function viewMenu(o) {
+  var sel = selItem(o), cnt = {}; CLS.forEach(function (k) { cnt[k] = o.inCat.filter(function (r) { return r.cls === k; }).length; });
+  var key = '<div class="keyf' + (S.cat !== 'all' ? ' has-on' : '') + '" role="group" aria-label="' + esc(t('cat')) + '">' + CATS.map(function (k, j) {
+    return '<button type="button" data-cat="' + k + '" data-fk="cat-' + k + '" aria-pressed="' + (S.cat === k) + '"><span><i class="cdot" style="--c:' + CCOL[j] + '" aria-hidden="true"></i>' + esc(nm(k)) + '</span></button>'; }).join('') + '</div>';
+  /* below 900px the bar has no room for chips: the same chips sit above the tiles, so filtered totals are never unlabelled */
+  main.innerHTML = '<div class="chips chips-n" id="f-chips2"></div><div id="kpis"></div><div class="grid">' +
+    panel('p-sc', sel ? 'col-8' : 'col-12', scHeadline(o), t('sub.sc', o.range, o.bName), key + '<div data-view="chart" id="c-sc"></div>') +
+    (!sel ? '' : '<section class="panel col-4" id="p-item"><header class="panel-h item-h"><div class="panel-hd"><h2 class="panel-t">' + esc(sel ? nm(sel.key) : t('it.none')) + '</h2><p class="panel-s">' + (sel ? esc(t('it.sub', nm(CATS[sel.cat]), o.bName)) : '') + '</p></div>' + (sel ? pill(sel.cls) : '') + '</header>' + itemHTML(o, sel) + '</section>') + '</div>' +
+    panel('p-tb', '', tbHeadline(o), t('sub.tb', o.range, o.bName), '<div class="tb-tools"><div id="tb-seg"></div></div><div id="c-menu"></div>' + (o.a < PRICE_DAY && o.vis.length ? '<p class="foot">' + esc(t('foot.tb')) + '</p>' : '')) + '<div id="built"></div>';
+  $('p-tb').querySelector('.panel-a').remove();
+  menuKpis($('kpis'), o); Kit.chips($('f-chips2'), menuChips(), clearFilters);
+  main.querySelector('.keyf').addEventListener('click', function (e) { var b = e.target.closest('button[data-cat]'); if (b) setS({ cat: S.cat === b.dataset.cat ? 'all' : b.dataset.cat }); });
+  scatter($('c-sc'), o); itemMount(o, sel);
+  if (o.vis.length) Kit.asTable($('p-sc'), { id: 'sc', columns: [{ label: t('col.item') }, { label: t('col.cat') }, { label: t('col.un'), num: true }, { label: t('col.mpu'), num: true }, { label: t('col.gp'), num: true }, { label: t('col.cls') }],
+    rows: o.vis.slice().sort(function (x, y) { return y.gp - x.gp; }).map(function (r) { return [nm(r.key), nm(CATS[r.cat]), F.num(r.un), F.num(r.mpu, 2), F.num(Math.round(r.gp)), nm(r.cls)]; }) });
+  var big = !phone();
+  Kit.seg($('tb-seg'), { label: t('cls'), value: S.q, onChange: function (v) { setS({ q: v }); },
+    options: [{ value: 'all', label: t('all') + (big ? ' · ' + o.inCat.length : '') }].concat(CLS.map(function (k) { return { value: k, label: nm(k) + (big ? ' · ' + cnt[k] : '') }; })) });
+  $('tb-seg').dataset.counts = JSON.stringify(cnt);
+  menuTable($('c-menu'), o, sel);
+  Kit.builtFrom($('built'), t('built'));
+}
+
+/* =====================================================================================
+   8. CSV, render cycle
+   ===================================================================================== */
+function exportCSV() {
+  var o = compute(), rows;
+  if (S.tab === 'menu') rows = [[t('col.item'), t('col.cat'), t('col.un'), t('col.price'), t('col.cost'), t('col.mpu'), t('col.gp'), t('col.cls')]]
+    .concat(o.vis.map(function (r) { return [nm(r.key), nm(CATS[r.cat]), r.un, r.it.p2, +(r.it.cost * COST_UP).toFixed(2), +r.mpu.toFixed(2), +r.gp.toFixed(2), nm(r.cls)]; }));
+  else rows = [[t('csv.wd'), t('csv.hour'), t('csv.rev'), t('csv.ord'), t('csv.staff'), t('csv.need'), t('csv.gap')]]
+    .concat(o.cells.filter(function (q) { return q.open; }).map(function (q) { return [t('wdl')[q.wd], pad2(q.h + H0) + ':00', +q.rev.toFixed(2), +q.ord.toFixed(1), q.staff, q.need, q.staff - q.need]; }));
+  Kit.exportCSV(rows, 'kafedemo-' + S.tab + '-' + (S.b === 'all' ? 'all' : S.b) + '-' + S.p);
+}
+function render() {
+  S = Kit.state.get(); clean();
+  var o = O = compute();
+  Kit.rerender(document.body, function () {
+    chrome(o);
+    if (S.tab === 'menu') viewMenu(o); else viewHours(o);
+  });
+  window.__cafe = { state: S, data: o, scan: scan, ROTA: ROTA };
+}
+var VISUAL_ONLY = ['sort', 'bs', 'cell', 'i', 'm'];
+Kit.state.onChange(function (s, changed) {
+  render();
+  if (changed.some(function (k) { return VISUAL_ONLY.indexOf(k) < 0; })) Kit.flash(main);
+});
+['(min-width:1280px)', '(min-width:640px)'].forEach(function (q) { matchMedia(q).addEventListener('change', function () { render(); }); });
+Kit.onLang(function () { Kit.sheet.close(); render(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var el = $('c-sc'); if (el && el.__draw) el.__draw(); });
+render();
+Kit.endBand();
 })();
 </script>
 </body>

@@ -3,105 +3,395 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>დეშბორდების დემოები · Ctrl</title>
-<meta name="description" content="7 ინტერაქტიული დეშბორდი, რომლებსაც ბრაუზერში გამოცდით: საცალო ქსელი, ცოცხალი ეკრანი, დებიტორები, კაფე, შეკვეთის გეგმა, ანგარიში 1C-დან და თქვენი საკუთარი ფაილი.">
-<meta property="og:title" content="დეშბორდების დემოები · Ctrl">
-<meta property="og:description" content="7 ინტერაქტიული დეშბორდი, რომლებსაც ბრაუზერში გამოცდით: საცალო ქსელი, ცოცხალი ეკრანი, დებიტორები, კაფე, შეკვეთის გეგმა, ანგარიში 1C-დან და თქვენი საკუთარი ფაილი.">
+<title>დემოები: შვიდი დემო, რომელსაც თავად გამოცდით · Ctrl</title>
+<meta name="description" content="ხუთი დეშბორდი, 1C-ის ანგარიშის კონსტრუქტორი და თქვენი საკუთარი ფაილი. აირჩიეთ კითხვა, გახსენით დემო ბრაუზერში და თავად გამოცადეთ. კომპანიები და ციფრები გამოგონილია.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="დემოები: შვიდი დემო, რომელსაც თავად გამოცდით · Ctrl">
+<meta property="og:description" content="ხუთი დეშბორდი, 1C-ის ანგარიშის კონსტრუქტორი და თქვენი საკუთარი ფაილი. აირჩიეთ კითხვა, გახსენით დემო ბრაუზერში და თავად გამოცადეთ. კომპანიები და ციფრები გამოგონილია.">
 <meta property="og:image" content="https://tedo0626.github.io/ctrl-site/assets/og.png">
 <meta name="theme-color" content="#15161A">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/ctrlgo-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <style>
-.gal{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:980px){.gal{grid-template-columns:1fr}}
-.list{border-top:1px solid var(--rule-p)}
-.it{display:grid;grid-template-columns:34px 1fr;gap:2px 12px;width:100%;text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--rule-p);color:var(--ink);position:relative}
-.it .n{grid-row:span 3;font:700 15px var(--latin);color:var(--mute-p);padding-top:2px}
-.it b{font-size:16px;line-height:1.35}
-.it span{font-size:13px;color:var(--mute-p)}
-.it[aria-selected=true]{background:linear-gradient(90deg,#fff,#fff0)}
-.it[aria-selected=true] .n{color:var(--mint-d)}
-.it[aria-selected=true]:before{content:"";position:absolute;left:-12px;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--mint-d)}
-.it:hover b{text-decoration:underline;text-decoration-color:#b9b5aa;text-underline-offset:4px}
-.frame{background:#fff;border:1px solid var(--rule-p);border-radius:var(--r);box-shadow:0 2px 0 var(--rule-p);overflow:hidden;position:sticky;top:96px}
-@media(max-width:980px){.frame{position:static}}
-.chrome{display:flex;align-items:center;gap:12px;padding:9px 12px;background:var(--paper2);border-bottom:1px solid var(--rule-p);font-size:13px;color:var(--mute-p)}
-.chrome .dots{display:flex;gap:6px}.chrome .dots i{width:10px;height:10px;border-radius:50%;background:#cfcabf}
-.chrome .url{flex:1;background:#fff;border:1px solid var(--rule-p);border-radius:6px;padding:3px 10px;font-family:var(--latin);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chrome a{font-weight:700;color:var(--ink);white-space:nowrap}
-.view{position:relative;overflow:hidden;background:#f4f5f7}
-.view iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#fff}
-.try{padding:14px 16px;border-top:1px solid var(--rule-p);display:grid;grid-template-columns:auto 1fr auto;gap:8px 18px;align-items:center;font-size:14px;color:var(--ink-2)}
-.try ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px}
-.try li:before{content:"→ ";color:var(--mint-d);font-family:var(--latin)}
-.try b{color:var(--ink);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
-@media(max-width:700px){.try{grid-template-columns:1fr}}
-.styles{margin-top:10px;font-size:13px;color:var(--mute-p)}
+/* /demos/ only. Everything else comes from assets/site.css. */
+
+/* hero: the title on the left, one lead on the right, on a shared last baseline */
+.gal-hero .lead{margin-top:0}
+@media (min-width:960px){
+  .gal-hero{align-items:end;align-items:last baseline}
+}
+@media (max-width:959px){.gal-hero{row-gap:var(--s-4)}}
+
+/* the gallery starts close under the compact hero, so more of it is above the fold */
+#gallery>.wrap{padding-top:var(--s-7)}
+@media (min-width:960px){#gallery>.wrap{padding-top:var(--s-8)}}
+
+/* gallery: seven questions. Under 1200 each is a card that opens its demo; from 1200 the chosen demo runs in the frame. */
+.gal-list a{text-decoration:none;color:var(--text)}
+.gal-img{display:block;overflow:hidden;background:var(--sheet)}
+.gal-img--ink{background:var(--ink-raised)}
+.gal-img img{width:100%;height:100%;object-fit:none;object-position:center top}   /* never scaled: 1 demo px = 1 px */
+.gal-q{display:block;font-weight:500;line-height:1.4;text-wrap:balance}
+.gal-m{display:block;margin-top:var(--s-1);font-size:var(--fs-14);line-height:1.45;color:var(--text-3)}
+.gal-try{display:none;margin-top:var(--s-3);max-width:52ch;font-size:var(--fs-14);line-height:1.45;color:var(--text-2)}
+.gal-go{display:block;margin-top:var(--s-3);font-size:var(--fs-14);line-height:1.45;font-weight:500}
+.gal-go>span{text-decoration:underline 1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.gal-list a:hover .gal-go>span{text-decoration-color:currentColor}
+
+/* cards, under 1200: the picture is a 1:1 phone crop of the demo */
+@media (max-width:1199px){
+  .gal-view{display:none}
+  .gal-list{grid-column:1/-1}
+  .gal-list a{display:block}
+  .gal-list a:focus-visible{outline-offset:4px}
+  .gal-img{height:236px;max-width:416px;border-radius:var(--r-2);box-shadow:var(--shadow-frame),0 0 0 1px rgba(21,22,26,.10)}
+  .gal-t{display:block;margin-top:var(--s-4)}
+}
+@media (max-width:639px){
+  .gal-list{max-width:416px}                                /* a phone on its side: the text keeps the card's width */
+  .gal-list>li+li{margin-top:var(--s-7)}
+  .gal-t{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-4);align-items:baseline}
+  .gal-q{grid-column:1/-1}
+  .gal-go{margin-top:var(--s-1)}
+}
+/* 640 to 1199: picture on the left, the question beside it, one hairline between rows */
+@media (min-width:640px) and (max-width:1199px){
+  .gal-list{border-block:1px solid var(--rule)}
+  .gal-list>li+li{border-top:1px solid var(--rule)}
+  .gal-list a{display:grid;grid-template-columns:352px minmax(0,1fr);column-gap:var(--s-6);align-items:center;padding:var(--s-5) 0}
+  .gal-t{margin-top:0}
+}
+@media (min-width:768px) and (max-width:1199px){.gal-try{display:block}}
+@media (min-width:960px) and (max-width:1199px){
+  .gal-list a{column-gap:var(--s-7)}
+  .gal-q{font-size:var(--fs-20);font-weight:600;line-height:1.3}
+  .gal-m{margin-top:var(--s-2)}
+}
+
+/* 1200 and up: the list on the left, the chosen demo live on the right */
+@media (min-width:1200px){
+  .gal-list{border-block:1px solid var(--rule)}
+  .gal-list>li+li{border-top:1px solid var(--rule)}
+  .gal-list a{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:var(--s-4);align-items:start;padding:var(--s-4) 0;color:var(--text-2);transition:color 150ms ease}
+  .gal-list a:hover,.gal-list a[aria-current="true"]{color:var(--text)}
+  /* the chosen row: a 2px ink bar hanging in the margin, so thumbnails stay on the grid line */
+  .gal-list a[aria-current="true"]::before{content:"";position:absolute;left:calc(-1*var(--s-4));top:var(--s-4);bottom:var(--s-4);width:2px;background:var(--text)}
+  .gal-img{width:96px;height:60px;margin-top:2px;border-radius:var(--r-1);box-shadow:0 0 0 1px var(--rule)}
+  .gal-list a[aria-current="true"] .gal-img{box-shadow:0 0 0 1px var(--text-3)}
+  .gal-go{display:none}
+  /* the live frame: the demo at the frame's own width (its tablet layout, nothing cut), as tall as the window allows */
+  .gal-view{position:sticky;top:calc(var(--top-h) + var(--s-4));--live-w:100%;--live-h:clamp(520px,calc(100vh - 204px),720px)}
+}
+.gal-view .frame-view iframe{transition:opacity 150ms ease}
+.gal-view .frame-view.is-loading iframe{opacity:0}
+.gal-view .frame-view.is-ink{background:var(--ink)}
+.gal-act{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4) var(--s-5);max-width:none!important;margin-top:var(--s-4)!important}
+.gal-act p{max-width:56ch;color:var(--text-2)}
+.gal-act b{font-weight:500;color:var(--text)}
+.gal-act .btn{flex:none}
+.gal-note{margin-top:var(--s-6)}
+
+/* your file: the raw export next to what the demo makes of it */
+.yf .xl{min-width:440px}
+.yf .xl td.wide{max-width:0;overflow:visible}
+.yf .xl tr.frz>*{border-bottom-color:var(--text-3)}
+.yf .xl .sel{box-shadow:inset 0 0 0 2px var(--text)}
+.yf-after{background:var(--paper)}                        /* the demo's own page colour: the shot has no seam */
+.yf-after img{margin-inline:auto}
+.yf-go{margin-top:var(--s-6)}
+@media (max-width:959px){.yf .ba-side{max-width:625px}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
- <a class="logo" href="../" aria-label="Ctrl · კონტროლი"><i><svg width="19" height="12" viewBox="0 0 40 24"><path d="M4 20 L20 4 L36 20" stroke="#3ED6A6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ctrl <small>· კონტროლი</small></a>
- <nav class="nav-l" aria-label="გვერდები"><a href="../dashboards/">დეშბორდები</a><a href="../automation/">ავტომატიზაცია</a><a href="../1c/">1C და მონაცემები</a><a href="../demos/" aria-current="page">დემოები</a><a href="../reklama/">რეკლამა</a></nav>
- <nav><a class="btn p" href="../#audit">უფასო აუდიტი</a></nav>
-</div></header>
-<main>
+<a class="skip" href="#main">გადასვლა შინაარსზე</a>
 
-<section class="page-top"><div class="wrap">
- <p class="crumb"><a href="../">Ctrl</a> / დემოები</p>
- <h1>შვიდი დეშბორდი, რომლებსაც ახლავე გამოცდით.</h1>
- <p class="lead" style="margin-top:20px">ყველა მუშაობს: დააჭირეთ, გაფილტრეთ, შეცვალეთ პერიოდი. კომპანიები და ციფრები გამოგონილია, მაგრამ ხელსაწყოები იგივეა, რასაც თქვენს მონაცემებზე ავაწყობ. ყველა იხსნება კომპიუტერზე და ტელეფონზე, ქართულად და ინგლისურად.</p>
- <div class="cta-row" style="margin-top:28px"><a class="btn p" href="your-file/">სცადეთ თქვენი ფაილით</a><a class="tl" href="#gallery">ყველა დემო</a></div>
-</div></section>
-
-<section id="gallery" class="paper" style="padding-top:56px"><div class="wrap">
- <div class="gal">
-  <div class="list" role="tablist" aria-label="დემოები"><button class="it" role="tab" aria-selected="true" data-i="0" id="tab-retail" aria-controls="view"><span class="n">01</span><b>საცალო ქსელი: გაყიდვები და მარაგი</b><span>ElektroDemo · ელექტრონიკის 6 მაღაზია</span><span>სტილი: ღია, ოფისის სტილი</span></button><button class="it" role="tab" aria-selected="false" data-i="1" id="tab-live" aria-controls="view"><span class="n">02</span><b>ცოცხალი ეკრანი ოფისის ტელევიზორისთვის</b><span>MarketDemo · სუპერმარკეტების ქსელი</span><span>სტილი: ბნელი, დიდი ციფრები</span></button><button class="it" role="tab" aria-selected="false" data-i="2" id="tab-distribution" aria-controls="view"><span class="n">03</span><b>დებიტორები და აგენტები</b><span>DistriDemo · საბითუმო დისტრიბუცია</span><span>სტილი: ფინანსური ამონაბეჭდი</span></button><button class="it" role="tab" aria-selected="false" data-i="3" id="tab-cafe" aria-controls="view"><span class="n">04</span><b>კაფე: საათები, მენიუ, პერსონალი</b><span>KafeDemo · 3 კაფე</span><span>სტილი: თბილი, მენიუს დაფა</span></button><button class="it" role="tab" aria-selected="false" data-i="4" id="tab-stock" aria-controls="view"><span class="n">05</span><b>რა და რამდენი შევუკვეთოთ</b><span>BuildDemo · სამშენებლო მასალები</span><span>სტილი: სამუშაო ინსტრუმენტი</span></button><button class="it" role="tab" aria-selected="false" data-i="5" id="tab-explorer" aria-controls="view"><span class="n">06</span><b>ანგარიშის კონსტრუქტორი 1C-დან</b><span>PharmaDemo · აფთიაქების ქსელი</span><span>სტილი: BI ინსტრუმენტი, SQL-ით</span></button><button class="it" role="tab" aria-selected="false" data-i="6" id="tab-your-file" aria-controls="view"><span class="n">07</span><b>თქვენი ფაილი, დეშბორდად</b><span>თქვენი Excel ან CSV</span><span>სტილი: Ctrl</span></button></div>
-  <div class="frame" id="view" role="tabpanel">
-   <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url"></span><a id="open" href="retail/" target="_blank" rel="noopener">გახსნა ↗</a></div>
-   <div class="view" id="vw"><iframe id="fr" title="დემო" loading="lazy"></iframe></div>
-   <div class="try"><b>სცადეთ</b><ul id="try"></ul><a class="tl" id="open2" href="retail/" target="_blank" rel="noopener">სრულ ეკრანზე</a></div>
+<header class="top ink">
+ <div class="wrap top-in">
+  <a class="logo" href="../" aria-label="Ctrl, მთავარი გვერდი"><span class="logo-key">ctrl</span></a>
+  <nav class="top-nav" aria-label="გვერდები">
+   <a href="../dashboards/">დეშბორდები</a>
+   <a href="../automation/">ავტომატიზაცია</a>
+   <a href="../1c/">1C და მონაცემები</a>
+   <a href="../demos/" aria-current="page">დემოები</a>
+   <a href="../reklama/">რეკლამა</a>
+  </nav>
+  <div class="top-act">
+   <button class="top-menu" type="button" aria-expanded="false" aria-controls="menu">მენიუ</button>
+   <a class="btn btn-s btn-line" data-top-key href="../#audit">უფასო აუდიტი</a>
   </div>
  </div>
- <p class="styles">ექვსი სხვადასხვა სტილი იმიტომ, რომ დეშბორდი თქვენი უნდა იყოს: თქვენი ფერებით, თქვენი ტერმინებით და იმ ეკრანისთვის, სადაც მას უყურებთ.</p>
-</div></section>
+ <nav class="sheet" id="menu" aria-label="მენიუ" hidden>
+  <a href="../dashboards/">დეშბორდები</a>
+  <a href="../automation/">ავტომატიზაცია</a>
+  <a href="../1c/">1C და მონაცემები</a>
+  <a href="../demos/" aria-current="page">დემოები</a>
+  <a class="sheet-2" href="../reklama/">რეკლამა ონლაინ მაღაზიებისთვის</a>
+  <a class="sheet-2" href="https://m.me/61594882449936?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90!%20%E1%83%A1%E1%83%90%E1%83%98%E1%83%A2%E1%83%98%E1%83%93%E1%83%90%E1%83%9C%20%E1%83%92%E1%83%AC%E1%83%94%E1%83%A0%E1%83%97." target="_blank" rel="noopener">Messenger</a>
+ </nav>
+</header>
 
-<section><div class="wrap">
- <h2>რაც ყველა დემოში საერთოა</h2>
- <div class="rows">
-  <div class="rw"><h3>თქვენი წყარო</h3><p>1C, SQL ბაზა, Excel, Google Sheets, სალარო ან ონლაინ მაღაზია. ვკითხულობთ მხოლოდ კითხვის უფლებით და არაფერს ვცვლით.</p></div>
-  <div class="rw"><h3>თავისით ახლდება</h3><p>ყოველ დილით, ყოველ საათში ან ყოველ წუთში, რამდენადაც საჭიროა. ხელით ექსპორტი და კოპირება აღარ გჭირდებათ.</p></div>
-  <div class="rw"><h3>ვინ რას ხედავს</h3><p>მფლობელი ყველაფერს, მაღაზიის მენეჯერი მხოლოდ თავის მაღაზიას, აგენტი თავის კლიენტებს.</p></div>
-  <div class="rw"><h3>ყველგან იხსნება</h3><p>ბრაუზერში, ტელეფონზე და ოფისის ტელევიზორზე. ლიცენზიები არ გჭირდებათ. თუ Power BI გირჩევნიათ, მასშიც ავაწყობ.</p></div>
-  <div class="rw"><h3>ციფრები ემთხვევა</h3><p>ჩაშვებამდე შედეგს 1C-ის ან ბუღალტრის ანგარიშებს ვადარებთ. თუ არ ემთხვევა, არ ჩავუშვებთ.</p></div>
+<main id="main">
+
+<!-- 1 · Compact hero: no button, the page's job is opening a demo -->
+<section class="hero hero--compact ink">
+ <div class="wrap">
+  <div class="grid gal-hero">
+   <h1 class="c-7">შვიდი დემო: აირჩიეთ კითხვა და გამოცადეთ</h1>
+   <p class="lead c-5">ხუთი დეშბორდი, <span class="nb">1C-ის</span> ანგარიშის კონსტრუქტორი და თქვენი საკუთარი ფაილი. ყველა ბრაუზერში იხსნება.</p>
+  </div>
  </div>
-</div></section>
+</section>
 
-<section class="close"><div class="wrap">
- <div><h2>არც ერთი არ ჰგავს თქვენს ბიზნესს?</h2><p class="lead">ეს მხოლოდ მაგალითებია. მითხარით, რას უყურებთ ყოველ დღე და რომელ კითხვაზე ვერ პოულობთ პასუხს, და ავაწყობ იმას, რაც თქვენ გჭირდებათ.</p></div>
- <div class="cta-row"><a class="btn p" href="../#audit">უფასო აუდიტი, 20 წუთი</a><a class="tl" href="../dashboards/">როგორ ვმუშაობ</a></div>
-</div></section>
+<!-- 2 · Gallery: seven questions; the chosen demo runs in the frame (desktop), cards open the demo (mobile) -->
+<section class="sec" id="gallery" aria-label="დემოების სია">
+ <div class="wrap">
+  <div class="grid">
+   <ul class="c-4 gal-list" id="list">
+    <li id="retail"><a href="retail/" data-demo="retail" data-bar="ElektroDemo · გაყიდვები და მარაგი">
+     <span class="gal-img"><picture><source media="(min-width:1200px)" srcset="../assets/shots/retail-thumb@2x.webp 2x" width="96" height="60"><source media="(max-width:383px)" srcset="../assets/shots/retail-card-s@2x.webp 2x" width="320" height="236"><source srcset="../assets/shots/retail-card@2x.webp 2x" width="352" height="236"><img src="../assets/shots/retail-card@2x.webp" width="352" height="236" alt="" decoding="async"></picture></span>
+     <span class="gal-t"><span class="gal-q">რომელი მაღაზია ზრდის გაყიდვებს და რომელი ჩამორჩება?</span><span class="gal-m">ელექტრონიკა · ElektroDemo</span><span class="gal-try">შეცვალეთ პერიოდი ან დააჭირეთ მაღაზიას სიაში: მთელი გვერდი მასზე გადაითვლება.</span><span class="gal-go" aria-hidden="true"><span>გახსნა</span>&nbsp;→</span></span>
+    </a></li>
+    <li id="live"><a href="live/" data-demo="live" data-bar="MarketDemo · დღის გაყიდვები">
+     <span class="gal-img gal-img--ink"><picture><source media="(min-width:1200px)" srcset="../assets/shots/live-thumb@2x.webp 2x" width="96" height="60"><source media="(max-width:383px)" srcset="../assets/shots/live-card-s@2x.webp 2x" width="320" height="236"><source srcset="../assets/shots/live-card@2x.webp 2x" width="352" height="236"><img src="../assets/shots/live-card@2x.webp" width="352" height="236" alt="" decoding="async"></picture></span>
+     <span class="gal-t"><span class="gal-q">დღეს გეგმას ვასრულებთ თუ რომელიმე მაღაზია ჩამორჩება?</span><span class="gal-m">სუპერმარკეტები · MarketDemo</span><span class="gal-try">ჩართეთ ×300 და ნახეთ, როგორ გადის დღე მაღაზიების დახურვამდე.</span><span class="gal-go" aria-hidden="true"><span>გახსნა</span>&nbsp;→</span></span>
+    </a></li>
+    <li id="distribution"><a href="distribution/" data-demo="distribution" data-bar="DistriDemo · დებიტორები და აგენტები">
+     <span class="gal-img"><picture><source media="(min-width:1200px)" srcset="../assets/shots/distribution-thumb@2x.webp 2x" width="96" height="60"><source media="(max-width:383px)" srcset="../assets/shots/distribution-card-s@2x.webp 2x" width="320" height="236"><source srcset="../assets/shots/distribution-card@2x.webp 2x" width="352" height="236"><img src="../assets/shots/distribution-card@2x.webp" width="352" height="236" alt="" loading="lazy" decoding="async"></picture></span>
+     <span class="gal-t"><span class="gal-q">ვის აქვს 60 დღეზე ძველი ვალი და ვის დაურეკოთ დღეს?</span><span class="gal-m">დისტრიბუცია · DistriDemo</span><span class="gal-try">დააჭირეთ ვადაგადაცილების ზოლს: ცხრილში მხოლოდ ის კლიენტები დარჩება.</span><span class="gal-go" aria-hidden="true"><span>გახსნა</span>&nbsp;→</span></span>
+    </a></li>
+    <li id="cafe"><a href="cafe/" data-demo="cafe" data-bar="KafeDemo · საათები, პერსონალი და მენიუ">
+     <span class="gal-img"><picture><source media="(min-width:1200px)" srcset="../assets/shots/cafe-thumb@2x.webp 2x" width="96" height="60"><source media="(max-width:383px)" srcset="../assets/shots/cafe-card-s@2x.webp 2x" width="320" height="236"><source srcset="../assets/shots/cafe-card@2x.webp 2x" width="352" height="236"><img src="../assets/shots/cafe-card@2x.webp" width="352" height="236" alt="" loading="lazy" decoding="async"></picture></span>
+     <span class="gal-t"><span class="gal-q">რომელ საათზე გვაკლია ხალხი და რომელი კერძი გვაძლევს მოგებას?</span><span class="gal-m">კაფეები · KafeDemo</span><span class="gal-try">გადართეთ „პერსონალზე“ და ნახეთ, რომელ საათზე აკლია ცვლას ხალხი.</span><span class="gal-go" aria-hidden="true"><span>გახსნა</span>&nbsp;→</span></span>
+    </a></li>
+    <li id="stock"><a href="stock/" data-demo="stock" data-bar="BuildDemo · შეკვეთის გეგმა">
+     <span class="gal-img"><picture><source media="(min-width:1200px)" srcset="../assets/shots/stock-thumb@2x.webp 2x" width="96" height="60"><source media="(max-width:383px)" srcset="../assets/shots/stock-card-s@2x.webp 2x" width="320" height="236"><source srcset="../assets/shots/stock-card@2x.webp 2x" width="352" height="236"><img src="../assets/shots/stock-card@2x.webp" width="352" height="236" alt="" loading="lazy" decoding="async"></picture></span>
+     <span class="gal-t"><span class="gal-q">რა და რამდენი შევუკვეთოთ, რომ მარაგი არ ამოიწუროს?</span><span class="gal-m">სამშენებლო მასალები · BuildDemo</span><span class="gal-try">შეცვალეთ მიწოდების ვადა ან ბიუჯეტი: შეკვეთის გეგმა მაშინვე გადაითვლება.</span><span class="gal-go" aria-hidden="true"><span>გახსნა</span>&nbsp;→</span></span>
+    </a></li>
+    <li id="explorer"><a href="explorer/" data-demo="explorer" data-bar="PharmaDemo · ანგარიშის კონსტრუქტორი">
+     <span class="gal-img"><picture><source media="(min-width:1200px)" srcset="../assets/shots/explorer-thumb@2x.webp 2x" width="96" height="60"><source media="(max-width:383px)" srcset="../assets/shots/explorer-card-s@2x.webp 2x" width="320" height="236"><source srcset="../assets/shots/explorer-card@2x.webp 2x" width="352" height="236"><img src="../assets/shots/explorer-card@2x.webp" width="352" height="236" alt="" loading="lazy" decoding="async"></picture></span>
+     <span class="gal-t"><span class="gal-q">რა გაიყიდა, სად და ვისგან: ანგარიშს <span class="nb">1C-დან</span> თავად აწყობთ</span><span class="gal-m">აფთიაქები · PharmaDemo</span><span class="gal-try">შეცვალეთ რიგები და მაჩვენებელი, მერე დააჭირეთ ზოლს ჩასაშლელად.</span><span class="gal-go" aria-hidden="true"><span>გახსნა</span>&nbsp;→</span></span>
+    </a></li>
+    <li id="your-file"><a href="your-file/" data-demo="your-file" data-bar="Ctrl · ფაილიდან დეშბორდამდე">
+     <span class="gal-img"><picture><source media="(min-width:1200px)" srcset="../assets/shots/your-file-thumb@2x.webp 2x" width="96" height="60"><source media="(max-width:383px)" srcset="../assets/shots/your-file-card-s@2x.webp 2x" width="320" height="236"><source srcset="../assets/shots/your-file-card@2x.webp 2x" width="352" height="236"><img src="../assets/shots/your-file-card@2x.webp" width="352" height="236" alt="" loading="lazy" decoding="async"></picture></span>
+     <span class="gal-t"><span class="gal-q">რას აჩვენებს თქვენი საკუთარი <span class="nb">Excel-ის</span> ფაილი?</span><span class="gal-m">თქვენი Excel ან CSV · Ctrl</span><span class="gal-try">ჩააგდეთ Excel-ის ან CSV ფაილი, ან გახსენით მაგალითი და ნახეთ, რა გასწორდა.</span><span class="gal-go" aria-hidden="true"><span>გახსნა</span>&nbsp;→</span></span>
+    </a></li>
+   </ul>
+   <figure class="frame frame--live gal-view c-8" id="view" hidden>
+    <div class="frame-sheet">
+     <div class="frame-bar"><span id="view-bar" aria-live="polite">ElektroDemo · გაყიდვები და მარაგი</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+     <div class="frame-view" id="view-port">
+      <iframe id="view-frame" title="ElektroDemo · გაყიდვები და მარაგი"></iframe>
+      <button class="frame-try" type="button"><span>სცადეთ აქვე</span></button>
+     </div>
+    </div>
+    <figcaption class="gal-act">
+     <p><b>სცადეთ:</b> <span id="view-try">შეცვალეთ პერიოდი ან დააჭირეთ მაღაზიას სიაში: მთელი გვერდი მასზე გადაითვლება.</span></p>
+     <a class="btn btn-key" id="view-open" href="retail/">გახსნა სრულ ეკრანზე</a>
+    </figcaption>
+   </figure>
+  </div>
+  <p class="meta gal-note">ყველა დემო გამოგონილ მონაცემებზეა და ბრაუზერში მუშაობს; თქვენი ფაილი არსად იგზავნება.</p>
+ </div>
+</section>
+
+<!-- 3 · Your file: the raw export and what the seventh demo makes of it -->
+<section class="sec yf" id="file">
+ <div class="wrap">
+  <header class="sec-h">
+   <h2>მეშვიდე დემო თქვენი ფაილია: ჩააგდეთ Excel და ნახეთ, რას აჩვენებს</h2>
+   <p class="lead lead--wide">ორნაირად ჩაწერილ თარიღებს, „Didube“-ს და ორჯერ შეყვანილ სტრიქონებს ვასწორებ და გაჩვენებთ, რა შევცვალე.</p>
+  </header>
+  <figure class="ba ba--pair ba--even" style="--ba-l:5fr;--ba-r:7fr">
+   <div class="ba-stage">
+    <div class="ba-side">
+     <p class="ba-cap">ფაილი, როგორც არის</p>
+     <div class="frame-sheet">
+      <div class="frame-bar"><span>კაფე_გაყიდვები_ოქტ-ნოე.csv</span></div>
+      <div class="frame-body frame-body--crop">
+       <div class="xl-fx"><b>B20</b><i>fx</i><span>Didube</span></div>
+       <table class="xl">
+        <colgroup><col style="width:32px"><col style="width:76px"><col style="width:104px"><col style="width:100px"><col style="width:84px"><col></colgroup>
+        <thead><tr><th><span class="vh">სტრიქონის ნომერი</span></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead>
+        <tbody>
+         <tr><th>1</th><td class="wide" colspan="5">კაფეს გაყიდვები: ოქტომბერი–ნოემბერი 2026</td></tr>
+         <tr><th>2</th><td></td><td></td><td></td><td></td><td></td></tr>
+         <tr class="frz"><th>3</th><td class="b">თარიღი</td><td class="b">ფილიალი</td><td class="b">პროდუქტი</td><td class="b">რაოდენობა</td><td class="b">თანხა</td></tr>
+         <tr><th>11</th><td>1/10</td><td>საბურთალო</td><td>ყავა</td><td class="n">57</td><td class="n">399</td></tr>
+         <tr><th>12</th><td>1/10</td><td>საბურთალო</td><td>ჩაი</td><td class="n">20</td><td class="n">100</td></tr>
+         <tr><th>13</th><td>1/10</td><td>საბურთალო</td><td>ხაჭაპური</td><td class="n">24</td><td class="n">288</td></tr>
+         <tr><th>14</th><td>1/10</td><td>საბურთალო</td><td>ლობიანი</td><td class="n">17</td><td>136 ლ</td></tr>
+         <tr><th>15</th><td>1/10</td><td>საბურთალო</td><td>ნამცხვარი</td><td class="n">13</td><td class="n">117</td></tr>
+         <tr><th>16</th><td>1/10</td><td>საბურთალო</td><td>ლიმონათი</td><td class="n">24</td><td class="n">144</td></tr>
+         <tr><th>17</th><td>1/10</td><td>საბურთალო</td><td>სენდვიჩი</td><td class="n">14</td><td class="n">154</td></tr>
+         <tr><th>18</th><td>1 ოქტ</td><td>დიდუბე</td><td>ყავა</td><td class="n">51</td><td class="n">357</td></tr>
+         <tr><th>19</th><td>1 ოქტ</td><td>დიდუბე</td><td>ჩაი</td><td class="n">15</td><td class="n">75</td></tr>
+         <tr><th>20</th><td>1 ოქტ</td><td class="sel">Didube</td><td>ხაჭაპური</td><td>17 ც</td><td class="n">204</td></tr>
+        </tbody>
+       </table>
+       <div class="xl-tabs"><span class="on">კაფე_გაყიდვები_ოქტ-ნოე</span></div>
+      </div>
+     </div>
+    </div>
+    <span class="ba-seam" aria-hidden="true">→</span>
+    <div class="ba-side">
+     <p class="ba-cap">იგივე ფაილი დემოში</p>
+     <div class="frame-sheet yf-after">
+      <div class="frame-bar"><span>Ctrl · ფაილიდან დეშბორდამდე</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+      <picture>
+       <source media="(max-width:389px)" srcset="../assets/shots/your-file-after-s@2x.webp" width="320" height="547">
+       <source media="(max-width:639px)" srcset="../assets/shots/your-file-after-m@2x.webp" width="350" height="527">
+       <source media="(min-width:960px) and (max-width:1167px)" srcset="../assets/shots/your-file-after-l@2x.webp" width="504" height="432">
+       <img src="../assets/shots/your-file-after@2x.webp" width="625" height="412" alt="იგივე ფაილი დემოში: გასუფთავდა, 895 უჯრა გასწორდა, 15 სტრიქონი წაიშალა, დარჩა 1 357 სტრიქონი. თანხა სულ 286 807 ₾; საშუალოდ დღეში 4 702 ₾; საუკეთესო დღე 7 657 ₾, ორშაბათი, 23 ნოემბერი; უდიდესი წილი ყავას აქვს, 30%." loading="lazy" decoding="async">
+      </picture>
+     </div>
+    </div>
+   </div>
+   <figcaption>მაგალითი გამოგონილია: სამი კაფეს ორი თვის გაყიდვები, 1&nbsp;373&nbsp;სტრიქონი. <a class="link-go" href="your-file/#src=cafe">გახსენით ეს მაგალითი&nbsp;→</a></figcaption>
+  </figure>
+  <p class="yf-go"><a class="link-go" href="your-file/">სცადეთ თქვენი ფაილით&nbsp;→</a></p>
+ </div>
+</section>
+
+<!-- 4 · FAQ -->
+<section class="sec" id="faq">
+ <div class="wrap">
+  <div class="grid faq">
+   <h2 class="c-4 faq-h">ხუთი კითხვა დემოებსა და თქვენს მონაცემებზე</h2>
+   <div class="c-8 faq-list">
+    <details><summary>ეს ნამდვილი კომპანიების ციფრებია?</summary><p>არა. ექვსივე კომპანია, მათი კლიენტები, მომწოდებლები და ციფრები გამოგონილია. ნამდვილია ხელსაწყო: ფილტრები, გრაფიკები და გამოთვლები ისეთივეა, როგორსაც თქვენს მონაცემებზე ვაწყობ.</p></details>
+    <details><summary>ჩემს მონაცემებზე ასეთი დეშბორდი რამდენ ხანში აეწყობა?</summary><p>პირველ დეშბორდს თქვენს <span class="nb">1C-ზე</span> ან <span class="nb">Excel-ზე</span> 10 სამუშაო დღეში ვაწყობ. ვიწყებ უფასო აუდიტით: მაჩვენებთ რეპორტს, რომელსაც ახლა ხელით აწყობთ. <a class="nb" href="../#how">როგორ მიდის სამუშაო&nbsp;→</a></p></details>
+    <details><summary>დემოში ჩაგდებული ფაილი სადმე იგზავნება?</summary><p>არა. ფაილს თქვენივე ბრაუზერი კითხულობს: ინტერნეტით არსად იგზავნება და სერვერზე არ იტვირთება.</p></details>
+    <details><summary>დემოები ტელეფონზეც მუშაობს?</summary><p>დიახ, შვიდივე. ტელეფონზე ფილტრები ერთ ღილაკში იკეცება, გრაფიკი კი შეხებაზე გიჩვენებთ ციფრს. MarketDemo-ს სრული ეკრანის რეჟიმიც აქვს, ოფისის ტელევიზორისთვის.</p></details>
+    <details><summary>რა ღირს ასეთი დეშბორდი?</summary><p>ფასს უფასო აუდიტის შემდეგ წერილობით ვაფიქსირებ. <a class="nb" href="../#plans">თვიური გეგმები&nbsp;→</a></p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 · Contact band -->
+<section class="band ink" aria-labelledby="band-h">
+ <div class="wrap">
+  <div class="grid grid--center band--split">
+   <div class="c-7">
+    <h2 id="band-h">არც ერთი დემო არ ჰგავს თქვენს ბიზნესს?</h2>
+    <p class="lead">ეს მხოლოდ მაგალითებია. მომწერეთ, რომელ კითხვაზე ვერ პოულობთ პასუხს, და ავაწყობ იმას, რაც თქვენ გჭირდებათ.</p>
+    <p class="cta-note"><span class="nb">20-წუთიანი</span> ზარი: მაჩვენებთ თქვენს <span class="nb">Excel-ს</span> ან <span class="nb">1C-ის</span> ანგარიშს, გეტყვით, რა ავტომატდება და რა ეღირება.</p>
+   </div>
+   <div class="c-5 cta-row">
+    <a class="btn btn-key" href="../#audit">უფასო აუდიტი · 20 წუთი</a>
+    <a class="btn btn-line" href="https://m.me/61594882449936?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90!%20%E1%83%95%E1%83%9C%E1%83%90%E1%83%AE%E1%83%94%20%E1%83%93%E1%83%94%E1%83%9B%E1%83%9D%E1%83%94%E1%83%91%E1%83%98.%20%E1%83%A9%E1%83%94%E1%83%9B%E1%83%A1%20%E1%83%91%E1%83%98%E1%83%96%E1%83%9C%E1%83%94%E1%83%A1%E1%83%A8%E1%83%98%20%E1%83%A7%E1%83%95%E1%83%94%E1%83%9A%E1%83%90%E1%83%96%E1%83%94%20%E1%83%9B%E1%83%94%E1%83%A2%E1%83%90%E1%83%93%20%E1%83%9B%E1%83%AD%E1%83%98%E1%83%A0%E1%83%93%E1%83%94%E1%83%91%E1%83%90%3A%20" target="_blank" rel="noopener">Messenger</a>
+   </div>
+  </div>
+ </div>
+</section>
+
 </main>
-<footer><div class="wrap">
- <a class="logo" href="../"><i><svg width="19" height="12" viewBox="0 0 40 24"><path d="M4 20 L20 4 L36 20" stroke="#3ED6A6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ctrl <small>· კონტროლი</small></a>
- <nav aria-label="ქვედა მენიუ"><a href="../dashboards/">დეშბორდები</a><a href="../automation/">ავტომატიზაცია</a><a href="../1c/">1C და მონაცემები</a><a href="../demos/">დემოები</a><a href="../reklama/">რეკლამა</a></nav>
- <span>ყველაფერი კონტროლზეა. · თბილისი · 2026</span>
-</div></footer>
+
+<footer class="foot ink">
+ <div class="wrap">
+  <p class="foot-1"><a class="logo" href="../" aria-label="Ctrl, მთავარი გვერდი"><span class="logo-key">ctrl</span></a><span>Ctrl — დეშბორდები, ავტომატიზაცია და <span class="nb">1C-ის</span> მონაცემები. თბილისი.</span></p>
+  <nav class="foot-2" aria-label="ქვედა მენიუ">
+   <a href="../dashboards/">დეშბორდები</a>
+   <a href="../automation/">ავტომატიზაცია</a>
+   <a href="../1c/">1C და მონაცემები</a>
+   <a href="../demos/">დემოები</a>
+   <a href="../reklama/">რეკლამა ონლაინ მაღაზიებისთვის</a>
+   <a href="https://m.me/61594882449936?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90!%20%E1%83%A1%E1%83%90%E1%83%98%E1%83%A2%E1%83%98%E1%83%93%E1%83%90%E1%83%9C%20%E1%83%92%E1%83%AC%E1%83%94%E1%83%A0%E1%83%97." target="_blank" rel="noopener">Messenger</a>
+   <span>© 2026 Ctrl</span>
+  </nav>
+ </div>
+</footer>
+
+<script src="../assets/site.js"></script>
 <script>
-(()=>{const D=[{"id": "retail", "t": "საცალო ქსელი: გაყიდვები და მარაგი", "try": ["შეცვალეთ პერიოდი და მაღაზია", "დააჭირეთ მაღაზიას სიაში და დეშბორდი მასზე გადავა", "„AI ანგარიში“ ჩანართი: რა შეიცვალა, სიტყვებით"]}, {"id": "live", "t": "ცოცხალი ეკრანი ოფისის ტელევიზორისთვის", "try": ["ჩართეთ ×300 და ნახეთ, როგორ გადის დღე", "მაღაზიის რგოლი: რამდენი უნდა იყოს გაყიდული ამ საათისთვის", "„სრულ ეკრანზე“: ასე ჩანს კედელზე"]}, {"id": "distribution", "t": "დებიტორები და აგენტები", "try": ["დააჭირეთ ვადაგადაცილების ზოლს", "გახსენით კლიენტი: რჩევა, გადახდები, გაყიდვები", "ჩამოტვირთეთ დასარეკი სია Excel-ისთვის"]}, {"id": "cafe", "t": "კაფე: საათები, მენიუ, პერსონალი", "try": ["„პერსონალი“ რეჟიმი: სად აკლია ხალხი", "დააჭირეთ კერძს მენიუს რუკაზე", "შეადარეთ ფილიალები"]}, {"id": "stock", "t": "რა და რამდენი შევუკვეთოთ", "try": ["ამოძრავეთ მიწოდების ვადა და ბიუჯეტი", "დააჭირეთ პროდუქტს: პროგნოზი 120 დღეზე", "ჩამოტვირთეთ შეკვეთის ფაილი"]}, {"id": "explorer", "t": "ანგარიშის კონსტრუქტორი 1C-დან", "try": ["აირჩიეთ სტრიქონები, სვეტები და მაჩვენებელი", "დააჭირეთ სვეტს და ჩაუღრმავდით", "ქვემოთ: SQL მოთხოვნა, რომელიც ამას ითვლის"]}, {"id": "your-file", "t": "თქვენი ფაილი, დეშბორდად", "try": ["ჩასვით უჯრები Excel-იდან", "ან სცადეთ „არეული გაყიდვები“", "ნახეთ, რა გასწორდა ავტომატურად"]}];
-const fr=document.getElementById('fr'),vw=document.getElementById('vw'),url=document.getElementById('url'),tr=document.getElementById('try'),o1=document.getElementById('open'),o2=document.getElementById('open2');
-let cur=-1;
-function fit(){const w=vw.clientWidth;if(w<700){fr.style.width=w+'px';fr.style.height='640px';fr.style.transform='none';vw.style.height='640px'}else{const W=1120,H=760,s=w/W;fr.style.width=W+'px';fr.style.height=H+'px';fr.style.transform=`scale(${s})`;vw.style.height=H*s+'px'}}
-function show(i,push){if(i===cur)return;cur=i;const d=D[i];
- document.querySelectorAll('.it').forEach((b,k)=>b.setAttribute('aria-selected',k===i));
- fr.src=d.id+'/';fr.title=d.t;url.textContent='tedo0626.github.io/ctrl-site/demos/'+d.id+'/';o1.href=o2.href=d.id+'/';
- tr.innerHTML=d.try.map(x=>`<li>${x}</li>`).join('');
- if(push)history.replaceState(null,'','#'+d.id);
- if(push&&innerWidth<980)document.getElementById('view').scrollIntoView({behavior:'smooth',block:'start'})}
-document.querySelectorAll('.it').forEach((b,i)=>b.addEventListener('click',()=>show(i,true)));
-document.querySelector('[role=tablist]').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const n=(cur+(e.key==='ArrowDown'?1:-1)+D.length)%D.length;show(n,true);document.querySelectorAll('.it')[n].focus()});
-addEventListener('resize',fit);fit();
-const h=location.hash.slice(1),k=D.findIndex(d=>d.id===h);show(k<0?0:k,false);
+/* The gallery. Without this script every row is a plain link to its demo.
+   From 1200px up a click on a row puts that demo in the live frame (a second click, or the mint key, opens it);
+   below 1200px there is no frame and no iframe: a tap opens the demo.
+   Deep links: /demos/#live picks the row. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var list = $('list'), view = $('view'), port = $('view-port'), frame = $('view-frame');
+  if (!list || !view || !port || !frame || !window.matchMedia) return;
+  var links = Array.prototype.slice.call(list.querySelectorAll('a[data-demo]'));
+  var cover = port.querySelector('.frame-try');
+  var wide = window.matchMedia('(min-width: 1200px)');
+  var cur = links[0], shown = null, timer = 0;
+  view.hidden = false;                                        /* without this script there is no frame, only links */
+
+  var urlOf = function (a) { return new URL(a.getAttribute('href'), location.href).href; };
+  var byKey = function (key) { return links.filter(function (a) { return a.getAttribute('data-demo') === key; })[0] || null; };
+  var fromHash = function () { var k = location.hash.slice(1); try { k = decodeURIComponent(k); } catch (e) {} return byKey(k); };
+
+  /* Put the current demo in the frame. location.replace keeps the page's history clean:
+     Back leaves the gallery instead of stepping through previews. */
+  function load() {
+    if (shown === cur || !frame.isConnected) return;
+    var first = shown === null;
+    shown = cur;
+    port.classList.add('is-loading');
+    clearTimeout(timer);
+    timer = setTimeout(function () { port.classList.remove('is-loading'); }, 3000);
+    if (first) { frame.src = urlOf(cur); return; }
+    try { frame.contentWindow.location.replace(urlOf(cur)); } catch (e) { frame.src = urlOf(cur); }
+  }
+  frame.addEventListener('load', function () {
+    if (!frame.getAttribute('src')) return;                 /* the empty frame the page starts with */
+    clearTimeout(timer);
+    port.classList.remove('is-loading');
+  });
+
+  function paint() {
+    var on = wide.matches, hint = cur.querySelector('.gal-try');
+    links.forEach(function (a) { if (on && a === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    $('view-bar').textContent = cur.getAttribute('data-bar');
+    $('view-try').textContent = hint ? hint.textContent : '';
+    $('view-open').setAttribute('href', cur.getAttribute('href'));
+    frame.setAttribute('title', cur.getAttribute('data-bar'));
+    port.classList.toggle('is-ink', cur.getAttribute('data-demo') === 'live');
+  }
+  function select(a, remember) {
+    if (!a) return;
+    cur = a;
+    view.dispatchEvent(new Event('live:reset'));
+    paint();
+    if (wide.matches) load();
+    if (remember && history.replaceState) history.replaceState(null, '', '#' + a.getAttribute('data-demo'));
+  }
+
+  /* 1200 and up: the frame exists. Below: the iframe is taken out of the document. */
+  function mode() {
+    if (wide.matches) {
+      if (!frame.isConnected) { shown = null; frame.removeAttribute('src'); port.insertBefore(frame, cover); }
+      paint();
+      load();
+    } else {
+      view.dispatchEvent(new Event('live:reset'));
+      if (frame.isConnected) port.removeChild(frame);
+      shown = null;
+      paint();
+    }
+  }
+  if (wide.addEventListener) wide.addEventListener('change', mode); else if (wide.addListener) wide.addListener(mode);
+
+  list.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-demo]');
+    if (!a || !wide.matches) return;                              /* cards: the link opens the demo */
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   /* new tab, new window */
+    if (a === cur) return;                                        /* second click on the chosen row opens it */
+    e.preventDefault();
+    select(a, true);
+  });
+
+  /* deep links */
+  function toGallery() { if (wide.matches) list.scrollIntoView(); }   /* lands 72px down, where the sticky frame sits */
+  function onHash() { var a = fromHash(); if (!a) return; select(a, false); toGallery(); }
+  window.addEventListener('hashchange', onHash);
+  var start = fromHash();
+  if (start) cur = start;
+  mode();
+  if (start) { toGallery(); window.addEventListener('load', toGallery); }
 })();
 </script>
 </body>

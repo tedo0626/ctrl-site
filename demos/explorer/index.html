@@ -1,204 +1,1209 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ka">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PharmaDemo: თავად ააწყვეთ ანგარიში · Ctrl დემო</title>
-<meta name="description" content="ინტერაქტიული დემო: აირჩიეთ სტრიქონები, სვეტები და მაჩვენებელი და ნახეთ ანგარიში 1C-ის მონაცემებიდან, SQL მოთხოვნასთან ერთად. გამოგონილი მონაცემები.">
+<title>PharmaDemo: ანგარიშის კონსტრუქტორი · Ctrl დემო</title>
+<meta name="description" content="ინტერაქტიული დემო: აირჩიეთ რიგები, სვეტები და მაჩვენებელი და მიიღეთ ანგარიში 1C-ის მონაცემებიდან, SQL და 1C მოთხოვნასთან ერთად. გამოგონილი მონაცემები.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/ctrlgo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/demo-kit.css">
 <style>
-@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
-@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
-@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
-/* Self-service BI look: a field pane on the left, a white report canvas, a matrix with heat shading, and the SQL that produced it. */
-:root{color-scheme:light;--bg:#f3f4f7;--w:#fff;--ink:#1b1f27;--i2:#4f5665;--mu:#868d9a;--ln:#e2e5eb;--ln2:#cfd4dc;--ac:#0f7c8c;--ac2:#e0f1f3;--pu:#5b4bc4;--num:SG,NSG,system-ui,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 NSG,SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button,select{font:inherit;color:inherit;cursor:pointer}
-.top{height:52px;background:#1f2430;color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px}
-.top b{font:700 16px var(--num)}.top span{color:#aab1bf;font-size:13px}
-.top .r{margin-left:auto;display:flex;gap:6px}
-.top .r button{border:1px solid #3a4150;background:none;color:#cfd4dc;border-radius:6px;padding:4px 10px;font-size:13px}
-.top .r button[aria-pressed=true]{background:#fff;color:#1f2430}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.lay{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 52px)}
-@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
-.pane{background:var(--w);border-right:1px solid var(--ln);padding:14px 14px 24px}
-@media(max-width:900px){.pane{border-right:0;border-bottom:1px solid var(--ln)}}
-.pane h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:14px 0 6px}
-.pane h3:first-child{margin-top:0}
-.well{border:1px dashed var(--ln2);border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px}
-.f{border:1px solid var(--ln2);background:var(--w);border-radius:6px;padding:4px 10px;font-size:13px;color:var(--i2)}
-.f[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
-.f.m[aria-pressed=true]{background:var(--pu);border-color:var(--pu)}
-.vis{display:flex;gap:6px}
-.vis button{width:42px;height:36px;border:1px solid var(--ln2);background:var(--w);border-radius:6px;display:grid;place-items:center}
-.vis button[aria-pressed=true]{border-color:var(--ac);background:var(--ac2)}
-.canvas{padding:16px;display:flex;flex-direction:column;gap:14px}
-@media(max-width:520px){.canvas{padding:10px}}
-.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--i2)}
-.crumbs button{border:1px solid var(--ln2);background:var(--w);border-radius:99px;padding:2px 10px;font-size:12px}
-.crumbs button:after{content:" ×";color:var(--mu)}
-.card{background:var(--w);border:1px solid var(--ln);border-radius:10px;padding:14px 16px}
-.card h2{font:700 16px NSG,SG,system-ui,sans-serif;margin-bottom:2px}
-.card .s{font-size:12px;color:var(--mu);margin-bottom:10px}
-.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:700px){.kp{grid-template-columns:1fr 1fr}}
-.kp .card span{font-size:12px;color:var(--mu)}
-.kp .card b{display:block;font:700 24px/1.2 var(--num);font-variant-numeric:tabular-nums}
-.kp em{font-style:normal;font:700 12px var(--num)}
-.up{color:#138a4b}.dn{color:#c43b3b}
-svg{display:block;width:100%}
-.bar{cursor:pointer}.bar:hover rect{opacity:.8}
-.mx{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th{background:#f7f8fa;text-align:right;font-weight:700;color:var(--i2);font-size:12px;padding:7px 10px;border-bottom:1px solid var(--ln2);white-space:nowrap}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit}
-td{padding:6px 10px;border-bottom:1px solid var(--ln);text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--w)}
-td:first-child{font-family:NSG,SG,system-ui,sans-serif;cursor:pointer;color:var(--ac);font-weight:700}
-tr.tot td{font-weight:700;background:#f7f8fa;border-top:1.5px solid var(--ink)}
-tr.tot td:first-child{color:var(--ink);cursor:default}
-pre{background:#161a22;color:#d7dce5;border-radius:10px;padding:14px 16px;font:12.5px/1.55 ui-monospace,Consolas,monospace;overflow-x:auto;white-space:pre}
-pre .k{color:#7fc8d6}pre .s{color:#e7c27d}pre .c{color:#7d8696}
-.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
-.btn{border:1px solid var(--ln2);background:var(--w);border-radius:6px;padding:6px 12px;font-size:13px}
-.foot{font-size:12px;color:var(--mu)}
+/* PharmaDemo personality: the client's own report builder, light. Teal touches the wordmark and the active segment only. */
+:root{--client:#0F7C8C;--client-text:#0B6976}   /* the wordmark needs 4.5:1 on paper */
+
+/* ---- query bar: "rows × columns · measure · year" ---- */
+.qb{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap}
+.qb-x{padding:0 2px;color:var(--d-tick)}
+.qb-m{margin-left:var(--s-2)}
+.qb-act{display:flex;align-items:center;gap:var(--s-2);margin-left:auto}
+.qb-hint{display:none;font-size:var(--d-sm);color:var(--d-tick)}
+@media (max-width:899.5px){
+  /* the bar takes two lines here: four fields with the label inside (the whole 52px box is the tap target),
+     then chips (or the drill hint) with the actions at the right */
+  #fbar{position:static}
+  #fbar .fbar-in{flex-wrap:wrap}
+  .qb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 100%}
+  .qb-x{display:none}
+  .qb-m{margin-left:0}
+  .qb .sel{display:block;height:52px}
+  .qb .sel > span{position:absolute;left:var(--s-3);top:7px;padding:0;font-size:var(--d-sm);line-height:1.2}
+  .qb .sel select{width:100%!important;height:52px;padding:22px 28px 0 var(--s-3)}
+  .qb .sel::after{top:29px;right:14px}
+  #fbar .chips{display:flex;flex:1 1 0;min-width:0;min-height:32px}
+  .qb-hint{display:block}
+}
+@media (max-width:639px){
+  .qb{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #fbar .chips:has(.chip){display:contents}   /* chips, the clear link and the actions share the wrapping lines */
+}
+
+/* ---- result panel ---- */
+#p-viz,#p-q{display:flex;flex-direction:column}
+#p-viz .panel-h{flex:none}
+#c-viz{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+#c-viz > .xb{flex:1 1 auto}
+#c-viz > svg,#c-viz > .ch-key,#c-viz > .ch-readout,#c-viz > .tbl-wrap,#c-viz > .mx-tools{flex:none}
+@media (max-width:1199.5px){#p-viz,#p-q{grid-column:span 12}}
+
+/* sorted bars: kit .hb rows, plus a total row, stacked segments and a diverging track */
+.xb{align-items:stretch;align-content:start;grid-template-rows:auto;grid-auto-rows:minmax(34px,48px)}
+.xb.is-few{grid-auto-rows:minmax(34px,64px)}
+.xb .hb-row:has(+ .hb-sum){border-bottom:0}
+.xb .hb-sum{border-top:1.5px solid var(--d-text);border-bottom:0;font-weight:600}
+.xb .hb-sum .hb-v{color:var(--d-text)}
+.xb .hb-l small{display:block;font-size:var(--d-sm);color:var(--d-tick);font-weight:400}
+.sb{display:flex;gap:1px;height:12px;min-width:2px;clip-path:inset(0 round 0 2px 2px 0)}
+.sb i{flex:var(--g) 0 0;min-width:0;background:var(--c)}
+.dv{position:relative;flex:1 1 auto;height:12px}
+.dv::before{content:"";position:absolute;left:var(--z);top:-3px;bottom:-3px;width:1px;background:var(--d-zero)}
+.dv i{position:absolute;top:0;bottom:0;min-width:2px;background:currentColor}
+.dv-v{flex:none;min-width:6.2em;text-align:right;font-weight:500}
+.xb .dv-v.good{color:var(--d-good)}.xb .dv-v.bad{color:var(--d-bad)}
+.xb .hb-row.is-new .hb-d{color:var(--d-tick)}
+@media (hover:none){.xb,.xb.is-few{grid-auto-rows:minmax(44px,52px)}}
+@media (max-width:639px){.xb .hb-dv{display:none}.xb .hb-dt{min-width:0}.xb .hb-l{max-width:7.4em}
+  .xb.is-stack{grid-template-columns:minmax(0,auto) minmax(0,1fr)}.xb.is-stack .hb-d,.xb.is-stack .hb-head > :last-child{display:none}   /* the stack needs the width; the change is in the tooltip and the table */
+  #p-viz .panel-hd{flex:1 1 100%}}
+
+/* rows × columns matrix */
+.mx{table-layout:fixed}
+.mx col.c-r{width:124px}.mx col.c-t{width:80px}
+.mx th{white-space:normal;vertical-align:bottom;padding-bottom:var(--s-2)}
+.mx th.n,.mx tfoot td.n{padding-right:var(--s-2)}
+.mx th.n{white-space:normal;padding-left:0}
+.mx-h{display:flex;justify-content:flex-end}   /* a one-word name wider than its column reaches left into the gap instead of being cut; its right edge stays on the numbers */
+.mx th.n:last-child,.mx tfoot td.n:last-child{padding-right:0}
+.mx th:first-child,.mx td:first-child{position:sticky;left:0;z-index:1;background:var(--d-panel);padding-right:var(--s-3)}
+.mx td.tot{color:var(--d-text)}
+.mx td.nil{text-align:right;padding-right:var(--s-2);color:var(--d-tick)}
+.mx .t-2{white-space:nowrap}
+.mx-r{display:inline;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit}
+.mx-r:hover{text-decoration:underline 1px;text-underline-offset:3px}
+.mx-tools{display:flex;align-items:center;gap:var(--s-3) var(--s-5);flex-wrap:wrap;margin-bottom:var(--s-3);font-size:var(--d-sm);color:var(--d-tick)}
+.is-tall > .tbl-wrap{max-height:calc(36px + var(--row-h) * 10.5);overflow-y:auto}
+.is-tall .tbl th{position:sticky;top:0;z-index:2;background:var(--d-panel);border-bottom:0;box-shadow:inset 0 -1px 0 var(--d-zero)}
+.is-tall .tbl tfoot td{position:sticky;bottom:0;z-index:2;background:var(--d-panel);border-top:0;box-shadow:inset 0 1.5px 0 var(--d-text)}
+@media (hover:none){.mx-r{min-width:44px;min-height:44px;display:inline-flex;align-items:center}}
+
+/* the mover tile shows a name, not a number: it may never wrap or push the tile */
+.kpi[data-kpi=mover] .kpi-v{overflow:hidden;text-overflow:ellipsis}
+.kpi[data-kpi=mover] .kpi-v.is-long{font-size:var(--d-20)}
+.kpi[data-kpi=mover] .kpi-v.is-xlong{font-size:var(--d-17)}   /* a long name in a narrow tile steps down a size before it is ever cut */
+
+/* ---- query panel: SQL and the equivalent 1C query ---- */
+.q-tools{flex:none;display:flex;align-items:center;gap:var(--s-2) var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-3)}
+.q-act{display:flex;align-items:center;gap:var(--s-4);margin-left:auto}
+.q-act .link-go{font-size:var(--d-14);color:var(--d-text-2);white-space:nowrap}
+.code-box{flex:1 1 0;height:0;min-height:calc(var(--lines,13) * 1.6em + 26px);margin:0;padding:var(--s-3) var(--s-4);overflow:auto;border-radius:var(--r-1);background:var(--d-sunken);box-shadow:inset 0 0 0 1px var(--d-rule);
+  font:400 var(--d-sm)/1.6 "Ctrl Code","Ctrl GO",ui-monospace,monospace;font-variant-ligatures:none;color:var(--d-text);white-space:pre;tab-size:4}
+.code-box.is-wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.code-box:focus-visible{outline-offset:-2px}
+.code-box .k{color:var(--d-c2)}
+.code-box .s{color:var(--d-c5)}
+.code-box .c{color:var(--d-tick)}
+@media (max-width:1199.5px){.code-box{flex:none;height:auto;min-height:0;max-height:400px}}
+
+/* findings: one strip of three under the result on wide screens */
+@media (min-width:1024px){
+  #p-find .findings{flex-direction:row}
+  #p-find .finding{flex:1 1 0;border-top:0;border-left:1px solid var(--d-rule);padding:0 var(--s-5)}
+  #p-find .finding:first-child{border-left:0;padding-left:0}
+  #p-find .finding:last-child{padding-right:0}
+}
 </style>
 </head>
 <body>
-<script src="../../assets/demo-bar.js" data-name="PharmaDemo · ანალიზი 1C-დან"></script>
-<div class="top"><b>PharmaDemo</b><span id="sub"></span><div class="r"><button id="lka" aria-pressed="true">ქარ</button><button id="len">ENG</button></div></div>
-<div class="lay">
- <aside class="pane">
-  <h3 id="hr"></h3><div class="well" id="rows"></div>
-  <h3 id="hc"></h3><div class="well" id="cols"></div>
-  <h3 id="hm"></h3><div class="well" id="meas"></div>
-  <h3 id="hy"></h3><div class="well" id="yrs"></div>
-  <h3 id="hch"></h3><div class="well" id="chs"></div>
-  <h3 id="hv"></h3><div class="vis" id="vis"></div>
- </aside>
- <div class="canvas">
-  <div class="crumbs" id="cr"></div>
-  <div class="kp" id="kp"></div>
-  <div class="card"><h2 id="ct"></h2><p class="s" id="cs"></p><div id="viz"></div></div>
-  <div class="card"><div class="row"><h2 id="mt"></h2><button class="btn" id="csv"></button></div><div class="mx"><table id="mx"></table></div></div>
-  <div class="card"><div class="row"><h2 id="qt"></h2><span class="foot" id="qs"></span></div><pre id="sql" style="margin-top:10px"></pre></div>
-  <p class="foot" id="ft"></p>
- </div>
-</div>
+<script src="../../assets/demo-bar.js"
+  data-name="PharmaDemo" data-name-en="PharmaDemo"
+  data-msg-ka="გამარჯობა! ვნახე PharmaDemo-ს დემო (ანგარიშის კონსტრუქტორი 1C-ის მონაცემებზე). მინდა ასეთი ჩემს მონაცემებზე."
+  data-msg-en="Hello! I saw the PharmaDemo demo (report builder on 1C data). I want one like this on my own data."></script>
+
+<header class="chead">
+  <div class="wrap chead-in">
+    <div class="chead-id"><span class="chead-w">PharmaDemo</span><h1 class="chead-t" id="h-title"></h1></div>
+    <p class="chead-m" id="h-meta"></p>
+  </div>
+</header>
+
+<section class="fbar" id="fbar">
+  <div class="wrap fbar-in">
+    <div class="qb" id="qb">
+      <label class="sel"><span id="l-r"></span><select id="f-r" data-fk="f-r"></select></label>
+      <span class="qb-x" aria-hidden="true">×</span>
+      <label class="sel"><span id="l-c"></span><select id="f-c" data-fk="f-c"></select></label>
+      <label class="sel qb-m"><span id="l-m"></span><select id="f-m" data-fk="f-m"></select></label>
+      <label class="sel"><span id="l-y"></span><select id="f-y" data-fk="f-y"></select></label>
+    </div>
+    <div class="chips" id="f-chips"></div>
+    <div class="qb-act" id="f-act">
+      <button type="button" class="btn btn-s btn-line" id="f-csv" data-fk="f-csv"></button>
+      <button type="button" class="btn btn-s btn-line" id="f-link" data-fk="f-link"></button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="main"></main>
+
+<script src="../../assets/demo-kit.js"></script>
 <script>
-(()=>{
-const T={ka:{sub:'აფთიაქების ქსელი · ანგარიშის კონსტრუქტორი',hr:'სტრიქონები',hc:'სვეტები',hm:'მაჩვენებელი',hy:'წელი',hch:'არხი',hv:'ვიზუალი',none:'არაფერი',
- dims:{br:'ფილიალი',cat:'კატეგორია',sup:'მომწოდებელი',ch:'არხი',mon:'თვე',q:'კვარტალი'},
- ms:{rev:'ბრუნვა, ₾',gp:'მოგება, ₾',mg:'მარჟა, %',qty:'რაოდენობა, ც',yoy:'ზრდა შარშანდელთან'},
- k:['ბრუნვა','მოგება','მარჟა','რაოდენობა'],vs:'შარშან',all:'სულ',
- ct:(m,r)=>`${m} · ${r}`,cs:'დააჭირეთ სვეტს ან სტრიქონს, რომ ჩაუღრმავდეთ (ფილიალი → კატეგორია → მომწოდებელი).',mt:'ცხრილი',csv:'Excel-ში (CSV)',qt:'SQL მოთხოვნა',qs:'ეშვება 1C-ის ბაზის ასლზე, მხოლოდ კითხვის უფლებით',
- vis:['სვეტები','ხაზი','ცხრილი','ფილები'],
- brs:['ვაკე','საბურთალო','დიდუბე','გლდანი','ისანი','ბათუმი','ქუთაისი','ონლაინ'],cats:['რეცეპტური','ურეცეპტო','ვიტამინები','კოსმეტიკა','ბავშვის მოვლა','სამედიცინო ნაწარმი'],chs:['აფთიაქი','ონლაინ','კორპორატიული'],
- mon:['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ'],
- ft:'სადემონსტრაციო მონაცემები: აფთიაქები, მომწოდებლები და ციფრები გამოგონილია. ცხრილების სახელები SQL-ში პირობითია; რეალურ პროექტში ისინი თქვენი 1C-ის კონფიგურაციიდან მოდის.'},
-en:{sub:'Pharmacy chain · report builder',hr:'Rows',hc:'Columns',hm:'Measure',hy:'Year',hch:'Channel',hv:'Visual',none:'None',
- dims:{br:'Branch',cat:'Category',sup:'Supplier',ch:'Channel',mon:'Month',q:'Quarter'},
- ms:{rev:'Revenue, ₾',gp:'Profit, ₾',mg:'Margin, %',qty:'Units',yoy:'Growth vs last year'},
- k:['Revenue','Profit','Margin','Units'],vs:'last year',all:'Total',
- ct:(m,r)=>`${m} · ${r}`,cs:'Click a bar or a row to drill down (branch → category → supplier).',mt:'Table',csv:'To Excel (CSV)',qt:'SQL query',qs:'runs on a copy of the 1C database, read-only',
- vis:['Bars','Line','Table','Tiles'],
- brs:['Vake','Saburtalo','Didube','Gldani','Isani','Batumi','Kutaisi','Online'],cats:['Prescription','Over the counter','Vitamins','Cosmetics','Baby care','Medical supplies'],chs:['Pharmacy','Online','Corporate'],
- mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
- ft:'Demo data: the pharmacies, suppliers and figures are invented. Table names in the SQL are illustrative; in a real project they come from your 1C configuration.'}};
-const SUP=['MedLine Demo','VitaPlus Demo','DermaCare Demo','BabyWell Demo','Pharmex Demo'];
-let L='ka';try{L=localStorage.getItem('ctrl-exp-l')||'ka'}catch(e){}
-const $=id=>document.getElementById(id);
-const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
-const fk=x=>Math.abs(x)>=1e6?(x/1e6).toFixed(2)+'M':Math.abs(x)>=1e4?Math.round(x/1e3)+'K':fm(x);
-const fp=x=>(x*100).toFixed(1).replace('.',L==='ka'?',':'.')+'%';
-let sd=31;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
-/* facts: [br,cat,sup,ch,year,month,rev,cost,qty] */
-const F=[],BW=[1.3,1.2,.9,.85,.8,1,.9,.6],CW=[.34,.24,.13,.14,.08,.07],CM=[.18,.27,.38,.41,.29,.33],PRICE=[24,11,19,27,16,9],CHW=[.78,.14,.08];
-const SUPC=[[0,4,0],[1,4,0],[2,1,4],[2,1,4],[3,1,4],[0,4,4]];
-for(let b=0;b<8;b++)for(let c=0;c<6;c++)for(let ch=0;ch<3;ch++){if(b===7&&ch!==1)continue;if(b!==7&&ch===1)continue;
- for(let y=2025;y<=2026;y++)for(let m=0;m<12;m++){if(y===2026&&m>10)continue;
-  const se=[1.25,1.15,1.05,.95,.9,.85,.85,.88,.98,1.05,1.12,1.2][m]*(c===2&&(m<3||m>9)?1.3:1)*(c===3&&m>=5&&m<=7?1.15:1);
-  const gr=y===2026?(1.08+(b===7?.35:0)+(c===3?.12:0)-(b===4?.12:0)):1;const sups=SUPC[c];
-  sups.forEach((s,i)=>{const sh=[.55,.3,.15][i];const rev=42000*BW[b]*CW[c]*(b===7?1:CHW[ch])*se*gr*sh*(.85+R()*.3)*(ch===2?1.8:1);
-   const mg=CM[c]*(ch===2?.7:1)*(s===4?.92:1)*(y===2026?1.02:1);F.push([b,c,s,ch,y,m,rev,rev*(1-mg),rev/PRICE[c]])})}}
-const DIMS=['br','cat','sup','ch','mon','q'],MEAS=['rev','gp','mg','qty','yoy'];
-let S={r:'br',c:'',m:'rev',y:2026,ch:-1,v:0,f:{}};
-const lab=(d,v)=>{const t=T[L];return d==='br'?t.brs[v]:d==='cat'?t.cats[v]:d==='sup'?SUP[v]:d==='ch'?t.chs[v]:d==='mon'?t.mon[v]:'Q'+(v+1)};
-const key=(d,f)=>d==='br'?f[0]:d==='cat'?f[1]:d==='sup'?f[2]:d==='ch'?f[3]:d==='mon'?f[5]:Math.floor(f[5]/3);
-const pass=(f,y)=>f[4]===y&&(S.ch<0||f[3]===S.ch)&&Object.entries(S.f).every(([d,v])=>key(d,f)===v)&&(y!==2025||S.y!==2026||f[5]<=10);
-function agg(y){const g=new Map();F.forEach(f=>{if(!pass(f,y))return;const k=key(S.r,f)+'|'+(S.c?key(S.c,f):'');let o=g.get(k);if(!o){o={rev:0,cost:0,qty:0};g.set(k,o)}o.rev+=f[6];o.cost+=f[7];o.qty+=f[8]});return g}
-const val=(o,l,m)=>!o?0:m==='rev'?o.rev:m==='gp'?o.rev-o.cost:m==='mg'?(o.rev-o.cost)/o.rev:m==='qty'?o.qty:(l&&l.rev?o.rev/l.rev-1:0);
-const sum=(g,fn)=>{const o={rev:0,cost:0,qty:0};g.forEach((v,k)=>{if(!fn||fn(k)){o.rev+=v.rev;o.cost+=v.cost;o.qty+=v.qty}});return o};
-const fv=(x,m)=>m==='mg'||m==='yoy'?fp(x):fk(x);
-function model(){const cur=agg(S.y),prev=agg(S.y-1);const rk=[...new Set([...cur.keys()].map(k=>+k.split('|')[0]))].sort((a,b)=>S.r==='mon'||S.r==='q'?a-b:0);
- const ck=S.c?[...new Set([...cur.keys()].map(k=>+k.split('|')[1]))].sort((a,b)=>a-b):[];
- const rowT=r=>sum(cur,k=>+k.split('|')[0]===r),rowP=r=>sum(prev,k=>+k.split('|')[0]===r);
- let rows=rk.map(r=>({r,v:val(rowT(r),rowP(r),S.m),cells:ck.map(c=>val(cur.get(r+'|'+c),prev.get(r+'|'+c),S.m))}));
- if(!(S.r==='mon'||S.r==='q'))rows.sort((a,b)=>b.v-a.v);
- return{rows,ck,tot:sum(cur),ptot:sum(prev),colT:ck.map(c=>val(sum(cur,k=>+k.split('|')[1]===c),sum(prev,k=>+k.split('|')[1]===c),S.m))}}
-const next={br:'cat',cat:'sup',sup:'ch',ch:'mon',mon:'br',q:'mon'};
-function drill(r){if(S.r==='mon')return;S.f[S.r]=r;const n=[next[S.r],'cat','sup','br','ch'].find(d=>d!==S.c&&!(d in S.f));S.r=n||'mon';draw()}
-function chips(){const t=T[L];
- $('rows').innerHTML=DIMS.map(d=>`<button class="f" data-d="${d}" aria-pressed="${S.r===d}">${t.dims[d]}</button>`).join('');
- $('cols').innerHTML=`<button class="f" data-d="" aria-pressed="${!S.c}">${t.none}</button>`+DIMS.filter(d=>d!==S.r).map(d=>`<button class="f" data-d="${d}" aria-pressed="${S.c===d}">${t.dims[d]}</button>`).join('');
- $('meas').innerHTML=MEAS.map(m=>`<button class="f m" data-m="${m}" aria-pressed="${S.m===m}">${t.ms[m]}</button>`).join('');
- $('yrs').innerHTML=[2026,2025].map(y=>`<button class="f" data-y="${y}" aria-pressed="${S.y===y}">${y}${y===2026?(L==='ka'?' (11 თვე)':' (11 mo)'):''}</button>`).join('');
- $('chs').innerHTML=[-1,0,1,2].map(c=>`<button class="f" data-c="${c}" aria-pressed="${S.ch===c}">${c<0?t.all:t.chs[c]}</button>`).join('');
- const ic=['<svg width="20" height="16"><rect x="2" y="7" width="4" height="9" fill="currentColor"/><rect x="8" y="2" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="11" fill="currentColor"/></svg>','<svg width="20" height="16"><path d="M1 13 L7 7 L12 10 L19 2" stroke="currentColor" stroke-width="2" fill="none"/></svg>','<svg width="20" height="16"><path d="M1 1h18v14H1zM1 6h18M1 11h18M7 1v14" stroke="currentColor" fill="none"/></svg>','<svg width="20" height="16"><rect x="1" y="1" width="11" height="14" fill="currentColor"/><rect x="13" y="1" width="6" height="8" fill="currentColor" opacity=".6"/><rect x="13" y="10" width="6" height="5" fill="currentColor" opacity=".35"/></svg>'];
- $('vis').innerHTML=ic.map((s,i)=>`<button data-v="${i}" aria-pressed="${S.v===i}" title="${t.vis[i]}" aria-label="${t.vis[i]}" style="color:${S.v===i?'#0f7c8c':'#4f5665'}">${s}</button>`).join('');
- $('rows').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.r=b.dataset.d;if(S.c===S.r)S.c='';delete S.f[S.r];if((S.r==='mon'||S.r==='q')&&S.v===0)S.v=1;draw()});
- $('cols').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.c=b.dataset.d;delete S.f[S.c];draw()});
- $('meas').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.m=b.dataset.m;draw()});
- $('yrs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.y=+b.dataset.y;draw()});
- $('chs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.ch=+b.dataset.c;draw()});
- $('vis').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.v=+b.dataset.v;draw()})}
-const PAL=['#0f7c8c','#5b4bc4','#e08a2c','#3c9d5d','#c2457a','#6b7f99','#b9a23a','#2d5fa8'];
-function viz(M){const t=T[L],el=$('viz'),W=el.clientWidth||700,rows=M.rows;
- if(S.v===2){el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${rows.map(r=>`<button class="f" style="text-align:left;padding:10px;border-radius:8px" data-r="${r.r}"><span style="display:block;font-size:12px;color:var(--mu)">${lab(S.r,r.r)}</span><b style="font:700 20px var(--num)">${fv(r.v,S.m)}</b></button>`).join('')}</div>`;el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>drill(+b.dataset.r));return}
- if(S.v===3){/* treemap, slice-and-dice by rows */const tot=rows.reduce((a,r)=>a+Math.max(0,r.v),0)||1,H=300;let x=0,y=0,g='';const pos=rows.filter(r=>r.v>0);let w0=W,h0=H;
-  pos.forEach((r,i)=>{const share=r.v/tot;let w,h;if(w0>=h0){w=W*share*(H/h0)*(h0/H);w=Math.min(w0,(r.v/pos.slice(i).reduce((a,x)=>a+x.v,0))*w0);h=h0;g+=tile(x,y,w,h,r,i);x+=w;w0-=w}else{h=Math.min(h0,(r.v/pos.slice(i).reduce((a,x)=>a+x.v,0))*h0);w=w0;g+=tile(x,y,w,h,r,i);y+=h;h0-=h}});
-  el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;el.querySelectorAll('.bar').forEach(b=>b.onclick=()=>drill(+b.dataset.r));return}
- const H=300,p=[12,10,S.v===1?28:64,56],vals=S.c?rows.flatMap(r=>r.cells):rows.map(r=>r.v),mx=Math.max(...vals,0)*1.1||1,mn=Math.min(0,...vals)*1.1;
- const Y=v=>p[0]+(H-p[0]-p[2])*(1-(v-mn)/(mx-mn));let g='';
- for(let j=0;j<=4;j++){const v=mn+(mx-mn)*j/4;g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/><text x="${p[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#868d9a" font-family="SG">${fv(v,S.m)}</text>`}
- const n=rows.length,bw=(W-p[3]-p[1])/Math.max(1,n);
- if(S.v===1){const series=S.c?M.ck.map((c,ci)=>rows.map(r=>r.cells[ci])):[rows.map(r=>r.v)];const X=i=>p[3]+bw*(i+.5);
-  series.forEach((s,si)=>{g+=`<path d="${s.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}" fill="none" stroke="${PAL[si%8]}" stroke-width="2.5"/>`;s.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${PAL[si%8]}"/>`)});
-  rows.forEach((r,i)=>{if(n<=12||i%2===0)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#4f5665">${lab(S.r,r.r)}</text>`})}
- else{rows.forEach((r,i)=>{const x=p[3]+i*bw;if(S.c){const k=M.ck.length,sw=bw*.8/k;r.cells.forEach((v,ci)=>g+=`<g class="bar" data-r="${r.r}"><rect x="${x+bw*.1+ci*sw}" y="${Math.min(Y(v),Y(0))}" width="${Math.max(1,sw-1)}" height="${Math.abs(Y(v)-Y(0))}" fill="${PAL[ci%8]}" rx="2"/><title>${lab(S.r,r.r)} · ${lab(S.c,M.ck[ci])}: ${fv(v,S.m)}</title></g>`)}
-  else g+=`<g class="bar" data-r="${r.r}"><rect x="${x+bw*.18}" y="${Math.min(Y(r.v),Y(0))}" width="${bw*.64}" height="${Math.abs(Y(r.v)-Y(0))}" fill="${r.v<0?'#c43b3b':'#0f7c8c'}" rx="3"/><title>${lab(S.r,r.r)}: ${fv(r.v,S.m)}</title>${n<=10?`<text x="${x+bw/2}" y="${Math.min(Y(r.v),Y(0))-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1f27" font-family="SG">${fv(r.v,S.m)}</text>`:''}</g>`;
-  const lb=lab(S.r,r.r);g+=`<text transform="translate(${x+bw/2} ${H-p[2]+14}) rotate(${n>6&&W<900?-28:0})" text-anchor="${n>6&&W<900?'end':'middle'}" font-size="11" fill="#4f5665">${lb.length>16?lb.slice(0,15)+'…':lb}</text>`})}
- el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`+(S.c?`<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#4f5665;margin-top:6px">${M.ck.map((c,i)=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${PAL[i%8]};margin-right:5px"></i>${lab(S.c,c)}</span>`).join('')}</div>`:'');
- el.querySelectorAll('.bar').forEach(b=>b.onclick=()=>drill(+b.dataset.r))}
-function tile(x,y,w,h,r,i){const l=lab(S.r,r.r);return`<g class="bar" data-r="${r.r}"><rect x="${x+1}" y="${y+1}" width="${Math.max(0,w-2)}" height="${Math.max(0,h-2)}" fill="${PAL[i%8]}" rx="4"/>${w>70&&h>36?`<text x="${x+10}" y="${y+22}" fill="#fff" font-size="13" font-weight="700">${l}</text><text x="${x+10}" y="${y+40}" fill="#fff" font-size="12" font-family="SG">${fv(r.v,S.m)}</text>`:''}<title>${l}: ${fv(r.v,S.m)}</title></g>`}
-function matrix(M){const t=T[L];const all=S.c?M.rows.flatMap(r=>r.cells):M.rows.map(r=>r.v),mx=Math.max(...all.map(Math.abs))||1;
- const shade=v=>`background:rgba(15,124,140,${(Math.abs(v)/mx*.32).toFixed(3)})`;
- const head=`<tr><th>${t.dims[S.r]}</th>${S.c?M.ck.map(c=>`<th>${lab(S.c,c)}</th>`).join(''):''}<th>${S.c?t.all:t.ms[S.m]}</th></tr>`;
- const body=M.rows.map(r=>`<tr><td data-r="${r.r}">${lab(S.r,r.r)}</td>${S.c?r.cells.map(v=>`<td style="${shade(v)}">${fv(v,S.m)}</td>`).join(''):''}<td style="${S.c?'font-weight:700':shade(r.v)}">${fv(r.v,S.m)}</td></tr>`).join('');
- const tv=val(M.tot,M.ptot,S.m);
- $('mx').innerHTML=head+body+`<tr class="tot"><td>${t.all}</td>${S.c?M.colT.map(v=>`<td>${fv(v,S.m)}</td>`).join(''):''}<td>${fv(tv,S.m)}</td></tr>`;
- $('mx').querySelectorAll('td[data-r]').forEach(td=>td.onclick=()=>drill(+td.dataset.r))}
-function sql(){const col={br:'b.name',cat:'g.category',sup:'s.name',ch:'d.channel',mon:'MONTH(d.doc_date)',q:'DATEPART(quarter, d.doc_date)'};
- const m={rev:'SUM(l.amount_net)',gp:'SUM(l.amount_net - l.cost_net)',mg:'SUM(l.amount_net - l.cost_net) / NULLIF(SUM(l.amount_net), 0)',qty:'SUM(l.qty)',yoy:'SUM(l.amount_net) /* ÷ same period last year */'}[S.m];
- const sel=[col[S.r]+' AS '+S.r];if(S.c)sel.push(col[S.c]+' AS '+S.c);
- const w=[`d.doc_date >= '${S.y}-01-01'`,`d.doc_date <  '${S.y}-12-01'`,"d.posted = 1"];if(S.ch>=0)w.push(`d.channel = '${['pharmacy','online','corporate'][S.ch]}'`);
- Object.entries(S.f).forEach(([d,v])=>w.push(`${col[d]} = ${d==='mon'||d==='q'?v+1:"'"+lab(d,v).replace(/'/g,"''")+"'"}`));
- const g=sel.map(s=>s.split(' AS ')[0]);
- const txt=`-- read-only user: ctrl_reader (SELECT only)\nSELECT ${sel.join(',\n       ')},\n       ${m} AS value\nFROM   sales_lines l\nJOIN   sales_docs d  ON d.id = l.doc_id\nJOIN   branches   b  ON b.id = d.branch_id\nJOIN   goods      g  ON g.id = l.goods_id\nJOIN   suppliers  s  ON s.id = g.supplier_id\nWHERE  ${w.join('\n  AND  ')}\nGROUP BY ${g.join(', ')}\nORDER BY value DESC;`;
- $('sql').innerHTML=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(--[^\n]*|\/\*.*?\*\/)/g,'<span class="c">$1</span>').replace(/('[^']*')/g,'<span class="s">$1</span>').replace(/\b(SELECT|FROM|JOIN|ON|WHERE|AND|GROUP BY|ORDER BY|AS|SUM|NULLIF|MONTH|DATEPART|DESC)\b/g,'<span class="k">$1</span>')}
-function draw(){const t=T[L];chips();const M=model();
- $('cr').innerHTML=Object.entries(S.f).map(([d,v])=>`<button data-d="${d}">${t.dims[d]}: ${lab(d,v)}</button>`).join('');$('cr').querySelectorAll('button').forEach(b=>b.onclick=()=>{delete S.f[b.dataset.d];draw()});
- const c=M.tot,p=M.ptot,ch=(a,b)=>{const x=a/b-1;return isFinite(x)?`<em class="${x>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${fp(Math.abs(x))} ${t.vs}</em>`:''};
- $('kp').innerHTML=[[t.k[0],fk(c.rev)+' ₾',ch(c.rev,p.rev)],[t.k[1],fk(c.rev-c.cost)+' ₾',ch(c.rev-c.cost,p.rev-p.cost)],[t.k[2],fp((c.rev-c.cost)/c.rev),''],[t.k[3],fk(c.qty),ch(c.qty,p.qty)]].map(x=>`<div class="card"><span>${x[0]}</span><b>${x[1]}</b>${x[2]}</div>`).join('');
- $('ct').textContent=t.ct(t.ms[S.m],t.dims[S.r]+(S.c?' × '+t.dims[S.c]:''));viz(M);matrix(M);sql()}
-function texts(){const t=T[L];document.documentElement.lang=L;['sub','hr','hc','hm','hy','hch','hv','cs','mt','qt','qs','ft'].forEach(k=>$(k).textContent=t[k]);$('csv').textContent=t.csv;
- $('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');draw()}
-$('csv').onclick=()=>{const rows=[...$('mx').rows].map(r=>[...r.cells].map(c=>'"'+c.textContent.replace(/"/g,'""')+'"').join(';'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'}));a.download='PharmaDemo-report.csv';a.click()};
-const setL=l=>{L=l;try{localStorage.setItem('ctrl-exp-l',l)}catch(e){}texts()};$('lka').onclick=()=>setL('ka');$('len').onclick=()=>setL('en');
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,120)});
-texts();
+(function () {
+'use strict';
+var F = Kit.fmt, t = Kit.t, esc = Kit.esc;
+var GS = function (v) { return F.gelShort(v, true); };            // 3 significant figures everywhere: "1,70 მლნ ₾" beside "1,67 მლნ ₾"
+var DAY = 864e5, U = Date.UTC, NBSP = ' ';
+
+/* =====================================================================================
+   1. Dictionary
+   ===================================================================================== */
+Kit.dict({
+ka: {
+  title: 'ანგარიშის კონსტრუქტორი',
+  meta: function (d) { return 'მონაცემები: ' + d + ', 09:00 · წყარო: 1C:Enterprise 8.3'; },
+  query: 'მოთხოვნა', 'q.rows': 'რიგები', 'q.cols': 'სვეტები', 'q.measure': 'მაჩვენებელი', 'q.year': 'წელი', none: 'არ არის',
+  dims: { br: 'ფილიალი', cat: 'კატეგორია', sup: 'მომწოდებელი', ch: 'არხი', mon: 'თვე', q: 'კვარტალი', wk: 'კვირა' },
+  ms: { rev: 'ბრუნვა', gp: 'მთლიანი მოგება', mg: 'მარჟა', qty: 'რაოდენობა', yoy: 'ზრდა შარშანთან' },
+  msGen: { rev: 'ბრუნვის', gp: 'მთლიანი მოგების', qty: 'რაოდენობის' },
+  unit: { rev: '₾', gp: '₾', mg: '%', qty: 'ც', yoy: '%' }, pp: 'პ.პ.',
+  'yoy.off': 'ზრდა შარშანთან · 2024-ის მონაცემები არ არის', 'y.off': '2025 · 2024-ის მონაცემები არ არის',
+  view: 'ხედი', 'v.bars': 'ზოლები', 'v.line': 'ხაზი', 'v.table': 'ცხრილი',
+  'v.noLine': 'ხაზს დროის ღერძი სჭირდება: რიგებში აირჩიეთ თვე, კვარტალი ან კვირა',
+  'v.noRatio': 'მარჟა და ზრდა არ იჯამება, ამიტომ სვეტებთან ერთად ზოლებად არ იხაზება: აირჩიეთ ცხრილი',
+  'v.noRatioT': 'მარჟა და ზრდა არ იჯამება, ამიტომ სვეტებთან ერთად ზოლებად არ იხაზება: აირჩიეთ ხაზი ან ცხრილი',
+  'v.noWeeks': 'ამდენი კვირა სვეტებთან ერთად ზოლებად არ ეტევა: აირჩიეთ ხაზი ან ცხრილი',
+  'k.rev': 'ბრუნვა', 'k.gp': 'მთლიანი მოგება', 'k.mg': 'მარჟა', 'k.mover': 'ზრდის ლიდერი', 'k.least': 'ყველაზე მცირე კლება', 'k.top': 'ლიდერი', 'k.none': 'ლიდერი', 'k.new': function (d) { return 'ახალი ' + d.toLowerCase(); },
+  ly: 'შარშან', noBase: '2024-ის მონაცემები არ არის', isNew: 'ახალი', noSales: 'გაყიდვა არ ყოფილა', partial: 'არასრული', total: 'სულ', allIn: 'ყველა ერთად', other: 'სხვა', share: 'წილი', chg: 'ცვლილება',
+  shareOf: function (gen, p) { return gen + NBSP + p; },
+  drill: 'დააჭირეთ ჩასაშლელად', tap: 'შეეხეთ ჩასაშლელად', tapHint: 'შეეხეთ ზოლს ან რიგს ჩასაშლელად', clickHint: 'დააჭირეთ ზოლს ან რიგს ჩასაშლელად',
+  'h.lead': function (n, gen, p) { return 'ლიდერია ' + n + ': ' + gen + NBSP + p; },
+  'h.second': function (n, p) { return 'მეორეა ' + n + ':' + NBSP + p; },
+  'h.fast': function (n, d) { return 'ყველაზე სწრაფად იზრდება ' + n + NBSP + d; },
+  'h.onlyDown': function (n, d) { return 'მცირდება მხოლოდ ' + n + NBSP + d; },
+  'h.weak': function (n, d) { return 'ყველაზე სუსტია ' + n + NBSP + d; },
+  'h.allDown': function (n, d) { return 'ყველა შემცირდა; ყველაზე ნაკლებად ' + n + NBSP + d; },
+  'h.big': function (n, gen, p) { return 'ყველაზე დიდია ' + n + ': ' + gen + NBSP + p; },
+  'h.one': function (n, m, v, d) { return n + ': ' + m.toLowerCase() + ' ' + v + (d ? ', ' + d + ' შარშანთან' : ''); },
+  'h.hiLo': function (m, a, av, b, bv) { return 'ყველაზე მაღალი ' + m.toLowerCase() + ': ' + a + NBSP + av + '; ყველაზე დაბალი: ' + b + NBSP + bv; },
+  'h.peak': function (a, av, b, bv) { return 'პიკი: ' + a + ', ' + av + '; ყველაზე სუსტი: ' + b + ', ' + bv; },
+  'h.growT': function (a, ad, b, bd) { return 'ყველაზე მეტად გაიზარდა ' + a + NBSP + ad + '; ყველაზე ნაკლებად ' + b + NBSP + bd; },
+  'h.new': function (n, v) { return 'ახალია ' + n + ':' + NBSP + v; },
+  'h.pairs': function (a, ad, b, bd) { return 'ზრდის ლიდერი: ' + a + NBSP + ad + '; ყველაზე სუსტი: ' + b + NBSP + bd; },
+  'h.noBase': 'შარშან აქ გაყიდვა არ ყოფილა, ამიტომ ზრდა არ ითვლება',
+  'h.empty': 'ამ მოთხოვნამ არც ერთი სტრიქონი არ დააბრუნა',
+  sub: function (m, u, shape, r) { return m + ', ' + u + ' · ' + shape + ' · ' + r; },
+  colour: function (d) { return 'ფერი: ' + d.toLowerCase(); }, thousand: 'ათასი ', vsLy: 'შარშანთან შედარებით', top5: 'ნაჩვენებია 5 უდიდესი',
+  'col.cur': function (y) { return String(y); },
+  'f.contrib': function (n, abs) { return 'ზრდაში ყველაზე დიდი წვლილი: ' + n + ', ' + abs; },
+  'f.most': function (n, d) { return 'ყველაზე დიდი მატება: ' + n + ' ' + d; },
+  'f.new': function (n, m) { return 'ახალია ' + n + '; მის გარეშე ' + m.toLowerCase() + ' შემცირდებოდა'; },
+  'f.down': function (m, n, abs) { return m + ' შემცირდა; ყველაზე დიდი კლება: ' + n + ', ' + abs; },
+  'f.weak': function (n, cur, base) { return 'ყველაზე სუსტია ' + n + ': ' + cur + ', შარშან ' + base; },
+  'f.top3': function (gen, names) { return gen + ' წილი პირველ სამზე: ' + names; },
+  'f.topShare': function (gen, n) { return gen + ' ყველაზე დიდი წილი: ' + n; },
+  'f.small': function (n, v) { return 'ყველაზე მცირეა ' + n + ': ' + v; },
+  'f.peak': function (n, base, d) { return 'პიკი: ' + n + (base ? '; შარშან ' + base + ', ' + d : ''); },
+  'f.low': function (n, base, d) { return 'ყველაზე სუსტი: ' + n + (base ? '; შარშან ' + base + ', ' + d : ''); },
+  'f.mgHi': function (n, avg) { return 'ყველაზე მაღალი მარჟა: ' + n + '; საშუალო ' + avg; },
+  'f.mgLo': function (n, avg) { return 'ყველაზე დაბალი მარჟა: ' + n + '; საშუალო ' + avg; },
+  'f.mgDrop': function (n, was) { return 'მარჟა ყველაზე მეტად დაეცა: ' + n + ', შარშან ' + was; },
+  'f.cell': function (a, b, abs) { return 'ყველაზე სწრაფად მზარდი წყვილი: ' + a + ' · ' + b + ', ' + abs; },
+  'f.cellBig': function (a, b, gen, p) { return 'ყველაზე დიდი წყვილი: ' + a + ' · ' + b + ', ' + gen + ' ' + p; },
+  'f.out': function (sup, cat, r, cur, base) { return sup + ', ' + cat.toLowerCase() + ', ' + r + ': ' + cur + ', შარშან იმავე დღეებში ' + base + ' (მარაგი ამოიწურა)'; },
+  'ann.out': function (sup, r) { return sup + ': ურეცეპტო მარაგი ამოიწურა, ' + r; }, 'ann.outS': 'მარაგი ამოიწურა',
+  'ann.easter': function (d) { return 'აღდგომა · ' + d; }, 'ann.easterS': 'აღდგომა',
+  'ann.flu': 'გრიპის სეზონი',
+  'qp.title': 'მოთხოვნა, რომელიც ამ ანგარიშს აგებს', 'qp.sub': '1C‑ის ბაზის ასლზე ეშვება · მხოლოდ წაკითხვის უფლებით',
+  'qp.lang': 'მოთხოვნის ენა', 'qp.sql': 'SQL', 'qp.1c': '1C' + NBSP + 'მოთხოვნა', 'qp.wrap': 'გადატანა', 'qp.wrapT': 'გრძელი სტრიქონების გადატანა', 'qp.copy': 'კოპირება', 'qp.code': 'მოთხოვნის ტექსტი',
+  'find.sub': function (r, f) { return r + (f ? ' · ' + f : ''); },
+  'aria.viz': function (h, m, a, b) { return h + '. ' + m + ' სულ: ' + a + (b ? '; შარშან: ' + b : '') + '.'; },
+  'csv.ly': 'შარშან', week: function (r) { return r; }, qn: function (k) { return ['I', 'II', 'III', 'IV'][k] + NBSP + 'კვ.'; },
+  monL: ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'],
+  qt: function (s) { return '„' + s + '“'; },
+  n: { saburtalo: 'საბურთალო', vake: 'ვაკე', didube: 'დიდუბე', gldani: 'გლდანი', isani: 'ისანი', varketili: 'ვარკეთილი', batumi: 'ბათუმი', kutaisi: 'ქუთაისი',
+    rx: 'რეცეპტური', otc: 'ურეცეპტო', vit: 'ვიტამინები', cos: 'კოსმეტიკა', baby: 'ბავშვის მოვლა', med: 'მედტექნიკა',
+    store: 'აფთიაქი', online: 'ონლაინი', corp: 'კორპორატიული',
+    rioni: 'რიონი ფარმა', algeti: 'ალგეთი მედი', vita: 'ვიტაბაღი', iasamani: 'იასამანი', patsia: 'პაწია', zusti: 'ზუსტი მედი', enguri: 'ენგური ფარმა' },
+  built: ['1C: РегистрНакопления.Продажи', '1C: Справочник.Номенклатура', '1C: Справочник.Склады', '1C: Справочник.Контрагенты', 'ონლაინ შეკვეთები.csv']
+},
+en: {
+  title: 'Report builder',
+  meta: function (d) { return 'Data as of ' + d + ', 09:00 · Source: 1C:Enterprise 8.3'; },
+  query: 'Query', 'q.rows': 'Rows', 'q.cols': 'Columns', 'q.measure': 'Measure', 'q.year': 'Year', none: 'None',
+  dims: { br: 'Branch', cat: 'Category', sup: 'Supplier', ch: 'Channel', mon: 'Month', q: 'Quarter', wk: 'Week' },
+  ms: { rev: 'Revenue', gp: 'Gross profit', mg: 'Margin', qty: 'Units', yoy: 'Growth vs last year' },
+  msGen: { rev: 'of revenue', gp: 'of gross profit', qty: 'of units' },
+  unit: { rev: '₾', gp: '₾', mg: '%', qty: 'pcs', yoy: '%' }, pp: 'pp',
+  'yoy.off': 'Growth vs last year · no 2024 data', 'y.off': '2025 · no 2024 data',
+  view: 'View', 'v.bars': 'Bars', 'v.line': 'Line', 'v.table': 'Table',
+  'v.noLine': 'A line needs a time axis: put Month, Quarter or Week in Rows',
+  'v.noRatio': 'Margin and growth do not add up, so they cannot be stacked: use the table',
+  'v.noRatioT': 'Margin and growth do not add up, so they cannot be stacked: use the line or the table',
+  'v.noWeeks': 'Too many weeks to stack with columns: use the line or the table',
+  'k.rev': 'Revenue', 'k.gp': 'Gross profit', 'k.mg': 'Margin', 'k.mover': 'Growth leader', 'k.least': 'Smallest drop', 'k.top': 'Leader', 'k.none': 'Leader', 'k.new': function (d) { return 'New ' + d.toLowerCase(); },
+  ly: 'Last year', noBase: 'No 2024 data to compare with', isNew: 'new', noSales: 'no sales', partial: 'partial', total: 'Total', allIn: 'All together', other: 'Other', share: 'Share', chg: 'Change',
+  shareOf: function (gen, p) { return p + ' ' + gen; },
+  drill: 'Click to drill down', tap: 'Tap to drill down', tapHint: 'Tap a bar or a row to drill down', clickHint: 'Click a bar or a row to drill down',
+  'h.lead': function (n, gen, p) { return n + ' leads with ' + p + ' ' + gen; },
+  'h.second': function (n, p) { return n + ' is second with ' + p; },
+  'h.fast': function (n, d) { return 'fastest growth: ' + n + ' ' + d; },
+  'h.onlyDown': function (n, d) { return 'only ' + n + ' is down, ' + d; },
+  'h.weak': function (n, d) { return 'weakest: ' + n + ' ' + d; },
+  'h.allDown': function (n, d) { return 'all are down; smallest drop: ' + n + ' ' + d; },
+  'h.big': function (n, gen, p) { return 'largest: ' + n + ', ' + p + ' ' + gen; },
+  'h.one': function (n, m, v, d) { return n + ': ' + m.toLowerCase() + ' ' + v + (d ? ', ' + d + ' vs last year' : ''); },
+  'h.hiLo': function (m, a, av, b, bv) { return 'Highest ' + m.toLowerCase() + ': ' + a + ' ' + av + '; lowest: ' + b + ' ' + bv; },
+  'h.peak': function (a, av, b, bv) { return 'Peak: ' + a + ', ' + av + '; weakest: ' + b + ', ' + bv; },
+  'h.growT': function (a, ad, b, bd) { return 'Grew most: ' + a + ' ' + ad + '; least: ' + b + ' ' + bd; },
+  'h.new': function (n, v) { return 'new: ' + n + ', ' + v; },
+  'h.pairs': function (a, ad, b, bd) { return 'Fastest growth: ' + a + ' ' + ad + '; weakest: ' + b + ' ' + bd; },
+  'h.noBase': 'Nothing was sold here last year, so there is no growth to show',
+  'h.empty': 'This query returned no rows',
+  sub: function (m, u, shape, r) { return m + ', ' + u + ' · ' + shape + ' · ' + r; },
+  colour: function (d) { return 'colour: ' + d.toLowerCase(); }, thousand: 'thousand ', vsLy: 'vs last year', top5: 'the 5 largest are shown',
+  'col.cur': function (y) { return String(y); },
+  'f.contrib': function (n, abs) { return 'of the growth came from ' + n + ': ' + abs; },
+  'f.most': function (n, d) { return 'the biggest gain: ' + n + ' ' + d; },
+  'f.new': function (n, m) { return n + ' is new; without it ' + m.toLowerCase() + ' would be down'; },
+  'f.down': function (m, n, abs) { return m + ' is down; biggest drop: ' + n + ', ' + abs; },
+  'f.weak': function (n, cur, base) { return n + ' is the weakest: ' + cur + ', last year ' + base; },
+  'f.top3': function (gen, names) { return gen + ' comes from the top three: ' + names; },
+  'f.topShare': function (gen, n) { return gen + ', the largest share: ' + n; },
+  'f.small': function (n, v) { return 'the smallest: ' + n + ', ' + v; },
+  'f.peak': function (n, base, d) { return 'the peak: ' + n + (base ? '; last year ' + base + ', ' + d : ''); },
+  'f.low': function (n, base, d) { return 'the weakest: ' + n + (base ? '; last year ' + base + ', ' + d : ''); },
+  'f.mgHi': function (n, avg) { return 'the highest margin: ' + n + '; average ' + avg; },
+  'f.mgLo': function (n, avg) { return 'the lowest margin: ' + n + '; average ' + avg; },
+  'f.mgDrop': function (n, was) { return 'the biggest margin drop: ' + n + ', last year ' + was; },
+  'f.cell': function (a, b, abs) { return 'the fastest-growing pair: ' + a + ' · ' + b + ', ' + abs; },
+  'f.cellBig': function (a, b, gen, p) { return 'the largest pair: ' + a + ' · ' + b + ', ' + p + ' ' + gen; },
+  'f.out': function (sup, cat, r, cur, base) { return sup + ', ' + cat + ', ' + r + ': ' + cur + ' against ' + base + ' on the same days last year (out of stock)'; },
+  'ann.out': function (sup, r) { return sup + ': OTC out of stock, ' + r; }, 'ann.outS': 'Out of stock',
+  'ann.easter': function (d) { return 'Easter · ' + d; }, 'ann.easterS': 'Easter',
+  'ann.flu': 'Flu season',
+  'qp.title': 'The query behind this report', 'qp.sub': 'Runs on a copy of the 1C database · read-only access',
+  'qp.lang': 'Query language', 'qp.sql': 'SQL', 'qp.1c': '1C' + NBSP + 'query', 'qp.wrap': 'Wrap', 'qp.wrapT': 'Wrap long lines', 'qp.copy': 'Copy', 'qp.code': 'Query text',
+  'find.sub': function (r, f) { return r + (f ? ' · ' + f : ''); },
+  'aria.viz': function (h, m, a, b) { return h + '. ' + m + ' total: ' + a + (b ? '; last year: ' + b : '') + '.'; },
+  'csv.ly': 'Last year', week: function (r) { return r; }, qn: function (k) { return 'Q' + (k + 1); },
+  monL: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  qt: function (s) { return s; },
+  n: { saburtalo: 'Saburtalo', vake: 'Vake', didube: 'Didube', gldani: 'Gldani', isani: 'Isani', varketili: 'Varketili', batumi: 'Batumi', kutaisi: 'Kutaisi',
+    rx: 'Prescription', otc: 'OTC', vit: 'Vitamins', cos: 'Cosmetics', baby: 'Baby care', med: 'Medical devices',
+    store: 'In store', online: 'Online', corp: 'Corporate',
+    rioni: 'Rioni Pharma', algeti: 'Algeti Medi', vita: 'Vitabaghi', iasamani: 'Iasamani', patsia: 'Patsia', zusti: 'Zusti Medi', enguri: 'Enguri Pharma' },
+  built: ['1C: РегистрНакопления.Продажи', '1C: Справочник.Номенклатура', '1C: Справочник.Склады', '1C: Справочник.Контрагенты', 'online orders.csv']
+}});
+
+/* =====================================================================================
+   2. Data model: one seeded fact table, day × branch × channel × (category, supplier)
+   ===================================================================================== */
+var BR = ['saburtalo', 'vake', 'didube', 'gldani', 'isani', 'varketili', 'batumi', 'kutaisi'];
+var CAT = ['rx', 'otc', 'vit', 'cos', 'baby', 'med'];
+var SUP = ['rioni', 'algeti', 'vita', 'iasamani', 'patsia', 'zusti', 'enguri'];
+var CH = ['store', 'online', 'corp'];
+var IDS = { br: BR, cat: CAT, sup: SUP, ch: CH };
+/* which supplier delivers which category, with its share of that category */
+var PAIR = [[0, 0, .55], [0, 1, .30], [0, 6, .15], [1, 1, .50], [1, 0, .30], [1, 6, .20], [2, 2, .60], [2, 1, .25], [2, 0, .15], [3, 3, .65], [3, 2, .35], [4, 4, .70], [4, 3, .30], [5, 5, .75], [5, 0, .25]];
+var NBR = BR.length, NCH = CH.length, NP = PAIR.length, NCELL = NBR * NCH * NP;
+var PCAT = PAIR.map(function (p) { return p[0]; }), PSUP = PAIR.map(function (p) { return p[1]; });
+var YEARS = [2025, 2026], LAST = [364, 346];                 // last closed day: 31 Dec 2025 and 13 Dec 2026 (data as of 14 Dec 2026, 09:00)
+var ASOF = U(2026, 11, 14);
+var day = function (yi, doy) { return U(YEARS[yi], 0, 1 + doy); };
+var OUT = { a: 39, b: 52, cat: 1, sup: 1 };                  // 9–22 Feb 2026: the main OTC supplier ran out at the flu peak
+var ENGURI_FROM = 59;                                        // 1 Mar 2026: a second supplier joins for prescription and OTC
+var EASTER = [109, 101];                                     // 20 Apr 2025, 12 Apr 2026 (day of year)
+
+/* calendar keys per day of year (both years have 365 days) */
+var MONOF = new Int8Array(365), QOF = new Int8Array(365), DAYOF = new Int16Array(365), MS = [], ME = [];
+(function () {
+  for (var d = 0; d < 365; d++) { var m = new Date(day(0, d)).getUTCMonth(); MONOF[d] = m; QOF[d] = Math.floor(m / 3); DAYOF[d] = d; if (MS[m] === undefined) MS[m] = d; ME[m] = d; }
+})();
+var WKOFF = YEARS.map(function (y) { return (new Date(U(y, 0, 1)).getUTCDay() + 6) % 7; });      // weeks start on Monday and are cut at the year's edges
+var WKOF = WKOFF.map(function (off) { var a = new Int16Array(365); for (var d = 0; d < 365; d++) a[d] = Math.floor((d + off) / 7); return a; });
+var SIZE = { none: 1, br: NBR, cat: CAT.length, sup: SUP.length, ch: NCH, mon: 12, q: 4, wk: 54, day: 365 };
+var DC = { none: 0, br: 1, cat: 2, sup: 3, ch: 4, mon: 5, q: 6, wk: 7, day: 8 };
+var isTime = function (d) { return d === 'mon' || d === 'q' || d === 'wk'; };
+/* full calendar range of a time bucket, as days of the year */
+function bucketRange(d, k, yi) {
+  if (d === 'mon') return [MS[k], ME[k]];
+  if (d === 'q') return [MS[k * 3], ME[k * 3 + 2]];
+  if (d === 'wk') return [Math.max(0, k * 7 - WKOFF[yi]), Math.min(364, k * 7 - WKOFF[yi] + 6)];
+  return [k, k];
+}
+
+var REV = new Float32Array(2 * 365 * NCELL), COST = new Float32Array(2 * 365 * NCELL), QTY = new Float32Array(2 * 365 * NCELL);
+(function build() {
+  var rnd = Kit.seededRandom(20261214);
+  var BASE = 170000 * 12 / 365;                                              // ≈ 170 thousand ₾ per branch per month at the 2025 level
+  var BW = [1.25, 1.18, .92, 1.0, .86, .78, 1.06, .95];
+  var GB = [.06, .04, .07, .05, -.05, .13, .09, .10], SLOPE = [.02, 0, .02, 0, -.04, .06, .02, .03];   // 2026 growth by branch; Isani fades
+  var GCH = [0, .38, -.02], GC = [-.03, .01, .04, .09, .02, 0];              // online accelerates; prescription slows (reference prices)
+  var MIX = [.34, .24, .13, .14, .08, .07];
+  var CHMOD = [[1, 1, 1, 1, 1, 1], [.35, .9, 1.6, 2.0, 1.8, 1.2], [1.5, .6, .3, .1, .2, 2.2]];
+  var BRMOD = { 1: { 3: 1.3, 2: 1.15 }, 3: { 4: 1.25, 0: 1.08 }, 7: { 0: 1.1 } };
+  var WDF = [[.78, 1.10, 1.04, 1.02, 1.02, 1.06, .98], [1.05, 1.02, .98, .97, .98, 1, 1], [.05, 1.3, 1.3, 1.3, 1.3, 1.25, .25]];   // Sun…Sat
+  var SEASON = [1.16, 1.14, 1.05, .98, .94, .90, .88, .87, .96, 1.03, 1.08, 1.14];
+  var VIT = [1.2, 1.2, 1.1, 1, .9, .85, .85, .85, .95, 1.1, 1.2, 1.25], COS = [.9, .9, .95, 1, 1.1, 1.2, 1.25, 1.2, 1, .95, .95, 1.1];
+  var MG = [.19, .27, .38, .40, .29, .33], PRICE = [24, 11, 26, 34, 17, 42];
+  var FLU = [[27, 18, .30, .10, .18], [38, 20, .36, .12, .20]];              // centre day, width, lift for OTC / prescription / vitamins
+  var BFRI = [U(2025, 10, 28), U(2026, 10, 27)];
+  var interp = function (A, m, dd) { var mid = dd >= 15 ? m : (m + 11) % 12, fr = dd >= 15 ? (dd - 15) / 30 : (dd + 15) / 30; return A[mid] + (A[(mid + 1) % 12] - A[mid]) * fr; };
+  var CHS = [], NORM = [], b, ch, c, p;
+  for (b = 0; b < NBR; b++) {
+    var s = [.80, b >= 6 ? .055 : .09, b < 2 ? .085 : b >= 6 ? .045 : .065], sum = s[0] + s[1] + s[2];
+    CHS.push(s.map(function (x) { return x / sum; }));
+    NORM.push(CH.map(function (_, h) { var x = 0; for (var j = 0; j < 6; j++) x += MIX[j] * CHMOD[h][j] * ((BRMOD[b] || {})[j] || 1); return x; }));
+  }
+  var MN = [], PN = [];
+  for (var yy = 0; yy < 2; yy++) {
+    MN.push(BR.map(function () { var a = []; for (var m = 0; m < 12; m++) a.push(1 + rnd.range(-.03, .03)); return a; }));
+    PN.push(PAIR.map(function () { var a = []; for (var m = 0; m < 12; m++) a.push(1 + rnd.range(-.06, .06)); return a; }));
+  }
+  var BMG = [-.006, .012, 0, -.004, .003, -.008, .010, .002];                 // rent, mix and discount habits differ by branch
+  var BCM = BR.map(function () { return CAT.map(function () { return rnd.range(-.012, .012); }); }), BCD = BR.map(function () { return CAT.map(function () { return rnd.range(-.006, .006); }); });
+  var MGM = [0, 1].map(function () { return CAT.map(function (_, c) { var a = []; for (var m = 0; m < 12; m++) a.push(rnd.range(-.011, .011) + (c === 3 && m === 10 ? -.035 : c === 2 && m === 0 ? -.02 : c === 1 && (m === 0 || m === 1) ? .012 : 0)); return a; }); });   // promo months cost margin: cosmetics in November, vitamins in January
+  for (var yi = 0; yi < 2; yi++) for (var doy = 0; doy <= LAST[yi]; doy++) {
+    var ms = day(yi, doy), D = new Date(ms), m = D.getUTCMonth(), dd = D.getUTCDate(), wd = D.getUTCDay();
+    var season = interp(SEASON, m, dd), es = doy - EASTER[yi], ev = 1;
+    if (m === 0 && dd === 1) ev = .3; else if (m === 0 && dd === 2) ev = .55; else if (m === 0 && dd === 7) ev = .75;
+    if (es === 0) ev = .35; else if (es === 1) ev = .5; else if (es === -2) ev = .75; else if (es === -1) ev = .8; else if (es === -3 || es === -4) ev = 1.04;   // Good Friday to Easter Monday are days off
+    if ((m === 7 && dd === 28) || (m === 10 && dd === 23)) ev = .85;
+    if (m === 11 && dd === 31) ev = 1.1;
+    var flu = FLU[yi], fb = Math.exp(-Math.pow((doy - flu[0]) / flu[1], 2)), bfd = Math.round((ms - BFRI[yi]) / DAY);
+    var enguri = yi === 1 && doy >= ENGURI_FROM, out = yi === 1 && doy >= OUT.a && doy <= OUT.b;
+    for (b = 0; b < NBR; b++) {
+      var lvl = BASE * BW[b] * season * MN[yi][b][m] * Math.exp(rnd.normal() * .06);
+      if (b === 6 && (m === 6 || m === 7)) lvl *= 1.2;                                        // Batumi in the tourist season
+      var gB = yi ? GB[b] + SLOPE[b] * (doy / 365 - .5) : 0;
+      for (ch = 0; ch < NCH; ch++) {
+        var chl = lvl * CHS[b][ch] * WDF[ch][wd] * (ch === 1 && ev < 1 ? 1 - (1 - ev) * .4 : ev);
+        if (ch === 2) chl *= Math.exp(rnd.normal() * .3); else if (ch === 1) chl *= Math.exp(rnd.normal() * .1);
+        var o = ((yi * 365 + doy) * NBR * NCH + b * NCH + ch) * NP;
+        for (p = 0; p < NP; p++) {
+          c = PCAT[p]; var sp = PSUP[p], share = PAIR[p][2];
+          if (c < 2) { var es6 = c === 0 ? .15 : .20; share = sp === 6 ? (enguri ? share : 0) : (enguri ? share : share / (1 - es6)); }
+          if (out && c === OUT.cat) share *= sp === OUT.sup ? .18 : 1.12;
+          var w = MIX[c] * CHMOD[ch][c] * ((BRMOD[b] || {})[c] || 1) / NORM[b][ch];
+          if (c === 2) w *= interp(VIT, m, dd);
+          if (c === 3) w *= interp(COS, m, dd) * (b === 6 && m >= 5 && m <= 7 ? 1.3 : 1) * (bfd === 0 ? 1.5 : bfd === 1 || bfd === 2 ? 1.25 : 1);
+          w *= 1 + fb * (c === 1 ? flu[2] : c === 0 ? flu[3] : c === 2 ? flu[4] : 0);
+          var g = yi ? 1 + gB + GCH[ch] + GC[c] : 1;
+          var rev = Math.round(chl * w * share * g * PN[yi][p][m] * rnd.range(.8, 1.2));
+          if (rev <= 0) continue;
+          var mg = MG[c] * (ch === 2 ? .70 : ch === 1 ? .94 : 1) + (sp === 6 ? .015 : sp === 0 ? -.005 : 0) + (yi ? (c === 0 ? -.012 : c === 1 ? .004 : 0) : 0) + BMG[b] + BCM[b][c] + (yi ? BCD[b][c] : 0) + MGM[yi][c][m] + rnd.range(-.008, .008);
+          REV[o + p] = rev; COST[o + p] = Math.round(rev * (1 - mg));
+          QTY[o + p] = Math.max(1, Math.round(rev / (PRICE[c] * (ch === 2 ? .9 : 1) * (yi ? 1.04 : 1))));
+        }
+      }
+    }
+  }
+})();
+
+/* One aggregation for everything: sums of revenue, cost and units grouped by up to two dimensions.
+   f = {br, cat, sup, ch} (index or -1), a..b = days of the year, wkYi = whose calendar the week keys follow. */
+function cube(yi, f, d1, d2, a, b, wkYi) {
+  var n1 = SIZE[d1], n2 = SIZE[d2], n = n1 * n2, R = new Float64Array(n), C = new Float64Array(n), Q = new Float64Array(n);
+  var c1 = DC[d1], c2 = DC[d2], tk = function (c) { return c === 5 ? MONOF : c === 6 ? QOF : c === 7 ? WKOF[wkYi] : c === 8 ? DAYOF : null; };
+  var T1 = tk(c1), T2 = tk(c2);
+  b = Math.min(b, LAST[yi]);
+  var b0 = f.br < 0 ? 0 : f.br, b1 = f.br < 0 ? NBR - 1 : f.br, h0 = f.ch < 0 ? 0 : f.ch, h1 = f.ch < 0 ? NCH - 1 : f.ch;
+  for (var doy = a; doy <= b; doy++) {
+    var base = (yi * 365 + doy) * NCELL, kt1 = T1 ? T1[doy] : 0, kt2 = T2 ? T2[doy] : 0;
+    for (var br = b0; br <= b1; br++) for (var ch = h0; ch <= h1; ch++) {
+      var o = base + (br * NCH + ch) * NP;
+      for (var p = 0; p < NP; p++) {
+        var r = REV[o + p]; if (!r) continue;
+        var pc = PCAT[p], ps = PSUP[p];
+        if ((f.cat >= 0 && pc !== f.cat) || (f.sup >= 0 && ps !== f.sup)) continue;
+        var k1 = T1 ? kt1 : c1 === 1 ? br : c1 === 2 ? pc : c1 === 3 ? ps : c1 === 4 ? ch : 0;
+        var k2 = T2 ? kt2 : c2 === 1 ? br : c2 === 2 ? pc : c2 === 3 ? ps : c2 === 4 ? ch : 0;
+        var i = k1 * n2 + k2; R[i] += r; C[i] += COST[o + p]; Q[i] += QTY[o + p];
+      }
+    }
+  }
+  return { n1: n1, n2: n2, R: R, C: C, Q: Q };
+}
+function pick(cb, k1, k2) {                                   // k2 < 0: the whole row; k1 < 0: the whole column; both < 0: everything
+  var o = { rev: 0, cost: 0, qty: 0 }; if (!cb) return null;
+  for (var i = (k1 < 0 ? 0 : k1); i <= (k1 < 0 ? cb.n1 - 1 : k1); i++) for (var j = (k2 < 0 ? 0 : k2); j <= (k2 < 0 ? cb.n2 - 1 : k2); j++) {
+    var x = i * cb.n2 + j; o.rev += cb.R[x]; o.cost += cb.C[x]; o.qty += cb.Q[x];
+  }
+  return o;
+}
+var ADD = { rev: 1, gp: 1, qty: 1 };
+function val(m, c, b) {
+  if (!c || !c.rev) return NaN;
+  if (m === 'gp') return c.rev - c.cost;
+  if (m === 'mg') return (c.rev - c.cost) / c.rev;
+  if (m === 'qty') return c.qty;
+  if (m === 'yoy') return b && b.rev ? c.rev / b.rev - 1 : NaN;
+  return c.rev;
+}
+function chg(m, c, b) {                                       // change against last year: a ratio for sums, percentage points for the margin
+  if (!c || !c.rev || !b || !b.rev) return NaN;
+  if (m === 'mg') return val('mg', c) - val('mg', b);
+  if (m === 'yoy') m = 'rev';
+  return val(m, c) / val(m, b) - 1;
+}
+
+/* =====================================================================================
+   3. State
+   ===================================================================================== */
+var ROWS = ['br', 'cat', 'sup', 'ch', 'mon', 'q', 'wk'], COLS = ['none', 'br', 'cat', 'sup', 'ch', 'q'], MEAS = ['rev', 'gp', 'mg', 'qty', 'yoy'];
+var DEF = { r: 'br', c: 'none', m: 'rev', y: '2026', v: 'auto', f: '', q: 'sql', wrap: '0', sort: 'auto' };
+var S = Kit.state.init(DEF);
+var $ = function (id) { return document.getElementById(id); };
+var main = $('main');
+var setS = function (patch) { Kit.state.set(patch); };
+
+/* filters: "br.vake!~cat.rx" ; "!" marks a drill step, so removing it goes back up to that dimension */
+function parseF(s) {
+  var out = [], seen = {};
+  String(s || '').split('~').forEach(function (part) {
+    var drill = /!$/.test(part), i = part.indexOf('.'); if (i < 1) return;
+    var d = part.slice(0, i), id = part.slice(i + 1).replace(/!$/, ''), k;
+    if (seen[d]) return;
+    if (IDS[d]) k = IDS[d].indexOf(id); else if (isTime(d) && /^\d+$/.test(id)) { k = +id - 1; if (k >= SIZE[d]) k = -1; } else return;
+    if (k < 0) return;
+    seen[d] = 1; out.push({ d: d, k: k, drill: drill });
+  });
+  return out;
+}
+function serF(list) { return list.map(function (x) { return x.d + '.' + (IDS[x.d] ? IDS[x.d][x.k] : x.k + 1) + (x.drill ? '!' : ''); }).join('~'); }
+function clean() {                                            // coerce anything typed into the URL
+  if (ROWS.indexOf(S.r) < 0) S.r = 'br';
+  if (COLS.indexOf(S.c) < 0 || S.c === S.r || (isTime(S.r) && S.c === 'q')) S.c = 'none';
+  if (MEAS.indexOf(S.m) < 0) S.m = 'rev';
+  if (S.y !== '2025') S.y = '2026';
+  if (S.y === '2025' && S.m === 'yoy') S.m = 'rev';           // there is no 2024 in the database to compare 2025 with
+  if (['auto', 'bars', 'line', 'table'].indexOf(S.v) < 0) S.v = 'auto';
+  if (S.q !== '1c') S.q = 'sql';
+  S.f = serF(parseF(S.f).filter(function (x) { return x.d !== S.r; }));
+  if (!colOk(S.c, parseF(S.f))) S.c = 'none';
+}
+/* a column dimension that is already fixed by a filter would give one column */
+function colOk(c, fl) { return c === 'none' || !fl.some(function (x) { return x.d === c || (c === 'q' && isTime(x.d)); }); }
+
+/* names */
+function nm(d, k, yi) {
+  if (IDS[d]) return t('n')[IDS[d][k]];
+  if (d === 'mon') return t('monL')[k];
+  if (d === 'q') return t('qn', k);
+  var r = bucketRange('wk', k, yi == null ? cur.yi : yi); return F.range(day(yi == null ? cur.yi : yi, r[0]), day(yi == null ? cur.yi : yi, r[1]));
+}
+function nq(d, k) { return d === 'sup' ? t('qt', nm(d, k)) : nm(d, k); }            // supplier names are quoted inside sentences
+var dimName = function (d) { return t('dims')[d]; };
+var cur = { yi: 1 };
+
+/* formatting by measure */
+function vFull(m, v) { return !isFinite(v) ? '–' : m === 'mg' ? F.pct(v, 1, false, true) : m === 'yoy' ? F.delta(v).text : m === 'qty' ? F.num(v) : F.gel(v); }
+function vShort(m, v) { return !isFinite(v) ? '–' : m === 'mg' ? F.pct(v, 1, false, true) : m === 'yoy' ? F.delta(v).text : m === 'qty' ? F.short(v, true) + NBSP + t('unit').qty : GS(v); }
+function vCol(m, v) { return !isFinite(v) ? '–' : m === 'mg' ? F.pct(v, 1, false, true) : m === 'yoy' ? F.pct(v, 1, true, true) : F.short(v, true); }   // in a column: unit in the header
+function dObj(m, d) { return !isFinite(d) ? { text: '–', cls: 'flat' } : m === 'mg' ? F.deltaPP(d) : F.delta(d); }
+var P = function (v) { return F.pct(v, 1, false, true); };
+var yKind = function (m) { return m === 'mg' || m === 'yoy' ? 'pct' : m === 'qty' ? 'num' : 'gel'; };
+function rangeTxt(yi, a, b) { return F.range(day(yi, a), day(yi, b), true); }
+
+/* =====================================================================================
+   4. The query result: everything the page shows is derived here from the state
+   ===================================================================================== */
+function compute() {
+  var yi = S.y === '2026' ? 1 : 0, hasLY = yi === 1, m = S.m, fl = parseF(S.f);
+  cur.yi = yi;
+  var flt = { br: -1, cat: -1, sup: -1, ch: -1 }, a = 0, b = LAST[yi];
+  fl.forEach(function (x) { if (x.d in flt) flt[x.d] = x.k; else { var rg = bucketRange(x.d, x.k, yi); a = Math.max(a, rg[0]); b = Math.min(b, rg[1]); } });
+  var o = { yi: yi, year: YEARS[yi], hasLY: hasLY, m: m, fl: fl, flt: flt, a: a, b: b, two: S.c !== 'none', timeR: isTime(S.r), ratio: !ADD[m] };
+  var cb = cube(yi, flt, S.r, S.c, a, b, yi), lb = hasLY ? cube(0, flt, S.r, S.c, a, b, yi) : null;
+  o.cb = cb; o.lb = lb;
+  o.range = a <= b ? rangeTxt(yi, a, b) : rangeTxt(yi, 0, LAST[yi]); o.baseRange = hasLY && a <= b ? rangeTxt(0, a, b) : '';
+  var totC = pick(cb, -1, -1), totB = pick(lb, -1, -1);
+  o.tot = { cur: totC, base: totB, v: val(m, totC, totB), bv: m === 'yoy' ? NaN : val(m, totB), d: chg(m, totC, totB) };
+  /* columns: every member that sold something; a stacked bar or a line chart keeps the 5 largest and folds the rest into "other" */
+  o.cols = [];
+  if (o.two) for (var j = 0; j < cb.n2; j++) { var cc = pick(cb, -1, j); if (cc.rev > 0) o.cols.push({ k: j, label: nm(S.c, j), cur: cc, base: pick(lb, -1, j), v: val(m, cc, pick(lb, -1, j)), d: chg(m, cc, pick(lb, -1, j)) }); }
+  o.rows = [];
+  for (var i = 0; i < cb.n1; i++) {
+    var rc = pick(cb, i, -1); if (!(rc.rev > 0)) continue;
+    var rb = pick(lb, i, -1), row = { k: i, id: IDS[S.r] ? IDS[S.r][i] : String(i + 1), label: nm(S.r, i), q: nq(S.r, i), cur: rc, base: rb, v: val(m, rc, rb), bv: m === 'yoy' ? NaN : val(m, rb), d: chg(m, rc, rb), isNew: hasLY && !(rb && rb.rev > 0) };
+    if (o.timeR) { var rg = bucketRange(S.r, i, yi); row.range = [Math.max(a, rg[0]), Math.min(b, rg[1])]; row.partial = rg[1] > b || rg[0] < a || (S.r === 'wk' && rg[1] - rg[0] < 6); row.t = day(yi, row.range[0]); if (S.r === 'wk') row.label = row.q = F.range(day(yi, row.range[0]), day(yi, row.range[1])); }
+    row.cells = o.cols.map(function (c) { var x = pick(cb, i, c.k), y = pick(lb, i, c.k); return { ck: c.k, cur: x, base: y, v: val(m, x, y), bv: m === 'yoy' ? NaN : val(m, y), d: chg(m, x, y) }; });
+    o.rows.push(row);
+  }
+  if (!o.timeR) o.rows.sort(function (x, y) { return (isFinite(y.v) ? y.v : -1e18) - (isFinite(x.v) ? x.v : -1e18); });
+  o.empty = !o.rows.length;
+  o.next = nextDim(o);
+
+  /* KPI sparklines: one step finer than the filter, per-day averages so a partial bucket never reads as a cliff */
+  var hasWk = fl.some(function (x) { return x.d === 'wk'; }), hasMon = fl.some(function (x) { return x.d === 'mon' || x.d === 'q'; });
+  o.sg = hasWk ? 'day' : hasMon ? 'wk' : 'mon';
+  o.sparkOf = function (extra, a2, b2, g) {
+    if (a2 == null) { a2 = a; b2 = b; }
+    g = g || o.sg;
+    var f2 = Object.assign({}, flt, extra || {}), c = cube(yi, f2, g, 'none', a2, b2, yi), l = hasLY && g !== 'day' ? cube(0, f2, g, 'none', a2, b2, yi) : null;   // days of two years fall on different weekdays
+    var keys = [], days = {}, T = g === 'mon' ? MONOF : g === 'wk' ? WKOF[yi] : DAYOF;
+    for (var d = a2; d <= b2; d++) { var k = T[d]; if (!days[k]) { days[k] = 0; keys.push(k); } days[k]++; }
+    return { keys: keys, days: days, c: c, l: l };
+  };
+  if (!o.empty) o.sp = o.sparkOf();
+
+  /* the mover: the row whose measure changed most against last year (2025 has no base: the largest row instead) */
+  if (!o.empty) {
+    var pool = o.rows.filter(function (r) { return isFinite(r.d); }), whole = pool.filter(function (r) { return !r.partial; });
+    if (whole.length >= 2) pool = whole;                                              // a cut week or month is not a fair winner
+    var fresh = o.rows.filter(function (r) { return r.isNew; }).sort(function (x, y) { return y.cur.rev - x.cur.rev; })[0];
+    if (hasLY && pool.length) o.mover = pool.slice().sort(function (x, y) { return y.d - x.d; })[0];
+    if (o.mover && o.mover.d < 0 && fresh) { o.mover = null; o.fresh = fresh; }      // everything old is down and there is a newcomer: the newcomer is the story
+    if (!o.mover && !o.fresh) o.leader = o.rows.slice().sort(function (x, y) { return (isFinite(y.v) ? y.v : -1e18) - (isFinite(x.v) ? x.v : -1e18); })[0];
+  }
+
+  /* the stock-out of Feb 2026, when the current slice contains it */
+  o.out = null;
+  if (yi === 1 && (flt.cat < 0 || flt.cat === OUT.cat) && (flt.sup < 0 || flt.sup === OUT.sup) && a <= OUT.b && b >= OUT.a) {
+    var of = Object.assign({}, flt, { cat: OUT.cat, sup: OUT.sup }), oa = Math.max(a, OUT.a), ob = Math.min(b, OUT.b);
+    var oc = pick(cube(1, of, 'none', 'none', oa, ob, 1), -1, -1), ol = pick(cube(0, of, 'none', 'none', oa, ob, 1), -1, -1);
+    if (ol.rev > 0) o.out = { cur: oc.rev, base: ol.rev, a: oa, b: ob, d: oc.rev / ol.rev - 1 };
+  }
+
+  /* reconciliation (spec §7.7): these hold for every query */
+  if (!o.empty) {
+    var sr = 0, sg = 0, shares = 0;
+    o.rows.forEach(function (r) { sr += r.cur.rev; sg += r.cur.rev - r.cur.cost; if (ADD[m]) shares += r.v / o.tot.v;
+      if (o.two) { var cs = r.cells.reduce(function (x, c) { return x + c.cur.rev; }, 0); Kit.assert(Math.abs(cs - r.cur.rev) < 1, 'cells must sum to their row'); } });
+    Kit.assert(Math.abs(sr - totC.rev) < 1, 'rows must sum to the total');
+    Kit.assert(Math.abs(sg - (totC.rev - totC.cost)) < 1, 'row profits must sum to the total profit');
+    Kit.assert(!ADD[m] || Math.abs(shares - 1) < .001, 'shares must sum to 100%');
+    Kit.assert(totC.cost > 0 && totC.cost < totC.rev, 'gross profit must be positive and below revenue');
+    if (o.two) Kit.assert(Math.abs(o.cols.reduce(function (x, c) { return x + c.cur.rev; }, 0) - totC.rev) < 1, 'columns must sum to the total');
+    var ss = 0; o.sp.keys.forEach(function (k) { ss += o.sp.c.R[k]; }); Kit.assert(Math.abs(ss - totC.rev) < 1, 'sparkline buckets must sum to the KPI');
+    if (!fl.length) Kit.assert(o.tot.cur.rev > 0 && val('mg', totC) > .22 && val('mg', totC) < .34, 'chain margin must stay in the pharmacy range');
+    if (hasLY && totB.rev > 0) Kit.assert(Math.abs((totC.rev / totB.rev - 1) - chg('rev', totC, totB)) < 1e-9, 'the delta must follow from the shown values');
+  }
+  return o;
+}
+/* where a click on a row leads: branch → category → supplier → channel → month → week */
+function nextDim(o) {
+  var used = {}; o.fl.forEach(function (x) { used[x.d] = 1; }); used[S.r] = 1;
+  var order = S.r === 'q' ? ['mon', 'br', 'cat', 'sup', 'ch'] : ['br', 'cat', 'sup', 'ch', 'mon', 'wk'];
+  for (var i = 0; i < order.length; i++) {
+    var d = order[i];
+    if (used[d] || d === S.c) continue;
+    if (d === 'mon' && (used.wk || S.r === 'wk')) continue;
+    if (d === 'wk' && !used.mon) continue;
+    return d;
+  }
+  return null;
+}
+function drill(k) {
+  var o = last; if (!o || !o.next) return;
+  var patch = { f: serF(o.fl.concat([{ d: S.r, k: k, drill: true }])), r: o.next };
+  if (isTime(o.next) && S.c === 'q') patch.c = 'none';
+  setS(patch);
+}
+function removeCrumb(i) {
+  var fl = parseF(S.f), x = fl[i], patch = {};
+  if (x.drill) { patch.f = serF(fl.slice(0, i).concat(fl.slice(i + 1).filter(function (y) { return !y.drill; }))); patch.r = x.d; }   // a drill step: back up to that level
+  else patch.f = serF(fl.filter(function (_, j) { return j !== i; }));
+  var r = patch.r || S.r;
+  if (S.c === r || (isTime(r) && S.c === 'q')) patch.c = 'none';
+  setS(patch);
+}
+function clearFilters() {
+  var fl = parseF(S.f), first = fl.filter(function (x) { return x.drill; })[0], patch = { f: '' };
+  if (first) { patch.r = first.d; if (S.c === first.d || (isTime(first.d) && S.c === 'q')) patch.c = 'none'; }
+  setS(patch);
+}
+var last = null;
+
+/* which visuals make sense for this query, and which one it opens with */
+function viewsOf(o) {
+  var line = { ok: o.timeR, why: 'v.noLine' };
+  var bars = { ok: !o.two || (!o.ratio && S.r !== 'wk'), why: o.ratio ? (o.timeR ? 'v.noRatioT' : 'v.noRatio') : 'v.noWeeks' };
+  var def = o.timeR ? (S.r === 'wk' || o.two || o.ratio ? 'line' : 'bars') : bars.ok ? 'bars' : 'table';
+  var all = { bars: bars, line: line, table: { ok: true } };
+  return { all: all, eff: S.v !== 'auto' && all[S.v].ok ? S.v : def };
+}
+
+/* =====================================================================================
+   5. Chrome: header and the query bar
+   ===================================================================================== */
+function opt(v, label, sel, dis) { return '<option value="' + v + '"' + (sel ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + esc(label) + '</option>'; }
+function chrome(o) {
+  document.title = 'PharmaDemo: ' + t('title') + (Kit.lang() === 'ka' ? ' · Ctrl დემო' : ' · Ctrl demo');
+  $('h-title').textContent = t('title'); $('h-meta').textContent = t('meta', F.date(ASOF, 'dmy')).split(' · ').map(function (x) { return x.replace(/ /g, NBSP); }).join(' · ');
+  $('fbar').setAttribute('aria-label', t('query'));
+  $('l-r').textContent = t('q.rows'); $('l-c').textContent = t('q.cols'); $('l-m').textContent = t('q.measure'); $('l-y').textContent = t('q.year');
+  $('f-r').innerHTML = ROWS.map(function (d) { return opt(d, dimName(d), S.r === d); }).join('');
+  $('f-c').innerHTML = COLS.filter(function (d) { return d !== S.r && !(isTime(S.r) && d === 'q') && colOk(d, o.fl); }).map(function (d) { return opt(d, d === 'none' ? t('none') : dimName(d), S.c === d); }).join('');
+  $('f-m').innerHTML = MEAS.map(function (k) { var off = k === 'yoy' && S.y === '2025'; return opt(k, off ? t('yoy.off') : t('ms')[k], S.m === k, off); }).join('');
+  $('f-y').innerHTML = opt('2026', '2026', S.y === '2026') + opt('2025', S.m === 'yoy' ? t('y.off') : '2025', S.y === '2025', S.m === 'yoy');
+  [$('f-r'), $('f-c'), $('f-m'), $('f-y')].forEach(Kit.fitSelect);
+  var chips = o.fl.map(function (x, i) { return { label: dimName(x.d), value: nm(x.d, x.k), onRemove: function () { removeCrumb(i); } }; });
+  Kit.chips($('f-chips'), chips, clearFilters);
+  if (!chips.length) $('f-chips').innerHTML = o.next ? '<span class="qb-hint">' + esc(t(isTouch() ? 'tapHint' : 'clickHint')) + '</span>' : '';
+  $('f-csv').textContent = t('kit.csv');
+  if (!$('f-link').__t) $('f-link').textContent = t('kit.link');
+  $('f-link').dataset.label = t('kit.link');
+}
+$('f-r').addEventListener('change', function (e) {
+  var r = e.target.value, patch = { r: r }, fl = parseF(S.f), i = -1;
+  fl.forEach(function (x, j) { if (x.d === r) i = j; });
+  if (i >= 0) patch.f = serF(fl.filter(function (_, j) { return j !== i; }));              // the filtered dimension becomes the rows again
+  if (S.c === r) patch.c = COLS.indexOf(S.r) >= 0 && !(isTime(r) && S.r === 'q') ? S.r : 'none';   // picking the column dimension as rows swaps the two
+  else if (isTime(r) && S.c === 'q') patch.c = 'none';
+  setS(patch);
+});
+$('f-c').addEventListener('change', function (e) { setS({ c: e.target.value }); });
+$('f-m').addEventListener('change', function (e) { setS({ m: e.target.value }); });
+$('f-y').addEventListener('change', function (e) { setS({ y: e.target.value }); });
+$('f-link').addEventListener('click', function () { Kit.copyLink($('f-link')); });
+$('f-csv').addEventListener('click', exportCSV);
+Kit.keys({
+  Escape: function () { if (!S.f) return false; clearFilters(); },
+  ArrowLeft: function () { if (S.m === 'yoy') return false; setS({ y: '2025' }); },
+  ArrowRight: function () { setS({ y: '2026' }); }
+});
+
+/* =====================================================================================
+   6. Panels: KPI strip, headline, result (bars / line / table), query text, findings
+   ===================================================================================== */
+function panel(id, cls, title, sub, body, tools) {
+  return '<section class="panel ' + cls + '" id="' + id + '"><header class="panel-h"><div class="panel-hd"><h2 class="panel-t">' + esc(title) + '</h2><p class="panel-s">' + esc(sub).replace(/ · /g, NBSP + '· ') + '</p></div><div class="panel-a">' + (tools || '') + '</div></header>' + (body || '') + '</section>';
+}
+/* KPI value with the precision of its base line: "2,00 მლნ ₾" and "27,0%", never "2 მლნ ₾" beside "2,23 მლნ ₾" */
+function kv(v, kind) {
+  var k = Kit.kpiValue(v, kind), ka = Kit.lang() === 'ka';
+  if (kind === 'pct') return { html: esc(F.pct(v, 1, false, true)), title: k.title };
+  if (kind !== 'gel' || Math.abs(v) < 1e6) return k;
+  var x = F.short(v, true).match(/^(.*?\d)(\D*)$/);
+  return { html: ka ? esc(x[1]) + '<small>' + esc(x[2] + NBSP + '₾') + '</small>' : '<small>₾</small>' + esc(x[1] + x[2]), title: k.title };
+}
+function kpis(el, o) {
+  if (o.empty) {
+    var dash = { html: '–', title: '' };
+    Kit.kpis(el, ['rev', 'gp', 'mg', 'none'].map(function (k) { return { key: k === 'none' ? 'mover' : k, label: t('k.' + k), value: dash }; }));
+    return;
+  }
+  var c = o.tot.cur, b = o.tot.base, m = o.m, sp = o.sp;
+  var base = function (v) { return !o.hasLY ? t('noBase') : b && b.rev > 0 ? t('ly') + ', ' + o.baseRange + ': ' + v : t('ly') + ': ' + t('noSales'); };
+  var ser = function (s, f, perDay) { return { values: s.keys.map(function (k) { return f(s.c, k) / (perDay ? s.days[k] : 1); }), compare: s.l ? s.keys.map(function (k) { return f(s.l, k) / (perDay ? s.days[k] : 1); }) : [] }; };
+  var fRev = function (x, k) { return x.R[k]; }, fGp = function (x, k) { return x.R[k] - x.C[k]; }, fMg = function (x, k) { return x.R[k] ? (x.R[k] - x.C[k]) / x.R[k] : NaN; }, fQty = function (x, k) { return x.Q[k]; };
+  var gpC = c.rev - c.cost, gpB = b ? b.rev - b.cost : 0, hasB = o.hasLY && b && b.rev > 0, tiles = [
+    { key: 'rev', label: t('k.rev'), raw: c.rev, value: kv(c.rev, 'gel'), delta: hasB ? F.delta(c.rev / b.rev - 1) : null, abs: hasB ? F.gelSigned(c.rev - b.rev) : '', base: base(GS(b ? b.rev : 0)), spark: ser(sp, fRev, true) },
+    { key: 'gp', label: t('k.gp'), raw: gpC, value: kv(gpC, 'gel'), delta: hasB ? F.delta(gpC / gpB - 1) : null, abs: hasB ? F.gelSigned(gpC - gpB) : '', base: base(GS(gpB)), spark: ser(sp, fGp, true) },
+    { key: 'mg', label: t('k.mg'), raw: gpC / c.rev, value: kv(gpC / c.rev, 'pct'), delta: hasB ? F.deltaPP(gpC / c.rev - gpB / b.rev) : null, base: base(hasB ? F.pct(gpB / b.rev, 1, false, true) : ''), spark: ser(sp, fMg) }
+  ];
+  /* 4th tile: the top mover of the current rows (it follows rows, measure, year and filters; columns only split the same rows) */
+  var mv = o.mover, ld = o.leader || o.fresh, mm = m === 'yoy' ? 'rev' : m, row = mv || ld, tile;
+  var extra = {}; if (!o.timeR) extra[S.r] = row.k;
+  var msp = ser(o.timeR ? o.sparkOf(null, row.range[0], row.range[1], S.r === 'wk' ? 'day' : 'wk') : o.sparkOf(extra), mm === 'gp' ? fGp : mm === 'mg' ? fMg : mm === 'qty' ? fQty : fRev, mm !== 'mg');
+  var mbase = function (v) { return o.hasLY ? t('ly') + ': ' + v : t('noBase'); };
+  if (mv) {
+    var av = val(mm, mv.cur), bv = val(mm, mv.base);
+    tile = { key: 'mover', label: t(mv.d >= 0 ? 'k.mover' : 'k.least'), raw: mv.d, value: { html: esc(mv.label), title: mv.label }, delta: dObj(mm, mv.d),
+      abs: mm === 'mg' ? F.pct(av, 1, false, true) : mm === 'qty' ? (av - bv >= 0 ? '+' : '−') + F.short(Math.abs(av - bv), true) + NBSP + t('unit').qty : F.gelSigned(av - bv),
+      base: mbase(vShort(mm, bv)), spark: msp };
+  } else {
+    var lv = val(mm, ld.cur);                                                        // the row's own value (its growth does not exist when it is new)
+    tile = { key: 'mover', label: o.fresh ? t('k.new', dimName(S.r)) : t('k.top'), raw: lv, value: { html: esc(ld.label), title: ld.label },
+      delta: { text: ADD[mm] ? F.pct(lv / val(mm, o.tot.cur), 1, false, true) : vShort(mm, lv), cls: 'flat' }, abs: ADD[mm] ? vShort(mm, lv) : '', base: o.hasLY ? t('ly') + ': ' + t('noSales') : t('noBase'), spark: msp };
+  }
+  tiles.push(tile);
+  Kit.kpis(el, tiles);
+  el.querySelector('[data-kpi=rev]').dataset.base = b ? b.rev : '';
+  el.querySelector('[data-kpi=mover]').dataset.row = row.id;
+  fitMover();
+}
+function fitMover() {
+  var v = document.querySelector('.kpi[data-kpi=mover] .kpi-v'); if (!v) return;
+  v.classList.remove('is-long', 'is-xlong');
+  if (v.scrollWidth > v.clientWidth + 1) v.classList.add('is-long');
+  if (v.scrollWidth > v.clientWidth + 1) v.classList.add('is-xlong');
+}
+/* matrix columns from the real text: the row and total columns take what their longest label needs, the value columns share the rest;
+   when a name would then touch its neighbour, the table gets wider and scrolls instead */
+function fitMatrix() {
+  var mx = document.querySelector('#c-viz .mx'); if (!mx) return;
+  var cols = mx.querySelectorAll('col'), n = cols.length - 2, ths = mx.querySelectorAll('thead th'), cv = fitMatrix.cv || (fitMatrix.cv = document.createElement('canvas').getContext('2d'));
+  var inline = function (el) { var g = document.createRange(); g.selectNodeContents(el); return g.getBoundingClientRect().width; };
+  var most = function (sel, f) { return Math.max.apply(null, [0].concat([].map.call(mx.querySelectorAll(sel), f))); };
+  var cs = getComputedStyle(ths[1]); cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  var word = function (th) { return Math.max.apply(null, th.textContent.split(/\s+/).map(function (w) { return cv.measureText(w).width; })); };
+  var heads = [].slice.call(ths, 1, n + 1).map(word), wcs = getComputedStyle(mx.parentNode);
+  var rowW = Math.ceil(Math.max(most('tbody td:first-child, tfoot td:first-child', inline), inline(ths[0])) + 12), totW = Math.ceil(most('td.tot, tfoot td:last-child, thead th:last-child', inline) + 8);
+  var needAt = function (gap) { return Math.max.apply(null, heads.slice(1).map(function (w) { return w + gap; }).concat([heads[0] + 8 + gap - (rowW - inline(ths[0])), 64])); };
+  var avail = mx.parentNode.clientWidth - parseFloat(wcs.paddingLeft) - parseFloat(wcs.paddingRight), gap = 6, need = needAt(gap);
+  while (gap > 4 && rowW + totW + n * need > avail) need = needAt(--gap);          // a slightly tighter gap is better than a sideways scroll
+  if (rowW + totW + n * need > avail) need = Math.max(needAt(6), Math.max.apply(null, heads) + 8 + 6);   // it scrolls anyway: every name inside its own column
+  cols[0].style.width = rowW + 'px'; cols[n + 1].style.width = totW + 'px';
+  mx.style.minWidth = Math.ceil(rowW + totW + n * need) + 'px';
+}
+addEventListener('resize', function () { fitMover(); fitMatrix(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitMover(); fitMatrix(); });
+
+/* ---- headline: the takeaway of the current result, in one sentence ---- */
+function capFirst(s) { return /^[a-z]/.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s; }   // Latin only: Georgian has no capitals (toUpperCase would give Mtavruli)
+function headline(o, eff) {
+  if (o.empty) return t('h.empty');
+  var m = o.m, rows = o.rows, gen = t('msGen')[ADD[m] ? m : 'rev'], share = function (r) { return P(r.v / o.tot.v); };
+  var byV = function (list) { return list.filter(function (r) { return isFinite(r.v); }).sort(function (x, y) { return y.v - x.v; }); };
+  var pair = function (r, c) { return r.label + NBSP + '·' + NBSP + c.label; };
+  if (rows.length === 1 && !(o.two && o.cols.length > 1)) return t('h.one', capFirst(rows[0].q), t('ms')[m === 'yoy' ? 'rev' : m], vShort(m === 'yoy' ? 'rev' : m, val(m === 'yoy' ? 'rev' : m, rows[0].cur)), isFinite(rows[0].d) ? dObj(m, rows[0].d).text : '');
+  if (!rows.some(function (r) { return isFinite(r.v); })) return t('h.noBase');
+  /* rows × columns with a ratio: the extreme cells of the matrix (cells under 0,3% of revenue are too thin to name) */
+  if (o.two && o.ratio && !(o.timeR && eff === 'line')) {
+    var cells = []; rows.forEach(function (r) { r.cells.forEach(function (c, j) { if (isFinite(c.v) && c.cur.rev / o.tot.cur.rev > .003) cells.push({ r: r, c: o.cols[j], v: c.v }); }); });
+    cells.sort(function (x, y) { return y.v - x.v; });
+    if (cells.length > 1) { var hi = cells[0], lo = cells[cells.length - 1];
+      return m === 'mg' ? t('h.hiLo', t('ms').mg, pair(hi.r, hi.c), P(hi.v), pair(lo.r, lo.c), P(lo.v))
+        : t('h.pairs', pair(hi.r, hi.c), F.delta(hi.v).text, pair(lo.r, lo.c), F.delta(lo.v).text); }
+  }
+  /* time × columns as lines: the story is about the series */
+  if (o.two && o.timeR && eff === 'line') {
+    var cs = byV(o.cols);
+    if (m === 'mg') return t('h.hiLo', t('ms').mg, cs[0].label, P(cs[0].v), cs[cs.length - 1].label, P(cs[cs.length - 1].v));
+    var cd = o.cols.filter(function (c) { return isFinite(c.d); }).sort(function (x, y) { return y.d - x.d; });
+    if (m === 'yoy' || !o.hasLY || !cd.length) { if (m === 'yoy' && cd.length > 1) return capFirst(t('h.fast', nq(S.c, cd[0].k), F.delta(cd[0].d).text)) + '; ' + t('h.weak', nq(S.c, cd[cd.length - 1].k), F.delta(cd[cd.length - 1].d).text);
+      return capFirst(t('h.big', nq(S.c, cs[0].k), gen, P(cs[0].v / o.tot.v))) + (cs[1] ? '; ' + t('h.second', nq(S.c, cs[1].k), P(cs[1].v / o.tot.v)) : ''); }
+    return capFirst(t('h.fast', nq(S.c, cd[0].k), dObj(m, cd[0].d).text)) + '; ' + t('h.big', nq(S.c, cs[0].k), gen, P(cs[0].v / o.tot.v));
+  }
+  if (o.timeR) {
+    var full = rows.filter(function (r) { return !r.partial; }), pool = byV(full.length >= 2 ? full : rows), a = pool[0], z = pool[pool.length - 1];
+    if (m === 'yoy') return t('h.growT', a.label, F.delta(a.v).text, z.label, F.delta(z.v).text);
+    if (m === 'mg') return t('h.hiLo', t('ms').mg, a.label, P(a.v), z.label, P(z.v));
+    return t('h.peak', a.label, vShort(m, a.v), z.label, vShort(m, z.v));
+  }
+  var sorted = byV(rows), top = sorted[0], bottom = sorted[sorted.length - 1];
+  if (m === 'mg') return t('h.hiLo', t('ms').mg, top.q, P(top.v), bottom.q, P(bottom.v));
+  if (m === 'yoy') return capFirst(t('h.fast', top.q, F.delta(top.v).text)) + '; ' + t('h.weak', bottom.q, F.delta(bottom.v).text);
+  var lead = t('h.lead', capFirst(top.q), gen, share(top));
+  if (!o.hasLY) return sorted[1] ? lead + '; ' + t('h.second', sorted[1].q, share(sorted[1])) : lead;
+  var wd = rows.filter(function (r) { return isFinite(r.d); }).sort(function (x, y) { return y.d - x.d; }), neg = wd.filter(function (r) { return r.d < 0 && dObj(m, r.d).cls !== 'flat'; });   /* "declining" only when the delta shown is not flat */
+  if (!wd.length) return lead;
+  var fresh = rows.filter(function (r) { return r.isNew; }).sort(function (x, y) { return y.v - x.v; })[0];
+  if (neg.length === wd.length) return lead + '; ' + (fresh ? t('h.new', fresh.q, vShort(m, fresh.v)) : t('h.allDown', wd[0].q, dObj(m, wd[0].d).text));
+  if (neg.length === 1) return lead + '; ' + t('h.onlyDown', neg[0].q, dObj(m, neg[0].d).text);
+  return lead + '; ' + t('h.fast', wd[0].q, dObj(m, wd[0].d).text);
+}
+/* matrix cells show thousands when the numbers are large */
+function mxUnit(o) {
+  if (!ADD[o.m]) return { div: 1, dp: 1, word: '' };
+  var max = 0; o.rows.forEach(function (r) { r.cells.forEach(function (c) { if (c.v > max) max = c.v; }); });
+  return max >= 1e5 ? { div: 1000, dp: 0, word: t('thousand') } : max >= 1e4 ? { div: 1000, dp: 1, word: t('thousand') } : { div: 1, dp: 0, word: '' };
+}
+var isTouch = function () { return matchMedia('(hover:none)').matches; };
+function subline(o, eff) {
+  var shape = dimName(S.r) + (o.two ? ' × ' + dimName(S.c) : ''), unit = t('unit')[o.m];
+  if (o.two && eff === 'table') unit = mxUnit(o).word + unit;
+  var s = t('sub', t('ms')[o.m], unit, shape, o.range);
+  if (o.two && eff === 'line' && o.ratio && o.cols.length > 6) s += ' · ' + t('top5');
+  if (o.next && !o.empty && eff !== 'line' && innerWidth >= 900) s += ' · ' + t(isTouch() ? 'tap' : 'drill');   // narrower screens carry this hint in the query bar
+  return s;
+}
+
+/* ---- colour slots: the same entity keeps its slot; more than six members: the five largest plus "other" ---- */
+var SLOT5 = { br: [1, 2, 3, 4, 5, 1, 2, 3], sup: [1, 2, 3, 4, 5, 1, 2] };
+function series(o, forRatio) {
+  var cols = o.cols.slice(), keep = cols, rest = [];
+  if (cols.length > 6) { var by = cols.slice().sort(function (x, y) { return y.cur.rev - x.cur.rev; }); keep = by.slice(0, 5).sort(function (x, y) { return x.k - y.k; }); rest = by.slice(5); }
+  var taken = {}, out = keep.map(function (c) {
+    var pref = SLOT5[S.c] ? SLOT5[S.c][c.k] : c.k + 1, s = pref;
+    while (taken[s]) s = s % 6 + 1;
+    taken[s] = 1;
+    return { name: c.label, role: 'c' + s, color: 'var(--d-c' + s + ')', ks: [c.k], col: c };
+  });
+  if (rest.length && !forRatio) out.push({ name: t('other'), role: 'other', color: 'var(--d-other)', ks: rest.map(function (c) { return c.k; }) });
+  out.forEach(function (s) {
+    s.values = o.rows.map(function (r) {
+      var c = { rev: 0, cost: 0, qty: 0 }, b = { rev: 0, cost: 0, qty: 0 };
+      r.cells.forEach(function (x) { if (s.ks.indexOf(x.ck) >= 0) { c.rev += x.cur.rev; c.cost += x.cur.cost; c.qty += x.cur.qty; if (x.base) { b.rev += x.base.rev; b.cost += x.base.cost; b.qty += x.base.qty; } } });
+      var v = val(o.m, c, b); return isFinite(v) ? v : (ADD[o.m] ? 0 : NaN);
+    });
+  });
+  return out;
+}
+
+var cv = null;
+function measure(text, weight, px) { if (!cv) cv = document.createElement('canvas').getContext('2d'); cv.font = (weight || 400) + ' ' + (px || 14) + 'px "Ctrl GO", sans-serif'; return cv.measureText(text).width; }
+
+/* ---- sorted horizontal bars: plain, stacked by the column dimension, or diverging for growth ---- */
+function hbars(el, o, aria) {
+  var m = o.m, rows = o.rows, mode = o.two ? 'stack' : m === 'yoy' ? 'div' : 'plain', ser = mode === 'stack' ? series(o) : null;
+  var max = Math.max.apply(null, rows.map(function (r) { return isFinite(r.v) ? Math.abs(r.v) : 0; })) || 1;
+  var vt = function (r) { return mode === 'div' ? (r.isNew ? t('isNew') : F.delta(r.v).text) : vCol(m, r.v); };
+  var valW = Math.ceil(Math.max.apply(null, rows.map(function (r) { return measure(vt(r), 400, 14); }))) + 10;
+  var showD = o.hasLY, dmax = Math.max.apply(null, rows.map(function (r) { return isFinite(r.d) ? Math.abs(r.d) : 0; }).concat([.01]));
+  var vmin = Math.min.apply(null, rows.map(function (r) { return isFinite(r.v) ? r.v : 0; }).concat([0])), vmax = Math.max.apply(null, rows.map(function (r) { return isFinite(r.v) ? r.v : 0; }).concat([0]));
+  var span = (vmax - vmin) || 1, zero = -vmin / span * 100, tag = o.next ? 'button' : 'div';
+  var head = mode === 'div' ? [dimName(S.r), t('ms').yoy, t('ms').rev + ', ₾'] : [dimName(S.r), t('ms')[m] + ', ' + t('unit')[m], showD ? t('chg') : ''];
+  var h = '';
+  if (ser) h += '<div class="ch-key">' + ser.map(function (s) { return '<span><i class="is-bar" style="--c:' + s.color + '"></i>' + esc(s.name) + '</span>'; }).join('') + '</div>';
+  h += '<div class="hb xb' + (mode === 'stack' ? ' is-stack' : '') + (rows.length <= 5 ? ' is-few' : '') + '" role="group" aria-label="' + esc(aria) + '"><div class="hb-head"><span>' + esc(head[0]) + '</span><span>' + esc(head[1]) + '</span><span>' + esc(head[2]) + '</span></div>';
+  var third = function (r, cls) {
+    if (mode === 'div') return '<span class="hb-d flat"><span class="hb-dt">' + esc(F.short(r.cur.rev, true)) + '</span></span>';
+    if (!showD) return '<span></span>';
+    var d = dObj(m, r.d), dw = isFinite(r.d) ? Math.max(2, Math.min(50, Math.abs(r.d) / dmax * 50)) : 0;
+    return '<span class="hb-d ' + d.cls + '"><span class="hb-dv" aria-hidden="true">' + (isFinite(r.d) && d.cls !== 'flat' ? '<i style="' + (r.d < 0 ? 'right:50%' : 'left:50%') + ';width:' + dw.toFixed(1) + '%"></i>' : '') + '</span><span class="hb-dt">' + esc(r.isNew ? t('isNew') : d.text) + '</span></span>';
+  };
+  rows.forEach(function (r, i) {
+    var frac = isFinite(r.v) ? Math.abs(r.v) / max : 0, track;
+    if (mode === 'stack') track = '<span class="sb" style="width:calc((100% - ' + valW + 'px) * ' + frac.toFixed(4) + ')">' + ser.map(function (s) { var v = s.values[i]; return v > 0 ? '<i style="--c:' + s.color + ';--g:' + (v / r.v).toFixed(4) + '"></i>' : ''; }).join('') + '</span><span class="hb-v">' + esc(vt(r)) + '</span>';
+    else if (mode === 'div') { var w = isFinite(r.v) ? Math.abs(r.v) / span * 100 : 0, cls = !isFinite(r.v) ? 'flat' : F.delta(r.v).cls;
+      track = '<span class="dv ' + cls + '" style="--z:' + zero.toFixed(2) + '%">' + (isFinite(r.v) ? '<i style="left:' + (r.v < 0 ? zero - w : zero).toFixed(2) + '%;width:' + w.toFixed(2) + '%"></i>' : '') + '</span><span class="hb-v dv-v ' + cls + '">' + esc(vt(r)) + '</span>'; }
+    else track = '<span class="hb-b" style="width:calc((100% - ' + valW + 'px) * ' + frac.toFixed(4) + ')"></span><span class="hb-v">' + esc(vt(r)) + '</span>';
+    h += '<' + tag + ' class="hb-row' + (r.isNew ? ' is-new' : '') + '" data-key="' + esc(r.id) + '" data-i="' + i + '" data-value="' + (isFinite(r.v) ? r.v : '') + '" data-rev="' + r.cur.rev + '"' + (o.next ? ' type="button" data-fk="hb-' + esc(r.id) + '"' : '') + '>' +
+      '<span class="hb-l">' + esc(r.label) + (r.partial ? '<small>' + esc(t('partial')) + '</small>' : '') + '</span><span class="hb-t">' + track + '</span>' + third(r) + '</' + tag + '>';
+  });
+  /* total row, on the 1.5px ink rule */
+  var td = dObj(m, o.tot.d), tv = mode === 'div' ? F.delta(o.tot.v).text : vCol(m, o.tot.v);
+  h += '<div class="hb-row hb-sum" data-total="' + o.tot.v + '"><span class="hb-l">' + esc(t('total')) + '</span><span class="hb-t">' + (mode === 'div' ? '<span class="dv" style="--z:' + zero.toFixed(2) + '%"></span><span class="hb-v dv-v ' + F.delta(o.tot.v).cls + '">' + esc(tv) + '</span>' : '<span class="hb-v">' + esc(tv) + '</span>') + '</span>' +
+    (mode === 'div' ? '<span class="hb-d flat"><span class="hb-dt">' + esc(F.short(o.tot.cur.rev, true)) + '</span></span>' : showD ? '<span class="hb-d ' + td.cls + '"><span class="hb-dv" aria-hidden="true"></span><span class="hb-dt">' + esc(td.text) + '</span></span>' : '<span></span>') + '</div></div>';
+  el.innerHTML = h;
+  var box = el.querySelector('.xb');
+  if (o.next) box.addEventListener('click', function (e) { var b = e.target.closest('button.hb-row'); if (b) drill(rows[+b.dataset.i].k); });
+  box.addEventListener('keydown', function (e) {                                   // arrows walk the rows, like the points of a chart
+    var dir = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0, b = e.target.closest('button.hb-row');
+    if (!dir || !b) return;
+    var all = [].slice.call(box.querySelectorAll('button.hb-row')), n = all[all.indexOf(b) + dir];
+    e.preventDefault(); e.stopPropagation(); if (n) n.focus();
+  });
+  Kit.tooltip.bind(box, '.hb-row[data-key]', function (b) {
+    var r = rows[+b.dataset.i], tip = { title: r.label + (r.partial ? ' ' + t('kit.partial') : ''), rows: [], hint: o.next ? t('drill') : '' };
+    if (mode === 'stack') {
+      ser.map(function (s) { return { name: s.name, v: s.values[+b.dataset.i], color: s.color }; }).filter(function (x) { return x.v > 0; }).sort(function (x, y) { return y.v - x.v; })
+        .forEach(function (x) { tip.rows.push({ name: x.name, value: vFull(m, x.v), color: x.color }); });
+      tip.note = t('total') + ': ' + vFull(m, r.v) + (isFinite(r.d) ? ' · ' + dObj(m, r.d).text : '');
+    } else {
+      var mm = m === 'yoy' ? 'rev' : m;
+      tip.rows.push({ name: String(o.year), value: vFull(mm, val(mm, r.cur)), color: 'var(--d-primary)' });
+      if (o.hasLY && r.base && r.base.rev) tip.rows.push({ name: String(o.year - 1), value: vFull(mm, val(mm, r.base)), color: 'var(--d-compare)', cls: 'is-compare' });
+      if (ADD[mm]) tip.rows.push({ name: t('share'), value: P(val(mm, r.cur) / val(mm, o.tot.cur)) });
+      if (mm !== 'mg') tip.rows.push({ name: t('ms').mg, value: P(val('mg', r.cur)) });
+      if (o.hasLY) tip.note = r.isNew ? t('isNew') : dObj(mm, chg(mm, r.cur, r.base)).text + ' ' + t('vsLy');
+    }
+    return tip;
+  });
+}
+
+/* ---- time on the x axis: line (this year over last year, or one line per column member) and vertical bars ---- */
+function bucketTitle(o, r) {
+  var base = S.r === 'mon' ? r.label + NBSP + o.year : S.r === 'q' ? F.date(r.t, 'q') : F.range(day(o.yi, r.range[0]), day(o.yi, r.range[1]), true);
+  return base + (r.partial ? ' ' + t('kit.partial') : '');
+}
+function annotations(o) {
+  var out = [], rows = o.rows, find = function (doy) { for (var i = 0; i < rows.length; i++) if (doy >= rows[i].range[0] && doy <= rows[i].range[1]) return i; return -1; };
+  if (o.m === 'mg') return out;                                                    // neither event moves the margin
+  if (o.out && S.r !== 'q') {
+    /* the stock-out is marked only where the chart shows it: the lost sales are at least 8% of the buckets under the band */
+    var ia = find(o.out.a), ib = find(o.out.b), under = 0, r = F.range(day(1, o.out.a), day(1, o.out.b));
+    for (var i = ia; ia >= 0 && i <= ib; i++) under += rows[i].cur.rev;
+    if (ia >= 0 && ib >= 0 && (o.out.base - o.out.cur) / under >= .08) out.push({ from: ia, to: ib, label: t('ann.out', nq('sup', OUT.sup), r), short: t('ann.outS') });
+  }
+  if (S.r === 'wk') { var ie = find(EASTER[o.yi]); if (ie >= 0) out.push({ i: ie, label: t('ann.easter', F.date(day(o.yi, EASTER[o.yi]), 'd')), short: t('ann.easterS') }); }
+  return out;
+}
+function wideNow() { return innerWidth >= 1200; }
+/* a margin line lives in a narrow band (27–28%): the axis starts just under it, on a whole percent, and says so in its labels */
+function rateAxis(opts, m) {
+  if (m !== 'mg') return;
+  var lo = Infinity, hi = -Infinity;
+  opts.series.forEach(function (s) { s.values.forEach(function (v) { if (isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }); });
+  if (!(hi >= lo)) return;
+  var pad = Math.max(.01, (hi - lo) * .25);
+  opts.yMin = Math.max(0, Math.floor((lo - pad) * 100) / 100); opts.yMax = Math.ceil((hi + pad) * 100) / 100;
+}
+function timeChart(el, o, eff, aria) {
+  var m = o.m, rows = o.rows, n = rows.length, partial = [];
+  rows.forEach(function (r, i) { if (r.partial) partial.push(i); });
+  var opts = {
+    x: S.r === 'q' ? rows.map(function (r) { return r.label; }) : rows.map(function (r) { return r.t; }), grain: S.r === 'mon' ? 'month' : S.r === 'wk' ? 'week' : null,
+    yKind: yKind(m), height: wideNow() ? 320 : 0, partial: partial, annotations: annotations(o), ariaLabel: aria, empty: { onReset: clearFilters },
+    fill: function (box) { var p = $('p-viz'); return wideNow() && p ? Math.max(300, p.getBoundingClientRect().bottom - 20 - box.getBoundingClientRect().top) : 0; },
+    onClick: o.next ? function (i) { drill(rows[i].k); } : null
+  };
+  if (S.r === 'wk' && n <= 12) opts.xTicks = rows.map(function (r, i) { return { i: i, label: F.date(r.t, 'd') }; });
+  var curN = String(o.year), lyN = String(o.year - 1), hint = o.next ? t('drill') : '';
+  if (o.two) {
+    var ser = series(o, o.ratio);
+    opts.series = ser.map(function (s) { return { name: s.name, values: s.values, role: s.role }; });
+    rateAxis(opts, m);
+    opts.tooltip = function (i) {
+      var list = ser.map(function (s) { return { name: s.name, v: s.values[i], color: s.color }; }).filter(function (x) { return isFinite(x.v); }).sort(function (x, y) { return y.v - x.v; });
+      return { title: bucketTitle(o, rows[i]), rows: list.map(function (x) { return { name: x.name, value: vFull(m, x.v), color: x.color }; }),
+        note: t(o.ratio ? 'allIn' : 'total') + ': ' + vFull(m, rows[i].v), hint: hint, short: list.slice(0, 3).map(function (x) { return x.name + ' ' + vShort(m, x.v); }).join(' · ') };
+    };
+    Kit.chart.line(el, opts);
+    return;
+  }
+  var curV = rows.map(function (r) { return isFinite(r.v) ? r.v : NaN; }), baseV = rows.map(function (r) { return isFinite(r.bv) ? r.bv : NaN; }), cmp = o.hasLY && m !== 'yoy';
+  opts.tooltip = function (i) {
+    var r = rows[i], d = dObj(m, r.d), tr = [{ name: m === 'yoy' ? t('ms').yoy : curN, value: vFull(m, r.v), color: eff === 'bars' ? 'var(--d-primary-fill)' : 'var(--d-primary)' }];
+    if (cmp && isFinite(r.bv)) tr.push(eff === 'bars' ? { name: lyN, value: vFull(m, r.bv), color: 'var(--d-text)' } : { name: lyN, value: vFull(m, r.bv), color: 'var(--d-compare)', cls: 'is-compare' });
+    if (m === 'yoy') { tr.push({ name: curN, value: F.gel(r.cur.rev) }); if (r.base) tr.push({ name: lyN, value: F.gel(r.base.rev) }); }
+    return { title: bucketTitle(o, r), rows: tr, note: cmp && isFinite(r.d) ? d.text + ' ' + t('vsLy') : '', hint: hint,
+      short: vFull(m, r.v) + (cmp && isFinite(r.bv) ? ' · ' + lyN + ' ' + vFull(m, r.bv) + ' · ' + d.text : '') };
+  };
+  if (eff === 'bars') {
+    opts.series = [{ name: m === 'yoy' ? t('ms').yoy : curN, values: curV, type: 'bar', role: 'primary' }].concat(cmp ? [{ name: lyN, values: baseV, type: 'tick', role: 'compare' }] : []);
+    opts.barLabels = true;
+    Kit.chart.bars(el, opts);
+  } else {
+    opts.series = (cmp ? [{ name: lyN, values: baseV, role: 'compare' }] : []).concat([{ name: m === 'yoy' ? t('ms').yoy : curN, values: curV, type: o.ratio ? 'line' : 'area', role: 'primary' }]);
+    rateAxis(opts, m);
+    Kit.chart.line(el, opts);
+  }
+}
+
+/* ---- table views ---- */
+function tableView(el, o) {
+  var m = o.m, add = !!ADD[m], so = S.sort === 'auto' ? (o.timeR ? ['name', 'asc'] : ['v', 'desc']) : S.sort.split(':');
+  var max = Math.max.apply(null, o.rows.map(function (r) { return isFinite(r.v) ? Math.abs(r.v) : 0; })) || 1, mm = m === 'yoy' ? 'rev' : m;
+  var cols = [{ key: 'name', label: dimName(S.r), value: function (r) { return o.timeR ? r.k : r.label; }, html: function (r) { return esc(r.label) + (r.partial ? '<span class="t-2">' + esc(t('partial')) + '</span>' : ''); } }];
+  if (m === 'yoy') cols.push({ key: 'v', label: t('ms').yoy, num: true, value: function (r) { return isFinite(r.v) ? r.v : -1e9; }, html: function (r) { var d = F.delta(r.v); return '<span class="' + d.cls + '">' + esc(r.isNew ? t('isNew') : d.text) + '</span>'; } });
+  cols.push({ key: m === 'yoy' ? 'cur' : 'v', label: (m === 'yoy' ? t('ms').rev + ' ' + o.year : t('ms')[m]) + ', ' + t('unit')[mm], num: true, value: function (r) { return val(mm, r.cur); },
+    html: function (r) { var x = val(mm, r.cur); return mm === 'mg' ? F.pct(x, 1, false, true) : (m === 'yoy' ? F.num(x) : '<span class="cellbar"><i style="--f:' + (Math.abs(x) / max).toFixed(3) + '"></i><span class="num">' + F.num(x) + '</span></span>'); } });
+  if (add) cols.push({ key: 'share', label: t('share'), num: true, hide: 'm', value: function (r) { return r.v; }, html: function (r) { return F.pct(r.v / o.tot.v, 1, false, true); } });
+  if (o.hasLY) cols.push({ key: 'base', label: (m === 'yoy' ? t('ms').rev + ' ' : '') + (o.year - 1) + (m === 'yoy' ? ', ₾' : ''), num: true, hide: 'm', value: function (r) { return r.base && r.base.rev ? val(mm, r.base) : -1e9; },
+    html: function (r) { return r.base && r.base.rev ? (mm === 'mg' ? F.pct(val(mm, r.base), 1, false, true) : F.num(val(mm, r.base))) : '–'; } });
+  if (o.hasLY && m !== 'yoy') cols.push({ key: 'chg', label: t('chg'), num: true, value: function (r) { return isFinite(r.d) ? r.d : -1e9; }, html: function (r) { var d = dObj(m, r.d); return '<span class="' + d.cls + '">' + esc(r.isNew ? t('isNew') : d.text) + '</span>'; } });
+  var td = dObj(m, o.tot.d), total = { name: esc(t('total')) };
+  if (m === 'yoy') { total.v = isFinite(o.tot.v) ? '<span class="' + F.delta(o.tot.v).cls + '">' + esc(F.delta(o.tot.v).text) + '</span>' : '–'; total.cur = F.num(o.tot.cur.rev); total.base = o.tot.base && o.tot.base.rev ? F.num(o.tot.base.rev) : '–'; }
+  else { total.v = mm === 'mg' ? F.pct(o.tot.v, 1, false, true) : F.num(o.tot.v); total.share = F.pct(1, 1, false, true); if (o.hasLY) { total.base = !isFinite(o.tot.bv) ? '–' : mm === 'mg' ? F.pct(o.tot.bv, 1, false, true) : F.num(o.tot.bv); total.chg = '<span class="' + td.cls + '">' + esc(td.text) + '</span>'; } }
+  if (!cols.some(function (c) { return c.key === so[0]; })) so = o.timeR ? ['name', 'asc'] : ['v', 'desc'];
+  Kit.table(el, { rows: o.rows, rowKey: function (r) { return r.id; }, sort: { key: so[0], dir: so[1] }, onSort: function (k, d) { setS({ sort: k + ':' + d }); },
+    onRow: o.next ? function (r) { drill(r.k); } : null, columns: cols, total: total, empty: { onReset: clearFilters } });
+  tall(el, o.rows.length);
+}
+function tall(el, n) {
+  var w = el.querySelector('.tbl-wrap'); if (!w || n <= 12) return;
+  el.classList.add('is-tall'); w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', t('v.table'));
+  w.addEventListener('keydown', function (e) { if (/^Arrow/.test(e.key)) e.stopPropagation(); });
+}
+function matrix(el, o) {
+  var m = o.m, u = mxUnit(o), vals = [], total = o.tot.cur.rev;
+  o.rows.forEach(function (r) { r.cells.forEach(function (c) { if (isFinite(c.v)) vals.push(c.v); }); });
+  var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), add = !!ADD[m];
+  var txt = function (v) { return !isFinite(v) ? '–' : m === 'mg' ? F.pct(v, 1, false, true) : m === 'yoy' ? F.pct(v, 0, true) : F.num(v / u.div, u.dp); };
+  var totTxt = function (v) { return !isFinite(v) ? '–' : m === 'mg' ? F.pct(v, 1, false, true) : m === 'yoy' ? F.pct(v, 1, true, true) : F.num(v / u.div, u.dp); };
+  var cls = function (v) { return m === 'yoy' ? Kit.scale.div(v, .3) : add ? Kit.scale.seq(v, 0, hi) : Kit.scale.seq(v, lo - (hi - lo) * .05, hi); };
+  var legend = m === 'yoy' ? Kit.scale.legend('div', F.pct(-.3, 0), F.pct(.3, 0, true)) : Kit.scale.legend('seq', add ? '0' : F.pct(lo, 0), add ? vShort(m, hi) : F.pct(hi, 0));
+  var h = '<div class="mx-tools">' + legend + '</div><div class="tbl-wrap"><table class="tbl mx" style="min-width:' + (124 + 80 + o.cols.length * 78) + 'px"><colgroup><col class="c-r">' + o.cols.map(function () { return '<col>'; }).join('') + '<col class="c-t"></colgroup><thead><tr><th scope="col">' + esc(dimName(S.r)) + '</th>' +
+    o.cols.map(function (c) { return '<th scope="col" class="n"><span class="mx-h">' + esc(c.label) + '</span></th>'; }).join('') + '<th scope="col" class="n">' + esc(t('total')) + '</th></tr></thead><tbody>';
+  o.rows.forEach(function (r, i) {
+    h += '<tr data-row="' + esc(r.id) + '"><td>' + (o.next ? '<button type="button" class="mx-r" data-i="' + i + '" data-fk="mx-' + esc(r.id) + '">' + esc(r.label) + '</button>' : esc(r.label)) + (r.partial ? '<span class="t-2">' + esc(t('partial')) + '</span>' : '') + '</td>' +
+      r.cells.map(function (c, j) { return isFinite(c.v) ? '<td class="heat"><span class="' + cls(c.v) + '" data-r="' + i + '" data-c="' + j + '" data-value="' + c.v + '">' + txt(c.v) + '</span></td>' : '<td class="nil">–</td>'; }).join('') +
+      '<td class="n tot">' + totTxt(r.v) + '</td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td>' + esc(t('total')) + '</td>' + o.cols.map(function (c) { return '<td class="n">' + totTxt(c.v) + '</td>'; }).join('') + '<td class="n tot">' + totTxt(o.tot.v) + '</td></tr></tfoot></table></div>';
+  el.innerHTML = h;
+  var mx = el.querySelector('.mx');
+  fitMatrix();
+  if (o.next) mx.addEventListener('click', function (e) { var b = e.target.closest('.mx-r'); if (b) drill(o.rows[+b.dataset.i].k); });
+  Kit.tooltip.bind(mx, 'td.heat > span', function (s) {
+    var r = o.rows[+s.dataset.r], c = r.cells[+s.dataset.c], col = o.cols[+s.dataset.c], mm = m === 'yoy' ? 'rev' : m;
+    var tr = [{ name: String(o.year), value: vFull(mm, val(mm, c.cur)), color: 'var(--d-primary)' }];
+    if (o.hasLY && c.base && c.base.rev) tr.push({ name: String(o.year - 1), value: vFull(mm, val(mm, c.base)), color: 'var(--d-compare)', cls: 'is-compare' });
+    if (o.hasLY) tr.push({ name: t('chg'), value: c.base && c.base.rev ? dObj(mm, chg(mm, c.cur, c.base)).text : t('isNew') });
+    tr.push({ name: t('shareOf', t('msGen').rev, '').trim(), value: F.pct(c.cur.rev / total) });
+    return { title: r.label + ' · ' + col.label, rows: tr };
+  });
+  tall(el, o.rows.length);
+}
+
+/* ---- the query text: SQL and the same thing in the 1C query language ---- */
+var p2 = function (n) { return String(n).padStart(2, '0'); };
+function iso(yi, doy) { var d = new Date(day(yi, doy)); return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate()); }
+function buildSQL(o) {
+  var m = o.m, dims = [S.r].concat(o.two ? [S.c] : []), need = {}, a = o.a <= o.b ? o.a : 0, b = o.a <= o.b ? o.b : LAST[o.yi];
+  var COL = { br: ['b.name', 'branch'], cat: ['i.category', 'category'], sup: ['s.name', 'supplier'], ch: ['l.channel', 'channel'], mon: ['MONTH(l.period)', 'month'], q: ['DATEPART(quarter, l.period)', 'quarter'], wk: ['DATEPART(week, l.period)', 'week'] };
+  var use = function (d) { if (d === 'br') need.b = 1; if (d === 'cat') need.i = 1; if (d === 'sup') { need.i = 1; need.s = 1; } };
+  dims.forEach(use); o.fl.forEach(function (x) { use(x.d); });
+  var ME2 = { rev: ['SUM(l.amount)', 'revenue'], gp: ['SUM(l.amount - l.cost)', 'gross_profit'], mg: ['SUM(l.amount - l.cost) / NULLIF(SUM(l.amount), 0)', 'margin'], qty: ['SUM(l.qty)', 'units'], yoy: ['', 'growth'] };
+  var L = ['-- read-only user: ctrl_reader (SELECT only)', '-- РегистрНакопления.Продажи → sales_lines'];
+  if (need.b) L.push('-- Справочник.Склады → branches');
+  if (need.i) L.push('-- Справочник.Номенклатура → items');
+  if (need.s) L.push('-- Справочник.Контрагенты → suppliers');
+  if (dims.indexOf('wk') >= 0) L.push('SET DATEFIRST 1;');
+  var sel = dims.map(function (d) { return COL[d][0] + ' AS ' + COL[d][1]; });
+  if (m === 'yoy') sel.push('SUM(CASE WHEN YEAR(l.period) = 2026 THEN l.amount END)\n         / NULLIF(SUM(CASE WHEN YEAR(l.period) = 2025 THEN l.amount END), 0) - 1 AS growth');
+  else sel.push(ME2[m][0] + ' AS ' + ME2[m][1]);
+  L.push('SELECT ' + sel.join(',\n       '));
+  L.push('FROM   sales_lines l');
+  if (need.b) L.push('JOIN   branches  b ON b.id = l.branch_id');
+  if (need.i) L.push('JOIN   items     i ON i.id = l.item_id');
+  if (need.s) L.push('JOIN   suppliers s ON s.id = i.supplier_id');
+  var w = [];
+  if (m === 'yoy') w.push("(    l.period >= '" + iso(1, a) + "' AND l.period < '" + iso(1, b + 1) + "'\n        OR l.period >= '" + iso(0, a) + "' AND l.period < '" + iso(0, b + 1) + "')");
+  else { w.push("l.period >= '" + iso(o.yi, a) + "'"); w.push("l.period <  '" + iso(o.yi, b + 1) + "'"); }
+  o.fl.forEach(function (x) {
+    if (x.d === 'ch') w.push("l.channel = '" + ['store', 'online', 'corporate'][x.k] + "'");
+    else if (COL[x.d] && !isTime(x.d)) w.push(COL[x.d][0] + " = N'" + nm(x.d, x.k) + "'");
+  });
+  L.push('WHERE  ' + w.join('\n  AND  '));
+  L.push('GROUP BY ' + dims.map(function (d) { return COL[d][0]; }).join(', '));
+  L.push('ORDER BY ' + (o.timeR ? COL[S.r][1] + (o.two ? ', ' + ME2[m][1] + ' DESC' : '') : ME2[m][1] + ' DESC') + ';');
+  return L.join('\n');
+}
+function build1C(o) {
+  var m = o.m, dims = [S.r].concat(o.two ? [S.c] : []), a = o.a <= o.b ? o.a : 0, b = o.a <= o.b ? o.b : LAST[o.yi], yoy = m === 'yoy';
+  var FLD = { br: ['Продажи.Склад', 'Филиал'], cat: ['Продажи.Номенклатура.ВидНоменклатуры', 'Категория'], sup: ['Продажи.Номенклатура.ОсновнойПоставщик', 'Поставщик'], ch: ['Продажи.КаналПродаж', 'Канал'],
+    mon: [yoy ? 'МЕСЯЦ(Продажи.Период)' : 'Продажи.Период', 'Месяц'], q: [yoy ? 'КВАРТАЛ(Продажи.Период)' : 'Продажи.Период', 'Квартал'], wk: [yoy ? 'НЕДЕЛЯ(Продажи.Период)' : 'Продажи.Период', 'Неделя'] };
+  var per = yoy ? 'День' : S.r === 'mon' ? 'Месяц' : S.r === 'q' ? 'Квартал' : S.r === 'wk' ? 'Неделя' : S.c === 'q' ? 'Квартал' : '';
+  var dt = function (yi, doy, end) { var d = new Date(day(yi, doy)); return 'ДАТАВРЕМЯ(' + d.getUTCFullYear() + ', ' + (d.getUTCMonth() + 1) + ', ' + d.getUTCDate() + (end ? ', 23, 59, 59' : '') + ')'; };
+  var sum = function (y) { return 'СУММА(ВЫБОР КОГДА ГОД(Продажи.Период) = ' + y + ' ТОГДА Продажи.СуммаОборот ИНАЧЕ 0 КОНЕЦ)'; };
+  var ME2 = { rev: ['СУММА(Продажи.СуммаОборот)', 'Выручка'], gp: ['СУММА(Продажи.СуммаОборот - Продажи.СебестоимостьОборот)', 'ВаловаяПрибыль'], qty: ['СУММА(Продажи.КоличествоОборот)', 'Количество'],
+    mg: ['ВЫБОР КОГДА СУММА(Продажи.СуммаОборот) = 0 ТОГДА 0\n        ИНАЧЕ СУММА(Продажи.СуммаОборот - Продажи.СебестоимостьОборот)\n            / СУММА(Продажи.СуммаОборот) КОНЕЦ', 'Маржа'],
+    yoy: ['ВЫБОР КОГДА ' + sum(2025) + ' = 0 ТОГДА NULL\n        ИНАЧЕ ' + sum(2026) + '\n            / ' + sum(2025) + ' - 1 КОНЕЦ', 'Рост'] };
+  var L = ['// только чтение: пользователь ctrl_reader', 'ВЫБРАТЬ'];
+  L.push(dims.map(function (d) { return '    ' + FLD[d][0] + ' КАК ' + FLD[d][1]; }).concat(['    ' + ME2[m][0] + ' КАК ' + ME2[m][1]]).join(',\n'));
+  L.push('ИЗ');
+  /* filters go into the virtual table's condition parameter (the register is then read already filtered), not into ГДЕ */
+  var cond = [], w = [];
+  o.fl.forEach(function (x) {
+    if (x.d === 'ch') cond.push('КаналПродаж = ЗНАЧЕНИЕ(Перечисление.КаналыПродаж.' + ['Аптека', 'Онлайн', 'Корпоративный'][x.k] + ')');
+    else if (!isTime(x.d)) cond.push(FLD[x.d][0].replace('Продажи.', '') + '.Наименование = "' + nm(x.d, x.k) + '"');
+  });
+  var args = [dt(yoy ? 0 : o.yi, yoy ? 0 : a), dt(yoy ? 1 : o.yi, b, true)];
+  if (per || cond.length) args.push(per);
+  if (cond.length) args.push(cond.join('\n            И '));
+  L.push('    РегистрНакопления.Продажи.Обороты(\n        ' + args.join(',\n        ') + ') КАК Продажи');
+  if (yoy) w.push('ДЕНЬГОДА(Продажи.Период) МЕЖДУ ' + (a + 1) + ' И ' + (b + 1));
+  if (w.length) { L.push('ГДЕ'); L.push('    ' + w.join('\n    И ')); }
+  L.push('СГРУППИРОВАТЬ ПО'); L.push(dims.map(function (d) { return '    ' + FLD[d][0]; }).join(',\n'));
+  L.push('УПОРЯДОЧИТЬ ПО'); L.push('    ' + (o.timeR ? FLD[S.r][1] + (o.two ? ', ' + ME2[m][1] + ' УБЫВ' : '') : ME2[m][1] + ' УБЫВ'));
+  return L.join('\n');
+}
+var KW = {}; ('SELECT FROM JOIN ON WHERE AND OR GROUP BY ORDER AS DESC CASE WHEN THEN END SET SUM NULLIF MONTH YEAR DATEPART DATEFIRST N ' +
+  'ВЫБРАТЬ КАК ИЗ ГДЕ И ИЛИ СГРУППИРОВАТЬ ПО УПОРЯДОЧИТЬ УБЫВ ВЫБОР КОГДА ТОГДА ИНАЧЕ КОНЕЦ МЕЖДУ NULL СУММА ДАТАВРЕМЯ ЗНАЧЕНИЕ ГОД МЕСЯЦ КВАРТАЛ НЕДЕЛЯ ДЕНЬГОДА').split(' ').forEach(function (k) { KW[k] = 1; });
+function paintCode(text) {
+  return text.replace(/(--[^\n]*|\/\/[^\n]*)|(N?'[^'\n]*'|"[^"\n]*")|([A-Za-z_Ѐ-ӿ][\wЀ-ӿ]*)|[&<>]/g, function (x, c, s, w) {
+    if (c) return '<span class="c">' + esc(c) + '</span>';
+    if (s) return '<span class="s">' + esc(s) + '</span>';
+    if (w) return KW[w] && w !== 'N' ? '<span class="k">' + w + '</span>' : w;
+    return esc(x);
+  });
+}
+function queryPanel(o) {
+  var text = S.q === '1c' ? build1C(o) : buildSQL(o), pre = $('q-code');
+  pre.innerHTML = paintCode(text); pre.dataset.text = text;
+  pre.style.setProperty('--lines', Math.min(13, Math.max(8, text.split('\n').length)));
+  pre.classList.toggle('is-wrap', S.wrap === '1');
+  pre.setAttribute('aria-label', t('qp.code') + ': ' + t(S.q === '1c' ? 'qp.1c' : 'qp.sql'));
+  pre.addEventListener('keydown', function (e) { if (/^Arrow/.test(e.key)) e.stopPropagation(); });      // arrows scroll the code, they do not step the year
+  Kit.seg($('q-seg'), { label: t('qp.lang'), value: S.q, options: [{ value: 'sql', label: t('qp.sql') }, { value: '1c', label: t('qp.1c') }], onChange: function (v) { setS({ q: v }); } });
+  var wrap = $('q-wrap'), copy = $('q-copy');
+  wrap.textContent = t('qp.wrap'); wrap.title = t('qp.wrapT'); wrap.setAttribute('aria-pressed', String(S.wrap === '1')); copy.textContent = t('qp.copy');
+  wrap.addEventListener('click', function () { setS({ wrap: S.wrap === '1' ? '0' : '1' }); });
+  copy.addEventListener('click', function () {
+    var done = function () { copy.textContent = t('kit.copied'); setTimeout(function () { if (copy.isConnected) copy.textContent = t('qp.copy'); }, 1500); };
+    queryPanel.last = text;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done); else done();
+  });
+}
+
+/* ---- findings: three rows computed from the current query ---- */
+function findings(el, o) {
+  var rows = [], m = o.m, mm = m === 'yoy' ? 'rev' : m, list = o.rows;
+  var into = function (r) { return o.next ? function () { drill(r.k); } : null; };
+  var gen = t('msGen')[mm];
+  if (mm === 'mg') {
+    var byM = list.slice().sort(function (x, y) { return y.v - x.v; }), avg = P(o.tot.v);
+    rows.push({ status: 'good', num: P(byM[0].v), text: t('f.mgHi', byM[0].q, avg), onShow: into(byM[0]) });
+    var dr = list.filter(function (r) { return isFinite(r.d); }).sort(function (x, y) { return x.d - y.d; })[0];
+    if (dr && dr.d < -.001) rows.push({ status: 'bad', num: F.deltaPP(dr.d).text, text: t('f.mgDrop', dr.q, P(val('mg', dr.base))), onShow: into(dr) });
+    else if (byM.length > 1) rows.push({ status: 'warn', num: P(byM[byM.length - 1].v), text: t('f.mgLo', byM[byM.length - 1].q, avg), onShow: into(byM[byM.length - 1]) });
+  } else if (o.timeR) {
+    var full = list.filter(function (r) { return !r.partial; }), pool = (full.length >= 2 ? full : list).slice().sort(function (x, y) { return val(mm, y.cur) - val(mm, x.cur); });
+    var pk = pool[0], lw = pool[pool.length - 1], line = function (key, r) { var d = chg(mm, r.cur, r.base); return t(key, r.label, isFinite(d) ? vShort(mm, val(mm, r.base)) : '', isFinite(d) ? dObj(mm, d).text : ''); };
+    rows.push({ status: 'good', num: vShort(mm, val(mm, pk.cur)), text: line('f.peak', pk), onShow: into(pk) });
+    if (lw !== pk) rows.push({ status: 'warn', num: vShort(mm, val(mm, lw.cur)), text: line('f.low', lw), onShow: into(lw) });
+  } else {
+    var cur = val(mm, o.tot.cur), base = o.hasLY ? val(mm, o.tot.base) : NaN, total = cur - base;
+    var wd = list.map(function (r) { var had = r.base && r.base.rev > 0; return { r: r, d: val(mm, r.cur) - (had ? val(mm, r.base) : 0), g: had ? chg(mm, r.cur, r.base) : NaN }; });
+    var sg = function (x) { return mm === 'qty' ? (x >= 0 ? '+' : '−') + F.short(Math.abs(x)) : F.gelSigned(x); };
+    if (o.hasLY && wd.length) {
+      var top = wd.slice().sort(function (x, y) { return y.d - x.d; })[0], drop = wd.slice().sort(function (x, y) { return x.d - y.d; })[0], weak = wd.filter(function (x) { return isFinite(x.g); }).sort(function (x, y) { return x.g - y.g; })[0], first;
+      if (total > 0 && top.d > 0 && top.d <= total) { first = top; rows.push({ status: 'good', num: F.pct(top.d / total, 0), text: t('f.contrib', top.r.q + (top.r.isNew ? ' (' + t('isNew') + ')' : ''), sg(top.d)), onShow: into(top.r) }); }
+      else if (total > 0 && top.d > 0) { first = top; rows.push({ status: 'good', num: sg(top.d), text: top.r.isNew ? capFirst(t('f.new', top.r.q, t('ms')[mm])) : t('f.most', top.r.q, dObj(mm, top.g).text), onShow: into(top.r) }); }
+      else { first = drop; rows.push({ status: 'bad', num: dObj(mm, o.tot.d).text, text: t('f.down', t('ms')[mm], drop.r.q, sg(drop.d)), onShow: into(drop.r) }); }
+      if (weak && weak.r !== first.r) rows.push({ status: weak.g < 0 ? 'bad' : 'warn', num: dObj(mm, weak.g).text, text: t('f.weak', weak.r.q, vShort(mm, val(mm, weak.r.cur)), vShort(mm, val(mm, weak.r.base))), onShow: into(weak.r) });
+    } else {
+      var byV = list.slice().sort(function (x, y) { return val(mm, y.cur) - val(mm, x.cur); });
+      if (byV.length > 3) rows.push({ status: 'good', num: F.pct(byV.slice(0, 3).reduce(function (x, r) { return x + val(mm, r.cur); }, 0) / cur, 0), text: capFirst(t('f.top3', gen, byV.slice(0, 3).map(function (r) { return r.q; }).join(', '))), onShow: into(byV[0]) });
+      else rows.push({ status: 'good', num: F.pct(val(mm, byV[0].cur) / cur, 0), text: capFirst(t('f.topShare', gen, byV[0].q)), onShow: into(byV[0]) });
+      if (byV.length > 1) rows.push({ status: 'warn', num: F.pct(val(mm, byV[byV.length - 1].cur) / cur), text: t('f.small', byV[byV.length - 1].q, vShort(mm, val(mm, byV[byV.length - 1].cur))), onShow: into(byV[byV.length - 1]) });
+    }
+  }
+  /* with a column dimension: the pair that moves fastest (pairs under 1% of revenue are noise) */
+  if (o.two) {
+    var cells = []; list.forEach(function (r) { r.cells.forEach(function (c, j) { if (c.cur.rev / o.tot.cur.rev > .01) cells.push({ r: r, c: o.cols[j], x: c, g: chg('rev', c.cur, c.base) }); }); });
+    var gc = cells.filter(function (x) { return isFinite(x.g); }).sort(function (x, y) { return y.g - x.g; })[0];
+    var bc = cells.slice().sort(function (x, y) { return y.x.cur.rev - x.x.cur.rev; })[0];
+    if (o.hasLY && gc) rows.splice(1, rows.length > 2 ? 1 : 0, { status: gc.g >= 0 ? 'good' : 'bad', num: F.delta(gc.g).text, text: t('f.cell', gc.r.label, gc.c.label, F.gelSigned(gc.x.cur.rev - gc.x.base.rev)), onShow: into(gc.r) });
+    else if (bc) rows.splice(1, rows.length > 2 ? 1 : 0, { status: 'good', num: GS(bc.x.cur.rev), text: t('f.cellBig', bc.r.label, bc.c.label, t('msGen').rev, F.pct(bc.x.cur.rev / o.tot.cur.rev)), onShow: into(bc.r) });
+  }
+  /* the stock-out, while the slice contains it; otherwise the thinnest margin among the channels (or categories) */
+  if (o.out && o.out.d < -.2) {
+    var keep = o.fl.filter(function (x) { return x.d === 'br' || x.d === 'ch'; }).map(function (x) { return { d: x.d, k: x.k, drill: false }; });
+    var target = { f: serF(keep.concat([{ d: 'sup', k: OUT.sup }, { d: 'cat', k: OUT.cat }])), r: 'wk', c: 'none', m: 'rev', v: 'line' };
+    var same = S.r === 'wk' && S.m === 'rev' && S.c === 'none' && o.flt.cat === OUT.cat && o.flt.sup === OUT.sup;
+    rows.push({ status: 'bad', num: F.delta(o.out.d).text, text: t('f.out', nq('sup', OUT.sup), nm('cat', OUT.cat), F.range(day(1, o.out.a), day(1, o.out.b)), GS(o.out.cur), GS(o.out.base)), onShow: same ? null : function () { setS(target); } });
+  } else if (mm !== 'mg') {
+    var d2 = o.flt.ch < 0 && S.r !== 'ch' ? 'ch' : o.flt.cat < 0 && S.r !== 'cat' ? 'cat' : null;
+    if (d2) {
+      var cb = cube(o.yi, o.flt, d2, 'none', o.a, o.b, o.yi), lowK = -1, lowV = 9;
+      for (var k = 0; k < cb.n1; k++) { var x = pick(cb, k, -1); if (x.rev / o.tot.cur.rev > .02 && val('mg', x) < lowV) { lowV = val('mg', x); lowK = k; } }
+      if (lowK >= 0) rows.push({ status: 'warn', num: P(lowV), text: t('f.mgLo', nq(d2, lowK), P(val('mg', o.tot.cur))), onShow: function () { setS({ r: d2, c: S.c === d2 ? 'none' : S.c, m: 'mg', v: 'auto' }); } });
+    }
+  }
+  Kit.findings(el, rows);
+}
+
+/* =====================================================================================
+   7. View, CSV, render cycle
+   ===================================================================================== */
+function view(o) {
+  var vw = viewsOf(o), eff = vw.eff, title = headline(o, eff);
+  var sub = o.empty ? t('sub', t('ms')[o.m], t('unit')[o.m], dimName(S.r) + (o.two ? ' × ' + dimName(S.c) : ''), o.range) : subline(o, eff);
+  var fsum = o.fl.map(function (x) { return nm(x.d, x.k); }).join(' · ');
+  main.innerHTML = '<div id="kpis"></div><div class="grid">' +
+    panel('p-viz', 'col-8', title, sub, '<div id="c-viz" data-view="' + (eff === 'table' ? 'table' : 'chart') + '"></div>', '<div id="v-seg"></div>') +
+    panel('p-q', 'col-4', t('qp.title'), t('qp.sub'), '<div class="q-tools"><div id="q-seg"></div><div class="q-act"><button type="button" class="link-go" id="q-wrap" data-fk="q-wrap"></button><button type="button" class="link-go" id="q-copy" data-fk="q-copy"></button></div></div><pre class="code-box" id="q-code" tabindex="0" role="region"></pre>') +
+    '</div>' + (o.empty ? '' : panel('p-find', '', t('kit.main'), t('find.sub', o.range, fsum), '<div id="c-find"></div>')) + '<div id="built"></div>';
+  kpis($('kpis'), o);
+  queryPanel(o);
+  Kit.seg($('v-seg'), { label: t('view'), value: eff, onChange: function (v) { setS({ v: v }); },
+    options: ['bars', 'line', 'table'].map(function (k) { var a = vw.all[k]; return { value: k, label: t('v.' + k), disabled: !a.ok || o.empty, title: a.ok ? '' : t(a.why) }; }) });
+  var el = $('c-viz'), aria = o.empty ? title : t('aria.viz', title, t('ms')[o.m === 'yoy' ? 'rev' : o.m], vShort(o.m === 'yoy' ? 'rev' : o.m, val(o.m === 'yoy' ? 'rev' : o.m, o.tot.cur)), o.hasLY ? vShort(o.m === 'yoy' ? 'rev' : o.m, val(o.m === 'yoy' ? 'rev' : o.m, o.tot.base)) : '');
+  if (o.empty) Kit.empty(el, { height: 300, onReset: o.fl.length ? clearFilters : function () { setS({ y: '2026' }); } });
+  else if (eff === 'table') { if (o.two) matrix(el, o); else tableView(el, o); }
+  else if (o.timeR && !(eff === 'bars' && o.two)) timeChart(el, o, eff, aria);
+  else hbars(el, o, aria);
+  if (!o.empty) findings($('c-find'), o);
+  Kit.builtFrom($('built'), t('built'));
+  main.dataset.view = eff;
+}
+function exportCSV() {
+  var o = compute(), m = o.m, mm = m === 'yoy' ? 'rev' : m, rows, rate = !ADD[m], raw = function (v, pc) { return !isFinite(v) ? '' : pc ? Math.round(v * 10000) / 100 : Math.round(v * 100) / 100; };   // a rate goes out in percent, as its column header says
+  if (o.two) rows = [[dimName(S.r)].concat(o.cols.map(function (c) { return c.label; }), [t('total')])].concat(o.rows.map(function (r) { return [r.label].concat(r.cells.map(function (c) { return raw(c.v, rate); }), [raw(r.v, rate)]); }));
+  else rows = [[dimName(S.r), t('ms')[m] + ', ' + t('unit')[m]].concat(o.hasLY && m !== 'yoy' ? [t('csv.ly') + ', ' + t('unit')[m], t('chg') + ', ' + (m === 'mg' ? t('pp') : '%')] : [], m === 'yoy' ? [t('ms').rev + ' ' + o.year + ', ₾', t('ms').rev + ' ' + (o.year - 1) + ', ₾'] : [])]
+    .concat(o.rows.map(function (r) { return [r.label, raw(r.v, rate)].concat(o.hasLY && m !== 'yoy' ? [raw(r.bv, rate), raw(r.d, true)] : [], m === 'yoy' ? [r.cur.rev, r.base ? r.base.rev : ''] : []); }));
+  Kit.exportCSV(rows, 'pharmademo-' + S.r + (o.two ? '-' + S.c : '') + '-' + m + '-' + S.y);
+}
+function render() {
+  S = Kit.state.get(); clean();
+  var o = last = compute();
+  Kit.rerender(document.body, function () { chrome(o); view(o); });
+  window.__explorer = { state: S, data: o, cube: cube, pick: pick, val: val, views: viewsOf(o), sql: buildSQL(o), q1c: build1C(o) };
+}
+var VISUAL_ONLY = ['v', 'q', 'wrap', 'sort'];
+Kit.state.onChange(function (s, changed) {
+  render();
+  if (changed.some(function (k) { return VISUAL_ONLY.indexOf(k) < 0; })) Kit.flash(main);
+});
+['(min-width:1200px)', '(min-width:1024px)', '(min-width:900px)', '(min-width:640px)'].forEach(function (q) { matchMedia(q).addEventListener('change', function () { render(); }); });
+Kit.onLang(render);
+render();
+Kit.endBand();
 })();
 </script>
 </body>

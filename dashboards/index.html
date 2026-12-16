@@ -3,138 +3,594 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>დეშბორდები: ყველა ციფრი ერთ ეკრანზე · Ctrl</title>
-<meta name="description" content="გაყიდვები, მარჟა, მარაგი და ვალები ერთ დეშბორდზე, რომელიც 1C-დან, Excel-იდან ან სალაროდან თავისით ახლდება. მხოლოდ კითხვის უფლებით.">
-<meta property="og:title" content="დეშბორდები: ყველა ციფრი ერთ ეკრანზე · Ctrl">
-<meta property="og:description" content="გაყიდვები, მარჟა, მარაგი და ვალები ერთ დეშბორდზე, რომელიც 1C-დან, Excel-იდან ან სალაროდან თავისით ახლდება. მხოლოდ კითხვის უფლებით.">
+<title>დეშბორდები: ყველა ფილიალის გაყიდვა, მარჟა და მარაგი ერთ ეკრანზე · Ctrl</title>
+<meta name="description" content="გაყიდვები, მარჟა, მარაგი და დებიტორები ერთ დეშბორდზე, რომელიც 1C-დან, Excel-იდან ან სალაროდან ყოველ დილით თავისით ახლდება. მხოლოდ წაკითხვის უფლებით.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="დეშბორდები: ყველა ფილიალის გაყიდვა, მარჟა და მარაგი ერთ ეკრანზე · Ctrl">
+<meta property="og:description" content="გაყიდვები, მარჟა, მარაგი და დებიტორები ერთ დეშბორდზე, რომელიც 1C-დან, Excel-იდან ან სალაროდან ყოველ დილით თავისით ახლდება. მხოლოდ წაკითხვის უფლებით.">
 <meta property="og:image" content="https://tedo0626.github.io/ctrl-site/assets/og.png">
 <meta name="theme-color" content="#15161A">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/ctrlgo-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <style>
-.hero2{display:grid;grid-template-columns:1.05fr 1fr;gap:40px 56px;align-items:center}
-@media(max-width:920px){.hero2{grid-template-columns:1fr}}
-.mini{border:1px solid var(--line);border-radius:var(--r);background:#1b1d22;overflow:hidden;position:relative;aspect-ratio:16/11}
-.mini iframe{border:0;width:1120px;height:770px;transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none}
-.mini a{position:absolute;inset:0;z-index:2}
-.mini span{position:absolute;right:12px;bottom:12px;z-index:3;background:var(--mint);color:var(--deep);font:700 14px var(--sans);padding:6px 12px;border-radius:10px;box-shadow:0 3px 0 var(--mint-d);pointer-events:none}
-.qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 48px;margin-top:30px}
-@media(max-width:920px){.qa{grid-template-columns:1fr}}
-.qs{display:flex;flex-direction:column;border-top:1px solid var(--rule-p)}
-.qs button{text-align:left;padding:15px 34px 15px 0;border-bottom:1px solid var(--rule-p);font:700 17px/1.4 var(--sans);color:var(--ink);position:relative}
-.qs button:after{content:"→";position:absolute;right:6px;top:15px;font-family:var(--latin);color:var(--mute-p)}
-.qs button[aria-pressed=true]{color:var(--mint-d)}
-.qs button[aria-pressed=true]:after{color:var(--mint-d)}
-.ans{background:#fff;border:1px solid var(--rule-p);border-radius:var(--r);box-shadow:0 2px 0 var(--rule-p);align-self:start}
-.ans .h{padding:12px 16px;background:var(--paper2);border-bottom:1px solid var(--rule-p);font:700 14px var(--sans);color:var(--mute-p)}
-.ans .cmp{display:grid;grid-template-columns:1fr 1fr}
-.ans .cmp div{padding:16px;font-size:15px;color:var(--ink-2)}
-.ans .cmp div+div{border-left:1px solid var(--rule-p);background:#f6fcf9}
-.ans .cmp b{display:block;font:700 26px/1.2 var(--latin);color:var(--ink);margin:2px 0 6px}
-.ans .cmp div+div b{color:var(--mint-d)}
-.ans .cmp small{font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--mute-p)}
-.ans .go{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--rule-p);font-size:15px}
-@media(max-width:520px){.ans .cmp{grid-template-columns:1fr}.ans .cmp div+div{border-left:0;border-top:1px solid var(--rule-p)}}
-.tools .rw h3 a{text-decoration:none}
-.tools .rw h3 a:after{content:" ↗";font:500 14px var(--latin);color:var(--mint)}
-.sec{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;border-top:1px solid var(--line);margin-top:34px}
-@media(max-width:820px){.sec{grid-template-columns:1fr}}
-.sec div{padding:20px 0;border-bottom:1px solid var(--line)}
-.sec p{font-size:15px;color:#c9cbd2;margin-top:4px}
+/* /dashboards/ only. Everything else comes from assets/site.css. */
+
+/* A 1:1 crop of one demo panel, edge to edge: the frame is the panel. The picture is never
+   scaled. Each frame is as wide as its shot (320px shots under 390px,
+   350 or 357px shots on other phones). */
+.shot{display:flex;justify-content:center;overflow:hidden;background:var(--sheet)}
+.shot>picture,.shot>img{flex:none}
+.shot img{max-width:none}
+.shot--dark{background:var(--ink-raised)}    /* a panel of the dark live demo */
+.shot--ink{background:var(--ink)}            /* several panels on the live demo's page */
+.shot--l{justify-content:flex-start}
+
+/* 1 · hero: claim and facts, then the live demo over all twelve columns */
+.dh{row-gap:var(--s-7)}
+.dh-facts{font-size:var(--fs-14);line-height:1.45}
+.dh-facts>div{display:grid;grid-template-columns:6.5em minmax(0,1fr);column-gap:var(--s-4);padding:var(--s-3) 0;border-top:1px solid var(--ink-line)}
+.dh-facts>div:last-child{border-bottom:1px solid var(--ink-line)}
+.dh-facts dt{color:var(--on-ink-3)}
+.dh-facts dd{color:var(--on-ink)}
+.dh-shot,.dh-frame .t-shot{display:none}
+@media (min-width:960px){
+  .dh{row-gap:var(--s-8)}
+  .dh-facts{grid-column:9/13;align-self:end}
+}
+@media (max-width:959px){
+  .dh-text{order:1}.dh-frame{order:2}.dh-facts{order:3}
+}
+@media (max-width:639px){
+  /* phones get the four main figures as a picture; the live demo starts at 640 */
+  .dh-frame .frame-view,.dh-frame .t-live{display:none}
+  .dh-shot{display:flex}
+  .dh-frame .t-shot{display:inline}
+  .dh-frame{max-width:350px}
+}
+
+/* 2 · question picker: from 1200 the list is on the left and the answer on the right;
+   under it each question opens in place */
+.qa{overflow-anchor:none}
+.qa-h{max-width:739px;margin-bottom:var(--s-6)}
+.qa-h .lead{margin-top:var(--s-3)}
+.qa-list{border-bottom:1px solid var(--rule)}
+.q-h{border-top:1px solid var(--rule);font-size:var(--fs-17);line-height:1.65;font-weight:400;letter-spacing:0;text-wrap:wrap}
+.q-b{position:relative;display:block;width:100%;min-height:52px;padding:var(--s-3) var(--s-4);text-align:left;color:var(--text-2);box-shadow:inset 2px 0 0 transparent;transition:color 150ms ease,box-shadow 150ms ease}
+.q-b:hover{color:var(--text)}
+.q-b:focus-visible{outline-offset:-2px}
+.q-t{display:grid;font-weight:500}
+.q-t>span,.q-t::after{grid-area:1/1}
+.q-t::after{content:attr(data-t);font-weight:600;visibility:hidden}      /* keeps the row's size when the weight changes */
+.q-m{display:block;font-size:var(--fs-14);line-height:1.45;color:var(--text-3)}
+.qa.is-on .q-b[aria-expanded="true"]{color:var(--text);box-shadow:inset 2px 0 0 var(--text)}
+.qa.is-on .q-b[aria-expanded="true"] .q-t{font-weight:600}
+.q-a{padding:var(--s-2) 0 var(--s-6)}
+.q-f{max-width:350px}
+.q-f>figcaption{max-width:none}
+.q-now{color:var(--text-2)}
+.q-now b{font-weight:500;color:var(--text)}
+.q-go{margin-top:var(--s-2)}
+@media (min-width:700px){
+  .q-f{max-width:643px}
+}
+@media (min-width:700px) and (max-width:959px),(min-width:1200px){
+  .q-f>figcaption{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-5);align-items:baseline}
+  .q-go{margin-top:0}
+}
+@media (min-width:960px) and (max-width:1199px){
+  /* the open answer: the panel on the left, how it is done today on the right */
+  .q-f{max-width:none;display:grid;grid-template-columns:643px minmax(0,1fr);column-gap:var(--gap);align-items:start}
+  .q-f>figcaption{margin-top:0}
+}
+@media (max-width:1199px){
+  /* the same plus as the FAQ: the row opens in place */
+  .q-b{padding-right:44px}
+  .qa.is-on .q-b::before,.qa.is-on .q-b::after{content:"";position:absolute;right:6px;top:calc(var(--s-3) + .825em);background:currentColor;transition:transform 150ms var(--ease)}
+  .qa.is-on .q-b::before{width:12px;height:1.5px;margin-top:-.75px}
+  .qa.is-on .q-b::after{width:1.5px;height:12px;margin:-6px 5.25px 0 0}
+  .qa.is-on .q-b[aria-expanded="true"]::after{transform:rotate(90deg)}
+}
+@media (min-width:1200px){
+  .qa{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);grid-template-rows:auto repeat(7,auto) minmax(0,1fr)}
+  .qa-h{grid-column:1/6;grid-row:1}
+  .qa-list,.q-i{display:contents}
+  .q-h{grid-column:1/6}
+  .q-i:nth-child(1)>.q-h{grid-row:2}.q-i:nth-child(2)>.q-h{grid-row:3}.q-i:nth-child(3)>.q-h{grid-row:4}.q-i:nth-child(4)>.q-h{grid-row:5}
+  .q-i:nth-child(5)>.q-h{grid-row:6}.q-i:nth-child(6)>.q-h{grid-row:7}.q-i:nth-child(7)>.q-h{grid-row:8}
+  .q-i:last-child>.q-h{border-bottom:1px solid var(--rule)}
+  .q-a{grid-column:6/13;grid-row:1/-1;align-self:start;position:sticky;top:88px;padding:0}
+  .q-f{max-width:none}
+  /* without the script every answer stays in the flow, one under another */
+  .qa:not(.is-on) .q-a{grid-row:auto;position:static;margin-bottom:var(--s-6)}
+  .qa:not(.is-on) .q-h{grid-row:auto!important;grid-column:1/-1}
+}
+
+/* 3 · three dashboards to start with: three columns from 1200, picture-and-text rows on
+   tablets, a plain stack on phones */
+.cl{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--s-7)}
+.cl-i{padding-top:var(--s-4);border-top:1px solid var(--rule)}
+.cl-i .frame{margin-top:var(--s-4);max-width:357px}
+.cl-i .bullets{margin-top:var(--s-5)}
+.cl-more{margin-top:var(--s-7);padding-top:var(--s-5);border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--s-2) var(--s-6)}
+.cl-more p{max-width:62ch;color:var(--text-2)}
+@media (min-width:700px) and (max-width:1199px){
+  .cl-i{display:grid;grid-template-columns:357px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:var(--s-6);padding-top:var(--s-5)}
+  .cl-i .frame{grid-column:1;grid-row:1/3;margin-top:0}
+  .cl-i h3,.cl-i .bullets{grid-column:2}
+  .cl-i .bullets{margin-top:var(--s-4);max-width:52ch}
+}
+@media (min-width:1200px){
+  .cl{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gap)}
+}
+
+/* 4 · one minute of one demo on three screens. Every frame is as wide as its shot. */
+.sc{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--s-6)}
+.sc-f{max-width:357px}
+@media (max-width:389px){.sc-tv .shot{justify-content:flex-start}}
+@media (min-width:700px) and (max-width:959px){
+  .sc-f{max-width:none;display:grid;grid-template-columns:357px minmax(0,1fr);column-gap:var(--s-6);align-items:start}
+  .sc-f>figcaption{margin-top:0}
+}
+@media (min-width:960px) and (max-width:1199px){
+  .sc-tv{max-width:none}
+  .sc-office{max-width:739px}
+  .sc-phone{max-width:none;display:grid;grid-template-columns:357px minmax(0,1fr);column-gap:var(--s-6);align-items:start}
+  .sc-phone>figcaption{margin-top:0}
+}
+@media (min-width:1200px){
+  .sc{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+  .sc-f{max-width:none}
+  .sc-tv{grid-column:1/-1}
+  .sc-office{grid-column:span 8}
+  .sc-phone{grid-column:span 4}
+}
+@media (max-width:389px){
+  /* 360 to 389px phones: every frame is as wide as its 320px shot */
+  .dh-frame,.q-f,.cl-i .frame,.sc-f{max-width:320px}
+}
 </style>
 </head>
 <body>
-<header><div class="wrap">
- <a class="logo" href="../" aria-label="Ctrl · კონტროლი"><i><svg width="19" height="12" viewBox="0 0 40 24"><path d="M4 20 L20 4 L36 20" stroke="#3ED6A6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ctrl <small>· კონტროლი</small></a>
- <nav class="nav-l" aria-label="გვერდები"><a href="../dashboards/" aria-current="page">დეშბორდები</a><a href="../automation/">ავტომატიზაცია</a><a href="../1c/">1C და მონაცემები</a><a href="../demos/">დემოები</a><a href="../reklama/">რეკლამა</a></nav>
- <nav><a class="btn p" href="../#audit">უფასო აუდიტი</a></nav>
-</div></header>
-<main>
+<a class="skip" href="#main">გადასვლა შინაარსზე</a>
 
-<section class="page-top"><div class="wrap hero2">
- <div>
-  <p class="crumb"><a href="../">Ctrl</a> / დეშბორდები</p>
-  <h1>ყველა ციფრი ერთ ეკრანზე, ყოველ დილით.</h1>
-  <p class="lead" style="margin-top:20px">გაყიდვები, მარჟა, მარაგი, ვალები და პერსონალი. ვუკავშირდები თქვენს 1C-ს, Excel-ს ან სალაროს, მხოლოდ კითხვის უფლებით, და ვაწყობ დეშბორდს, რომელიც თავისით ახლდება და თავად გეუბნებათ, რა შეიცვალა.</p>
-  <div class="cta-row" style="margin-top:28px"><a class="btn p" href="../demos/">7 დემოს ნახვა</a><a class="tl" href="#questions">რა კითხვებზე პასუხობს</a></div>
+<header class="top ink">
+ <div class="wrap top-in">
+  <a class="logo" href="../" aria-label="Ctrl, მთავარი გვერდი"><span class="logo-key">ctrl</span></a>
+  <nav class="top-nav" aria-label="გვერდები">
+   <a href="../dashboards/" aria-current="page">დეშბორდები</a>
+   <a href="../automation/">ავტომატიზაცია</a>
+   <a href="../1c/">1C და მონაცემები</a>
+   <a href="../demos/">დემოები</a>
+   <a href="../reklama/">რეკლამა</a>
+  </nav>
+  <div class="top-act">
+   <button class="top-menu" type="button" aria-expanded="false" aria-controls="menu">მენიუ</button>
+   <a class="btn btn-s btn-line" data-top-key href="../#audit">უფასო აუდიტი</a>
+  </div>
  </div>
- <div class="mini" id="mini"><iframe src="../demos/retail/" title="დემო დეშბორდი" loading="lazy" tabindex="-1" aria-hidden="true"></iframe><a href="../demos/retail/" aria-label="დემოს გახსნა"></a><span>გახსენით და სცადეთ ↗</span></div>
-</div></section>
+ <nav class="sheet" id="menu" aria-label="მენიუ" hidden>
+  <a href="../dashboards/" aria-current="page">დეშბორდები</a>
+  <a href="../automation/">ავტომატიზაცია</a>
+  <a href="../1c/">1C და მონაცემები</a>
+  <a href="../demos/">დემოები</a>
+  <a class="sheet-2" href="../reklama/">რეკლამა ონლაინ მაღაზიებისთვის</a>
+  <a class="sheet-2" href="https://m.me/61594882449936?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90!%20%E1%83%A1%E1%83%90%E1%83%98%E1%83%A2%E1%83%98%E1%83%93%E1%83%90%E1%83%9C%20%E1%83%92%E1%83%AC%E1%83%94%E1%83%A0%E1%83%97." target="_blank" rel="noopener">Messenger</a>
+ </nav>
+</header>
 
-<section id="questions" class="paper"><div class="wrap">
- <h2>ციფრები გაქვთ. პასუხები არა.</h2>
- <p class="lead">ასეთ კითხვებზე პასუხი წამებში უნდა გქონდეთ და არა ორ დღეში. აირჩიეთ კითხვა.</p>
- <div class="qa">
-  <div class="qs" id="qs"><button type="button" aria-pressed="true" data-i="0">„რამდენი გავყიდეთ გუშინ ბათუმში?“</button><button type="button" aria-pressed="false" data-i="1">„რომელი პროდუქტი დევს საწყობში 4 თვეა?“</button><button type="button" aria-pressed="false" data-i="2">„ვინ გვმართებს 60 დღეზე მეტს?“</button><button type="button" aria-pressed="false" data-i="3">„დღეს გეგმას ვასრულებთ თუ ჩამოვრჩებით?“</button><button type="button" aria-pressed="false" data-i="4">„რომელ საათში გვაკლია ხალხი?“</button><button type="button" aria-pressed="false" data-i="5">„რა შევუკვეთოთ ამ კვირაში და რამდენი?“</button><button type="button" aria-pressed="false" data-i="6">„რომელი კატეგორია გაიზარდა შარშანდელთან?“</button></div>
-  <div class="ans" aria-live="polite"><div class="h" id="qh"></div><div class="cmp"><div><small>ახლა</small><b id="qn"></b><span id="q1"></span></div><div><small>დეშბორდით</small><b>წამებში</b><span id="q2"></span></div></div><div class="go"><span>ნახეთ, როგორ გამოიყურება:</span><a class="btn p" style="min-height:44px;font-size:15px" id="qg" href="#">დემოს გახსნა</a></div></div>
+<main id="main">
+
+<!-- 1 · Hero: the claim, three facts, then the retail demo itself -->
+<section class="hero ink">
+ <div class="wrap">
+  <div class="grid dh">
+   <div class="c-8 dh-text">
+    <h1>ყველა ფილიალის გაყიდვა, მარჟა და მარაგი ერთ ეკრანზე, ყოველ დილით</h1>
+    <p class="lead">თქვენს <span class="nb">1C-ს</span>, <span class="nb">Excel-ს</span> ან სალაროს მხოლოდ წაკითხვის უფლებით ვუკავშირდები და ვაწყობ დეშბორდს, რომელიც თავისით ახლდება და გეუბნებათ, რა შეიცვალა.</p>
+    <div class="cta-row">
+     <a class="btn btn-key" href="../#audit">უფასო აუდიტი · 20 წუთი</a>
+     <a class="link-go" href="../demos/">ნახეთ 7&nbsp;დემო&nbsp;→</a>
+    </div>
+    <p class="cta-note"><span class="nb">20-წუთიანი</span> ზარი: მაჩვენებთ თქვენს <span class="nb">Excel-ს</span> ან <span class="nb">1C-ის</span> ანგარიშს, გეტყვით, რა ავტომატდება და რა ეღირება.</p>
+   </div>
+   <dl class="dh-facts">
+    <div><dt>წყარო</dt><dd>1C, Excel, Google Sheets ან სალაროს ექსპორტი</dd></div>
+    <div><dt>განახლება</dt><dd>თავისით, ყოველ დილით, თქვენს მოსვლამდე</dd></div>
+    <div><dt>ვადა</dt><dd><a class="link-go link-s" href="../#how">აუდიტიდან პირველ შედეგამდე 10&nbsp;დღე&nbsp;→</a></dd></div>
+   </dl>
+   <figure class="frame frame--live c-12 dh-frame" style="--live-w:100%;--live-h:640px">
+    <div class="frame-sheet">
+     <div class="frame-bar"><span>ElektroDemo · გაყიდვები და მარაგი, 1–13 დეკ</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+     <div class="frame-view">
+      <iframe src="../demos/retail/" title="ElektroDemo: გაყიდვებისა და მარაგის დეშბორდი, მომუშავე დემო" loading="lazy"></iframe>
+      <button class="frame-try" type="button"><span>სცადეთ აქვე</span></button>
+     </div>
+     <div class="shot dh-shot"><picture>
+      <source media="(max-width:389px)" srcset="../assets/shots/dash-hero-s@2x.webp" width="320" height="386">
+      <img src="../assets/shots/dash-hero-m@2x.webp" width="350" height="367" alt="ElektroDemo, 1–13 დეკემბერი: ბრუნვა 3,42 მლნ ₾, ▲ +7,6% შარშანთან; მთლიანი მოგება 586 450 ₾; მარჟა 17,1%; საშუალო ჩეკი 692 ₾" loading="lazy" decoding="async">
+     </picture></div>
+    </div>
+    <figcaption><span class="t-live">ეს სურათი არ არის, დემო მუშაობს: დააჭირეთ და შეცვალეთ პერიოდი ან მაღაზია.</span><span class="t-shot">ოთხი მთავარი ციფრი შარშანდელთან შედარებით. დემოში პერიოდსაც შეცვლით და მაღაზიასაც.</span> <a class="link-go" href="../demos/retail/" aria-label="გახსენით სრულ ეკრანზე: ElektroDemo-ს დემო">გახსენით სრულ ეკრანზე&nbsp;→</a></figcaption>
+   </figure>
+  </div>
  </div>
-</div></section>
+</section>
 
-<section class="tools"><div class="wrap">
- <h2>რას ვაწყობ</h2>
- <p class="lead">ამ ხელსაწყოების უმეტესობა უკვე მუშაობს რეალურ საცალო და საბითუმო ბიზნესში. თუ სხვა რამ გჭირდებათ, მითხარით.</p>
- <div class="rows"><div class="rw"><h3><a href=../demos/retail/>გაყიდვები და მარჟა</a></h3><p>მაღაზიების, კატეგორიების, ბრენდების და გამყიდველების მიხედვით, შარშანდელთან შედარებით.</p></div><div class="rw"><h3><a href=../demos/live/>ცოცხალი ეკრანი</a></h3><p>დღის გაყიდვები ყოველ წუთში, გეგმასთან შედარებით. ოფისის ტელევიზორისთვის ან ტელეფონისთვის.</p></div><div class="rw"><h3><a href=../demos/stock/>მარაგი და შეკვეთა</a></h3><p>რა იწურება, რა გაჩერდა, რამდენი ფული დგას საწყობში და რა შევუკვეთოთ.</p></div><div class="rw"><h3><a href=../demos/distribution/>დებიტორები და გადახდები</a></h3><p>ვინ რამდენს გვმართებს, რა ვადაგადაცილდა და რამდენი ფული შემოვა მომდევნო კვირებში.</p></div><div class="rw"><h3><a href=../demos/cafe/>პერსონალი და საათები</a></h3><p>როდის მოდის ხალხი, სად აკლია თანამშრომელი და სად ზედმეტია.</p></div><div class="rw"><h3><a href=../demos/cafe/>მენიუ ან ასორტიმენტი</a></h3><p>რა იყიდება ბევრი და რა გიტოვებთ ფულს. რა უნდა გაძვირდეს და რა ამოიღოთ.</p></div><div class="rw"><h3><a href=../demos/explorer/>ანგარიში, რომელსაც თავად ააწყობთ</a></h3><p>აირჩიეთ სტრიქონები და სვეტები, ჩაუღრმავდით ციფრს, ჩამოტვირთეთ Excel-ში.</p></div><div class="rw"><h3><a href=../demos/retail/>მოკლე კომენტარი სიტყვებით</a></h3><p>დეშბორდი თავად გეუბნებათ, რა შეიცვალა და რას მიაქციოთ ყურადღება.</p></div><div class="rw"><h3>გამყიდველების გეგმა და ბონუსი</h3><p>ვინ რამდენი გაყიდა, ვინ შეასრულა გეგმა და რამდენი ეკუთვნის თვის ბოლოს.</p></div></div>
-</div></section>
+<!-- 2 · Question picker: seven owner questions, each answered by a real widget of a demo -->
+<section class="sec" id="questions">
+ <div class="wrap">
+  <div class="qa" id="qa">
+   <header class="qa-h">
+    <h2>შვიდი კითხვა, რომელსაც დეშბორდი წამებში პასუხობს</h2>
+    <p class="lead">აირჩიეთ კითხვა და ნახეთ პასუხი დემოდან. იქვე წერია, როგორ პასუხობთ მას დღეს, ხელით.</p>
+   </header>
+   <div class="qa-list">
 
-<section class="paper"><div class="wrap">
- <h2>ერთი და იგივე ციფრები, სხვადასხვა სახე</h2>
- <p class="lead">დეშბორდი თქვენი ფერებით და იმ ეკრანისთვის კეთდება, სადაც მას უყურებთ: ოფისის კომპიუტერი, ტელეფონი გზაში თუ ტელევიზორი კედელზე.</p>
- <div class="dstrip"><a href="../demos/retail/"><b>საცალო ქსელი: გაყიდვები და მარაგი</b><span>ElektroDemo · ელექტრონიკის 6 მაღაზია</span><em>ღია სტილი →</em></a><a href="../demos/live/"><b>ცოცხალი ეკრანი ოფისის ტელევიზორისთვის</b><span>MarketDemo · სუპერმარკეტების ქსელი</span><em>ბნელი სტილი →</em></a><a href="../demos/distribution/"><b>დებიტორები და აგენტები</b><span>DistriDemo · საბითუმო დისტრიბუცია</span><em>ფინანსური სტილი →</em></a><a href="../demos/cafe/"><b>კაფე: საათები, მენიუ, პერსონალი</b><span>KafeDemo · 3 კაფე</span><em>თბილი სტილი →</em></a><a href="../demos/stock/"><b>რა და რამდენი შევუკვეთოთ</b><span>BuildDemo · სამშენებლო მასალები</span><em>სამუშაო სტილი →</em></a><a href="../demos/explorer/"><b>ანგარიშის კონსტრუქტორი 1C-დან</b><span>PharmaDemo · აფთიაქების ქსელი</span><em>BI სტილი →</em></a><a href="../demos/your-file/"><b>თქვენი ფაილი, დეშბორდად</b><span>თქვენი Excel ან CSV</span><em>Ctrl სტილი →</em></a><a href="../#audit" style="background:var(--ink);color:var(--paper)"><b>თქვენი იდეა</b><span style="color:#c9cbd2">სხვა რამ გჭირდებათ? მითხარით, რას უყურებთ ყოველ დღე.</span><em style="color:var(--mint)">უფასო აუდიტი →</em></a></div>
-</div></section>
+    <div class="q-i">
+     <h3 class="q-h"><button class="q-b" type="button" id="qb1" aria-expanded="true" aria-controls="qp1"><span class="q-t" data-t="„რომელი კატეგორია იზრდება და სად ეცემა?“"><span>„რომელი კატეგორია იზრდება და სად ეცემა?“</span></span><span class="q-m">ელექტრონიკის ქსელი · ElektroDemo</span></button></h3>
+     <div class="q-a" id="qp1">
+      <figure class="frame q-f">
+       <div class="frame-sheet">
+        <div class="frame-bar"><span>ElektroDemo · კატეგორიები მაღაზიებში, 1–13 დეკ</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+        <div class="shot"><picture>
+         <source media="(max-width:389px)" srcset="../assets/shots/dash-q-cats-s@2x.webp" width="320" height="647">
+         <source media="(max-width:699px)" srcset="../assets/shots/dash-q-cats-m@2x.webp" width="350" height="625">
+         <img src="../assets/shots/dash-q-cats@2x.webp" width="643" height="561" alt="ElektroDemo: ბრუნვის ცვლილება შარშანთან, მაღაზიები და კატეგორიები ერთ ცხრილში. ონლაინი ყველა კატეგორიაში იზრდება, +37%-დან +40%-მდე; გლდანი ყველგან ეცემა, −14%-დან −20%-მდე" loading="lazy" decoding="async">
+        </picture></div>
+       </div>
+       <figcaption><p class="q-now"><b>ახლა, ხელით:</b> ორი ექსპორტი <span class="nb">1C-დან</span>, წლევანდელი და შარშანდელი, მერე შედარება <span class="nb">Excel-ში</span>. დაახლოებით ნახევარი დღე.</p><p class="q-go"><a class="link-go" href="../demos/retail/#tab=cats&amp;mx=growth">გახსენით ეს ხედი დემოში&nbsp;→</a></p></figcaption>
+      </figure>
+     </div>
+    </div>
 
-<section><div class="wrap">
- <h2>პირველი დეშბორდი 10 სამუშაო დღეში</h2>
- <div class="rows">
-  <div class="rw rw3"><span class="t">დღე 0</span><h3>20-წუთიანი საუბარი</h3><p>რა გჭირდებათ, რა სისტემა გაქვთ და ვინ უყურებს ციფრებს.</p></div>
-  <div class="rw rw3"><span class="t">დღე 1–2</span><h3>წვდომა და NDA</h3><p>კონფიდენციალურობის შეთანხმება, მერე წაკითხვის წვდომა ან პირველი ექსპორტი.</p></div>
-  <div class="rw rw3"><span class="t">დღე 5</span><h3>პირველი ვერსია</h3><p>დეშბორდი თქვენს ციფრებზე. ერთად ვამოწმებთ, ემთხვევა თუ არა 1C-ს.</p></div>
-  <div class="rw rw3"><span class="t">დღე 10</span><h3>ჩაშვება</h3><p>ავტომატური განახლება, შესვლა გუნდისთვის, ერთსაათიანი სწავლება.</p></div>
-  <div class="rw rw3"><span class="t">ყოველ თვე</span><h3>მოვლა</h3><p>ცვლილებები, ახალი ანგარიშები და შემოწმება, რომ ყველაფერი მუშაობს.</p></div>
+    <div class="q-i">
+     <h3 class="q-h"><button class="q-b" type="button" id="qb2" aria-expanded="false" aria-controls="qp2"><span class="q-t" data-t="„რომელი საქონელი დევს საწყობში უმოძრაოდ?“"><span>„რომელი საქონელი დევს საწყობში უმოძრაოდ?“</span></span><span class="q-m">ელექტრონიკის ქსელი · ElektroDemo</span></button></h3>
+     <div class="q-a" id="qp2">
+      <figure class="frame q-f">
+       <div class="frame-sheet">
+        <div class="frame-bar"><span>ElektroDemo · უმოძრაო მარაგი, 14 დეკ</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+        <div class="shot"><picture>
+         <source media="(max-width:389px)" srcset="../assets/shots/dash-q-dead-s@2x.webp" width="320" height="608">
+         <source media="(max-width:699px)" srcset="../assets/shots/dash-q-dead-m@2x.webp" width="350" height="567">
+         <img src="../assets/shots/dash-q-dead@2x.webp" width="643" height="551" alt="ElektroDemo, მარაგი: 5 უმოძრაო პოზიციაში 559 469 ₾ დევს. სიაში ჩანს კოდი, ნაშთი, გაყიდვა, რამდენ დღეს ეყოფა მარაგი და მისი ღირებულება" loading="lazy" decoding="async">
+        </picture></div>
+       </div>
+       <figcaption><p class="q-now"><b>ახლა, ხელით:</b> ნაშთებს და გაყიდვებს ცალ-ცალკე იღებთ და ხელით ადარებთ. რამდენიმე საათი მიაქვს, ამიტომ იშვიათად კეთდება.</p><p class="q-go"><a class="link-go" href="../demos/retail/#tab=stock&amp;st=dead">გახსენით ეს ხედი დემოში&nbsp;→</a></p></figcaption>
+      </figure>
+     </div>
+    </div>
+
+    <div class="q-i">
+     <h3 class="q-h"><button class="q-b" type="button" id="qb3" aria-expanded="false" aria-controls="qp3"><span class="q-t" data-t="„რომელ კლიენტს აქვს 60&nbsp;დღეზე ძველი ვალი?“"><span>„რომელ კლიენტს აქვს 60&nbsp;დღეზე ძველი ვალი?“</span></span><span class="q-m">საბითუმო დისტრიბუცია · DistriDemo</span></button></h3>
+     <div class="q-a" id="qp3">
+      <figure class="frame q-f">
+       <div class="frame-sheet">
+        <div class="frame-bar"><span>DistriDemo · დებიტორები, 60+ დღე</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+        <div class="shot"><picture>
+         <source media="(max-width:389px)" srcset="../assets/shots/dash-q-debt-s@2x.webp" width="320" height="722">
+         <source media="(max-width:699px)" srcset="../assets/shots/dash-q-debt-m@2x.webp" width="350" height="663">
+         <img src="../assets/shots/dash-q-debt@2x.webp" width="643" height="616" alt="DistriDemo: 60 დღეზე ძველი ვალი აქვს 4 კლიენტს, სულ 36 735 ₾. თითო კლიენტზე ჩანს მთელი ვალი, 60 დღეზე ძველი ნაწილი, დაგვიანების დღეები და სტატუსი" loading="lazy" decoding="async">
+        </picture></div>
+       </div>
+       <figcaption><p class="q-now"><b>ახლა, ხელით:</b> ბუღალტერს ეკითხებით, ის კი ანგარიშსწორების ამონაწერს ხელით ახარისხებს.</p><p class="q-go"><a class="link-go" href="../demos/distribution/#aging=60">გახსენით ეს ხედი დემოში&nbsp;→</a></p></figcaption>
+      </figure>
+     </div>
+    </div>
+
+    <div class="q-i">
+     <h3 class="q-h"><button class="q-b" type="button" id="qb4" aria-expanded="false" aria-controls="qp4"><span class="q-t" data-t="„დღეს გეგმას ვასრულებთ თუ ჩამოვრჩებით?“"><span>„დღეს გეგმას ვასრულებთ თუ ჩამოვრჩებით?“</span></span><span class="q-m">სუპერმარკეტების ქსელი · MarketDemo</span></button></h3>
+     <div class="q-a" id="qp4">
+      <figure class="frame q-f">
+       <div class="frame-sheet">
+        <div class="frame-bar"><span>MarketDemo · მაღაზიები გეგმასთან, 13:40</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+        <div class="shot shot--dark"><picture>
+         <source media="(max-width:389px)" srcset="../assets/shots/dash-q-plan-s@2x.webp" width="320" height="665">
+         <source media="(max-width:699px)" srcset="../assets/shots/dash-q-plan-m@2x.webp" width="350" height="624">
+         <img src="../assets/shots/dash-q-plan@2x.webp" width="643" height="546" alt="MarketDemo, 13:40: 8 მაღაზიიდან 5 გეგმაშია; ყველაზე მეტად ჩამორჩება გლდანი, ▼ −13,2%. თითო მაღაზიაზე: ბრუნვა, გეგმა ამ დროისთვის და დღის გეგმა" loading="lazy" decoding="async">
+        </picture></div>
+       </div>
+       <figcaption><p class="q-now"><b>ახლა, ხელით:</b> საღამოს მაღაზიებში რეკავთ. დღის ბოლომდე არ იცით, ვინ ჩამორჩება.</p><p class="q-go"><a class="link-go" href="../demos/live/">გახსენით ეს დემო&nbsp;→</a></p></figcaption>
+      </figure>
+     </div>
+    </div>
+
+    <div class="q-i">
+     <h3 class="q-h"><button class="q-b" type="button" id="qb5" aria-expanded="false" aria-controls="qp5"><span class="q-t" data-t="„რომელ საათზე გვაკლია ხალხი?“"><span>„რომელ საათზე გვაკლია ხალხი?“</span></span><span class="q-m">კაფეების ქსელი · KafeDemo</span></button></h3>
+     <div class="q-a" id="qp5">
+      <figure class="frame q-f">
+       <div class="frame-sheet">
+        <div class="frame-bar"><span>KafeDemo · პერსონალი საათების მიხედვით</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+        <div class="shot"><picture>
+         <source media="(max-width:389px)" srcset="../assets/shots/dash-q-staff-s@2x.webp" width="320" height="633">
+         <source media="(max-width:699px)" srcset="../assets/shots/dash-q-staff-m@2x.webp" width="350" height="614">
+         <img src="../assets/shots/dash-q-staff@2x.webp" width="643" height="585" alt="KafeDemo: კვირის რუკა საათებისა და დღეების მიხედვით. კვირაში 33 კაც-საათი აკლია და 50 ზედმეტია; ყველაზე მეტად აკლია ვაკეში, შაბათს 11:00–15:00" loading="lazy" decoding="async">
+        </picture></div>
+       </div>
+       <figcaption><p class="q-now"><b>ახლა, ხელით:</b> ცვლების გრაფიკი ერთ ფაილშია, ჩეკები მეორეში. ერთად არავინ უყურებს.</p><p class="q-go"><a class="link-go" href="../demos/cafe/#m=staff">გახსენით ეს ხედი დემოში&nbsp;→</a></p></figcaption>
+      </figure>
+     </div>
+    </div>
+
+    <div class="q-i">
+     <h3 class="q-h"><button class="q-b" type="button" id="qb6" aria-expanded="false" aria-controls="qp6"><span class="q-t" data-t="„რა შევუკვეთოთ ამ კვირაში და რამდენი?“"><span>„რა შევუკვეთოთ ამ კვირაში და რამდენი?“</span></span><span class="q-m">სამშენებლო მასალები · BuildDemo</span></button></h3>
+     <div class="q-a" id="qp6">
+      <figure class="frame q-f">
+       <div class="frame-sheet">
+        <div class="frame-bar"><span>BuildDemo · შეკვეთის გეგმა</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+        <div class="shot"><picture>
+         <source media="(max-width:389px)" srcset="../assets/shots/dash-q-order-s@2x.webp" width="320" height="633">
+         <source media="(max-width:699px)" srcset="../assets/shots/dash-q-order-m@2x.webp" width="350" height="611">
+         <img src="../assets/shots/dash-q-order@2x.webp" width="643" height="613" alt="BuildDemo: 7 პოზიცია ამოიწურება მიწოდებამდე, 2 ბიუჯეტში ვერ ეტევა. თითო პოზიციაზე ჩანს, რამდენ დღეს ეყოფა მარაგი, რამდენი უნდა შეუკვეთოთ და რა ეღირება" loading="lazy" decoding="async">
+        </picture></div>
+       </div>
+       <figcaption><p class="q-now"><b>ახლა, ხელით:</b> გამოცდილებით და კალკულატორით. ყოველი შეკვეთის წინ თითქმის მთელი დღე მიდის.</p><p class="q-go"><a class="link-go" href="../demos/stock/">გახსენით ეს დემო&nbsp;→</a></p></figcaption>
+      </figure>
+     </div>
+    </div>
+
+    <div class="q-i">
+     <h3 class="q-h"><button class="q-b" type="button" id="qb7" aria-expanded="false" aria-controls="qp7"><span class="q-t" data-t="„ახალ ანგარიშს თავად ვერ ავაწყობ?“"><span>„ახალ ანგარიშს თავად ვერ ავაწყობ?“</span></span><span class="q-m">აფთიაქების ქსელი · PharmaDemo</span></button></h3>
+     <div class="q-a" id="qp7">
+      <figure class="frame q-f">
+       <div class="frame-sheet">
+        <div class="frame-bar"><span>PharmaDemo · ფილიალი × კატეგორია, 2026</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+        <div class="shot"><picture>
+         <source media="(max-width:389px)" srcset="../assets/shots/dash-q-report-s@2x.webp" width="320" height="718">
+         <source media="(max-width:699px)" srcset="../assets/shots/dash-q-report-m@2x.webp" width="350" height="673">
+         <img src="../assets/shots/dash-q-report@2x.webp" width="643" height="619" alt="PharmaDemo, ანგარიშის კონსტრუქტორი: ბრუნვა ფილიალებისა და კატეგორიების მიხედვით. ლიდერია საბურთალო, ბრუნვის 15,6%; მცირდება მხოლოდ ისანი, ▼ −1,2%" loading="lazy" decoding="async">
+        </picture></div>
+       </div>
+       <figcaption><p class="q-now"><b>ახლა, ხელით:</b> <span class="nb">1C-ის</span> პროგრამისტს ახალ ანგარიშს სთხოვთ და ელოდებით: დღეობით, ზოგჯერ კვირობით.</p><p class="q-go"><a class="link-go" href="../demos/explorer/#c=cat">გახსენით ეს ხედი დემოში&nbsp;→</a></p></figcaption>
+      </figure>
+     </div>
+    </div>
+
+   </div>
+  </div>
  </div>
-</div></section>
+</section>
 
-<section style="padding-top:0"><div class="wrap">
- <h2>თქვენი მონაცემები თქვენთან რჩება</h2>
- <p class="lead">ბიზნესის ციფრები ყველაზე მგრძნობიარე ინფორმაციაა. ამ წესებით ვმუშაობ და ყველა მათგანს ხელშეკრულებაში ვწერ.</p>
- <div class="sec">
-  <div><h3>მხოლოდ კითხვის უფლება</h3><p>ცალკე მომხმარებელი, რომელსაც 1C-ში და ბაზაში არაფრის შეცვლა არ შეუძლია.</p></div>
-  <div><h3>თქვენს სერვერზე, თუ გსურთ</h3><p>ყველაფერი შეიძლება თქვენს ოფისში მუშაობდეს და გარეთ არაფერი გავიდეს.</p></div>
-  <div><h3>დაშიფრული კავშირი</h3><p>VPN ან დაშიფრული არხი, ღია პორტების გარეშე.</p></div>
-  <div><h3>პაროლებს არ ვითხოვ</h3><p>წვდომას თქვენ ქმნით და ნებისმიერ დროს გათიშავთ.</p></div>
-  <div><h3>NDA პირველ დღეს</h3><p>კონფიდენციალურობის შეთანხმებას ვაწერთ ხელს, სანამ ერთ ციფრს ვნახავ.</p></div>
-  <div><h3>ვინ რას ხედავს</h3><p>ყველას თავისი შესვლა აქვს. მაღაზიის მენეჯერი მხოლოდ თავის მაღაზიას ხედავს.</p></div>
-  <div><h3>AI თქვენს მონაცემებზე არ სწავლობს</h3><p>ვიყენებ ბიზნეს-API-ს, რომლის პირობებით მონაცემები მოდელის სწავლებაში არ გამოიყენება.</p></div>
-  <div><h3>ყველაფერი თქვენია</h3><p>კოდი, დეშბორდი და ინსტრუქცია თქვენია. თუ წახვალთ, ჩემს ასლებს ვშლი.</p></div>
+<!-- 3 · What I build: three clusters, each with a widget of a demo -->
+<section class="sec" id="build">
+ <div class="wrap">
+  <header class="sec-h">
+   <h2>გაყიდვები, მარაგი და ფული: სამი დეშბორდი, რომლითაც ღირს დაწყება</h2>
+   <p class="lead lead--wide">ერთით ვიწყებ: იმ რეპორტით, რომელიც ყველაზე მეტ დროს გართმევთ. დანარჩენი იმავე მონაცემებზე ემატება.</p>
+  </header>
+  <div class="cl">
+   <article class="cl-i">
+    <h3>გაყიდვები და მარჟა</h3>
+    <figure class="frame">
+     <div class="frame-sheet">
+      <div class="frame-bar"><span>ElektroDemo · კატეგორიები, 1–13 დეკ</span></div>
+      <div class="shot"><picture>
+       <source media="(max-width:389px)" srcset="../assets/shots/dash-c-sales-s@2x.webp" width="320" height="480">
+       <img src="../assets/shots/dash-c-sales@2x.webp" width="357" height="480" alt="ElektroDemo: ბრუნვა, მარჟა და ცვლილება კატეგორიების მიხედვით. აქსესუარები ბრუნვის 7%-ია და მთლიანი მოგების 17%" loading="lazy" decoding="async">
+      </picture></div>
+     </div>
+     <figcaption>სადემონსტრაციო მონაცემები. <a class="link-go" href="../demos/retail/" aria-label="გახსენით დემო: ElektroDemo, გაყიდვები და მარჟა">გახსენით დემო&nbsp;→</a></figcaption>
+    </figure>
+    <ul class="bullets">
+     <li>ბრუნვა, მთლიანი მოგება და მარჟა მაღაზიების, კატეგორიებისა და გამყიდველების მიხედვით.</li>
+     <li>შედარება შარშანდელ იმავე პერიოდთან და გეგმასთან.</li>
+     <li>მოკლე დასკვნა სიტყვებით: რა შეიცვალა და რას მიაქციოთ ყურადღება.</li>
+    </ul>
+   </article>
+   <article class="cl-i">
+    <h3>მარაგი და შეკვეთები</h3>
+    <figure class="frame">
+     <div class="frame-sheet">
+      <div class="frame-bar"><span>BuildDemo · მარაგის პროგნოზი</span></div>
+      <div class="shot"><picture>
+       <source media="(max-width:389px)" srcset="../assets/shots/dash-c-stock-s@2x.webp" width="320" height="477">
+       <img src="../assets/shots/dash-c-stock@2x.webp" width="357" height="480" alt="BuildDemo: ერთი პოზიციის მარაგის პროგნოზი 120 დღეზე. მარაგი 5 დღეში ამოიწურება, შეკვეთა 35 დღეში ჩამოვა; ჩანს შეკვეთის წერტილი და დღეები, როცა მარაგი არ იქნება" loading="lazy" decoding="async">
+      </picture></div>
+     </div>
+     <figcaption>სადემონსტრაციო მონაცემები. <a class="link-go" href="../demos/stock/" aria-label="გახსენით დემო: BuildDemo, მარაგი და შეკვეთები">გახსენით დემო&nbsp;→</a></figcaption>
+    </figure>
+    <ul class="bullets">
+     <li>რა ამოიწურება მიწოდებამდე და რა დევს თვეობით უმოძრაოდ.</li>
+     <li>რამდენი ფულია გაჩერებული საწყობში და რომელ პოზიციებში.</li>
+     <li>შეკვეთის სია მომწოდებლების მიხედვით, თქვენი ბიუჯეტის ფარგლებში.</li>
+    </ul>
+   </article>
+   <article class="cl-i">
+    <h3>ფული: დებიტორები და სალარო</h3>
+    <figure class="frame">
+     <div class="frame-sheet">
+      <div class="frame-bar"><span>DistriDemo · მოსალოდნელი გადახდები</span></div>
+      <div class="shot"><picture>
+       <source media="(max-width:389px)" srcset="../assets/shots/dash-c-cash-s@2x.webp" width="320" height="498">
+       <img src="../assets/shots/dash-c-cash@2x.webp" width="357" height="480" alt="DistriDemo: მოსალოდნელი გადახდები 6 კვირაში. მოსალოდნელია 1,02 მლნ ₾, ვალის 77%; ამ კვირაში 171 ათ. ₾" loading="lazy" decoding="async">
+      </picture></div>
+     </div>
+     <figcaption>სადემონსტრაციო მონაცემები. <a class="link-go" href="../demos/distribution/" aria-label="გახსენით დემო: DistriDemo, დებიტორები და სალარო">გახსენით დემო&nbsp;→</a></figcaption>
+    </figure>
+    <ul class="bullets">
+     <li>ვის რამდენი მართებს თქვენი, რა არის ვადაგადაცილებული და ვის უნდა დაურეკოთ დღეს.</li>
+     <li>რამდენი ფული შემოვა მომდევნო კვირებში.</li>
+     <li>დღის სალარო ფილიალების მიხედვით: ნაღდი, ბარათი და ჩასაბარებელი თანხა.</li>
+    </ul>
+   </article>
+  </div>
+  <div class="cl-more">
+   <p>სხვა რამ გჭირდებათ? კაფეს ცვლები და მენიუ, დღის გეგმა ტელევიზორზე, ანგარიშის კონსტრუქტორი: ესენიც იმავე წესით იწყობა.</p>
+   <a class="link-go" href="../demos/">ნახეთ შვიდივე დემო&nbsp;→</a>
+  </div>
  </div>
-</div></section>
+</section>
 
-<section class="paper" id="faq"><div class="wrap">
- <h2>კითხვები</h2>
- <div class="faq">
-  <details><summary>1C-ში რამე შეიცვლება?</summary><p>არა. ვკითხულობ მხოლოდ მონაცემებს, კონფიგურაციას არ ვეხები და თქვენს 1C პროგრამისტთან შეთანხმებით ვმუშაობ.</p></details>
-  <details><summary>ჩვენი 1C ძალიან შეცვლილია. იმუშავებს?</summary><p>დიახ. ჯერ თქვენს ბაზას ვსწავლობ და შედეგს 1C-ის ანგარიშებს ვადარებ. სანამ ციფრები არ დაემთხვევა, არ ჩავუშვებთ.</p></details>
-  <details><summary>Power BI-ს ლიცენზია გვჭირდება?</summary><p>არა. დეშბორდი ვებ-გვერდია, რომელიც კომპიუტერზე და ტელეფონზე იხსნება. თუ Power BI გირჩევნიათ, მასშიც ავაწყობ.</p></details>
-  <details><summary>1C არ გვაქვს, მხოლოდ Excel.</summary><p>არაუშავს. Excel-იდან, Google Sheets-იდან ან სალაროს ექსპორტიდანაც ვაწყობ. <a class="tl" href="../demos/your-file/">სცადეთ თქვენი ფაილით</a>.</p></details>
-  <details><summary>რა ღირს?</summary><p>ფასი დამოკიდებულია წყაროებზე და ეკრანების რაოდენობაზე. აუდიტის შემდეგ წერილობით მიიღებთ ფიქსირებულ ფასს და ვადას, რომელიც აღარ იცვლება. აუდიტი უფასოა და ვალდებულებას არ გაკისრებთ.</p></details>
-  <details><summary>რა მოხდება, თუ თანამშრომლობას შევწყვეტთ?</summary><p>ყველაფერი თქვენთან რჩება: კოდი, დეშბორდი და ინსტრუქცია. ჩემს ასლებს ვშლი.</p></details>
+<!-- 4 · Same numbers, three screens: one minute of the live demo -->
+<section class="sec" id="screens">
+ <div class="wrap">
+  <header class="sec-h">
+   <h2>ერთი და იგივე ციფრები: ოფისის ეკრანზე, ტელევიზორზე და ტელეფონში</h2>
+   <p class="lead lead--wide">დეშბორდს იმ ეკრანისთვის ვაწყობ, რომელზეც უყურებთ. ქვემოთ ერთი დემოა, ერთსა და იმავე წუთს, სამ ეკრანზე.</p>
+  </header>
+  <div class="sc">
+   <figure class="frame sc-f sc-tv">
+    <div class="frame-sheet">
+     <div class="frame-bar"><span>MarketDemo · ტელევიზორი, 13:40</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+     <div class="shot shot--ink"><picture>
+      <source media="(max-width:959px)" srcset="../assets/shots/dash-tv-m@2x.webp" width="350" height="178">
+      <source media="(max-width:1199px)" srcset="../assets/shots/dash-tv-l@2x.webp" width="912" height="527">
+      <img src="../assets/shots/dash-tv@2x.webp" width="1120" height="644" alt="MarketDemo ტელევიზორზე, 13:40: ბრუნვა დღეს 93 976 ₾, ▲ +2,6% გასულ ორშაბათთან; ჩეკები 3 451; საშუალო ჩეკი 27,23 ₾; დღის გეგმის 27,8%. ქვემოთ ბრუნვა საათების მიხედვით და 8 მაღაზია გეგმასთან" loading="lazy" decoding="async">
+     </picture></div>
+    </div>
+    <figcaption>ტელევიზორი სავაჭრო დარბაზში ან ოფისის კედელზე: მთელი ეკრანი, დიდი ციფრებით, რომ შორიდანაც იკითხებოდეს. <a class="link-go" href="../demos/live/#tv=1" aria-label="გახსენით სრულ ეკრანზე: MarketDemo-ს დემო ტელევიზორის რეჟიმში">გახსენით სრულ ეკრანზე&nbsp;→</a></figcaption>
+   </figure>
+   <figure class="frame sc-f sc-office">
+    <div class="frame-sheet">
+     <div class="frame-bar"><span>MarketDemo · ოფისის ეკრანი, 13:40</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+     <div class="shot shot--ink shot--l"><picture>
+      <source media="(max-width:389px)" srcset="../assets/shots/dash-office-s@2x.webp" width="320" height="283">
+      <source media="(max-width:959px)" srcset="../assets/shots/dash-office-m@2x.webp" width="350" height="283">
+      <img src="../assets/shots/dash-office@2x.webp" width="739" height="386" alt="MarketDemo ოფისის ეკრანზე, 13:40: იგივე ციფრები, ბრუნვა დღეს 93 976 ₾, ჩეკები 3 451, საშუალო ჩეკი 27,23 ₾, დღის გეგმის 27,8%. ზემოთ დროის სიჩქარე და ფილტრების ღილაკი, ქვემოთ ორი შეტყობინება: ვაკეში 3 პოზიცია ამოიწურა, დღის გეგმის 25% შესრულდა" loading="lazy" decoding="async">
+     </picture></div>
+    </div>
+    <figcaption>ოფისის ეკრანი: იგივე ციფრები, ოღონდ ფილტრებითა და შეტყობინებებით. დღის ნებისმიერ საათს ნახავთ, მაღაზიას აირჩევთ, ცხრილს ჩამოტვირთავთ.</figcaption>
+   </figure>
+   <figure class="frame sc-f sc-phone">
+    <div class="frame-sheet">
+     <div class="frame-bar"><span>MarketDemo · ტელეფონი, 13:40</span></div>
+     <div class="shot shot--ink"><picture>
+      <source media="(max-width:389px)" srcset="../assets/shots/dash-phone-s@2x.webp" width="320" height="423">
+      <img src="../assets/shots/dash-phone@2x.webp" width="357" height="386" alt="MarketDemo ტელეფონში, 13:40: იგივე ოთხი ციფრი ორ სვეტად, ბრუნვა დღეს 93 976 ₾, ჩეკები 3 451, საშუალო ჩეკი 27,23 ₾, დღის გეგმის 27,8%" loading="lazy" decoding="async">
+     </picture></div>
+    </div>
+    <figcaption>ტელეფონი: იგივე დემო, იგივე წუთი. ოთხი მთავარი ციფრი ერთ ეკრანზე ეტევა.</figcaption>
+   </figure>
+  </div>
  </div>
-</div></section>
+</section>
 
-<section class="close"><div class="wrap">
- <div><h2>მაჩვენეთ ერთი ანგარიში, რომელსაც ყოველ კვირას ხელით აწყობთ.</h2><p class="lead">20 წუთში გეტყვით, როგორ გამოიყურება ის დეშბორდად და რა დასჭირდება.</p></div>
- <div class="cta-row"><a class="btn p" href="../#audit">უფასო აუდიტი</a><a class="tl" href="../1c/">1C და მონაცემები</a></div>
-</div></section>
+<!-- 5 · Data stays with you -->
+<section class="sec" id="data">
+ <div class="wrap">
+  <header class="sec-h">
+   <h2>თქვენს <span class="nb">1C-ს</span> მხოლოდ ვკითხულობ, მონაცემები კი თქვენთან რჩება</h2>
+   <p class="lead lead--wide">ბიზნესის ციფრები კონფიდენციალურია. ამ ექვს წესს ხელშეკრულებაშიც ვწერ.</p>
+  </header>
+  <dl class="ruled">
+   <div><dt>მხოლოდ წაკითხვის უფლება</dt><dd><span class="nb">1C-ში</span> ცალკე მომხმარებლით შევდივარ, რომელიც ვერაფერს ცვლის: ვერც დოკუმენტს, ვერც კონფიგურაციას.</dd></div>
+   <div><dt>NDA პირველივე დღეს</dt><dd>კონფიდენციალურობის შეთანხმებას ხელს ვაწერ, სანამ ერთ ციფრს ვნახავ.</dd></div>
+   <div><dt>პაროლი ჩატში არ იგზავნება</dt><dd>წვდომას თქვენ ქმნით, თქვენსავე სისტემაში. პაროლს არც <span class="nb">Messenger-ით</span> ვითხოვ და არც ფოსტით.</dd></div>
+   <div><dt>წვდომას როცა გინდათ, თიშავთ</dt><dd>მომხმარებელი თქვენია. გააუქმებთ და ჩემი წვდომა იმავე წუთს წყდება.</dd></div>
+   <div><dt>თქვენს სერვერზე, თუ ასე შევთანხმდით</dt><dd>დეშბორდი შეიძლება მხოლოდ თქვენს ოფისში ან თქვენს ღრუბელში მუშაობდეს. მაშინ მონაცემები გარეთ საერთოდ არ გადის.</dd></div>
+   <div><dt>AI თქვენს მონაცემებზე არ სწავლობს</dt><dd>მოკლე კომენტარებს ბიზნეს-API წერს. მისი პირობებით, გადაცემული მონაცემები მოდელის სწავლებაში არ გამოიყენება.</dd></div>
+  </dl>
+ </div>
+</section>
+
+<!-- 6 · FAQ -->
+<section class="sec" id="faq">
+ <div class="wrap">
+  <div class="grid faq">
+   <h2 class="c-4 faq-h">რას მეკითხებიან დეშბორდის შეკვეთამდე</h2>
+   <div class="c-8 faq-list">
+    <details><summary><span class="nb">1C-ში</span> რამე შეიცვლება?</summary><p>არა. მხოლოდ ვკითხულობ: კონფიგურაციას არ ვეხები და თქვენს <span class="nb">1C-ის</span> პროგრამისტთან შეთანხმებით ვმუშაობ. თუ ბაზა ძალიან გადაკეთებულია, ჯერ მას ვსწავლობ და შედეგს <span class="nb">1C-ის</span> ანგარიშებს ვადარებ. სანამ ციფრები არ დაემთხვევა, დეშბორდს არ ჩაგაბარებთ.</p></details>
+    <details><summary>1C არ გვაქვს, მხოლოდ Excel. ეს გამოდგება?</summary><p>დიახ. <span class="nb">Excel-იდან</span>, Google <span class="nb">Sheets-იდან</span> ან სალაროს ექსპორტიდანაც ვაწყობ. <a class="link-go link-s nb" href="../demos/your-file/">სცადეთ თქვენი ფაილით&nbsp;→</a></p></details>
+    <details><summary>Power <span class="nb">BI-ს</span> ლიცენზია დამჭირდება?</summary><p>არა. დეშბორდი ვებგვერდია: კომპიუტერშიც იხსნება და ტელეფონშიც, დამატებითი პროგრამის გარეშე.</p></details>
+    <details><summary>რა ღირს დეშბორდი?</summary><p>ეს მონაცემების წყაროებსა და ეკრანების რაოდენობაზეა დამოკიდებული. უფასო აუდიტის შემდეგ ფასს და ვადას წერილობით ვაფიქსირებ და მერე აღარ ვცვლი. <a class="link-go link-s nb" href="../#plans">თვიური გეგმები&nbsp;→</a></p></details>
+    <details><summary>რა ხდება, თუ თანამშრომლობას შევწყვეტთ?</summary><p>ყველაფერი თქვენთან რჩება: კოდი, დეშბორდი და ინსტრუქცია.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 · Contact band -->
+<section class="band ink" aria-labelledby="band-h">
+ <div class="wrap">
+  <div class="grid grid--center band--split">
+   <div class="c-7">
+    <h2 id="band-h">მაჩვენეთ ერთი რეპორტი, რომელსაც ყოველ კვირას ხელით აწყობთ</h2>
+    <p class="lead"><span class="nb">20-წუთიან</span> ზარზე გეტყვით, როგორი იქნება ის დეშბორდად და რა დასჭირდება.</p>
+   </div>
+   <div class="c-5 cta-row">
+    <a class="btn btn-key" href="../#audit">უფასო აუდიტი · 20 წუთი</a>
+    <a class="btn btn-line" href="https://m.me/61594882449936?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90!%20%E1%83%93%E1%83%94%E1%83%A8%E1%83%91%E1%83%9D%E1%83%A0%E1%83%93%E1%83%98%20%E1%83%9B%E1%83%90%E1%83%98%E1%83%9C%E1%83%A2%E1%83%94%E1%83%A0%E1%83%94%E1%83%A1%E1%83%94%E1%83%91%E1%83%A1.%20%E1%83%A7%E1%83%9D%E1%83%95%E1%83%94%E1%83%9A%20%E1%83%99%E1%83%95%E1%83%98%E1%83%A0%E1%83%90%E1%83%A1%20%E1%83%AE%E1%83%94%E1%83%9A%E1%83%98%E1%83%97%20%E1%83%95%E1%83%90%E1%83%AC%E1%83%A7%E1%83%9D%E1%83%91%3A%20" target="_blank" rel="noopener">Messenger</a>
+   </div>
+  </div>
+ </div>
+</section>
+
 </main>
-<footer><div class="wrap">
- <a class="logo" href="../"><i><svg width="19" height="12" viewBox="0 0 40 24"><path d="M4 20 L20 4 L36 20" stroke="#3ED6A6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ctrl <small>· კონტროლი</small></a>
- <nav aria-label="ქვედა მენიუ"><a href="../dashboards/">დეშბორდები</a><a href="../automation/">ავტომატიზაცია</a><a href="../1c/">1C და მონაცემები</a><a href="../demos/">დემოები</a><a href="../reklama/">რეკლამა</a></nav>
- <span>ყველაფერი კონტროლზეა. · თბილისი · 2026</span>
-</div></footer>
+
+<footer class="foot ink">
+ <div class="wrap">
+  <p class="foot-1"><a class="logo" href="../" aria-label="Ctrl, მთავარი გვერდი"><span class="logo-key">ctrl</span></a><span>Ctrl — დეშბორდები, ავტომატიზაცია და <span class="nb">1C-ის</span> მონაცემები. თბილისი.</span></p>
+  <nav class="foot-2" aria-label="ქვედა მენიუ">
+   <a href="../dashboards/">დეშბორდები</a>
+   <a href="../automation/">ავტომატიზაცია</a>
+   <a href="../1c/">1C და მონაცემები</a>
+   <a href="../demos/">დემოები</a>
+   <a href="../reklama/">რეკლამა ონლაინ მაღაზიებისთვის</a>
+   <a href="https://m.me/61594882449936?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90!%20%E1%83%A1%E1%83%90%E1%83%98%E1%83%A2%E1%83%98%E1%83%93%E1%83%90%E1%83%9C%20%E1%83%92%E1%83%AC%E1%83%94%E1%83%A0%E1%83%97." target="_blank" rel="noopener">Messenger</a>
+   <span>© 2026 Ctrl</span>
+  </nav>
+ </div>
+</footer>
+
+<script src="../assets/site.js"></script>
 <script>
-(()=>{const Q=[["ექსპორტი 1C-დან, ფილტრი, ჯამი", "ერთი ეკრანი, ყოველ დილით", "retail", "ნახევარი დღე"], ["ნაშთების და გაყიდვების შედარება ხელით", "სია ფულის თანხით და სტატუსით", "retail", "2–3 საათი"], ["ანგარიშსწორების ამონაწერი და დახარისხება", "დასარეკი სია, აგენტების მიხედვით", "distribution", "1–2 საათი"], ["საღამოს ზარი მაღაზიებში", "ცოცხალი ეკრანი, საათობრივად", "live", "ბოლო საათამდე არ იცით"], ["გრაფიკი და ჩეკები ორ სხვადასხვა ფაილში", "კვირის რუკა, ერთი შეხედვით", "cafe", "ვერ ითვლება"], ["გამოცდილება და კალკულატორი", "შეკვეთის ფაილი ბიუჯეტის ფარგლებში", "stock", "1 დღე"], ["პროგრამისტს ახალი ანგარიში სთხოვეთ", "თავად აირჩევთ სტრიქონებს და სვეტებს", "explorer", "1–2 კვირა"]];const b=[...document.querySelectorAll('#qs button')];
-const set=i=>{b.forEach((x,k)=>x.setAttribute('aria-pressed',k===i));const q=Q[i];document.getElementById('qh').textContent=b[i].textContent;document.getElementById('qn').textContent=q[3];document.getElementById('q1').textContent=q[0];document.getElementById('q2').textContent=q[1];document.getElementById('qg').href='../demos/'+q[2]+'/'};
-b.forEach((x,i)=>x.addEventListener('click',()=>set(i)));set(0);
-const m=document.getElementById('mini'),f=m.querySelector('iframe');const fit=()=>{f.style.transform=`scale(${m.clientWidth/1120})`};addEventListener('resize',fit);fit();
+(function () {
+  'use strict';
+  /* ---- Question picker ----
+     One open answer at a time. From 1200px the answers share the right-hand column;
+     under it each one opens in place, under its question. */
+  var qa = document.getElementById('qa');
+  if (!qa) return;
+  var items = Array.prototype.slice.call(qa.querySelectorAll('.q-i')).map(function (it) {
+    return { btn: it.querySelector('.q-b'), panel: it.querySelector('.q-a') };
+  });
+  var wide = window.matchMedia('(min-width: 1200px)');
+  var current = -1;
+
+  function show(i, byUser) {
+    if (i === current) return;
+    var btn = items[i].btn, before = btn.getBoundingClientRect().top;
+    items.forEach(function (it, k) {
+      it.btn.setAttribute('aria-expanded', String(k === i));
+      it.panel.hidden = k !== i;
+    });
+    current = i;
+    if (!byUser || wide.matches) return;
+    /* accordion: the answer above may just have closed. Keep the tapped question where the
+       finger is, and never leave it under the header. */
+    var shift = btn.getBoundingClientRect().top - before;
+    if (shift) window.scrollBy(0, shift);
+    var top = btn.getBoundingClientRect().top;
+    if (top < 64) window.scrollBy(0, top - 64);
+  }
+
+  items.forEach(function (it, i) {
+    it.btn.addEventListener('click', function () { show(i, true); });
+    it.btn.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      items[(i + d + items.length) % items.length].btn.focus();
+    });
+  });
+  qa.classList.add('is-on');
+  show(0, false);
+
+  /* the other six answers are fetched on the first sign of interest, so a pick shows at once */
+  var warmed = false;
+  function warm() {
+    if (warmed) return; warmed = true;
+    items.forEach(function (it) {
+      var img = it.panel.querySelector('img'), url = img && img.getAttribute('src');
+      Array.prototype.slice.call(it.panel.querySelectorAll('source')).reverse().forEach(function (so) {
+        if (window.matchMedia(so.media).matches) url = so.getAttribute('srcset');   /* the first matching source wins */
+      });
+      if (url) { var pre = new Image(); pre.src = url; }
+    });
+  }
+  ['pointerenter', 'focusin', 'touchstart'].forEach(function (ev) {
+    qa.addEventListener(ev, warm, { passive: true, once: true });
+  });
 })();
 </script>
 </body>

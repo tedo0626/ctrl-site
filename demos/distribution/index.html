@@ -1,226 +1,1116 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ka">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DistriDemo: დებიტორები და აგენტები · Ctrl დემო</title>
-<meta name="description" content="ინტერაქტიული დემო: დისტრიბუტორის დებიტორული დავალიანება, ვადაგადაცილება, ფულის შემოსვლის პროგნოზი და აგენტების გეგმა. გამოგონილი მონაცემები.">
+<meta name="claude:search" content="A receivables and sales-agent dashboard for an invented wholesale distributor, built on made-up demo data. Switch period, comparison, region, agent, segment and language (KA or EN) to see what clients owe, how old the debt is, a six-week cash forecast, each agent's collections against plan and a client ledger with credit limits and a call list.">
+<meta name="description" content="ინტერაქტიული დემო: დისტრიბუტორის დებიტორული დავალიანება ვადების მიხედვით, ფულის შემოსვლის პროგნოზი, აგენტების გეგმა და დასარეკი სია. გამოგონილი მონაცემები.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/ctrlgo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/demo-kit.css">
 <style>
-@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
-@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
-@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
-/* Ledger style: a finance director's printout. Warm paper, ink, one green for money in, one rust for money late. Rules instead of boxes. */
-:root{color-scheme:light;--bg:#f6f2e9;--pa:#fbf9f4;--ink:#1c2521;--i2:#4a544f;--mu:#7b827d;--ln:#d9d2c3;--ln2:#c4bba8;--gr:#1f6b4c;--gr2:#cfe5d8;--ru:#b4532a;--ru2:#f3d9cb;--am:#c98a17;--am2:#f4e6c4;--dk:#8c2f1a;--num:Georgia,"Times New Roman",serif}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 NSG,SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button,select,input{font:inherit;color:inherit}
-.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
-.mast{border-bottom:3px double var(--ink);padding:22px 0 14px}
-.mast .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
-.mast h1{font:700 30px/1.1 NSG,serif;letter-spacing:-.01em}
-.mast h1 em{font-style:normal;color:var(--gr)}
-.mast p{color:var(--i2);font-size:14px}
-.ctl{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-select,input[type=search]{min-height:36px;border:1px solid var(--ln2);background:var(--pa);border-radius:3px;padding:0 10px;font-size:14px}
-.lang{display:flex;border:1px solid var(--ln2);border-radius:3px;overflow:hidden}
-.lang button{border:0;background:none;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--i2)}
-.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-:focus-visible{outline:2px solid var(--gr);outline-offset:2px}
-.kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--ln)}
-@media(max-width:900px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kp div{padding:18px 18px 16px 0;border-right:1px solid var(--ln);margin-right:18px}
-.kp div:last-child{border-right:0}
-@media(max-width:900px){.kp div{border-right:0;border-bottom:1px solid var(--ln)}}
-.kp span{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
-.kp b{display:block;font:400 36px/1.15 var(--num);font-variant-numeric:lining-nums tabular-nums;margin:4px 0 2px}
-.kp small{font-size:13px;color:var(--i2)}
-.kp .bad b{color:var(--ru)}
-section{padding:26px 0;border-bottom:1px solid var(--ln)}
-h2{font:700 19px/1.3 NSG,serif;margin-bottom:4px}
-.sub{color:var(--i2);font-size:14px;margin-bottom:16px;max-width:780px}
-.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px}
-@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
-.aging{display:flex;height:54px;border:1px solid var(--ink);margin:10px 0 8px}
-.aging button{border:0;border-right:1px solid var(--ink);cursor:pointer;display:flex;flex-direction:column;justify-content:center;padding:0 10px;text-align:left;font-size:12px;overflow:hidden;white-space:nowrap;transition:filter .15s}
-.aging button:last-child{border-right:0}
-.aging button b{font:700 15px var(--num)}
-.aging button:hover{filter:brightness(.95)}
-.aging button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
-.akey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--i2)}
-.akey i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border:1px solid var(--ink)}
-svg{display:block;width:100%}
-.reps{display:grid;gap:12px}
-.rep{display:grid;grid-template-columns:7.5em 1fr 5.5em;gap:12px;align-items:center;font-size:14px;cursor:pointer;padding:4px 0}
-.rep:hover .bl{background:#efe9dc}
-.rep.on{font-weight:700}
-.bl{position:relative;height:22px;background:#ece6d8}
-.bl i{position:absolute;left:0;top:5px;bottom:5px;background:var(--ink)}
-.bl u{position:absolute;top:0;bottom:0;width:2px;background:var(--ru)}
-.bl s{position:absolute;left:0;top:0;bottom:0;background:var(--gr2);text-decoration:none}
-.rep em{font-style:normal;font:400 15px var(--num);text-align:right}
-.note{font-size:13px;color:var(--mu);margin-top:10px}
-.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-.tbar label{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
-.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:3px;cursor:pointer;font-size:14px;font-weight:700}
-.btn.g{background:none;color:var(--ink)}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;font-size:12px;font-weight:700;color:var(--i2);text-transform:uppercase;letter-spacing:.04em;padding:8px 8px;border-bottom:1.5px solid var(--ink);white-space:nowrap;cursor:pointer;user-select:none}
-th.n,td.n{text-align:right}
-th[aria-sort=ascending]:after{content:" ▲"}th[aria-sort=descending]:after{content:" ▼"}
-td{padding:9px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
-td.n{font:400 15px var(--num);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
-tbody tr{cursor:pointer}
-tbody tr:hover td{background:#f0ebdf}
-tbody tr.sel td{background:#e8e1d0}
-.lim{width:90px;height:8px;background:#ebe4d4;position:relative;display:inline-block;vertical-align:middle;margin-right:6px}
-.lim i{position:absolute;left:0;top:0;bottom:0;background:var(--gr)}
-.lim.o i{background:var(--ru)}
-.st{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:2px;white-space:nowrap}
-.s0{background:var(--gr2);color:var(--gr)}.s1{background:var(--am2);color:#7a520a}.s2{background:var(--ru2);color:var(--dk)}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--pa);border-left:1px solid var(--ink);box-shadow:-20px 0 40px #0002;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1);z-index:50;overflow-y:auto;padding:22px 24px}
-.drawer.on{transform:none}
-.drawer h3{font:700 20px/1.25 NSG,serif;margin:6px 0 2px}
-.drawer .x{position:absolute;right:14px;top:12px;border:0;background:none;font-size:26px;cursor:pointer;line-height:1}
-.dl{display:grid;grid-template-columns:1fr auto;gap:6px 14px;margin:16px 0;font-size:14px}
-.dl dt{color:var(--i2)}.dl dd{font:400 15px var(--num);text-align:right}
-.adv{border-left:3px solid var(--ru);background:#f6e9e0;padding:10px 12px;font-size:14px;margin-top:14px}
-.adv.ok{border-color:var(--gr);background:#e6f0ea}
-.pays{margin-top:12px;font-size:13px}
-.pays div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--ln2);padding:5px 0}
-footer{padding:22px 0 40px;color:var(--mu);font-size:13px}
-@media(max-width:700px){.wrap{padding:0 14px}.mast h1{font-size:24px}.kp b{font-size:28px}.hide-s{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* DistriDemo personality: a paper ledger. Ink wordmark, 36px rows, Mtavruli column heads, hairlines, double-rule totals. */
+:root{--client:#15161A;--row-h:36px}
+[data-theme=dark]{--client:#E8E6E1}
+.only-sheet{display:none}
+.sheet .only-sheet{display:flex}
+.tbl .only-t{display:none}
+.chead{border-bottom:3px double var(--d-text)}
+
+/* the ledger voice: column heads in Mtavruli (the "case" feature), ink rule under the head, double rule above totals */
+.tbl th,.bl-head,.sg-head{font-feature-settings:"case" 1;letter-spacing:.06em}
+:lang(en) .tbl th,:lang(en) .bl-head,:lang(en) .sg-head{font-feature-settings:normal;text-transform:uppercase}
+.tbl th button{letter-spacing:inherit;text-transform:inherit}   /* a sort button is a button: it does not inherit these two on its own */
+.tbl th{border-bottom-color:var(--d-text)}
+[data-view=table] .tbl th{box-shadow:inset 0 -1px 0 var(--d-text)}
+.tbl tfoot td,.bl-tot,.has-tot [data-view=table] tbody tr:last-child td{border-top:3px double var(--d-text)}
+.has-tot [data-view=table] tbody tr:last-child td{font-weight:600;border-bottom:0}
+.has-tot [data-view=table] tbody tr:nth-last-child(2) td{border-bottom:0}
+.tbl td.dash{color:var(--d-tick)}
+
+/* panels in one grid row close on one line: their content stretches, never the gaps */
+#p-aging,#p-agents,#p-fc{display:flex;flex-direction:column}
+#p-aging > [data-view=chart],#p-agents > [data-view=chart]{flex:1;display:flex;flex-direction:column}
+#p-fc > [data-view=chart]{flex:1;min-height:0}
+#p-ledger{scroll-margin-top:calc(var(--bar-h) + 64px)}
+
+/* aging: one stacked bar, five ruled columns of figures under it (the only labels), then the same bands by segment */
+.b0{--bc:var(--d-primary-fill)}.b1{--bc:var(--d-div-3)}.b2{--bc:var(--d-div-2)}.b3{--bc:var(--d-div-1)}.b4{--bc:var(--d-text)}
+.ag-bar{display:flex;gap:1px;height:40px}
+.ag-seg{flex:var(--v) 1 0;min-width:3px;background:var(--bc);cursor:pointer;transition:background-color 150ms ease}
+.ag-seg.is-context,.sg-b i.is-context{background:var(--d-context)}
+.ag-seg.is-hot{box-shadow:inset 0 -3px 0 var(--d-panel),inset 0 -5px 0 var(--d-text)}
+.ag{container-type:inline-size}
+.ag-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:var(--s-3)}
+@container (max-width:700px){.ag-k{display:none}.ag-st{padding-inline:var(--s-2)}}
+.ag-st{display:grid;align-content:start;gap:1px;padding:2px var(--s-3) var(--s-1);border:0;border-left:1px solid var(--d-rule);background:none;text-align:left;font:400 var(--d-sm)/1.45 var(--sans);color:var(--d-tick);transition:background-color 150ms ease}
+.ag-st:first-child{border-left:0;padding-left:0}
+.ag-st:hover{background:var(--d-sunken)}
+.ag-st:focus-visible{outline-offset:-2px}
+.ag-n{display:flex;align-items:center;gap:var(--s-2);font:500 var(--d-14)/1.4 var(--sans);color:var(--d-text)}
+.ag-n i,.fc-sw{flex:none;width:10px;height:10px;background:var(--bc)}
+.ag-st b{font:600 var(--d-17)/1.3 var(--sans);color:var(--d-text);white-space:nowrap}
+.ag-st span{white-space:nowrap}
+.ag-st[aria-pressed=true] .ag-n{font-weight:600}
+.ag-st[aria-pressed=true]{box-shadow:inset 0 2px 0 var(--d-text)}
+.ag-st.is-context b,.ag-st.is-context .ag-n{color:var(--d-tick)}
+.ag-st.is-context .ag-n i{background:var(--d-context)}
+.ag-st.is-context .ag-d{color:var(--d-tick)}
+.ag-go,.ag-go:empty{display:none}
+
+.sg{flex:1;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto auto auto;column-gap:var(--s-4);grid-auto-rows:minmax(var(--row-h),44px);align-content:start;margin-top:var(--s-4)}
+.sg-head,.sg-row{display:grid;grid-template-columns:subgrid;grid-column:1 / -1;align-items:center}
+.sg-head{font:500 var(--d-sm)/1.3 var(--sans);color:var(--d-tick);border-bottom:1px solid var(--d-text);min-height:32px}
+.sg-head span:nth-child(n+3),.sg-row span.n{text-align:right}
+.sg-row{padding:0;border:0;border-bottom:1px solid var(--d-rule);background:none;text-align:left;font:400 var(--d-14)/1.3 var(--sans);color:var(--d-text);transition:background-color 150ms ease}
+.sg-row:last-child{border-bottom:0}
+.sg-row:hover{background:var(--d-sunken)}
+.sg-row:focus-visible{outline-offset:-2px}
+.sg-row[aria-pressed=true] .sg-l{font-weight:600}
+.sg-row.is-context{color:var(--d-tick)}
+.sg-l{padding-left:2px;white-space:nowrap}
+.sg-b{display:flex;gap:1px;height:12px;width:calc(100% * var(--w))}
+.sg-b i{flex:var(--v) 1 0;background:var(--bc)}
+.sg-row.is-context .sg-b i{background:var(--d-context)}
+
+/* agents: a bullet graph per agent on one shared scale (0 to 150% of plan), so the plan ticks line up in a column */
+.bl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto auto;column-gap:var(--s-3);grid-auto-rows:minmax(var(--row-h),44px);align-content:start}
+.bl-head,.bl-row{display:grid;grid-template-columns:subgrid;grid-column:1 / -1;align-items:center}
+.bl-head{font:500 var(--d-sm)/1.3 var(--sans);color:var(--d-tick);border-bottom:1px solid var(--d-text);min-height:32px}
+.bl-head > span:nth-child(n+3){text-align:right}
+.bl-ax{position:relative;height:1.3em;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0}
+.bl-ax span{position:absolute;top:0;transform:translateX(-50%)}
+.bl-ax span:first-child{transform:none}
+.bl-row{padding:0;border:0;border-bottom:1px solid var(--d-rule);background:none;text-align:left;font:400 var(--d-14)/1.3 var(--sans);color:var(--d-text);transition:background-color 150ms ease}
+button.bl-row:hover{background:var(--d-sunken)}
+.bl-row:focus-visible{outline-offset:-2px}
+.bl-row[aria-pressed=true] .bl-n{font-weight:600}
+.bl-row.bl-tot{border-top:3px double var(--d-text);border-bottom:0;font-weight:600}
+.bl-n{padding-left:2px;white-space:nowrap}
+.bl-t{position:relative;height:18px;background:color-mix(in srgb,var(--d-text) 5%,transparent)}
+.bl-s{position:absolute;left:0;top:0;bottom:0;width:var(--s);background:color-mix(in srgb,var(--d-text) 16%,transparent)}
+.bl-v{position:absolute;left:0;top:6px;height:6px;width:var(--c);background:var(--d-primary-fill)}
+.bl-p{position:absolute;left:66.667%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--d-text)}
+.bl-pc{min-width:3.2em;text-align:right;font-weight:600}
+.bl-a{min-width:4.6em;text-align:right;color:var(--d-text-2)}
+.bl-tot .bl-a{color:var(--d-text)}
+.bl-row.is-context{color:var(--d-tick)}
+.bl-row.is-context .bl-v{background:var(--d-context)}
+.bl-row.is-context .bl-a{color:var(--d-tick)}
+.bl-key i.k-s{width:12px;height:10px;background:color-mix(in srgb,var(--d-text) 16%,transparent)}
+.bl-key i.k-v{width:12px;height:6px;background:var(--d-primary-fill)}
+.bl-key i.k-p{width:2px;height:12px;background:var(--d-text)}
+.bl-key i.k-lim{width:14px;height:0;background:none;border-top:1px dashed var(--d-text-2)}
+.bl-key i.k-dot{width:8px;height:8px;border-radius:50%;background:var(--d-panel);box-shadow:inset 0 0 0 1.5px var(--d-primary)}
+.bl-dl{margin-top:var(--s-4);font-size:var(--d-14)}
+.bl-top{margin-top:var(--s-4)}
+.bl-top .bl-head{display:flex;justify-content:space-between;gap:var(--s-3)}
+.bl-c{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);width:100%;min-height:var(--row-h);padding:0 2px;border:0;border-bottom:1px solid var(--d-rule);background:none;text-align:left;font:400 var(--d-14)/1.3 var(--sans);color:var(--d-text);transition:background-color 150ms ease}
+.bl-c:last-child{border-bottom:0}
+.bl-c:hover{background:var(--d-sunken)}
+.bl-c:focus-visible{outline-offset:-2px}
+.bl-c span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl-note{margin-top:auto;padding-top:var(--s-3);font-size:var(--d-sm);color:var(--d-tick)}
+
+/* credit limit: 0 to 150% with a tick at the limit; what is over the limit is a second, vermillion segment */
+.lim{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--s-2)}
+.lim-t{position:relative;flex:none;width:96px;height:8px;background:color-mix(in srgb,var(--d-text) 8%,transparent)}
+.lim-t::after{content:"";position:absolute;left:66.667%;top:-3px;bottom:-3px;width:1px;background:var(--d-text)}
+.lim-f{position:absolute;left:0;top:0;bottom:0;width:var(--f);background:var(--d-tick)}
+.lim-o{position:absolute;left:66.667%;top:0;bottom:0;width:max(3px,var(--o));background:var(--d-bad)}
+.lim-v{min-width:3em;text-align:right}
+.lim.is-over .lim-v{font-weight:600;color:var(--d-bad)}
+.dl .lim{width:100%}
+
+/* ledger tools, the footer line and the phone cards */
+.ld-tools{display:flex;align-items:center;gap:var(--s-2) var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-3)}
+.ld-tools .inp{flex:1 1 200px;max-width:280px}
+.ld-tools kbd{flex:none}
+.ld-sp{flex:1}
+.ld-chips{display:none;margin-bottom:var(--s-3)}
+@media (max-width:899px){.ld-chips:not([hidden]){display:flex}}
+.btn-ink{background:var(--d-text);color:var(--d-panel)}
+.btn-ink:hover{background:var(--d-text-2)}
+.ld-foot{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;margin-top:var(--s-3);font-size:var(--d-sm);color:var(--d-tick)}
+.ld-foot .link-go{font-size:var(--d-14);color:var(--d-text)}
+.ld-call-m{display:none}
+.lc-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s-3);align-items:center;width:100%;min-height:44px;padding:10px 0;border:0;border-bottom:1px solid var(--d-rule);background:none;text-align:left;font:400 var(--d-14)/1.4 var(--sans);color:var(--d-text)}
+.lc-row:first-child{border-top:1px solid var(--d-text)}
+.lc-n{font-weight:500}
+.lc-a{font-weight:600;text-align:right;white-space:nowrap}
+.lc-m{font-size:var(--d-sm);color:var(--d-tick)}
+.lc-o{grid-column:1 / -1;font-size:var(--d-sm);color:var(--d-text-2)}
+.lc-b{font-size:var(--d-14);font-weight:500;color:var(--d-text)}
+.lc-tot{display:flex;justify-content:space-between;gap:var(--s-3);padding:10px 0 2px;border-top:3px double var(--d-text);margin-top:-1px;font-weight:600}
+
+/* client drawer */
+.advice{margin:var(--s-3) 0 var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-1);background:var(--d-sunken);color:var(--d-text-2)}
+.advice b{color:var(--d-text)}
+.dr-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);margin:var(--s-5) 0 var(--s-2)}
+.dr-h h3{margin:0}
+.dr-h .link-go{color:var(--d-text-2)}
+.ov-b .tbl{--row-h:32px}
+.ov-b .tbl-wrap{margin-inline:0;padding-inline:0}
+.ov-b .code{font-size:var(--d-12);color:var(--d-text-2)}
+.more td{color:var(--d-tick)}
+#p-agents [data-view=table] td,#p-agents [data-view=table] th{padding-right:var(--s-2)}
+#p-agents [data-view=table] td:last-child,#p-agents [data-view=table] th:last-child{padding-right:0}
+#built code{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+@media (hover:none){.ld-tools kbd{display:none}.ag-st,.bl-c{min-height:44px}}
+@media (max-width:1365px){.tbl .only-t{display:block}.tbl [data-hide~=w]{display:none}}
+.is-tight .tbl .only-t{display:block}.is-tight .tbl [data-hide~=w]{display:none}
+#c-ledger.has-band .lim-t{width:64px}#c-ledger.has-band .tbl td,#c-ledger.has-band .tbl th{padding-right:var(--s-2)}#c-ledger.has-band .tbl td:last-child,#c-ledger.has-band .tbl th:last-child{padding-right:0}
+@media (min-width:768px){#c-ledger .tbl td:first-child{white-space:nowrap}}
+@media (min-width:1024px) and (max-width:1279px){.bl{column-gap:var(--s-2);grid-template-columns:minmax(0,auto) minmax(0,1fr) auto}.bl-a,.bl-head > span:nth-child(4){display:none}}
+@media (max-width:1023px){.lim-t{width:44px}#c-ledger .tbl td,#c-ledger .tbl th{padding-right:var(--s-2)}#c-ledger .tbl td:last-child,#c-ledger .tbl th:last-child{padding-right:0}}
+@media (min-width:768px) and (max-width:1023px){
+  #c-ledger .tbl td:first-child{white-space:normal;min-width:12em}
+  #c-ledger .tbl .lim-t,#c-ledger .tbl th:not([aria-sort]) button i,#c-ledger .tbl [data-hide~=tb]{display:none}
+  #kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #kpis .kpi{grid-column:span 2}
+  #kpis .kpi:nth-child(n+4){grid-column:span 3;border-top:1px solid var(--d-rule)}
+  #kpis .kpi:nth-child(4){border-left:0}
+}
+@media (max-width:639px){
+  .ag-bar{height:32px}
+  .ag-stats{grid-template-columns:minmax(0,1fr) auto auto;column-gap:var(--s-3);margin-top:var(--s-2)}
+  .ag-st{grid-template-columns:subgrid;grid-column:1 / -1;align-items:center;align-content:center;min-height:44px;padding:0;border-left:0;border-bottom:1px solid var(--d-rule)}
+  .ag-go:not(:empty){display:flex;justify-content:flex-end;margin-top:var(--s-2)}
+  .ag-go .link-go{min-height:44px;font-size:var(--d-14)}
+  .sg-head span:nth-child(2){visibility:hidden;white-space:nowrap;overflow:hidden}
+  .ag-st:last-child{border-bottom:0}
+  .ag-st b{font-size:var(--d-14);text-align:right}
+  .ag-st .ag-c{text-align:right;min-width:3.4em}
+  .ag-st .ag-d,.ag-st .ag-k{display:none}
+  .ag-st[aria-pressed=true]{box-shadow:none}
+  .sg{column-gap:var(--s-3)}
+  .sg-head span:nth-child(4),.sg-row span:nth-child(4){display:none}
+  .sg{grid-template-columns:minmax(0,auto) minmax(0,1fr) auto auto}
+  .bl{column-gap:var(--s-2);grid-template-columns:minmax(0,auto) minmax(0,1fr) auto}
+  .bl-a,.bl-head > span:nth-child(4){display:none}
+  .bl-row{min-height:44px}
+  .ld-tools .inp{flex-basis:100%;max-width:none;order:-1}
+  .ld-tools #ld-call,.ld-sp{display:none}
+  #ld-seg{display:contents}
+  .ld-tools .sel{flex:1 1 40%;min-width:0}
+  #ld-od{order:3;flex:1 1 100%;height:44px}
+  .ld-tools .sel select{flex:1}
+  .ld-call-m{display:block;position:sticky;bottom:0;z-index:5;margin:var(--s-3) calc(var(--s-3) * -1) calc(var(--s-4) * -1);padding:var(--s-2) var(--s-3);background:var(--d-panel);border-top:1px solid var(--d-rule);border-bottom-left-radius:var(--r-2);border-bottom-right-radius:var(--r-2)}
+  .ld-call-m .btn{width:100%;height:44px}
+}
 </style>
 </head>
 <body>
-<script src="../../assets/demo-bar.js" data-name="DistriDemo · დებიტორები"></script>
-<header class="mast"><div class="wrap">
- <div><h1>DistriDemo <em id="h1s"></em></h1><p id="hp"></p></div>
- <div class="ctl"><select id="fr" aria-label="Region"></select><select id="fa" aria-label="Agent"></select><div class="lang"><button id="lka" aria-pressed="true">ქარ</button><button id="len" aria-pressed="false">ENG</button></div></div>
-</div></header>
-<main class="wrap">
- <div class="kp" id="kp"></div>
- <section><div class="two">
-  <div><h2 id="t1"></h2><p class="sub" id="t1s"></p><div class="aging" id="aging"></div><div class="akey" id="akey"></div></div>
-  <div><h2 id="t2"></h2><p class="sub" id="t2s"></p><svg id="cf" height="210" role="img"></svg></div>
- </div></section>
- <section><h2 id="t3"></h2><p class="sub" id="t3s"></p><div class="reps" id="reps"></div><p class="note" id="t3n"></p></section>
- <section><h2 id="t4"></h2><p class="sub" id="t4s"></p>
-  <div class="tbar"><input type="search" id="q" aria-label="search"><label><input type="checkbox" id="od"> <span id="odl"></span></label><button class="btn" id="dl"></button><span class="note" id="cnt" style="margin:0"></span></div>
-  <div class="scroll"><table id="tb"><thead></thead><tbody></tbody></table></div><button class="btn g" id="more" style="margin-top:14px"></button>
- </section>
-</main>
-<aside class="drawer" id="dr" aria-live="polite"><button class="x" id="dx" aria-label="close">×</button><div id="dc"></div></aside>
-<footer class="wrap" id="ft"></footer>
+<script src="../../assets/demo-bar.js"
+  data-name="DistriDemo" data-name-en="DistriDemo"
+  data-msg-ka="გამარჯობა! ვნახე DistriDemo-ს დემო (დებიტორები და აგენტები). მინდა ასეთი დეშბორდი ჩემს მონაცემებზე."
+  data-msg-en="Hello! I saw the DistriDemo demo (receivables and sales agents). I want a dashboard like this on my own data."></script>
+
+<header class="chead">
+  <div class="wrap chead-in">
+    <div class="chead-id"><span class="chead-w">DistriDemo</span><h1 class="chead-t" id="h-title"></h1></div>
+    <p class="chead-m" id="h-meta"></p>
+  </div>
+</header>
+
+<section class="fbar" id="fbar">
+  <div class="wrap fbar-in">
+    <div id="f-period"></div>
+    <button type="button" class="btn btn-s btn-line fbar-open" id="f-open"></button>
+    <div class="fbar-more" id="f-more">
+      <label class="sel"><span id="l-cmp"></span><select id="f-cmp" data-fk="f-cmp"></select></label>
+      <label class="sel"><span id="l-reg"></span><select id="f-reg" data-fk="f-reg"></select></label>
+      <label class="sel"><span id="l-ag"></span><select id="f-ag" data-fk="f-ag"></select></label>
+      <label class="sel only-sheet"><span id="l-seg"></span><select id="f-seg" data-fk="f-seg"></select></label>
+    </div>
+    <div class="chips" id="f-chips"></div>
+    <div class="fbar-act" id="f-act">
+      <button type="button" class="btn btn-s btn-line" id="f-csv" data-fk="f-csv"></button>
+      <button type="button" class="btn btn-s btn-line" id="f-link" data-fk="f-link"></button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="main"></main>
+
+<script src="../../assets/demo-kit.js"></script>
 <script>
-(()=>{
-const T={ka:{h1s:'დებიტორები და აგენტები',hp:'განახლდა დღეს, 08:30 · 1C-ის ანგარიშსწორებიდან',all:'ყველა რეგიონი',alla:'ყველა აგენტი',k:['დებიტორული დავალიანება','ვადაგადაცილებული','საშუალო ინკასაცია (DSO)','შემოსული ამ თვეში','ლიმიტს გადაცდა'],ks:[n=>`${n} კლიენტი`,p=>`${p} მთლიანიდან`,()=>'დღე, ბოლო 90 დღეში',p=>`თვის გეგმის ${p}`,()=>'კლიენტი'],
- t1:'ვის რამდენი ხნის ვალი აქვს',t1s:'დააჭირეთ ზოლს და ცხრილში მხოლოდ ის კლიენტები დარჩება.',b:['ვადაში','1–30 დღე','31–60 დღე','61–90 დღე','90+ დღე'],
- t2:'რამდენი ფული შემოვა: 6 კვირის პროგნოზი',t2s:'გადახდის ვადებიდან და თითოეული კლიენტის რეალური ქცევიდან (საშუალოდ რამდენით აგვიანებს).',due:'ვადით',exp:'რეალურად მოსალოდნელი',wk:'კვ.',
- t3:'აგენტები: თვის გეგმა და შეგროვება',t3s:'შავი ხაზი = გაყიდვა, მწვანე ფონი = ამოღებული თანხა, წითელი ნიშნული = გეგმა. დააჭირეთ აგენტს ფილტრისთვის.',t3n:'გეგმა თვის 15 დღეზეა გადათვლილი.',
- t4:'კლიენტები',t4s:'დააჭირეთ სტრიქონს დეტალებისთვის. სვეტის სათაურზე დაჭერით ალაგებთ.',q:'კლიენტის ძებნა',od:'მხოლოდ ვადაგადაცილებული',dl:'დასარეკი სია (CSV)',cnt:n=>`${n} კლიენტი`,more:n=>`ყველას ჩვენება (${n})`,
- cols:['კლიენტი','რეგიონი','აგენტი','ვალი, ₾','ვადაგად., ₾','ლიმიტი','ბოლო გადახდა','სტატუსი'],ago:d=>`${d} დღის წინ`,st:['რიგზეა','ყურადღება','გააჩერეთ'],
- d:{bal:'ვალი',od:'ვადაგადაცილებული',lim:'ლიმიტი',terms:'გადახდის ვადა',days:d=>`${d} დღე`,late:'საშუალოდ აგვიანებს',sales:'გაყიდვები, 6 თვე',pays:'ბოლო გადახდები',agent:'აგენტი',
-  adv:{stop:(n,d)=>`ლიმიტი გადაჭარბებულია და ბოლო გადახდიდან ${d} დღე გავიდა. ახალი მიწოდება შეაჩერეთ, სანამ ${n} ₾ არ შემოვა.`,call:(n)=>`${n} ₾ ვადაგადაცილებულია. აგენტმა ამ კვირაში დარეკოს და გადახდის თარიღი დააფიქსიროს.`,ok:()=>'კლიენტი დროულად იხდის. ლიმიტის გაზრდა შეიძლება.'}},
- regs:['თბილისი','იმერეთი','აჭარა','კახეთი','ქვემო ქართლი'],types:['მარკეტი','მინიმარკეტი','სუპერმარკეტი','საცალო ქსელი','HoReCa','აფთიაქი'],
- ft:'სადემონსტრაციო მონაცემები: კომპანია, კლიენტები და ციფრები გამოგონილია. მონაცემთა წყარო რეალურ პროექტში: 1C-ის ანგარიშსწორება და გადახდები, ყოველ დილით.'},
-en:{h1s:'Receivables and sales agents',hp:'Updated today, 08:30 · from 1C settlements',all:'All regions',alla:'All agents',k:['Receivables','Overdue','Days sales outstanding','Collected this month','Over credit limit'],ks:[n=>`${n} clients`,p=>`${p} of total`,()=>'days, last 90 days',p=>`${p} of monthly plan`,()=>'clients'],
- t1:'Who owes what, and for how long',t1s:'Click a band to keep only those clients in the table.',b:['Not due','1–30 days','31–60 days','61–90 days','90+ days'],
- t2:'Cash coming in: 6-week forecast',t2s:'From due dates and each client\'s real habits (how late they usually pay).',due:'By due date',exp:'Realistically expected',wk:'wk',
- t3:'Agents: monthly target and collections',t3s:'Black line = sales, green background = cash collected, red mark = target. Click an agent to filter.',t3n:'Target pro-rated to day 15 of the month.',
- t4:'Clients',t4s:'Click a row for details. Click a column header to sort.',q:'Search client',od:'Overdue only',dl:'Call list (CSV)',cnt:n=>`${n} clients`,more:n=>`Show all (${n})`,
- cols:['Client','Region','Agent','Owed, ₾','Overdue, ₾','Limit','Last payment','Status'],ago:d=>`${d} days ago`,st:['OK','Watch','Stop'],
- d:{bal:'Owed',od:'Overdue',lim:'Credit limit',terms:'Payment terms',days:d=>`${d} days`,late:'Usually pays late by',sales:'Sales, 6 months',pays:'Latest payments',agent:'Agent',
-  adv:{stop:(n,d)=>`Over the limit and ${d} days since the last payment. Hold new deliveries until ${n} ₾ comes in.`,call:(n)=>`${n} ₾ is overdue. The agent should call this week and agree a payment date.`,ok:()=>'Pays on time. A higher limit is safe.'}},
- regs:['Tbilisi','Imereti','Adjara','Kakheti','Kvemo Kartli'],types:['Market','Minimarket','Supermarket','Retail chain','HoReCa','Pharmacy'],
- ft:'Demo data: the company, clients and figures are invented. In a real project the source is 1C settlements and payments, refreshed every morning.'}};
-const AG={ka:['ნიკა','ანა','გიორგი','მარიამ','ლევან'],en:['Nika','Ana','Giorgi','Mariam','Levan']};
-const PL={ka:[['ვაკე','საბურთალო','დიდუბე','ისანი','გლდანი','ნაძალადევი','ვარკეთილი'],['ქუთაისი','ზესტაფონი','სამტრედია','ჭიათურა'],['ბათუმი','ქობულეთი','ხელვაჩაური'],['თელავი','გურჯაანი','სიღნაღი'],['რუსთავი','მარნეული','გარდაბანი']],en:[['Vake','Saburtalo','Didube','Isani','Gldani','Nadzaladevi','Varketili'],['Kutaisi','Zestaponi','Samtredia','Chiatura'],['Batumi','Kobuleti','Khelvachauri'],['Telavi','Gurjaani','Sighnaghi'],['Rustavi','Marneuli','Gardabani']]};
-let L='ka';try{L=localStorage.getItem('ctrl-dist-l')||'ka'}catch(e){}
-const $=id=>document.getElementById(id);
-const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
-const fp=x=>Math.round(x*100)+'%';
-let sd=23;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
-const C=[];const used={};
-for(let k=0;k<46;k++){const rg=k<20?0:k<29?1:k<36?2:k<41?3:4,ag=rg===0?Math.floor(R()*3):rg===1||rg===4?3:4;const pl=Math.floor(R()*PL.ka[rg].length),ty=Math.floor(R()*6);
- const key=ty+'-'+rg+'-'+pl;used[key]=(used[key]||0)+1;
- const size=Math.exp(R()*2.2)*4200,terms=[14,21,30,45][Math.floor(R()*4)],beh=R();/* beh: 0 = pays early, 1 = chronic late */
- const lateBy=Math.round(beh<.55?R()*5:beh<.85?5+R()*20:20+R()*55);
- const bal=size*(1.1+beh*1.6)*(terms/30);
- const sh=beh<.55?[.93,.07,0,0,0]:beh<.85?[.64,.24,.09,.03,0]:[.3,.22,.18,.12,.18];
- const bk=sh.map(x=>x*bal*(.85+R()*.3));const b=bk.reduce((a,c)=>a+c,0);
- const lim=Math.round(size*2.2*(terms/30)/500)*500+500;
- const lastPay=beh<.55?1+Math.floor(R()*9):beh<.85?6+Math.floor(R()*22):18+Math.floor(R()*60);
- const sales=[...Array(6)].map((_,i)=>size*(.75+R()*.5)*(1+i*.03*(beh<.85?1:-1.5)));
- C.push({k,rg,pl,ty,n:used[key],ag,terms,lateBy,bk,b,lim,lastPay,sales,beh})}
-const name=c=>{const t=T[L];return`${t.types[c.ty]} · ${PL[L][c.rg][c.pl]}${c.n>1?' #'+c.n:''}`};
-const od=c=>c.b-c.bk[0];
-const status=c=>(c.b>c.lim&&c.lastPay>30)||c.bk[4]>0&&c.lastPay>45?2:od(c)>c.b*.3||c.b>c.lim?1:0;
-let F={rg:-1,ag:-1,bk:-1,q:'',od:false},sort={k:4,d:-1},sel=null,more=false;
-const vis=()=>C.filter(c=>(F.rg<0||c.rg===F.rg)&&(F.ag<0||c.ag===F.ag)&&(F.bk<0||c.bk[F.bk]>1)&&(!F.od||od(c)>1)&&(!F.q||name(c).toLowerCase().includes(F.q.toLowerCase())));
-const base=()=>C.filter(c=>(F.rg<0||c.rg===F.rg)&&(F.ag<0||c.ag===F.ag));
-const BC=['var(--gr2)','var(--am2)','#eec6a6','#dc8f68','var(--dk)'],BT=['var(--gr)','#7a520a','#7a3412','#fff','#fff'];
-function kpis(){const t=T[L],cs=base(),tot=cs.reduce((a,c)=>a+c.b,0),o=cs.reduce((a,c)=>a+od(c),0),sales=cs.reduce((a,c)=>a+c.sales[5],0);
- const dso=Math.round(tot/(sales/30)),col=cs.reduce((a,c)=>a+c.sales[4]*(c.beh<.55?.62:c.beh<.85?.48:.3),0),plan=sales*.55,over=cs.filter(c=>c.b>c.lim).length;
- const v=[[fm(tot)+' ₾',t.ks[0](cs.length)],[fm(o)+' ₾',t.ks[1](fp(o/tot))],[dso,t.ks[2]()],[fm(col)+' ₾',t.ks[3](fp(col/plan))],[over,t.ks[4]()]];
- $('kp').innerHTML=v.map((x,i)=>`<div class="${i===1||i===4?'bad':''}"><span>${t.k[i]}</span><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}
-function aging(){const t=T[L],cs=base(),s=[0,1,2,3,4].map(i=>cs.reduce((a,c)=>a+c.bk[i],0)),tot=s.reduce((a,b)=>a+b,0);
- $('aging').innerHTML=s.map((v,i)=>`<button style="flex:${Math.max(v/tot,.06)};background:${BC[i]};color:${BT[i]}" aria-pressed="${F.bk===i}" data-b="${i}" title="${t.b[i]}"><b>${fp(v/tot)}</b>${t.b[i]}</button>`).join('');
- $('akey').innerHTML=s.map((v,i)=>`<span><i style="background:${BC[i]}"></i>${t.b[i]}: <b style="font-family:var(--num);font-weight:400">${fm(v)} ₾</b></span>`).join('');
- $('aging').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.bk=F.bk===+b.dataset.b?-1:+b.dataset.b;F.od=false;$('od').checked=false;all()})}
-function cash(){const t=T[L],cs=base(),due=[0,0,0,0,0,0],exp=[0,0,0,0,0,0];
- cs.forEach(c=>{const wkly=c.sales[5]/4.3;for(let w=0;w<6;w++){due[w]+=wkly*(w===0?1+od(c)/wkly*.5:1);const sh=Math.min(5,Math.floor(c.lateBy/7));if(w+sh<6)exp[w+sh]+=wkly*(c.beh>.85?.7:.97)}
-  exp[0]+=od(c)*(c.beh<.85?.35:.08)});
- const sv=$('cf'),W=sv.clientWidth||500,H=210,p=[10,4,26,52],mx=Math.max(...due,...exp)*1.1,bw=(W-p[3]-p[1])/6,Y=v=>p[0]+(H-p[0]-p[2])*(1-v/mx);
- let g='';for(let j=0;j<=3;j++){const v=mx*j/3;g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd5c4"/><text x="${p[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#7b827d" font-family="Georgia">${Math.round(v/1000)}K</text>`}
- for(let w=0;w<6;w++){const x=p[3]+w*bw;g+=`<rect x="${x+bw*.14}" y="${Y(due[w])}" width="${bw*.34}" height="${H-p[2]-Y(due[w])}" fill="none" stroke="#1c2521" stroke-width="1.2"/><rect x="${x+bw*.52}" y="${Y(exp[w])}" width="${bw*.34}" height="${H-p[2]-Y(exp[w])}" fill="#1f6b4c"/><text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#4a544f">${w+1} ${t.wk}</text>`}
- g+=`<g font-size="12" fill="#4a544f"><rect x="${p[3]}" y="${H-p[2]+0}" width="0" height="0"/></g>`;
- sv.innerHTML=g;sv.setAttribute('aria-label',t.t2);
- sv.insertAdjacentHTML('afterend','');
- $('t2s').innerHTML=`${t.t2s} <span style="white-space:nowrap"><span style="display:inline-block;width:11px;height:11px;border:1.2px solid #1c2521;vertical-align:-1px"></span> ${t.due}</span> <span style="white-space:nowrap"><span style="display:inline-block;width:11px;height:11px;background:#1f6b4c;vertical-align:-1px"></span> ${t.exp}</span>`}
-function reps(){const t=T[L];const cs=C.filter(c=>F.rg<0||c.rg===F.rg);
- const r=AG[L].map((n,i)=>{const mine=cs.filter(c=>c.ag===i),sales=mine.reduce((a,c)=>a+c.sales[5],0)*.5,plan=mine.reduce((a,c)=>a+c.sales[4],0)*.5*1.06,col=mine.reduce((a,c)=>a+c.sales[4]*(c.beh<.55?.62:c.beh<.85?.48:.3),0)*.5;return{n,i,sales,plan,col}}).filter(x=>x.plan>0);
- const mx=Math.max(...r.map(x=>Math.max(x.sales,x.plan)))*1.08;
- $('reps').innerHTML=r.map(x=>`<div class="rep${F.ag===x.i?' on':''}" data-a="${x.i}" role="button" tabindex="0"><span>${x.n}</span><div class="bl"><s style="width:${x.col/mx*100}%"></s><i style="width:${x.sales/mx*100}%"></i><u style="left:${x.plan/mx*100}%"></u></div><em>${fp(x.sales/x.plan)}</em></div>`).join('');
- $('reps').querySelectorAll('.rep').forEach(e=>{const f=()=>{F.ag=F.ag===+e.dataset.a?-1:+e.dataset.a;$('fa').value=F.ag;all()};e.onclick=f;e.onkeydown=k=>{if(k.key==='Enter')f()}})}
-function table(){const t=T[L],rows=vis();const key=[c=>name(c),c=>t.regs[c.rg],c=>AG[L][c.ag],c=>c.b,c=>od(c),c=>c.b/c.lim,c=>c.lastPay,c=>status(c)][sort.k];
- rows.sort((a,b)=>{const x=key(a),y=key(b);return(typeof x==='string'?x.localeCompare(y):x-y)*sort.d});
- $('tb').tHead.innerHTML='<tr>'+t.cols.map((c,i)=>`<th class="${[3,4,6].includes(i)?'n':''}${[1,2].includes(i)?' hide-s':''}" data-k="${i}" aria-sort="${sort.k===i?(sort.d>0?'ascending':'descending'):'none'}">${c}</th>`).join('')+'</tr>';
- const n=rows.length;$('more').hidden=more||n<=15;$('more').textContent=t.more(n);
- $('tb').tBodies[0].innerHTML=rows.slice(0,more?999:15).map(c=>{const s=status(c),u=c.b/c.lim;return`<tr data-k="${c.k}" class="${sel===c.k?'sel':''}"><td>${name(c)}</td><td class="hide-s">${t.regs[c.rg]}</td><td class="hide-s">${AG[L][c.ag]}</td><td class="n">${fm(c.b)}</td><td class="n" style="color:${od(c)>1?'var(--ru)':'inherit'}">${od(c)>1?fm(od(c)):'–'}</td><td style="white-space:nowrap"><span class="lim${u>1?' o':''}"><i style="width:${Math.min(100,u*100)}%"></i></span><span style="font-size:12px">${fp(u)}</span></td><td class="n" style="font-size:13px">${t.ago(c.lastPay)}</td><td><span class="st s${s}">${t.st[s]}</span></td></tr>`}).join('');
- $('cnt').textContent=t.cnt(rows.length);
- $('tb').tHead.querySelectorAll('th').forEach(h=>h.onclick=()=>{const k=+h.dataset.k;sort={k,d:sort.k===k?-sort.d:(k<3?1:-1)};table()});
- $('tb').tBodies[0].querySelectorAll('tr').forEach(r=>r.onclick=()=>open(+r.dataset.k))}
-function spark(v){const W=380,H=70,mx=Math.max(...v)*1.1,mn=Math.min(...v)*.85;const X=i=>8+i*(W-16)/(v.length-1),Y=x=>6+(H-16)*(1-(x-mn)/(mx-mn));
- return`<svg viewBox="0 0 ${W} ${H}" height="${H}"><path d="${v.map((x,i)=>(i?'L':'M')+X(i)+' '+Y(x)).join('')}" fill="none" stroke="#1c2521" stroke-width="2"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="3" fill="${i===v.length-1?'#1f6b4c':'#1c2521'}"/>`).join('')}</svg>`}
-function open(k){const t=T[L],d=t.d,c=C[k];sel=k;const s=status(c);
- const pays=[...Array(4)].map((_,i)=>({ago:c.lastPay+i*(c.terms+c.lateBy*.6|0),v:c.sales[4-i]*(.5+((k*7+i*3)%5)/10)}));
- $('dc').innerHTML=`<span class="st s${s}">${t.st[s]}</span><h3>${name(c)}</h3><div style="color:var(--i2);font-size:14px">${t.regs[c.rg]} · ${d.agent}: ${AG[L][c.ag]}</div>
- <dl class="dl"><dt>${d.bal}</dt><dd>${fm(c.b)} ₾</dd><dt>${d.od}</dt><dd style="color:var(--ru)">${fm(od(c))} ₾</dd><dt>${d.lim}</dt><dd>${fm(c.lim)} ₾ · ${fp(c.b/c.lim)}</dd><dt>${d.terms}</dt><dd>${d.days(c.terms)}</dd><dt>${d.late}</dt><dd>${d.days(c.lateBy)}</dd></dl>
- <div style="font-size:13px;color:var(--i2)">${d.sales}</div>${spark(c.sales)}
- <div class="adv${s===0?' ok':''}">${s===2?d.adv.stop(fm(od(c)),c.lastPay):s===1?d.adv.call(fm(od(c))):d.adv.ok()}</div>
- <div class="pays"><div style="font-weight:700;border-bottom:1px solid var(--ink)"><span>${d.pays}</span><span></span></div>${pays.map(p=>`<div><span>${t.ago(p.ago)}</span><span style="font-family:var(--num)">${fm(p.v)} ₾</span></div>`).join('')}</div>`;
- $('dr').classList.add('on');table()}
-$('dx').onclick=()=>{$('dr').classList.remove('on');sel=null;table()};
-addEventListener('keydown',e=>{if(e.key==='Escape')$('dx').click()});
-function csv(){const t=T[L],rows=vis().filter(c=>od(c)>1).sort((a,b)=>od(b)-od(a));
- const lines=[[t.cols[0],t.cols[1],t.cols[2],t.cols[3],t.cols[4],t.cols[6],t.cols[7]].join(';')].concat(rows.map(c=>[name(c),t.regs[c.rg],AG[L][c.ag],Math.round(c.b),Math.round(od(c)),c.lastPay,t.st[status(c)]].join(';')));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));a.download='DistriDemo-call-list.csv';a.click()}
-function texts(){const t=T[L];document.documentElement.lang=L;
- ['h1s','hp','t1','t1s','t2','t3','t3s','t3n','t4','t4s','ft'].forEach(k=>$(k).textContent=t[k]);
- $('q').placeholder=t.q;$('odl').textContent=t.od;$('dl').textContent=t.dl;
- $('fr').innerHTML=`<option value="-1">${t.all}</option>`+t.regs.map((r,i)=>`<option value="${i}">${r}</option>`).join('');$('fr').value=F.rg;
- $('fa').innerHTML=`<option value="-1">${t.alla}</option>`+AG[L].map((r,i)=>`<option value="${i}">${r}</option>`).join('');$('fa').value=F.ag;
- $('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');all();if(sel!=null)open(sel)}
-function all(){kpis();aging();cash();reps();table()}
-$('fr').onchange=e=>{F.rg=+e.target.value;all()};$('fa').onchange=e=>{F.ag=+e.target.value;all()};
-$('q').oninput=e=>{F.q=e.target.value;table()};$('od').onchange=e=>{F.od=e.target.checked;F.bk=-1;all()};$('dl').onclick=csv;$('more').onclick=()=>{more=true;table()};
-const setL=l=>{L=l;try{localStorage.setItem('ctrl-dist-l',l)}catch(e){}texts()};$('lka').onclick=()=>setL('ka');$('len').onclick=()=>setL('en');
-addEventListener('resize',cash);
-texts();
+(function () {
+'use strict';
+var F = Kit.fmt, t = Kit.t, esc = Kit.esc;
+var DAY = 864e5, U = Date.UTC, NB = ' ';
+
+/* =====================================================================================
+   1. Dictionary
+   ===================================================================================== */
+Kit.dict({
+ka: {
+  title: 'დებიტორები და აგენტები',
+  meta: function (d) { return 'მონაცემები: ' + d + ', 09:00 · წყარო: 1C:Enterprise 8.3'; },
+  period: 'პერიოდი', 'p.d30': '30 დღე', 'p.q4': 'IV კვ.', 'p.ytd': '2026',
+  cmp: 'შედარება', 'cmp.prev': 'წინა პერიოდი', 'cmp.ly': 'შარშან',
+  region: 'რეგიონი', agent: 'აგენტი', seg: 'სეგმენტი', all: 'ყველა', allSt: 'ყველა სტატუსი', status: 'სტატუსი', search: 'ძებნა', aging: 'ვადა', limit: 'ლიმიტი', sortBy: 'დალაგება',
+  reg: { tb: 'თბილისი', im: 'იმერეთი', aj: 'აჭარა', kk: 'კახეთი', qk: 'ქვემო ქართლი' },
+  ag: { nika: 'ნიკა', ana: 'ანა', giorgi: 'გიორგი', mariam: 'მარიამი', levan: 'ლევანი', tamar: 'თამარი' },
+  sg: { shop: 'მაღაზია', horeca: 'HoReCa', pharm: 'აფთიაქი' },
+  city: { vake: 'ვაკე', saburtalo: 'საბურთალო', didube: 'დიდუბე', gldani: 'გლდანი', isani: 'ისანი', varketili: 'ვარკეთილი', kutaisi: 'ქუთაისი', zestaponi: 'ზესტაფონი', samtredia: 'სამტრედია',
+    batumi: 'ბათუმი', kobuleti: 'ქობულეთი', telavi: 'თელავი', gurjaani: 'გურჯაანი', rustavi: 'რუსთავი', marneuli: 'მარნეული' },
+  bands: ['ვადაში', '1–30 დღე', '31–60 დღე', '61–90 დღე', '90+ დღე'], 'band.od': 'ვადაგადაცილებული', 'band.60': '60+ დღე', 'lim.over': 'გადაცილებული',
+  'k.bal': 'დებიტორული დავალიანება', 'k.od': 'ვადაგადაცილებული', 'k.dso': 'ამოღების ვადა (DSO)', 'k.over': 'ლიმიტს ზემოთ', 'k.col': 'შემოსული თანხა',
+  'k.share': function (p) { return 'ვალის ' + p; },
+  'k.dsoB': function (d, v) { return d + ': ' + v + ' დღე'; }, 'k.dsoT': 'დებიტორული დავალიანება ÷ ბოლო 90 დღის საშუალო დღიური გაყიდვა',
+  'k.overB': function (d, n) { return d + ': ' + n + ' კლიენტი'; }, 'k.overA': function (a) { return 'ზედმეტი ' + a; },
+  'k.plan': function (p, v) { return 'გეგმის ' + p + ' · გეგმა ' + v; },
+  'u.days': 'დღე', 'u.clients': 'კლიენტი', days: function (n) { return n + ' დღე'; }, clients: function (n) { return n + ' კლიენტი'; },
+  'h.aging': function (sh, od, a60, n60) { return 'ვალის ' + sh + ' ვადაგადაცილებულია: ' + od + '; ' + (n60 ? '60 დღეზე მეტი: ' + a60 + ', ' + n60 + ' კლიენტი' : '60 დღეზე ძველი ვალი არ არის'); },
+  'h.agingS': function (sh, a60) { return 'ვალის ' + sh + ' ვადაგადაცილებულია; ' + (a60 ? '60 დღეზე მეტი: ' + a60 : '60 დღეზე ძველი არ არის'); },
+  'h.aging0': function (bal) { return 'ვადაგადაცილებული ვალი არ არის: მთელი ' + bal + ' ვადაშია'; },
+  'sub.aging': function (now, a, b) { return 'დავალიანება ვადის მიხედვით · ₾ · ' + now + ' · ცვლილება: ' + a + ' → ' + b; },
+  inList: function (n) { return n + ' კლიენტი სიაში ↓'; },
+  'sg.name': 'სეგმენტი', 'sg.bar': 'ვადის მიხედვით', 'sg.bal': 'ვალი, ₾', 'sg.od': 'ვადაგად., ₾', 'sg.pct': 'ვადაგად. %', share: 'წილი',
+  'tip.top': function (n, v) { return 'ყველაზე დიდი: ' + n + ', ' + v; }, 'tip.was': function (d) { return 'იყო ' + d; }, 'tip.amt': 'თანხა', 'tip.share': 'წილი ვალში',
+  'h.agents': function (n, ok, best, p) { return (ok === n ? 'ამოღების გეგმას ყველა აგენტი ასრულებს' : ok ? n + ' აგენტიდან გეგმას ' + ok + ' ასრულებს' : 'ამოღების გეგმას ვერც ერთი აგენტი ვერ ასრულებს') + '; ' + (ok ? 'ლიდერი' : 'ყველაზე ახლოს') + ': ' + best + ', ' + p; },
+  'h.agent1': function (name, p, v) { return name + ': ამოღების გეგმის ' + p + '; შემოვიდა ' + v; },
+  'sub.agents': function (r) { return 'შემოსული თანხა გეგმასთან · ' + r + ' · დააჭირეთ ფილტრისთვის'; },
+  'a.short': 'გეგმას აკლია', 'a.above': 'გეგმაზე მეტი', 'a.top': 'ყველაზე დიდი ვადაგადაცილება',
+  'a.col': 'შემოვიდა', 'a.sales': 'გაიყიდა', 'a.plan': 'გეგმა', 'a.pct': 'გეგმის %', 'a.colH': 'შემოვიდა, ₾', 'a.od': 'ვადაგადაცილებული', 'a.note': function (d, m) { return 'გეგმა პერიოდის დღეებზეა გადათვლილი: ' + d + ' დღე'; },
+  'h.fc': function (tot, sh, w1) { return '6 კვირაში მოსალოდნელია ' + tot + ', ვალის ' + sh + '; ამ კვირაში: ' + w1; },
+  'sub.fc': function (r) { return 'მოსალოდნელი გადახდები კვირების მიხედვით · ₾ · მხოლოდ უკვე გამოწერილი ზედნადებებიდან'; },
+  'fc.on': 'ვადაში მყოფი ვალიდან', 'fc.od': 'ვადაგადაცილებული ვალიდან', 'fc.due': 'ხელშეკრულებით გადასახდელი', 'fc.onT': 'ვადაში მყოფი', 'fc.onS': 'ვადაში', 'fc.tot': 'სულ 6 კვირა', 'fc.odT': 'ვადაგადაცილებული', 'fc.odS': 'ვადაგად.', 'fc.dueT': 'ხელშეკრულებით', 'fc.exp': 'მოსალოდნელი', 'fc.week': 'კვირა',
+  'fc.hol': 'ახალი წელი და შობა: გადახდების ნაწილი მომდევნო კვირაში გადადის', 'fc.holS': 'ახალი წელი და შობა',
+  'fc.note1': function (v) { return 'ვადაგადაცილებული ვალი სულ: ' + v; }, 'fc.noteH': 'მოკლე სამუშაო კვირა: ნაწილი შემდეგ კვირაში გადადის',
+  'f.60': function (n, name, v, d, was) { return '60 დღეზე მეტია ვადაგადაცილებული ' + n + ' კლიენტთან; ' + d + ' იყო ' + was + '. ყველაზე დიდი: ' + name + ', ' + v; },
+  'f.od': function (d, was) { return 'ვადაგადაცილებულია, მაგრამ 60 დღეზე ძველი ვალი არ არის; ' + d + ' იყო ' + was; }, 'f.od0': 'ვადაგადაცილებული ვალი ამ ფილტრით არ არის',
+  'f.over': function (amt, name, p) { return 'ლიმიტს გადასცდა; გადაჭარბება სულ ' + amt + '. ყველაზე მეტად: ' + name + ', ' + p; },
+  'f.over0': 'ლიმიტს არც ერთი კლიენტი არ გადასცილებია',
+  'f.weak': function (name, gap) { return 'ყველაზე დაბალი შესრულება: ' + name + '; გეგმას აკლია ' + gap; },
+  'f.allOk': function (name) { return 'ყველა აგენტი გეგმაშია; ყველაზე ახლოს ზღვართან: ' + name; },
+  'f.col': function (cmp, cur, base) { return 'შემოსული თანხა ' + cmp + ' შედარებით: ' + cur + ', იყო ' + base; },
+  'vs.prev': 'წინა პერიოდთან', 'vs.ly': 'შარშანდელთან',
+  'h.ledger': function (n, od, stop) { return 'ვადაგადაცილებული ვალი აქვს ' + od + ' კლიენტს ' + n + '‑დან; შესაჩერებელია ' + stop; },
+  'h.ledgerF': function (what, n, v) { return what + ': ' + n + ' კლიენტი, ' + v; }, 'h.owed': function (v) { return 'ვალი ' + v; },
+  'h.ledgerQ': function (n, bal, od) { return 'ნაპოვნია ' + n + ' კლიენტი: ვალი ' + bal + ', ვადაგადაცილებული ' + od; },
+  'sub.ledger': function (now) { return 'კლიენტების სია · ' + now + ' · დააჭირეთ კლიენტს ბარათის გასახსნელად'; },
+  'st.stop': 'შესაჩერებელი', 'st.call': 'დასარეკი', 'st.ok': 'წესრიგშია',
+  'st.t': 'შესაჩერებელი: 60 დღეზე მეტი დაგვიანება, ან ლიმიტს ზემოთ და 30 დღეზე მეტი. დასარეკი: 7 დღე და მეტი დაგვიანება, ან ლიმიტს ზემოთ',
+  onlyOd: 'მხოლოდ ვადაგადაცილებული', searchPh: 'კლიენტი ან კოდი', call: 'დასარეკი სია (CSV)',
+  'col.client': 'კლიენტი', 'col.code': 'კოდი', 'col.seg': 'სეგმენტი', 'col.place': 'ადგილი', 'col.agent': 'აგენტი', 'col.bal': 'ვალი, ₾', 'col.od': 'ვადაგად., ₾', 'col.days': 'დაგვ., დღე',
+  'col.lim': 'ლიმიტი', 'col.last': 'ბოლო გადახდა', 'col.st': 'სტატუსი', 'col.band': function (b) { return b + ', ₾'; }, 'col.limAmt': 'ლიმიტი, ₾', 'col.util': 'ლიმიტის %', 'col.act': 'რა გავაკეთოთ',
+  'lim.t': 'ვალი ÷ საკრედიტო ლიმიტი. სკალა 150%-მდეა, ხაზი 100%-ზეა',
+  total: 'სულ', shown: function (a, b) { return 'ნაჩვენებია ' + a + ' კლიენტი ' + b + '‑დან'; }, showAll: function (n) { return 'ყველა ' + n + ' კლიენტის ჩვენება'; }, showLess: 'მხოლოდ პირველი 12',
+  'lc.od': function (v, d) { return 'ვადაგადაცილებული ' + v + ' · ' + d + ' დღე'; }, 'lc.band': function (b, v) { return b + ': ' + v; }, 'lc.lim': function (p) { return 'ლიმიტის ' + p; },
+  'empty.scope': 'ამ ფილტრით კლიენტი არ არის', 'empty.rows': 'ამ ფილტრით სიაში კლიენტი არ დარჩა',
+  'dr.bal': 'ვალი', 'dr.od': 'ვადაგადაცილებული', 'dr.oldest': 'ყველაზე ძველი დაგვიანება', 'dr.lim': 'საკრედიტო ლიმიტი', 'dr.util': 'ლიმიტის გამოყენება',
+  'dr.terms': 'გადახდის ვადა', 'dr.late': 'საშუალო დაგვიანება, 6 თვე', 'dr.onTime': 'იხდის ვადაში', 'dr.early': function (d) { return d + ' დღით ადრე'; }, 'dr.last': 'ბოლო გადახდა', 'dr.agent': 'აგენტი',
+  'dr.chart': 'ვალი ბოლო 26 კვირაში', 'dr.debt': 'ვალი', 'dr.pay': 'გადახდა', 'dr.inv': 'ახალი ზედნადები', 'dr.limL': function (v) { return 'ლიმიტი · ' + v; },
+  'dr.aria': function (n, bal, lim, k) { return n + ': ვალი ' + bal + ', ლიმიტი ' + lim + '; ბოლო 26 კვირაში ' + k + ' გადახდა'; },
+  'dr.open': function (n) { return 'ღია ზედნადებები · ' + n; }, 'dr.pays': 'ბოლო გადახდები', 'dr.none': 'ღია ზედნადები არ არის',
+  'dr.no': '№', 'dr.date': 'თარიღი', 'dr.due': 'ვადა', 'dr.amt': 'თანხა, ₾', 'dr.dl': 'დაგვ., დღე', 'dr.more': function (n) { return 'კიდევ ' + n + ' ახალი ზედნადები'; }, 'dr.docs': function (n) { return n + ' ზედნ.'; },
+  'dr.week': 'კვირა', 'dr.wEnd': 'ვალი, ₾', 'dr.wPay': 'გადახდა, ₾', 'dr.wInv': 'ზედნადები, ₾',
+  'adv.stop': function (d, v) { return '<b>ახალი მიწოდება შეაჩერეთ.</b> ყველაზე ძველი ზედნადები ' + d + ' დღითაა ვადაგადაცილებული. მიწოდება განაახლეთ, როცა შემოვა ' + v + '.'; },
+  'adv.call': function (v, who) { return '<b>ამ კვირაში დასარეკია.</b> ვადაგადაცილებულია ' + v + '. აგენტმა (' + who + ') გადახდის თარიღი შეათანხმოს და ჩაინიშნოს.'; },
+  'adv.callLim': function (p, who) { return '<b>ამ კვირაში დასარეკია.</b> ვადაგადაცილება არ არის, მაგრამ ვალი ლიმიტის ' + p + '-ია. აგენტმა (' + who + ') შემდეგ მიწოდებამდე გადახდა შეათანხმოს.'; },
+  'adv.ok': function (p) { return '<b>კლიენტი წესრიგშია.</b> გამოყენებული აქვს ლიმიტის ' + p + '; მიწოდება ჩვეულებრივ გრძელდება.'; },
+  'act.stop': 'მიწოდების შეჩერება', 'act.call': 'ზარი, გადახდის თარიღის შეთანხმება', 'act.ok': '',
+  'aria.aging': function (h, bal) { return h + '. სულ ვალი ' + bal + '.'; }, 'aria.fc': function (h, due) { return h + '. ვადით პირველ კვირაში: ' + due + '.'; },
+  'csv.week': 'კვირა',
+  built: ['1C: РегистрНакопления.РасчетыСКлиентами', '1C: Документ.РеализацияТоваровУслуг', 'ბანკის ამონაწერი.csv', 'აგენტების გეგმა_2026.xlsx']
+},
+en: {
+  title: 'Receivables and sales agents',
+  meta: function (d) { return 'Data as of ' + d + ', 09:00 · Source: 1C:Enterprise 8.3'; },
+  period: 'Period', 'p.d30': '30 days', 'p.q4': 'Q4', 'p.ytd': '2026',
+  cmp: 'Compare', 'cmp.prev': 'Previous period', 'cmp.ly': 'Last year',
+  region: 'Region', agent: 'Agent', seg: 'Segment', all: 'All', allSt: 'All statuses', status: 'Status', search: 'Search', aging: 'Age', limit: 'Limit', sortBy: 'Sort',
+  reg: { tb: 'Tbilisi', im: 'Imereti', aj: 'Adjara', kk: 'Kakheti', qk: 'Kvemo Kartli' },
+  ag: { nika: 'Nika', ana: 'Ana', giorgi: 'Giorgi', mariam: 'Mariam', levan: 'Levan', tamar: 'Tamar' },
+  sg: { shop: 'Shop', horeca: 'HoReCa', pharm: 'Pharmacy' },
+  city: { vake: 'Vake', saburtalo: 'Saburtalo', didube: 'Didube', gldani: 'Gldani', isani: 'Isani', varketili: 'Varketili', kutaisi: 'Kutaisi', zestaponi: 'Zestaponi', samtredia: 'Samtredia',
+    batumi: 'Batumi', kobuleti: 'Kobuleti', telavi: 'Telavi', gurjaani: 'Gurjaani', rustavi: 'Rustavi', marneuli: 'Marneuli' },
+  bands: ['Not due', '1–30 days', '31–60 days', '61–90 days', '90+ days'], 'band.od': 'Overdue', 'band.60': '60+ days', 'lim.over': 'Over',
+  'k.bal': 'Receivables', 'k.od': 'Overdue', 'k.dso': 'Days sales outstanding', 'k.over': 'Over credit limit', 'k.col': 'Cash collected',
+  'k.share': function (p) { return p + ' of receivables'; },
+  'k.dsoB': function (d, v) { return d + ': ' + v + ' days'; }, 'k.dsoT': 'Receivables ÷ average daily sales of the last 90 days',
+  'k.overB': function (d, n) { return d + ': ' + n + (n === 1 ? ' client' : ' clients'); }, 'k.overA': function (a) { return a + ' over'; },
+  'k.plan': function (p, v) { return p + ' of plan · plan ' + v; },
+  'u.days': 'days', 'u.clients': 'clients', days: function (n) { return n + (String(n) === '1' ? ' day' : ' days'); }, clients: function (n) { return n + (String(n) === '1' ? ' client' : ' clients'); },
+  'h.aging': function (sh, od, a60, n60) { return sh + ' of receivables is overdue: ' + od + '; ' + (n60 ? 'over 60 days: ' + a60 + ', ' + n60 + (n60 === 1 ? ' client' : ' clients') : 'nothing is older than 60 days'); },
+  'h.agingS': function (sh, a60) { return sh + ' of receivables is overdue; ' + (a60 ? 'over 60 days: ' + a60 : 'nothing older than 60 days'); },
+  'h.aging0': function (bal) { return 'Nothing is overdue: all ' + bal + ' is within terms'; },
+  'sub.aging': function (now, a, b) { return 'Receivables by age · ₾ · ' + now + ' · change: ' + a + ' → ' + b; },
+  inList: function (n) { return n + (n === 1 ? ' client' : ' clients') + ' in the list ↓'; },
+  'sg.name': 'Segment', 'sg.bar': 'By age', 'sg.bal': 'Owed, ₾', 'sg.od': 'Overdue, ₾', 'sg.pct': 'Overdue %', share: 'Share',
+  'tip.top': function (n, v) { return 'Largest: ' + n + ', ' + v; }, 'tip.was': function (d) { return 'Was on ' + d; }, 'tip.amt': 'Amount', 'tip.share': 'Share of receivables',
+  'h.agents': function (n, ok, best, p) { return (ok === n ? 'Every agent is on the collection plan' : ok ? ok + ' of ' + n + ' agents ' + (ok === 1 ? 'is' : 'are') + ' on the collection plan' : 'No agent is on the collection plan') + '; ' + (ok ? 'leader' : 'closest') + ': ' + best + ', ' + p; },
+  'h.agent1': function (name, p, v) { return name + ': ' + p + ' of the collection plan; collected ' + v; },
+  'sub.agents': function (r) { return 'Cash collected against plan · ' + r + ' · click to filter'; },
+  'a.short': 'Short of plan', 'a.above': 'Above plan', 'a.top': 'Largest overdue',
+  'a.col': 'Collected', 'a.sales': 'Sold', 'a.plan': 'Plan', 'a.pct': '% of plan', 'a.colH': 'Collected, ₾', 'a.od': 'Overdue', 'a.note': function (d) { return 'The plan is pro-rated to the days of the period: ' + d + ' days'; },
+  'h.fc': function (tot, sh, w1) { return tot + ' expected in 6 weeks, ' + sh + ' of receivables; this week: ' + w1; },
+  'sub.fc': function (r) { return 'Expected cash in by week · ₾ · only from invoices already issued'; },
+  'fc.on': 'From debt within terms', 'fc.od': 'From overdue debt', 'fc.due': 'Due by contract', 'fc.onT': 'Within terms', 'fc.onS': 'In terms', 'fc.tot': '6 weeks total', 'fc.odT': 'Overdue', 'fc.odS': 'Overdue', 'fc.dueT': 'By contract', 'fc.exp': 'Expected', 'fc.week': 'Week',
+  'fc.hol': 'New Year and Christmas: part of the payments slips into the next week', 'fc.holS': 'New Year and Christmas',
+  'fc.note1': function (v) { return 'Total overdue debt: ' + v; }, 'fc.noteH': 'Short working week: part slips into the next one',
+  'f.60': function (n, name, v, d, was) { return 'is more than 60 days overdue, ' + n + (n === 1 ? ' client' : ' clients') + '; it was ' + was + ' on ' + d + '. Largest: ' + name + ', ' + v; },
+  'f.od': function (d, was) { return 'is overdue, but nothing is older than 60 days; it was ' + was + ' on ' + d; }, 'f.od0': 'Nothing is overdue under this filter',
+  'f.over': function (amt, name, p) { return 'over their credit limit, by ' + amt + ' in total; furthest: ' + name + ', ' + p; },
+  'f.over0': 'No client is over the credit limit',
+  'f.weak': function (name, gap) { return 'the lowest plan completion: ' + name + '; ' + gap + ' short of plan'; },
+  'f.allOk': function (name) { return 'Every agent is on plan; closest to the line: ' + name; },
+  'f.col': function (cmp, cur, base) { return 'Cash collected ' + cmp + ': ' + cur + ', was ' + base; },
+  'vs.prev': 'vs the previous period', 'vs.ly': 'vs last year',
+  'h.ledger': function (n, od, stop) { return od + ' of ' + n + ' clients ' + (od === 1 ? 'has' : 'have') + ' overdue debt; ' + stop + ' should be put on hold'; },
+  'h.ledgerF': function (what, n, v) { return what + ': ' + n + (n === 1 ? ' client' : ' clients') + ', ' + v; }, 'h.owed': function (v) { return 'owed ' + v; },
+  'h.ledgerQ': function (n, bal, od) { return n + (n === 1 ? ' client' : ' clients') + ' found: owed ' + bal + ', overdue ' + od; },
+  'sub.ledger': function (now) { return 'Client ledger · ' + now + ' · click a client to open the card'; },
+  'st.stop': 'Hold', 'st.call': 'Call', 'st.ok': 'In order',
+  'st.t': 'Hold: more than 60 days late, or over the limit and more than 30 days late. Call: 7 or more days late, or over the limit',
+  onlyOd: 'Overdue only', searchPh: 'Client or code', call: 'Call list (CSV)',
+  'col.client': 'Client', 'col.code': 'Code', 'col.seg': 'Segment', 'col.place': 'Place', 'col.agent': 'Agent', 'col.bal': 'Owed, ₾', 'col.od': 'Overdue, ₾', 'col.days': 'Days late',
+  'col.lim': 'Limit', 'col.last': 'Last payment', 'col.st': 'Status', 'col.band': function (b) { return b + ', ₾'; }, 'col.limAmt': 'Limit, ₾', 'col.util': '% of limit', 'col.act': 'Action',
+  'lim.t': 'Owed ÷ credit limit. The scale runs to 150%, the line is at 100%',
+  total: 'Total', shown: function (a, b) { return 'Showing ' + a + ' of ' + b + ' clients'; }, showAll: function (n) { return 'Show all ' + n + ' clients'; }, showLess: 'First 12 only',
+  'lc.od': function (v, d) { return 'Overdue ' + v + ' · ' + d + (d === 1 ? ' day' : ' days'); }, 'lc.band': function (b, v) { return b + ': ' + v; }, 'lc.lim': function (p) { return p + ' of limit'; },
+  'empty.scope': 'No client matches this filter', 'empty.rows': 'No client is left in the list under this filter',
+  'dr.bal': 'Owed', 'dr.od': 'Overdue', 'dr.oldest': 'Oldest overdue', 'dr.lim': 'Credit limit', 'dr.util': 'Limit used',
+  'dr.terms': 'Payment terms', 'dr.late': 'Average delay, 6 months', 'dr.onTime': 'pays within terms', 'dr.early': function (d) { return d + (d === 1 ? ' day' : ' days') + ' early'; }, 'dr.last': 'Last payment', 'dr.agent': 'Agent',
+  'dr.chart': 'Debt over the last 26 weeks', 'dr.debt': 'Owed', 'dr.pay': 'Payment', 'dr.inv': 'New invoice', 'dr.limL': function (v) { return 'Limit · ' + v; },
+  'dr.aria': function (n, bal, lim, k) { return n + ': owed ' + bal + ', limit ' + lim + '; ' + k + ' payments in the last 26 weeks'; },
+  'dr.open': function (n) { return 'Open invoices · ' + n; }, 'dr.pays': 'Latest payments', 'dr.none': 'No open invoices',
+  'dr.no': 'No.', 'dr.date': 'Date', 'dr.due': 'Due', 'dr.amt': 'Amount, ₾', 'dr.dl': 'Days late', 'dr.more': function (n) { return n + ' more, newer'; }, 'dr.docs': function (n) { return n + (n === 1 ? ' invoice' : ' invoices'); },
+  'dr.week': 'Week', 'dr.wEnd': 'Owed, ₾', 'dr.wPay': 'Paid, ₾', 'dr.wInv': 'Invoiced, ₾',
+  'adv.stop': function (d, v) { return '<b>Hold new deliveries.</b> The oldest invoice is ' + d + ' days overdue. Resume once ' + v + ' has come in.'; },
+  'adv.call': function (v, who) { return '<b>Call this week.</b> ' + v + ' is overdue. The agent (' + who + ') should agree a payment date and log it.'; },
+  'adv.callLim': function (p, who) { return '<b>Call this week.</b> Nothing is overdue, but the debt is ' + p + ' of the limit. The agent (' + who + ') should agree a payment before the next delivery.'; },
+  'adv.ok': function (p) { return '<b>The client is in order.</b> ' + p + ' of the limit is used; deliveries continue as usual.'; },
+  'act.stop': 'Hold deliveries', 'act.call': 'Call, agree a payment date', 'act.ok': '',
+  'aria.aging': function (h, bal) { return h + '. Total receivables ' + bal + '.'; }, 'aria.fc': function (h, due) { return h + '. Due by contract in the first week: ' + due + '.'; },
+  'csv.week': 'Week',
+  built: ['1C: РегистрНакопления.РасчетыСКлиентами', '1C: Документ.РеализацияТоваровУслуг', 'bank statement.csv', 'agent plan_2026.xlsx']
+}});
+var cn = function (c) { return c.n[Kit.lang()]; };
+var rg = function (k) { return t('reg')[k]; }, an = function (k) { return t('ag')[k]; }, sn = function (k) { return t('sg')[k]; }, ct = function (k) { return t('city')[k]; };
+
+/* =====================================================================================
+   2. Data model: seeded invoices (issue date, due date by terms 14/30/45/60, payment date) for 58 invented clients.
+      Every number on the page is derived from this one table, so tiles, bars, the ledger and the drawer reconcile.
+   ===================================================================================== */
+var D0 = U(2024, 7, 5), END = U(2026, 11, 13), ASOF = U(2026, 11, 14);        // D0 is a Monday; last closed day: Sunday 13 Dec 2026
+var ND = (END - D0) / DAY + 1, E = ND - 1;                                    // E = index of the last closed day; the as-of morning is day ND
+var di = function (ms) { return Math.round((ms - D0) / DAY); }, dt = function (i) { return D0 + i * DAY; };
+var REGIONS = ['tb', 'im', 'aj', 'kk', 'qk'], AGENTS = ['nika', 'ana', 'giorgi', 'mariam', 'levan', 'tamar'], SEGS = ['shop', 'horeca', 'pharm'];
+var CITY = { vake: ['tb', 'nika'], saburtalo: ['tb', 'nika'], didube: ['tb', 'ana'], gldani: ['tb', 'ana'], isani: ['tb', 'giorgi'], varketili: ['tb', 'giorgi'],
+  kutaisi: ['im', 'mariam'], zestaponi: ['im', 'mariam'], samtredia: ['im', 'mariam'], batumi: ['aj', 'levan'], kobuleti: ['aj', 'levan'],
+  telavi: ['kk', 'tamar'], gurjaani: ['kk', 'tamar'], rustavi: ['qk', 'giorgi'], marneuli: ['qk', 'tamar'] };
+/* [name, name EN, segment, place, sales per month (thousand ₾), terms (days), payment habit A on time / B late / C chronic, story] */
+var RAW = [
+  ['მარკეტი „ეზო“', 'Ezo Market', 0, 'vake', 14, 14, 'A'], ['მარკეტი „სამი ჭადარი“', 'Sami Chadari Market', 0, 'vake', 9, 14, 'B'],
+  ['„დილის მარკეტი“', 'Dilis Market', 0, 'saburtalo', 22, 30, 'A'], ['მარკეტი „თეთრი აივანი“', 'Tetri Aivani Market', 0, 'saburtalo', 7, 14, 'A'],
+  ['მინიმარკეტი „ნაცნობი“', 'Natsnobi Minimarket', 0, 'didube', 5, 14, 'B'], ['მარკეტი „მწვანე კარი“', 'Mtsvane Kari Market', 0, 'didube', 12, 14, 'A'],
+  ['„სადგურის მარკეტი“', 'Sadguri Market', 0, 'didube', 31, 30, 'B'], ['მარკეტი „შვიდი კარი“', 'Shvidi Kari Market', 0, 'gldani', 17, 14, 'A'],
+  ['მინიმარკეტი „ალუბალი“', 'Alubali Minimarket', 0, 'gldani', 4.5, 14, 'C'], ['მარკეტი „ახალი კალათა“', 'Akhali Kalata Market', 0, 'isani', 26, 30, 'A'],
+  ['მარკეტი „ხეივანი“', 'Kheivani Market', 0, 'isani', 8, 14, 'B'], ['მარკეტი „ჩვენი უბანი“', 'Chveni Ubani Market', 0, 'varketili', 44, 30, 'B', { mu: 13 }],
+  ['მარკეტი „ორი ძმა“', 'Ori Dzma Market', 0, 'varketili', 6, 14, 'A'], ['მარკეტი „თეთრი ხიდი“', 'Tetri Khidi Market', 0, 'kutaisi', 28, 30, 'C'],
+  ['„რიონის მარკეტი“', 'Rioni Market', 0, 'kutaisi', 15, 14, 'A'], ['მინიმარკეტი „ბალახვანი“', 'Balakhvani Minimarket', 0, 'kutaisi', 5.5, 14, 'B'],
+  ['„ფოსტის მაღაზია“', 'Posta Shop', 0, 'zestaponi', 7, 14, 'A'], ['მარკეტი „ვერხვი“', 'Verkhvi Market', 0, 'samtredia', 9, 14, 'A'],
+  ['„ბულვარის მარკეტი“', 'Bulvari Market', 0, 'batumi', 24, 30, 'B', { drift: [U(2026, 8, 1), -11] }], ['მარკეტი „ზღვის კარი“', 'Zghvis Kari Market', 0, 'batumi', 13, 14, 'A'],
+  ['„პორტის მაღაზია“', 'Porti Shop', 0, 'batumi', 6, 14, 'B'], ['მინიმარკეტი „მანდარინი“', 'Mandarini Minimarket', 0, 'kobuleti', 5, 14, 'A'],
+  ['მარკეტი „ვაზი“', 'Vazi Market', 0, 'telavi', 11, 14, 'A'], ['მარკეტი „ციხის კარი“', 'Tsikhis Kari Market', 0, 'telavi', 6.5, 14, 'B'],
+  ['„ალაზნის მარკეტი“', 'Alazani Market', 0, 'gurjaani', 8, 14, 'A'], ['„მეტალურგის მარკეტი“', 'Metalurgi Market', 0, 'rustavi', 19, 30, 'A'],
+  ['მარკეტი „რკინის ხიდი“', 'Rkinis Khidi Market', 0, 'rustavi', 9, 14, 'C'], ['მარკეტი „ბაზრის კუთხე“', 'Bazris Kutkhe Market', 0, 'marneuli', 12, 14, 'B'],
+  ['ბარი „ორი ბოთლი“', 'Ori Botli Bar', 1, 'vake', 16, 30, 'C'], ['კაფე „წვიმის შემდეგ“', 'Tsvimis Shemdeg Café', 1, 'vake', 9, 30, 'A'],
+  ['რესტორანი „შუა ეზო“', 'Shua Ezo Restaurant', 1, 'saburtalo', 27, 45, 'B'], ['ბისტრო „ცხრა მაგიდა“', 'Tskhra Magida Bistro', 1, 'saburtalo', 11, 30, 'A'],
+  ['სახინკლე „ორთქლი“', 'Ortkli Khinkali House', 1, 'didube', 14, 30, 'B'], ['კაფე „ლიმონის ხე“', 'Limonis Khe Café', 1, 'gldani', 6, 30, 'A'],
+  ['საცხობი „ძველი ფურნე“', 'Dzveli Purne Bakery', 1, 'isani', 18, 30, 'A'], ['რესტორანი „მდინარის პირი“', 'Mdinaris Piri Restaurant', 1, 'kutaisi', 21, 45, 'B'],
+  ['კაფე „თეთრი ქვა“', 'Tetri Kva Café', 1, 'kutaisi', 7, 30, 'A'], ['სასტუმრო „ძველი სადგური“', 'Dzveli Sadguri Hotel', 1, 'zestaponi', 10, 45, 'A'],
+  /* the story of the page: a Batumi hotel that stopped paying when the season ended */
+  ['სასტუმრო „პალმის ეზო“', 'Palmis Ezo Hotel', 1, 'batumi', 30, 45, 'B', { drift: [U(2026, 6, 20), 95], mu: 9, cut: .6 }], ['რესტორანი „მარილი და ტალღა“', 'Marili da Talgha Restaurant', 1, 'batumi', 23, 30, 'B'],
+  ['ბარი „შუქურა“', 'Shukura Bar', 1, 'batumi', 8, 30, 'C'], ['სასტუმრო „ზღვის ხმა“', 'Zghvis Khma Hotel', 1, 'kobuleti', 14, 45, 'A'],
+  ['რესტორანი „ვაზის ჩრდილი“', 'Vazis Chrdili Restaurant', 1, 'telavi', 12, 30, 'A'], ['სასტუმრო „ქვევრის ეზო“', 'Kvevris Ezo Hotel', 1, 'gurjaani', 9, 45, 'B'],
+  ['კაფე „მეცხრე სართული“', 'Metskhre Sartuli Café', 1, 'rustavi', 7, 30, 'A'],
+  ['„ბროწეულის აფთიაქი“', 'Brotseuli Pharmacy', 2, 'vake', 48, 60, 'A'], ['აფთიაქი „პიტნა“', 'Pitna Pharmacy', 2, 'saburtalo', 19, 45, 'A'],
+  ['აფთიაქი „თეთრი ხალათი“', 'Tetri Khalati Pharmacy', 2, 'didube', 13, 45, 'B'], ['„უბნის აფთიაქი“', 'Ubnis Pharmacy', 2, 'gldani', 9, 45, 'A'],
+  ['აფთიაქი „შვიდი წვეთი“', 'Shvidi Tsveti Pharmacy', 2, 'isani', 16, 60, 'A'], ['აფთიაქი „სალბი“', 'Salbi Pharmacy', 2, 'varketili', 8, 45, 'B'],
+  ['„ხიდის აფთიაქი“', 'Khidis Pharmacy', 2, 'kutaisi', 22, 60, 'A'], ['„კოლხური ფარმა“', 'Kolkhuri Pharma', 2, 'samtredia', 7, 45, 'A'],
+  ['„სანაპირო ფარმა“', 'Sanapiro Pharma', 2, 'batumi', 26, 60, 'B'], ['„ციტრუსი ფარმა“', 'Tsitrusi Pharma', 2, 'kobuleti', 6, 45, 'A'],
+  ['„კახური აფთიაქი“', 'Kakhuri Pharmacy', 2, 'telavi', 10, 45, 'A'], ['„მეგობარი ფარმა“', 'Megobari Pharma', 2, 'rustavi', 15, 60, 'A'],
+  ['აფთიაქი „ნაკადული“', 'Nakaduli Pharmacy', 2, 'marneuli', 6, 45, 'C']
+];
+var PROF = { A: { mu: [-2, 2], sd: 2.5, stuck: 0, allow: 5 }, B: { mu: [7, 15], sd: 6, stuck: .01, allow: 11 }, C: { mu: [22, 36], sd: 12, stuck: .05, allow: 22 } };
+var SEAS = { shop: [.88, .86, .94, 1, 1, 1.04, 1.08, 1.08, 1, .98, 1, 1.2], horeca: [.72, .74, .86, .98, 1.08, 1.22, 1.38, 1.4, 1.12, .95, .88, 1.12], pharm: [1.12, 1.1, 1.02, .98, .95, .92, .9, .9, .98, 1.04, 1.08, 1.12] };
+var EASTER = { 2025: U(2025, 3, 20), 2026: U(2026, 3, 12) };
+var PLANK = { nika: .98, ana: 1.03, giorgi: 1.0, mariam: 1.02, levan: .97, tamar: 1.04 };   // how hard each agent's collection plan is stretched
+var CL = RAW.map(function (r, i) {
+  var c = CITY[r[3]];
+  return { i: i, n: { ka: r[0], en: r[1] }, seg: SEGS[r[2]], city: r[3], reg: c[0], ag: c[1], base: r[4] * 1000, terms: r[5], prof: r[6], o: r[7] || {}, inv: [],
+    code: 'K-' + ((i * 1973 + 411) % 9000 + 1000) };
+});
+var NC = CL.length;
+function seasonAt(seg, ms) {
+  var D = new Date(ms), m = D.getUTCMonth(), dd = D.getUTCDate(), A = SEAS[seg];
+  var mid = dd >= 15 ? m : (m + 11) % 12, fr = dd >= 15 ? (dd - 15) / 30 : (dd + 15) / 30;
+  return A[mid] + (A[(mid + 1) % 12] - A[mid]) * fr;
+}
+function isOff(d) { var D = new Date(dt(d)), m = D.getUTCMonth(), dd = D.getUTCDate(); return d % 7 === 6 || (m === 0 && (dd <= 2 || dd === 7)); }   // Sundays, 1–2 and 7 Jan
+function growth(c, y) { return y <= 2024 ? .93 : y === 2025 ? 1 : c.g; }
+function expected(c, d) { var ms = dt(d); return c.base * 12 / 365 * seasonAt(c.seg, ms) * growth(c, new Date(ms).getUTCFullYear()); }   // ₾ per day, no noise
+
+var IS = [], ID = [], IA = [], IP = [], IC = [], INO = [];                     // invoice: issue day, due day, amount, payment day (-1 = open), client, number
+(function build() {
+  CL.forEach(function (c) {
+    var rnd = Kit.seededRandom(7001 + c.i * 7919), pf = PROF[c.prof];
+    c.mu = c.o.mu != null ? c.o.mu : rnd.range(pf.mu[0], pf.mu[1]); c.g = 1.08 + rnd.range(-.05, .07);
+    c.lim = c.o.lim || Math.max(1500, Math.round(c.base * (c.terms + pf.allow) / 30 * 1.27 * rnd.range(.88, 1.14) / 500) * 500);
+    var step = c.seg === 'pharm' ? 14 : 7, d = rnd.int(0, 5) + (c.seg === 'pharm' ? 7 * rnd.int(0, 1) : 0);
+    for (; d < ND; d += step) {
+      var mon = new Date(dt(d)).getUTCMonth(), twice = c.seg === 'horeca' && mon >= 4 && mon <= 8;        // a second delivery a week in season
+      (twice ? [0, 3] : [0]).forEach(function (off) {
+        var day = d + off; while (isOff(day)) day++;
+        if (day >= ND) return;
+        var ms = dt(day), D = new Date(ms), y = D.getUTCFullYear(), m = D.getUTCMonth(), dd = D.getUTCDate(), ev = 1;
+        var es = EASTER[y] ? Math.round((ms - EASTER[y]) / DAY) : 99;
+        if (m === 0 && dd <= 8) ev = .5; else if (m === 11 && dd >= 18) ev = 1.18; else if (es >= -7 && es < 0 && c.seg !== 'pharm') ev = 1.22;
+        var drift = c.o.drift && ms >= c.o.drift[0];
+        var amt = Math.max(90, Math.round(expected(c, day) * step * ev / (twice ? 2 : 1) * Math.exp(rnd.normal() * .2) * (drift && c.o.cut ? c.o.cut : 1)));
+        var due = day + c.terms, mu = c.mu + (drift ? c.o.drift[1] : 0);
+        var late = mu + pf.sd * rnd.normal(); if (rnd() < pf.stuck) late += rnd.range(60, 170);              // the odd disputed invoice
+        var p = Math.max(day + 1, due + Math.round(late)); while (isOff(p)) p++;
+        c.inv.push(IS.length); IS.push(day); ID.push(due); IA.push(amt); IP.push(p > E ? -1 : p); IC.push(c.i); INO.push('');
+      });
+    }
+  });
+  /* 1C-style document numbers, counted per year in the order of issue */
+  var order = IS.map(function (_, k) { return k; }).sort(function (a, b) { return IS[a] - IS[b] || IC[a] - IC[b]; }), yr = 0, n = 0;
+  order.forEach(function (k) { var y = new Date(dt(IS[k])).getUTCFullYear(); if (y !== yr) { yr = y; n = 0; } n += 3; INO[k] = 'РТУ-' + String(n).padStart(6, '0'); });
+})();
+/* daily balances (end of day) and running sums of flows, per client */
+var BAL = [], ODA = [], SALP = [], PAYP = [], PLANP = [];
+CL.forEach(function (c) {
+  var b = new Float64Array(ND + 1), o = new Float64Array(ND + 1), s = new Float64Array(ND + 1), p = new Float64Array(ND + 1), pl = new Float64Array(ND + 1);
+  c.inv.forEach(function (k) {
+    var pay = IP[k];
+    b[IS[k]] += IA[k]; s[IS[k] + 1] += IA[k];
+    if (pay >= 0) { b[pay] -= IA[k]; p[pay + 1] += IA[k]; }
+    if (ID[k] <= E && (pay < 0 || pay > ID[k])) { o[ID[k]] += IA[k]; if (pay >= 0) o[pay] -= IA[k]; }   // overdue from the end of the due day until it is paid
+  });
+  for (var d = 0; d < ND; d++) {
+    if (d) { b[d] += b[d - 1]; o[d] += o[d - 1]; }
+    s[d + 1] += s[d]; p[d + 1] += p[d];
+    pl[d + 1] = pl[d] + (d - c.terms >= 0 ? expected(c, d - c.terms) * PLANK[c.ag] : 0);      // plan: what falls due that day, if paid on the due date
+  }
+  BAL.push(b); ODA.push(o); SALP.push(s); PAYP.push(p); PLANP.push(pl);
+  /* payments grouped by day, with the average delay of the invoices they cover */
+  var byDay = {}; c.inv.forEach(function (k) { if (IP[k] < 0) return; var q = byDay[IP[k]] || (byDay[IP[k]] = { d: IP[k], amt: 0, late: 0, n: 0 }); q.amt += IA[k]; q.late += IP[k] - ID[k]; q.n++; });
+  c.pays = Object.keys(byDay).map(function (k) { return byDay[k]; }).sort(function (a, b) { return a.d - b.d; });
+  var ls = 0, ln = 0; c.inv.forEach(function (k) { if (IP[k] > E - 182) { ls += IP[k] - ID[k]; ln++; } else if (IP[k] < 0 && ND > ID[k]) { ls += ND - ID[k]; ln++; } });   // paid in the last 6 months, plus what is overdue and still open
+  c.avgLate = ln ? ls / ln : 0;
+});
+var BV = ['0', '1', '31', '61', '91'];                                         // hash values of the five bands
+function bandOf(days) { return days <= 0 ? 0 : days <= 30 ? 1 : days <= 60 ? 2 : days <= 90 ? 3 : 4; }
+/* one client at the end of day e: open invoices by age band */
+function snap(c, e) {
+  var b = [0, 0, 0, 0, 0], oldest = 0, open = [];
+  for (var j = 0; j < c.inv.length; j++) {
+    var k = c.inv[j]; if (IS[k] > e) break;
+    if (IP[k] >= 0 && IP[k] <= e) continue;
+    var days = e + 1 - ID[k]; b[bandOf(days)] += IA[k]; if (days > oldest) oldest = days; open.push(k);
+  }
+  var bal = b[0] + b[1] + b[2] + b[3] + b[4], s = { c: c, b: b, bal: bal, od: bal - b[0], oldest: oldest, util: bal / c.lim, open: open };
+  s.st = (s.util > 1 && oldest > 30) || oldest > 60 ? 'stop' : (s.od > 0 && oldest >= 7) || s.util > 1 ? 'call' : 'ok';
+  return s;
+}
+var NOW = CL.map(function (c) { var s = snap(c, E); s.last = c.pays.length ? c.pays[c.pays.length - 1] : null; return s; });
+NOW.forEach(function (s) { Kit.assert(Math.abs(s.bal - BAL[s.c.i][E]) < .5 && Math.abs(s.od - ODA[s.c.i][E]) < .5, 'the daily balance of ' + s.c.code + ' must equal its open invoices'); });
+
+/* cash forecast for the six weeks from the as-of Monday: invoices in terms shift by the client's usual delay,
+   overdue ones come in with a weekly probability that falls with age; a short holiday week passes part of its cash on */
+var WEEKS = 6, HAZ = [0, .30, .15, .07, .02], CAP = [1, 1, .62, .82, 1, 1];
+function forecast(snaps) {
+  var due = [0, 0, 0, 0, 0, 0], on = [0, 0, 0, 0, 0, 0], od = [0, 0, 0, 0, 0, 0], w;
+  snaps.forEach(function (s) {
+    var late = Math.max(0, s.c.avgLate), p = s.b[4] > 0 ? .8 : s.b[3] > 0 ? .9 : .98;
+    s.open.forEach(function (k) {
+      var days = ND - ID[k];
+      if (days <= 0) {
+        var wd = Math.floor((ID[k] - ND) / 7), we = Math.floor((ID[k] + late - ND) / 7);
+        if (wd < WEEKS) due[wd] += IA[k];
+        if (we < WEEKS) on[we] += IA[k] * p;
+      } else { var h = HAZ[bandOf(days)], sv = 1; for (w = 0; w < WEEKS; w++) { od[w] += IA[k] * sv * h; sv *= 1 - h; } }
+    });
+  });
+  for (w = 0; w < WEEKS - 1; w++) { var a = on[w] * (1 - CAP[w]), b = od[w] * (1 - CAP[w]); on[w] -= a; on[w + 1] += a; od[w] -= b; od[w + 1] += b; }
+  return [0, 1, 2, 3, 4, 5].map(function (i) { var o = { a: ND + i * 7, b: ND + i * 7 + 6, due: Math.round(due[i]), on: Math.round(on[i]), od: Math.round(od[i]) }; o.exp = o.on + o.od; return o; });
+}
+
+/* =====================================================================================
+   3. State, periods, comparison
+   ===================================================================================== */
+var DEF = { p: 'mtd', cmp: 'prev', r: 'all', a: 'all', g: 'all', aging: 'all', st: 'all', lim: '', q: '', sort: 'od:desc', all: '', c: '' };
+var S = Kit.state.init(DEF);
+var PERIODS = ['mtd', 'd30', 'q4', 'ytd'], AGING = ['all', 'od', '60'].concat(BV), SORTS = ['name', 'seg', 'place', 'agent', 'bal', 'od', 'band', 'days', 'lim', 'last', 'st'];
+function clean() {                                           // coerce anything typed into the URL
+  if (PERIODS.indexOf(S.p) < 0) S.p = 'mtd';
+  if (S.cmp !== 'ly' && S.p !== 'ytd') S.cmp = 'prev'; else S.cmp = 'ly';     // a year to date is compared with last year only
+  if (S.r !== 'all' && REGIONS.indexOf(S.r) < 0) S.r = 'all';
+  if (S.a !== 'all' && AGENTS.indexOf(S.a) < 0) S.a = 'all';
+  if (S.g !== 'all' && SEGS.indexOf(S.g) < 0) S.g = 'all';
+  if (AGING.indexOf(S.aging) < 0) S.aging = 'all';
+  if (['all', 'stop', 'call', 'ok'].indexOf(S.st) < 0) S.st = 'all';
+  if (S.lim !== '1') S.lim = '';
+  var so = S.sort.split(':'); if (SORTS.indexOf(so[0]) < 0 || (so[1] !== 'asc' && so[1] !== 'desc')) S.sort = 'od:desc';
+  if (so[0] === 'band' && (S.aging === 'all' || S.aging === 'od')) S.sort = 'od:desc';
+}
+function periodDef(p) {
+  if (p === 'd30') return { a: E - 29, b: E, prev: 35 };
+  if (p === 'q4') return { a: di(U(2026, 9, 1)), b: E, prev: 77 };
+  if (p === 'ytd') return { a: di(U(2026, 0, 1)), b: E, prev: 364 };
+  return { a: di(U(2026, 11, 1)), b: E, prev: 14 };
+}
+function rangeText(a, b, y) { return F.range(dt(a), dt(b), y); }
+function sum(list, f) { var x = 0; for (var i = 0; i < list.length; i++) x += f(list[i]); return x; }
+function flow(P, list, a, b) { a = Math.max(0, a); return sum(list, function (c) { return P[c.i][b + 1] - P[c.i][a]; }); }
+function bandMatch(s, v) { return v === 'all' ? true : v === 'od' ? s.od > 0 : v === '60' ? s.b[3] + s.b[4] > 0 : s.b[BV.indexOf(v)] > 0; }
+function bandAmt(s, v) { return v === 'od' ? s.od : v === '60' ? s.b[3] + s.b[4] : v === 'all' ? s.bal : s.b[BV.indexOf(v)]; }
+function bandName(v) { return v === 'od' ? t('band.od') : v === '60' ? t('band.60') : t('bands')[BV.indexOf(v)]; }
+function bandOn(i) { return S.aging === 'all' ? null : S.aging === 'od' ? i > 0 : S.aging === '60' ? i > 2 : BV[i] === S.aging; }   // null = no band filter
+
+/* Everything the page needs, computed once per render from the current filters.
+   Scope filters (region, agent, segment) cut every panel. Period and comparison move the flows (cash collected, the agents'
+   plan) and every "was" figure; a balance is a snapshot, so its value stays and its change follows the comparison date.
+   Row filters (age band, status, over limit, search) cut the ledger only: a flow has no age band. */
+function compute() {
+  var P = periodDef(S.p), sh = S.cmp === 'ly' ? 364 : P.prev, eb = E - sh;
+  var inR = function (c) { return S.r === 'all' || c.reg === S.r; }, inA = function (c) { return S.a === 'all' || c.ag === S.a; }, inG = function (c) { return S.g === 'all' || c.seg === S.g; };
+  var cl = CL.filter(function (c) { return inR(c) && inA(c) && inG(c); });
+  var o = { P: P, sh: sh, eb: eb, cl: cl, empty: !cl.length, range: rangeText(P.a, P.b, true), baseRange: rangeText(P.a - sh, P.b - sh, S.cmp === 'ly'),
+    now: F.date(ASOF, 'dmy'), nowS: F.date(ASOF, 'd'), baseDay: F.date(dt(eb + 1), S.cmp === 'ly' ? 'dmy' : 'd'), cmpName: t('cmp.' + S.cmp), vs: t('vs.' + S.cmp) };
+  if (o.empty) return o;
+  var sn = cl.map(function (c) { return NOW[c.i]; }), sb = cl.map(function (c) { return snap(c, eb); });
+  var agg = function (list) {
+    var r = { b: [0, 0, 0, 0, 0], n: [0, 0, 0, 0, 0], bal: 0, od: 0, over: 0, overAmt: 0, cnt: list.length };
+    list.forEach(function (s) { for (var i = 0; i < 5; i++) { r.b[i] += s.b[i]; if (s.b[i] > 0) r.n[i]++; } r.bal += s.bal; r.od += s.od; if (s.util > 1) { r.over++; r.overAmt += s.bal - s.c.lim; } });
+    return r;
+  };
+  o.sn = sn; o.cur = agg(sn); o.base = agg(sb);
+  var dso = function (e, bal) { var s90 = flow(SALP, cl, e - 89, e); return s90 ? bal / (s90 / 90) : 0; };
+  o.dso = dso(E, o.cur.bal); o.dsoB = dso(eb, o.base.bal);
+  o.col = flow(PAYP, cl, P.a, P.b); o.colB = flow(PAYP, cl, P.a - sh, P.b - sh); o.plan = flow(PLANP, cl, P.a, P.b); o.sales = flow(SALP, cl, P.a, P.b);
+  /* daily series for the sparklines: this period and the comparison period */
+  var step = P.b - P.a > 60 ? 7 : 1;                           // a quarter or a year is drawn week by week: 347 daily points in 190px are noise
+  var ser = function (f) { var v = [], c = []; for (var d = P.b - Math.floor((P.b - P.a) / step) * step; d <= P.b; d += step) { v.push(f(d)); c.push(d - sh >= 90 ? f(d - sh) : NaN); } return { values: v, compare: c }; };
+  o.sBal = ser(function (d) { return sum(cl, function (c) { return BAL[c.i][d]; }); });
+  o.sOd = ser(function (d) { return sum(cl, function (c) { return ODA[c.i][d]; }); });
+  o.sDso = ser(function (d) { return dso(d, sum(cl, function (c) { return BAL[c.i][d]; })); });
+  o.sOver = ser(function (d) { return sum(cl, function (c) { return BAL[c.i][d] > c.lim ? 1 : 0; }); });
+  /* agents (within region and segment, whatever agent is picked) and segments (within region and agent) */
+  var clA = CL.filter(function (c) { return inR(c) && inG(c); }), clG = CL.filter(function (c) { return inR(c) && inA(c); });
+  o.agents = AGENTS.map(function (k) {
+    var l = clA.filter(function (c) { return c.ag === k; }); if (!l.length) return null;
+    var r = { key: k, n: l.length, col: flow(PAYP, l, P.a, P.b), plan: flow(PLANP, l, P.a, P.b), sales: flow(SALP, l, P.a, P.b), od: sum(l, function (c) { return NOW[c.i].od; }) };
+    r.pct = r.plan ? r.col / r.plan : 0; return r;
+  }).filter(Boolean).sort(function (a, b) { return b.pct - a.pct; });
+  o.segs = SEGS.map(function (k) { var l = clG.filter(function (c) { return c.seg === k; }); if (!l.length) return null; var r = agg(l.map(function (c) { return NOW[c.i]; })); r.key = k; return r; }).filter(Boolean);
+  o.fc = forecast(sn);
+  /* ledger rows */
+  var q = S.q.trim().toLowerCase();
+  o.rowsAll = sn;
+  o.rows = sn.filter(function (s) {
+    return bandMatch(s, S.aging) && (S.st === 'all' || s.st === S.st) && (!S.lim || s.util > 1) &&
+      (!q || s.c.n.ka.toLowerCase().indexOf(q) >= 0 || s.c.n.en.toLowerCase().indexOf(q) >= 0 || s.c.code.toLowerCase().indexOf(q) >= 0);
+  });
+  o.nSt = { stop: 0, call: 0, ok: 0 }; sn.forEach(function (s) { o.nSt[s.st]++; });
+  /* the status switch counts what a click on it would list: the scope cut by the other row filters */
+  o.nStF = { stop: 0, call: 0, ok: 0 };
+  sn.forEach(function (s) { if (bandMatch(s, S.aging) && (!S.lim || s.util > 1) && (!q || s.c.n.ka.toLowerCase().indexOf(q) >= 0 || s.c.n.en.toLowerCase().indexOf(q) >= 0 || s.c.code.toLowerCase().indexOf(q) >= 0)) o.nStF[s.st]++; });
+
+  /* reconciliation (spec §7.7): these must hold for every filter combination */
+  var c = o.cur, near = function (a, b) { return Math.abs(a - b) < 1; };
+  Kit.assert(near(c.b[0] + c.b[1] + c.b[2] + c.b[3] + c.b[4], c.bal), 'age bands must sum to the receivables');
+  Kit.assert(near(c.bal - c.b[0], c.od), 'overdue = receivables minus the band in terms');
+  Kit.assert(near(sum(sn, function (s) { return s.bal; }), c.bal) && near(sum(sn, function (s) { return s.od; }), c.od), 'ledger rows must sum to the KPIs');
+  Kit.assert(near(o.sBal.values[o.sBal.values.length - 1], c.bal) && near(o.sOd.values[o.sOd.values.length - 1], c.od), 'the daily series must end on the KPI');
+  Kit.assert(sn.filter(function (s) { return s.util > 1; }).length === c.over, 'over-limit rows must equal the KPI count');
+  Kit.assert(o.nSt.stop + o.nSt.call + o.nSt.ok === cl.length, 'status counts must add up to the client count');
+  Kit.assert(o.nStF[S.st] === undefined || o.nStF[S.st] === o.rows.length, 'the status count must equal the rows the status lists');
+  Kit.assert(S.a !== 'all' || (near(sum(o.agents, function (r) { return r.col; }), o.col) && near(sum(o.agents, function (r) { return r.plan; }), o.plan)), 'agent rows must sum to cash collected and to the plan');
+  Kit.assert(S.g !== 'all' || near(sum(o.segs, function (r) { return r.bal; }), c.bal), 'segment rows must sum to the receivables');
+  Kit.assert(sum(o.fc, function (w) { return w.exp; }) <= c.bal + 1, 'the forecast cannot exceed what is owed');
+  Kit.assert(near(sum(o.fc, function (w) { return w.due; }) + sum(sn, function (s) { return sum(s.open, function (k) { return ID[k] >= ND + 42 ? IA[k] : 0; }); }), c.b[0]), 'amounts by due date must add up to the band in terms');
+  Kit.assert(o.dso > 15 && o.dso < 120, 'DSO must stay in a believable range');
+  return o;
+}
+var dl = function (cur, base) { return base ? cur / base - 1 : NaN; };
+var setS = function (patch) {                               // a sort by the band column cannot outlive the band filter
+  if ((patch.aging === 'all' || patch.aging === 'od') && !patch.sort && S.sort.indexOf('band') === 0) patch.sort = DEF.sort;
+  Kit.state.set(patch);
+};
+var onPlan = function (r) { return Math.round(r.pct * 100) >= 100; };   // judged on the rounded figure the row shows, so "100%" never reads as below plan
+var glue = function (s) { return String(s).replace(/ /g, NB); };
+
+/* =====================================================================================
+   4. Chrome: header, filter bar
+   ===================================================================================== */
+var $ = function (id) { return document.getElementById(id); };
+var main = $('main');
+function periodLabel(p) { var d = periodDef('mtd'); return p === 'mtd' ? rangeText(d.a, d.b) : t('p.' + p); }
+function options(sel, list, name, value) {
+  sel.innerHTML = '<option value="all">' + esc(t('all')) + '</option>' + list.map(function (k) { return '<option value="' + k + '">' + esc(name(k)) + '</option>'; }).join('');
+  sel.value = value; Kit.fitSelect(sel);
+}
+function chrome(o) {
+  document.title = 'DistriDemo: ' + t('title') + (Kit.lang() === 'ka' ? ' · Ctrl დემო' : ' · Ctrl demo');
+  $('h-title').textContent = t('title'); $('fbar').setAttribute('aria-label', t('kit.filters'));
+  $('h-meta').textContent = t('meta', F.date(ASOF, 'dmy'));
+  Kit.seg($('f-period'), { label: t('period'), value: S.p, onChange: function (v) { setS({ p: v }); },
+    options: PERIODS.map(function (p) { return { value: p, label: periodLabel(p) }; }) });
+  $('l-cmp').textContent = t('cmp'); $('l-reg').textContent = t('region'); $('l-ag').textContent = t('agent'); $('l-seg').textContent = t('seg');
+  $('f-cmp').innerHTML = '<option value="prev"' + (S.p === 'ytd' ? ' disabled' : '') + '>' + esc(t('cmp.prev')) + '</option><option value="ly">' + esc(t('cmp.ly')) + '</option>';
+  $('f-cmp').value = S.cmp; Kit.fitSelect($('f-cmp'));
+  options($('f-reg'), REGIONS, rg, S.r); options($('f-ag'), AGENTS, an, S.a); options($('f-seg'), SEGS, sn, S.g);
+  var chips = [];
+  if (S.r !== 'all') chips.push({ label: t('region'), value: rg(S.r), onRemove: function () { setS({ r: 'all' }); } });
+  if (S.a !== 'all') chips.push({ label: t('agent'), value: an(S.a), onRemove: function () { setS({ a: 'all' }); } });
+  if (S.g !== 'all') chips.push({ label: t('seg'), value: sn(S.g), onRemove: function () { setS({ g: 'all' }); } });
+  if (S.aging !== 'all') chips.push({ label: t('aging'), value: bandName(S.aging), onRemove: function () { setS({ aging: 'all' }); } });
+  if (S.st !== 'all') chips.push({ label: t('status'), value: t('st.' + S.st), onRemove: function () { setS({ st: 'all' }); } });
+  if (S.lim) chips.push({ label: t('limit'), value: t('lim.over'), onRemove: function () { setS({ lim: '' }); } });
+  if (S.q) chips.push({ label: t('search'), value: S.q, onRemove: function () { setS({ q: '' }); } });
+  Kit.chips($('f-chips'), chips, clearFilters);
+  $('f-open').textContent = t('kit.filters') + (chips.length ? ' · ' + chips.length : '');
+  $('f-csv').textContent = t('kit.csv');
+  if (!$('f-link').__t) $('f-link').textContent = t('kit.link');
+  $('f-link').dataset.label = t('kit.link');
+}
+function clearFilters() { setS({ r: 'all', a: 'all', g: 'all', aging: 'all', st: 'all', lim: '', q: '' }); }
+function hasFilters() { return S.r !== 'all' || S.a !== 'all' || S.g !== 'all' || S.aging !== 'all' || S.st !== 'all' || S.lim || S.q; }
+function toLedger() { var p = $('p-ledger'); if (p) p.scrollIntoView({ block: 'start' }); }
+$('f-cmp').addEventListener('change', function (e) { setS({ cmp: e.target.value }); });
+$('f-reg').addEventListener('change', function (e) { setS({ r: e.target.value }); });
+$('f-ag').addEventListener('change', function (e) { setS({ a: e.target.value }); });
+$('f-seg').addEventListener('change', function (e) { setS({ g: e.target.value }); });
+$('f-link').addEventListener('click', function () { Kit.copyLink($('f-link')); });
+$('f-csv').addEventListener('click', function () { exportCSV(false); });
+Kit.filterSheet($('f-open'), { nodes: [$('f-more'), $('f-act')] });
+Kit.keys({
+  Escape: function () { if (!hasFilters()) return false; clearFilters(); },
+  ArrowLeft: function () { setS({ p: PERIODS[Math.max(0, PERIODS.indexOf(S.p) - 1)] }); },
+  ArrowRight: function () { setS({ p: PERIODS[Math.min(PERIODS.length - 1, PERIODS.indexOf(S.p) + 1)] }); },
+  'ctrl+k': function () { var q = $('ld-q'); if (q) { toLedger(); q.focus({ preventScroll: true }); } }
+});
+
+/* =====================================================================================
+   5. Panels
+   ===================================================================================== */
+function panel(id, cls, title, sub, body) {
+  return '<section class="panel ' + cls + '" id="' + id + '"><header class="panel-h"><div class="panel-hd"><h2 class="panel-t">' + esc(title) + '</h2><p class="panel-s">' + esc(sub).replace(/ · /g, NB + '· ') + '</p></div><div class="panel-a"></div></header>' + (body || '') + '</section>';
+}
+function countDelta(d) { return !d ? { text: '=' + NB + '0', cls: 'flat' } : { text: (d > 0 ? '▲' : '▼') + NB + (d > 0 ? '+' : '−') + Math.abs(d), cls: d > 0 ? 'bad' : 'good' }; }
+function daysDelta(d) { return Math.abs(d) < .05 ? { text: '=' + NB + F.num(0, 1) + NB + t('u.days'), cls: 'flat' } : { text: (d > 0 ? '▲' : '▼') + NB + (d > 0 ? '+' : '−') + F.num(Math.abs(d), 1) + NB + t('u.days'), cls: d > 0 ? 'bad' : 'good' }; }
+function amtDelta(d) { return Math.abs(d) < .5 ? { text: '=' + NB + F.gel(0), cls: 'flat' } : { text: (d > 0 ? '▲' : '▼') + NB + (d > 0 ? '+' : '−') + F.gelShort(Math.abs(d)), cls: d > 0 ? 'bad' : 'good' }; }
+function shares(vals) {                                        // tenths of a percent that add up to exactly 100,0
+  var tot = sum(vals, function (v) { return v; }); if (!tot) return vals.map(function () { return 0; });
+  var raw = vals.map(function (v) { return v / tot * 1000; }), out = raw.map(Math.floor), left = 1000 - sum(out, function (v) { return v; });
+  raw.map(function (v, i) { return [v - out[i], i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (x) { out[x[1]]++; });
+  return out.map(function (v) { return v / 1000; });
+}
+function unitValue(text, unit) { return { html: esc(text) + '<small> ' + esc(unit) + '</small>', title: text + ' ' + unit }; }
+
+function kpis(el, o) {
+  var c = o.cur, b = o.base, was = o.baseDay + ': ';
+  var dBal = F.delta(dl(c.bal, b.bal)); dBal.cls = 'flat';                    // more receivables is neither good nor bad on its own; the overdue tile judges it
+  Kit.kpis(el, [
+    { key: 'bal', label: t('k.bal'), raw: c.bal, value: Kit.kpiValue(c.bal, 'gel'), delta: dBal, abs: F.gelSigned(c.bal - b.bal),
+      base: was + F.gelShort(b.bal, true), spark: o.sBal },
+    { key: 'od', label: t('k.od'), raw: c.od, value: Kit.kpiValue(c.od, 'gel'), delta: F.delta(dl(c.od, b.od), true), abs: t('k.share', F.pct(c.bal ? c.od / c.bal : 0)),
+      base: was + F.gelShort(b.od, true), spark: o.sOd, onClick: function () { setS({ aging: S.aging === 'od' ? 'all' : 'od' }); toLedger(); } },
+    { key: 'dso', label: t('k.dso'), raw: o.dso, value: unitValue(F.num(o.dso, 1), t('u.days')), delta: daysDelta(o.dso - o.dsoB),
+      base: t('k.dsoB', o.baseDay, F.num(o.dsoB, 1)), spark: o.sDso },
+    { key: 'over', label: t('k.over'), raw: c.over, value: unitValue(String(c.over), t('u.clients')), delta: countDelta(c.over - b.over), abs: c.over ? t('k.overA', F.gelShort(c.overAmt)) : '',
+      base: t('k.overB', o.baseDay, b.over), spark: o.sOver, onClick: function () { setS({ lim: S.lim ? '' : '1' }); toLedger(); } },
+    { key: 'col', label: t('k.col'), raw: o.col, value: Kit.kpiValue(o.col, 'gel'), delta: F.delta(dl(o.col, o.colB)), abs: F.gelSigned(o.col - o.colB),
+      base: o.baseRange + ': ' + F.gelShort(o.colB, true),
+      bullet: { value: o.col, target: o.plan, max: o.plan * 1.5, label: t('k.plan', F.pct(o.plan ? o.col / o.plan : 0, 0), F.gelShort(o.plan)) } }
+  ]);
+  var q = function (k) { return el.querySelector('[data-kpi=' + k + ']'); };
+  q('dso').title = t('k.dsoT'); q('bal').dataset.base = b.bal; q('od').dataset.base = b.od; q('col').dataset.base = o.colB; q('col').dataset.plan = o.plan;
+}
+
+/* ---- aging ---- */
+function agingHeadline(o, short) {                            // short: the phone title; the amount and the client count stay in the tile and the rows
+  var c = o.cur; if (!c.od) return t('h.aging0', F.gelShort(c.bal));
+  var n60 = o.sn.filter(function (s) { return s.b[3] + s.b[4] > 0; }).length;
+  if (short) return t('h.agingS', F.pct(c.od / c.bal), n60 ? F.gelShort(c.b[3] + c.b[4]) : '');
+  return t('h.aging', F.pct(c.od / c.bal), F.gel(c.od), F.gelShort(c.b[3] + c.b[4]), n60);
+}
+function agingPanel(o) {
+  var c = o.cur, b = o.base, names = t('bands'), sh = shares(c.b), h = '<div data-view="chart" id="c-aging"><div class="ag" role="group" aria-label="' + esc(t('aria.aging', agingHeadline(o), F.gel(c.bal))) + '"><div class="ag-bar">';
+  c.b.forEach(function (v, i) { if (v > 0) h += '<span aria-hidden="true" class="ag-seg b' + i + (bandOn(i) === false ? ' is-context' : '') + '" data-b="' + i + '" style="--v:' + v + '"></span>'; });   // mouse-only twin of the figure below it, which is the real button
+  h += '</div><div class="ag-stats">';
+  c.b.forEach(function (v, i) {
+    var d = amtDelta(v - b.b[i]); if (i === 0) d.cls = 'flat';
+    h += '<button type="button" class="ag-st' + (bandOn(i) === false ? ' is-context' : '') + '" data-b="' + i + '" data-fk="ag-' + i + '" data-value="' + v + '" aria-pressed="' + (bandOn(i) === true) + '">' +
+      '<span class="ag-n"><i class="b' + i + '"></i>' + esc(names[i]) + '</span><b class="num">' + F.gel(v) + '</b>' +
+      '<span class="num ag-c" data-share="' + sh[i] + '">' + F.pct(sh[i], 1, false, true) + '<span class="ag-k"> · ' + esc(t('clients', c.n[i])) + '</span></span>' +
+      '<span class="num ag-d ' + d.cls + '">' + esc(d.text) + '</span></button>';
+  });
+  h += '</div></div><div class="ag-go" id="ag-go"></div><div class="sg" role="group" aria-label="' + esc(t('seg')) + '"><div class="sg-head"><span>' + esc(t('sg.name')) + '</span><span>' + esc(t('sg.bar')) + '</span><span>' + esc(t('sg.bal')) + '</span><span>' + esc(t('sg.od')) + '</span><span>' + esc(t('sg.pct')) + '</span></div>';
+  var mx = Math.max.apply(null, o.segs.map(function (r) { return r.bal; }));
+  o.segs.forEach(function (r) {
+    h += '<button type="button" class="sg-row' + (S.g !== 'all' && S.g !== r.key ? ' is-context' : '') + '" data-key="' + r.key + '" data-fk="sg-' + r.key + '" data-value="' + r.bal + '" aria-pressed="' + (S.g === r.key) + '">' +
+      '<span class="sg-l">' + esc(sn(r.key)) + '</span><span><span class="sg-b" style="--w:' + (r.bal / mx).toFixed(4) + '">' +
+      r.b.map(function (v, i) { return v > 0 ? '<i class="b' + i + (bandOn(i) === false ? ' is-context' : '') + '" style="--v:' + v + '"></i>' : ''; }).join('') + '</span></span>' +
+      '<span class="n num">' + F.num(r.bal) + '</span><span class="n num">' + F.num(r.od) + '</span><span class="n num">' + F.pct(r.bal ? r.od / r.bal : 0, 1, false, true) + '</span></button>';
+  });
+  return h + '</div></div>';
+}
+function wireAging(o) {
+  var el = $('c-aging'), c = o.cur, names = t('bands'), sh = shares(c.b);
+  var pick = function (i) { var v = BV[i]; setS(S.aging === v ? { aging: 'all' } : { aging: v, sort: i === 0 ? S.sort : 'band:desc' }); };
+  el.querySelectorAll('[data-b]').forEach(function (b) {
+    b.addEventListener('click', function () { pick(+b.dataset.b); });
+    b.addEventListener('pointerenter', function () { var s = el.querySelector('.ag-seg[data-b="' + b.dataset.b + '"]'); if (s) s.classList.add('is-hot'); });
+    b.addEventListener('pointerleave', function () { el.querySelectorAll('.is-hot').forEach(function (x) { x.classList.remove('is-hot'); }); });
+  });
+  el.querySelector('.ag-stats').addEventListener('keydown', function (e) {      // ← → walk the bands, like the points of a chart
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var cur = e.target.closest('.ag-st'), nx = cur && (e.key === 'ArrowRight' ? cur.nextElementSibling : cur.previousElementSibling);
+    if (nx) { e.preventDefault(); e.stopPropagation(); nx.focus(); }
+  });
+  Kit.tooltip.bind(el.querySelector('.ag'), '.ag-seg, .ag-st', function (b) {   // one bind per root: a second bind on the same root would hide the first one's tooltip
+    var i = +b.dataset.b, top = o.sn.slice().sort(function (x, y) { return y.b[i] - x.b[i]; })[0];
+    return { title: names[i], rows: [{ name: t('tip.amt'), value: F.gel(c.b[i]), color: 'var(--bc)', cls: 'b' + i }, { name: t('tip.share'), value: F.pct(sh[i], 1, false, true) },
+      { name: t('u.clients'), value: String(c.n[i]) }, { name: t('tip.was', o.baseDay), value: F.gel(o.base.b[i]) }],
+      note: top && top.b[i] > 0 ? t('tip.top', cn(top.c), F.gel(top.b[i])) : '', hint: t('kit.clickFilter') };
+  });
+  el.querySelectorAll('.sg-row').forEach(function (b) { b.addEventListener('click', function () { setS({ g: S.g === b.dataset.key ? 'all' : b.dataset.key }); }); });
+  Kit.tooltip.bind(el.querySelector('.sg'), '.sg-row', function (b) {
+    var r = o.segs.filter(function (x) { return x.key === b.dataset.key; })[0];
+    return { title: sn(r.key) + ' · ' + t('clients', r.cnt), rows: r.b.map(function (v, i) { return { name: names[i], value: F.gel(v), color: 'var(--bc)', cls: 'b' + i }; }), hint: t('kit.clickFilter') };
+  });
+  if (S.aging !== 'all') {
+    var a = innerWidth < 640 ? $('ag-go') : $('p-aging').querySelector('.panel-a'), l = document.createElement('button');   // on a phone the link sits under the bands, where the tap happened
+    l.type = 'button'; l.className = 'link-go'; l.dataset.fk = 'ag-list'; l.textContent = t('inList', o.rows.length); l.addEventListener('click', toLedger); a.appendChild(l);
+  }
+  var slim = $('p-aging').clientWidth < 360, cut = function (r) { if (slim) r.splice(3, 1); return r; };
+  Kit.asTable($('p-aging'), { id: 'aging', columns: cut([{ label: t('aging') }, { label: t('tip.amt') + ', ₾', num: true }, { label: t('share'), num: true }, { label: t('u.clients'), num: true }, { label: o.baseDay + ', ₾', num: true }]),
+    rows: c.b.map(function (v, i) { return cut([names[i], F.num(v), F.pct(sh[i], 1, false, true), String(c.n[i]), F.num(o.base.b[i])]); }).concat([cut([t('total'), F.num(c.bal), F.pct(1, 1, false, true), String(c.cnt), F.num(o.base.bal)])]) });
+}
+
+/* ---- agents ---- */
+function agentsHeadline(o) {
+  var a = o.agents, ok = a.filter(onPlan).length;
+  var one = a.length === 1 ? a[0] : S.a !== 'all' ? a.filter(function (r) { return r.key === S.a; })[0] : null;
+  if (one) return t('h.agent1', an(one.key), F.pct(one.pct, 0), F.gelShort(one.col));
+  return t('h.agents', a.length, ok, an(a[0].key), F.pct(a[0].pct, 0));
+}
+function agentsPanel(o) {
+  var w = function (v, plan) { return (Math.min(1.5, plan ? v / plan : 0) / 1.5 * 100).toFixed(2) + '%'; };
+  var row = function (r, tot) {
+    var tag = tot ? 'div' : 'button', on = S.a === r.key;
+    return '<' + tag + ' class="bl-row' + (tot ? ' bl-tot' : '') + (!tot && S.a !== 'all' && !on ? ' is-context' : '') + '"' + (tot ? '' : ' type="button" data-key="' + r.key + '" data-fk="bl-' + r.key + '" aria-pressed="' + on + '"') + ' data-value="' + r.col + '" data-plan="' + r.plan + '">' +
+      '<span class="bl-n">' + esc(tot ? t('total') : an(r.key)) + '</span><span class="bl-t" style="--s:' + w(r.sales, r.plan) + ';--c:' + w(r.col, r.plan) + '"><i class="bl-s"></i><i class="bl-v"></i><i class="bl-p"></i></span>' +
+      '<span class="bl-pc num">' + F.pct(r.pct, 0) + '</span><span class="bl-a num">' + F.num(r.col) + '</span></' + tag + '>';
+  };
+  var vis = S.a === 'all' ? o.agents : o.agents.filter(function (r) { return r.key === S.a; });
+  var tot = { col: sum(vis, function (r) { return r.col; }), plan: sum(vis, function (r) { return r.plan; }), sales: sum(vis, function (r) { return r.sales; }) }; tot.pct = tot.plan ? tot.col / tot.plan : 0;
+  return '<div data-view="chart" id="c-agents"><div class="ch-key bl-key"><span><i class="k-v"></i>' + esc(t('a.col')) + '</span><span><i class="k-s"></i>' + esc(t('a.sales')) + '</span><span><i class="k-p"></i>' + esc(t('a.plan')) + '</span></div>' +
+    '<div class="bl" role="group" aria-label="' + esc(agentsHeadline(o)) + '"><div class="bl-head"><span>' + esc(t('agent')) + '</span><span class="bl-ax" aria-hidden="true"><span>0</span><span style="left:66.667%">100%</span></span><span>' + esc(t('a.pct')) + '</span><span>' + esc(t('a.colH')) + '</span></div>' +
+    o.agents.map(function (r) { return row(r); }).join('') + (o.agents.length > 1 && S.a === 'all' ? row(tot, true) : '') + '</div>' + (o.agents.length === 1 ? agentDetail(o, o.agents[0]) : '') + '<p class="bl-note">' + esc(t('a.note', o.P.b - o.P.a + 1)) + '</p></div>';
+}
+/* one agent in scope: the list would be a single row, so the panel shows the agent's figures and the clients to chase first */
+function agentDetail(o, r) {
+  var gap = r.col - r.plan, top = o.sn.filter(function (s) { return s.od > 0; }).sort(function (a, b) { return b.od - a.od; }).slice(0, 3);
+  return '<dl class="dl bl-dl"><dt>' + esc(t('a.plan')) + '</dt><dd>' + F.gel(r.plan) + '</dd><dt>' + esc(t('a.col')) + '</dt><dd>' + F.gel(r.col) + '</dd>' +
+    '<dt>' + esc(t(gap < 0 ? 'a.short' : 'a.above')) + '</dt><dd>' + F.gel(Math.abs(gap)) + '</dd><dt>' + esc(t('a.sales')) + '</dt><dd>' + F.gel(r.sales) + '</dd>' +
+    '<dt>' + esc(t('a.od')) + '</dt><dd>' + F.gel(r.od) + '</dd></dl>' +
+    (top.length ? '<div class="bl-top"><div class="bl-head"><span>' + esc(t('a.top')) + '</span><span>' + esc(t('col.od')) + '</span></div>' + top.map(function (s) {
+      return '<button type="button" class="bl-c" data-row="' + s.c.code + '" data-fk="blc-' + s.c.code + '"><span>' + esc(cn(s.c)) + '</span><span class="num">' + F.num(s.od) + '</span></button>'; }).join('') + '</div>' : '');
+}
+function wireAgents(o) {
+  var el = $('c-agents');
+  el.querySelectorAll('.bl-c').forEach(function (b) { b.addEventListener('click', function () { setS({ c: b.dataset.row }); }); });
+  el.querySelectorAll('button.bl-row').forEach(function (b) { b.addEventListener('click', function () { setS({ a: S.a === b.dataset.key ? 'all' : b.dataset.key }); }); });
+  Kit.tooltip.bind(el, 'button.bl-row', function (b) {
+    var r = o.agents.filter(function (x) { return x.key === b.dataset.key; })[0];
+    return { title: an(r.key) + ' · ' + t('clients', r.n), rows: [{ name: t('a.col'), value: F.gel(r.col), color: 'var(--d-primary-fill)' }, { name: t('a.plan'), value: F.gel(r.plan), color: 'var(--d-text)' },
+      { name: t('a.sales'), value: F.gel(r.sales), color: 'var(--d-context)' }, { name: t('a.od'), value: F.gel(r.od) }], note: t('k.plan', F.pct(r.pct), F.gelShort(r.plan)), hint: t('kit.clickFilter') };
+  });
+  var slim = $('p-agents').clientWidth < 480, many = o.agents.length > 1, all = { key: '', col: sum(o.agents, function (r) { return r.col; }), plan: sum(o.agents, function (r) { return r.plan; }), sales: sum(o.agents, function (r) { return r.sales; }) };
+  all.pct = all.plan ? all.col / all.plan : 0; $('p-agents').classList.toggle('has-tot', many);
+  Kit.asTable($('p-agents'), { id: 'agents', columns: [{ label: t('agent') }, { label: t('a.colH'), num: true }, { label: t('a.plan') + ', ₾', num: true }, { label: '%', num: true }].concat(slim ? [] : [{ label: t('a.sales') + ', ₾', num: true }]),
+    rows: o.agents.concat(many ? [all] : []).map(function (r) { return [r.key ? an(r.key) : t('total'), F.num(r.col), F.num(r.plan), F.pct(r.pct, 0)].concat(slim ? [] : [F.num(r.sales)]); }) });
+}
+
+/* ---- cash forecast ---- */
+function fcHeadline(o) { var tot = sum(o.fc, function (w) { return w.exp; }); return t('h.fc', F.gelShort(tot), F.pct(o.cur.bal ? tot / o.cur.bal : 0, 0), F.gelShort(o.fc[0].exp)); }
+function ddmm(d) { var D = new Date(dt(d)), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(D.getUTCDate()) + (Kit.lang() === 'ka' ? '.' : '/') + z(D.getUTCMonth() + 1); }
+function fcChart(el, o) {
+  var fc = o.fc, phone = innerWidth < 640, tot = fc.map(function (w) { return w.exp; }), mx = Math.max.apply(null, tot.concat(fc.map(function (w) { return w.due; })));
+  var top = Kit.niceTicks(0, mx, phone ? 4 : 5).max, div = top >= 1e6 ? 1e6 : top >= 1e4 ? 1e3 : 1;
+  Kit.chart.bars(el, {
+    x: fc.map(function (w) { return rangeText(w.a, w.b); }), grain: null, yKind: 'gel', height: innerWidth >= 1024 ? Math.max(280, Math.min(520, el.clientHeight - 36)) : 0,   /* fill the row the agents panel sets */ empty: { onReset: clearFilters },
+    xTicks: fc.map(function (w, i) { return { i: i, label: phone ? ddmm(w.a) : rangeText(w.a, w.b) }; }),   // phone: the Monday as 14.12 (14/12), six of them fit 300px
+    /* the bar of a week is drawn as its total with the in-terms part on top of it from zero, which reads as two stacked segments */
+    series: [{ name: t('fc.od'), values: tot, type: 'bar', color: 'var(--d-div-2)' }, { name: t('fc.on'), values: fc.map(function (w) { return w.on - .001; }), type: 'bar', role: 'primary' },
+      { name: t('fc.due'), values: fc.map(function (w) { return w.due; }), type: 'tick' }],
+    barLabels: function (v, i) { if (v !== tot[i]) return ''; var x = v / div; return F.num(x, div === 1 ? 0 : x < 10 ? 2 : x < 100 ? 1 : 0); },
+    annotations: [{ from: 2, to: 3, label: t('fc.holS'), short: t('fc.holS') }],
+    ariaLabel: t('aria.fc', fcHeadline(o), F.gel(fc[0].due)),
+    tooltip: function (i) {
+      var w = fc[i];
+      return { title: rangeText(w.a, w.b, true), rows: [{ name: t('fc.exp'), value: F.gel(w.exp) }, { name: t('fc.onT'), value: F.gel(w.on), color: 'var(--d-primary-fill)' },
+        { name: t('fc.odT'), value: F.gel(w.od), color: 'var(--d-div-2)' }, { name: t('fc.dueT'), value: F.gel(w.due), color: 'var(--d-text)' }],
+        note: i === 0 ? t('fc.note1', F.gel(o.cur.od)) : i === 2 || i === 3 ? t('fc.noteH') : '', short: F.gel(w.exp) + ' · ' + t('fc.dueT') + ' ' + F.gel(w.due) };
+    }
+  });
+  /* a week's label sits right above its bar; when the due-by-contract tick lands in the same few pixels, lift the label over the tick */
+  var lift = function () {
+    var ticks = [].slice.call(el.querySelectorAll('.ch-tickmark'));
+    el.querySelectorAll('.ch-val').forEach(function (tx) {
+      if (!tx.textContent) return;
+      var x = +tx.getAttribute('x'), y = +tx.getAttribute('y');
+      ticks.forEach(function (ln) { var ty = +ln.getAttribute('y1'); if (+ln.getAttribute('x1') < x && +ln.getAttribute('x2') > x && ty > y - 14 && ty < y + 5) tx.setAttribute('y', ty - 6); });
+    });
+  };
+  lift(); if (typeof MutationObserver !== 'undefined') new MutationObserver(lift).observe(el, { childList: true, subtree: true });
+}
+
+/* ---- findings: three rows, each recomputed from the current filters ---- */
+function findings(el, o) {
+  var rows = [], c = o.cur, old = o.sn.filter(function (s) { return s.b[3] + s.b[4] > 0; }).sort(function (a, b) { return (b.b[3] + b.b[4]) - (a.b[3] + a.b[4]); });
+  if (old.length) rows.push({ status: 'bad', num: F.gel(c.b[3] + c.b[4]), text: t('f.60', old.length, cn(old[0].c), F.gel(old[0].b[3] + old[0].b[4]), o.baseDay, F.gel(o.base.b[3] + o.base.b[4])), onShow: function () { setS({ aging: '60', sort: 'band:desc' }); toLedger(); } });
+  else if (c.od) rows.push({ status: 'warn', num: F.gel(c.od), text: t('f.od', o.baseDay, F.gel(o.base.od)), onShow: function () { setS({ aging: 'od' }); toLedger(); } });
+  else rows.push({ status: 'good', num: F.gel(0), text: t('f.od0') });
+  var over = o.sn.filter(function (s) { return s.util > 1; }).sort(function (a, b) { return b.util - a.util; });
+  if (over.length) rows.push({ status: 'warn', num: t('clients', over.length), text: t('f.over', F.gel(c.overAmt), cn(over[0].c), F.pct(over[0].util, 0)), onShow: function () { setS({ lim: '1', sort: 'lim:desc' }); toLedger(); } });
+  else rows.push({ status: 'good', num: '0', text: t('f.over0') });
+  var weak = o.agents[o.agents.length - 1];
+  if (S.a === 'all' && o.agents.length > 1 && !onPlan(weak)) rows.push({ status: weak.pct < .9 ? 'bad' : 'warn', num: F.pct(weak.pct, 0), text: t('f.weak', an(weak.key), F.gel(weak.plan - weak.col)), onShow: function () { setS({ a: weak.key }); } });
+  else if (S.a === 'all' && o.agents.length > 1) rows.push({ status: 'good', num: F.pct(weak.pct, 0), text: t('f.allOk', an(weak.key)) });
+  else { var d = F.delta(dl(o.col, o.colB)); rows.push({ status: d.cls === 'bad' ? 'bad' : 'good', num: d.text, text: t('f.col', o.vs, F.gel(o.col), F.gel(o.colB)) }); }
+  Kit.findings(el, rows);
+}
+
+/* ---- ledger ---- */
+function limitBar(s) {
+  var u = s.util, f = (Math.min(1, u) / 1.5 * 100).toFixed(1) + '%', ov = (Math.min(.5, Math.max(0, u - 1)) / 1.5 * 100).toFixed(1) + '%';
+  return '<span class="lim' + (u > 1 ? ' is-over' : '') + '" data-u="' + u.toFixed(4) + '"><span class="lim-t" aria-hidden="true"><i class="lim-f" style="--f:' + f + '"></i>' + (u > 1 ? '<i class="lim-o" style="--o:' + ov + '"></i>' : '') + '</span><span class="lim-v num">' + F.pct(u, 0) + '</span></span>';
+}
+var ST_CLS = { stop: 'bad', call: 'warn', ok: 'good' }, ST_ORD = { stop: 0, call: 1, ok: 2 };
+function pill(s) { return '<span class="pill ' + ST_CLS[s.st] + '" data-st="' + s.st + '">' + esc(t('st.' + s.st)) + '</span>'; }
+function payDate(d) { return F.date(dt(d), d < di(U(2026, 0, 1)) ? 'dmy' : 'd'); }
+function sortKey(k) {
+  return { name: function (s) { return cn(s.c); }, seg: function (s) { return sn(s.c.seg); }, place: function (s) { return ct(s.c.city); }, agent: function (s) { return an(s.c.ag); },
+    bal: function (s) { return s.bal; }, od: function (s) { return s.od; }, band: function (s) { return bandAmt(s, S.aging); }, days: function (s) { return s.oldest; },
+    lim: function (s) { return s.util; }, last: function (s) { return s.last ? s.last.d : -1; }, st: function (s) { return ST_ORD[s.st]; } }[k];
+}
+function ledgerHeadline(o) {
+  var r = o.rows, bal = sum(r, function (s) { return s.bal; }), od = sum(r, function (s) { return s.od; });
+  if (S.q) return t('h.ledgerQ', r.length, F.gel(bal), F.gel(od));
+  var what = []; if (S.aging !== 'all') what.push(bandName(S.aging)); if (S.st !== 'all') what.push(t('st.' + S.st)); if (S.lim) what.push(t('k.over'));
+  if (what.length) return t('h.ledgerF', what.join(' · '), r.length, what.length === 1 && S.aging !== 'all' ? F.gel(sum(r, function (s) { return bandAmt(s, S.aging); })) : t('h.owed', F.gel(bal)));
+  return t('h.ledger', o.cl.length, o.sn.filter(function (s) { return s.od > 0; }).length, o.nSt.stop);
+}
+function ledger(o) {
+  var phone = innerWidth < 640, cards = innerWidth < 768, so = S.sort.split(':'), rows = o.rows, band = S.aging !== 'all' && S.aging !== 'od';
+  var key = sortKey(so[0]), dir = so[1] === 'asc' ? 1 : -1;
+  var sorted = rows.slice().sort(function (a, b) { var x = key(a), y = key(b); return (typeof x === 'string' ? x.localeCompare(y, Kit.lang()) : x - y) * dir || b.bal - a.bal; });
+  var vis = S.all ? sorted : sorted.slice(0, 12), el = $('c-ledger');
+  var totBal = sum(rows, function (s) { return s.bal; }), totOd = sum(rows, function (s) { return s.od; });
+  var stOpts = [{ value: 'all', label: phone ? t('allSt') : t('all') + ' · ' + (o.nStF.stop + o.nStF.call + o.nStF.ok) }].concat(['stop', 'call', 'ok'].map(function (k) { return { value: k, label: t('st.' + k) + ' · ' + o.nStF[k] }; }));
+  if (phone) {                                               // four long words do not fit a 390px row as a segmented control
+    var ss = $('ld-st'); ss.innerHTML = stOpts.map(function (x) { return '<option value="' + x.value + '">' + esc(x.label) + '</option>'; }).join(''); ss.value = S.st;
+    ss.addEventListener('change', function () { setS({ st: ss.value }); });
+  } else Kit.seg($('ld-seg'), { label: t('status'), value: S.st, onChange: function (v) { setS({ st: v }); }, options: stOpts });
+  $('ld-seg').dataset.counts = JSON.stringify(o.nStF);
+  var lch = [];                                              // under 900px the filter bar has no chips, so the row filters show (and clear) here
+  if (S.aging !== 'all') lch.push({ label: t('aging'), value: bandName(S.aging), onRemove: function () { setS({ aging: 'all' }); } });
+  if (S.lim) lch.push({ label: t('limit'), value: t('lim.over'), onRemove: function () { setS({ lim: '' }); } });
+  if (lch.length) Kit.chips($('ld-chips'), lch); else $('ld-chips').hidden = true;
+  var input = $('ld-q'), timer;
+  input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { setS({ q: input.value }); }, 180); });
+  $('ld-od').addEventListener('click', function () { setS({ aging: S.aging === 'od' ? 'all' : 'od' }); });
+  main.querySelectorAll('[data-call]').forEach(function (b) { b.addEventListener('click', function () { exportCSV(true); }); });
+  if (!rows.length) { Kit.empty(el, { height: 240, text: t('empty.rows'), onReset: clearFilters }); $('ld-foot').innerHTML = ''; return; }
+  if (cards) {
+    el.innerHTML = '<div class="lc">' + vis.map(function (s) {
+      return '<button type="button" class="lc-row" data-row="' + s.c.code + '" data-fk="row-' + s.c.code + '"><span class="lc-n">' + esc(cn(s.c)) + '</span><span class="lc-a num">' + F.gel(s.bal) + '</span>' +
+        '<span class="lc-m">' + esc(sn(s.c.seg) + ' · ' + ct(s.c.city)) + '</span>' + pill(s) +
+        (band ? '<span class="lc-o lc-b num">' + esc(t('lc.band', bandName(S.aging), F.gel(bandAmt(s, S.aging)))) + '</span>' : '') +
+        (s.od > 0 || s.util > 1 ? '<span class="lc-o num">' + (s.od > 0 ? esc(t('lc.od', F.gel(s.od), s.oldest)) : '') + (s.od > 0 && s.util > 1 ? ' · ' : '') + (s.util > 1 ? esc(t('lc.lim', F.pct(s.util, 0))) : '') + '</span>' : '') + '</button>';
+    }).join('') + '<div class="lc-tot"><span>' + esc(t('total')) + ' · ' + esc(t('clients', rows.length)) + '</span><span class="num">' + F.gel(totBal) + '</span></div></div>';
+    el.querySelectorAll('.lc-row').forEach(function (b) { b.addEventListener('click', function () { setS({ c: b.dataset.row }); }); });
+    var ms = $('ld-sort'); ms.value = S.sort; ms.addEventListener('change', function () { setS({ sort: ms.value }); });
+  } else {
+    var cols = [
+      { key: 'name', label: t('col.client'), value: sortKey('name'), html: function (s) { return esc(cn(s.c)) + '<span class="t-2 only-t">' + esc(sn(s.c.seg) + ' · ' + ct(s.c.city) + ' · ' + an(s.c.ag)) + '</span>'; } },
+      { key: 'seg', label: t('col.seg'), hide: 't w', value: sortKey('seg'), html: function (s) { return esc(sn(s.c.seg)); } },
+      { key: 'place', label: t('col.place'), hide: 't w', value: sortKey('place'), html: function (s) { return '<span title="' + esc(rg(s.c.reg)) + '">' + esc(ct(s.c.city)) + '</span>'; } },
+      { key: 'agent', label: t('col.agent'), hide: 't w', value: sortKey('agent'), html: function (s) { return esc(an(s.c.ag)); } },
+      { key: 'bal', label: t('col.bal'), num: true, value: sortKey('bal'), html: function (s) { return F.num(s.bal); } },
+      { key: 'od', label: t('col.od'), num: true, value: sortKey('od'), html: function (s) { return s.od > 0 ? F.num(s.od) : '<span class="dash">–</span>'; } }
+    ];
+    if (band) cols.push({ key: 'band', label: t('col.band', bandName(S.aging)), num: true, value: sortKey('band'), html: function (s) { return F.num(bandAmt(s, S.aging)); } });
+    cols.push(
+      { key: 'days', label: t('col.days'), num: true, value: sortKey('days'), html: function (s) { return s.oldest > 0 ? String(s.oldest) : '<span class="dash">–</span>'; } },
+      { key: 'lim', label: t('col.lim'), num: true, hide: band ? 'tb' : '', title: t('lim.t'), value: sortKey('lim'), html: limitBar },
+      { key: 'last', label: t('col.last'), num: true, hide: 't w', value: sortKey('last'), html: function (s) { return s.last ? payDate(s.last.d) : '–'; } },
+      { key: 'st', label: t('col.st'), title: t('st.t'), value: sortKey('st'), html: pill });
+    var total = { name: esc(t('total')) + ' · ' + esc(t('clients', rows.length)), bal: F.num(totBal), od: F.num(totOd) };
+    if (band) total.band = F.num(sum(rows, function (s) { return bandAmt(s, S.aging); }));
+    Kit.table(el, { rows: vis, rowKey: function (s) { return s.c.code; }, sort: { key: so[0], dir: so[1] }, onSort: function (k, d) { setS({ sort: k + ':' + d }); },
+      onRow: function (s) { setS({ c: s.c.code }); }, columns: cols, total: total });
+  }
+  el.classList.toggle('has-band', !!band); fitLedger();
+  var foot = $('ld-foot');
+  foot.innerHTML = rows.length > 12 ? '<span>' + esc(t('shown', vis.length, rows.length)) + '</span><button type="button" class="link-go" data-fk="ld-all">' + esc(S.all ? t('showLess') : t('showAll', rows.length)) + '</button>' : '';
+  if (rows.length > 12) foot.querySelector('button').addEventListener('click', function () { setS({ all: S.all ? '' : '1' }); });
+  el.dataset.total = totBal; el.dataset.count = rows.length;
+}
+/* the client list never scrolls sideways: when the wide layout does not fit, the segment, city and agent move under the name */
+function fitLedger() {
+  var el = $('c-ledger'), w = el && el.querySelector('.tbl-wrap'); if (!el) return;
+  el.classList.remove('is-tight'); if (w && w.scrollWidth > w.clientWidth + 1) el.classList.add('is-tight');
+}
+function ledgerPanel(o) {
+  var phone = innerWidth < 640, cards = innerWidth < 768, sorts = [['od:desc', 'col.od'], ['bal:desc', 'col.bal'], ['days:desc', 'col.days'], ['lim:desc', 'col.lim'], ['name:asc', 'col.client']];
+  if (sorts.every(function (x) { return x[0] !== S.sort; })) sorts.unshift([S.sort, null]);
+  return '<div class="ld-tools"><div id="ld-seg">' + (phone ? '<label class="sel"><span class="sr">' + esc(t('status')) + '</span><select id="ld-st" data-fk="ld-st"></select></label>' : '') + '</div>' +
+    '<button type="button" class="btn btn-s btn-line" id="ld-od" data-fk="ld-od" aria-pressed="' + (S.aging === 'od') + '">' + esc(t('onlyOd')) + '</button>' +
+    '<label class="inp"><span class="sr">' + esc(t('search')) + '</span><input id="ld-q" type="search" data-fk="ld-q" placeholder="' + esc(t('searchPh')) + '" value="' + esc(S.q) + '" autocomplete="off"><kbd>Ctrl K</kbd></label>' +
+    (cards ? '<label class="sel"><span' + (phone ? ' class="sr"' : '') + '>' + esc(t('sortBy')) + '</span><select id="ld-sort" data-fk="ld-sort">' + sorts.map(function (x) { return '<option value="' + x[0] + '">' + (x[0].slice(-3) === 'asc' ? '↑ ' : '↓ ') + esc(x[1] ? t(x[1]).replace(', ₾', '') : bandName(S.aging)) + '</option>'; }).join('') + '</select></label>' : '') +
+    '<span class="ld-sp"></span><button type="button" class="btn btn-s btn-ink" id="ld-call" data-call data-fk="ld-call">' + esc(t('call')) + '</button></div>' +
+    '<div class="chips ld-chips" id="ld-chips"></div><div id="c-ledger"></div><div class="ld-foot" id="ld-foot"></div><div class="ld-call-m"><button type="button" class="btn btn-s btn-ink" data-call data-fk="ld-call-m">' + esc(t('call')) + '</button></div>';
+}
+
+function view(o) {
+  if (o.empty) { main.innerHTML = '<section class="panel" id="p-empty"><div id="c-empty"></div></section><div id="built"></div>'; Kit.empty($('c-empty'), { height: 360, text: t('empty.scope'), onReset: clearFilters }); Kit.builtFrom($('built'), t('built')); return; }
+  main.innerHTML = '<div id="kpis"></div><div class="grid">' +
+    panel('p-aging', 'col-8 has-tot', agingHeadline(o, innerWidth < 640), t('sub.aging', o.now, glue(o.baseDay), glue(o.nowS)).replace(/ → /g, NB + '→' + NB), agingPanel(o)) +
+    panel('p-find', 'col-4', t('kit.main'), o.range + (S.r !== 'all' ? ' · ' + rg(S.r) : '') + (S.a !== 'all' ? ' · ' + an(S.a) : '') + (S.g !== 'all' ? ' · ' + sn(S.g) : ''), '<div id="c-find"></div>') + '</div><div class="grid">' +
+    panel('p-fc', 'col-8', fcHeadline(o), t('sub.fc'), '<div data-view="chart" id="c-fc"></div>') +
+    panel('p-agents', 'col-4', agentsHeadline(o), t('sub.agents', glue(o.range)), agentsPanel(o)) + '</div>' +
+    panel('p-ledger', '', ledgerHeadline(o), t('sub.ledger', o.now), ledgerPanel(o)) + '<div id="built"></div>';
+  kpis($('kpis'), o); wireAging(o); wireAgents(o); findings($('c-find'), o); fcChart($('c-fc'), o); ledger(o);
+  /* the tables behind "as table" fit their panel: a narrow panel gets fewer, shorter columns instead of a sideways scroll */
+  var slim = $('p-fc').clientWidth < 660, fs = function (k) { return sum(o.fc, function (w) { return w[k]; }); };
+  $('p-fc').classList.add('has-tot');
+  Kit.asTable($('p-fc'), { id: 'fc', columns: [{ label: t('fc.week') + (slim ? ', ₾' : '') }, { label: t(slim ? 'fc.onS' : 'fc.onT') + (slim ? '' : ', ₾'), num: true }, { label: t('fc.odS') + (slim ? '' : ', ₾'), num: true }, { label: t(slim ? 'total' : 'fc.exp') + (slim ? '' : ', ₾'), num: true }].concat(slim ? [] : [{ label: t('fc.dueT') + ', ₾', num: true }]),
+    rows: o.fc.map(function (w) { return [rangeText(w.a, w.b), F.num(w.on), F.num(w.od), F.num(w.exp)].concat(slim ? [] : [F.num(w.due)]); })
+      .concat([[t('fc.tot'), F.num(fs('on')), F.num(fs('od')), F.num(fs('exp'))].concat(slim ? [] : [F.num(fs('due'))])]) });
+  Kit.builtFrom($('built'), t('built'));
+}
+
+/* =====================================================================================
+   6. Client drawer: figures, advice, the debt line with payment dots, open invoices, latest payments
+   ===================================================================================== */
+var cv = null;
+function textW(s) { if (!cv) cv = document.createElement('canvas').getContext('2d'); cv.font = '400 ' + (Kit.lang() === 'en' ? 12 : 13) + 'px "Ctrl GO", sans-serif'; return cv.measureText(s).width; }
+/* a step line of the daily balance (a ledger moves in steps), the credit limit as a reference line, a hollow dot at every payment */
+function debtChart(el, o) {
+  el.classList.add('chart');
+  function draw() {
+    var W = Math.round(el.clientWidth); if (!W) return;
+    var H = 190, n = o.v.length, y0 = 22, y1 = H - 24, nt = Kit.niceTicks(0, Math.max(Math.max.apply(null, o.v), o.limit) * 1.04, 3), yl = F.axis(nt.ticks, 'gel');
+    var x0 = Math.ceil(Math.max.apply(null, yl.slice(0, -1).map(textW))) + 12, x1 = W - 6;
+    var X = function (i) { return x0 + (x1 - x0) * i / (n - 1); }, Y = function (v) { return y1 - v / nt.max * (y1 - y0); }, r = function (v) { return Math.round(v * 10) / 10; }, g = '';
+    nt.ticks.forEach(function (v, i) { var y = Math.round(Y(v)) + .5; g += '<line class="' + (v ? 'ch-grid' : 'ch-zero') + '" x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '"/><text class="ch-ylab" data-tick="' + v + '" x="0" y="' + (y - 4.5) + '">' + esc(yl[i]) + '</text>'; });
+    var d = 'M' + r(X(0)) + ' ' + r(Y(o.v[0])); for (var i = 1; i < n; i++) d += 'H' + r(X(i)) + 'V' + r(Y(o.v[i]));
+    g += '<path class="ch-area" style="--c:var(--d-primary)" d="' + d + 'V' + r(Y(0)) + 'H' + r(X(0)) + 'z"/><path class="ch-line" style="--c:var(--d-primary);stroke-linejoin:miter" d="' + d + '"/>';
+    var ly = Math.round(Y(o.limit)) + .5;
+    g += '<line class="ch-target" x1="' + x0 + '" x2="' + x1 + '" y1="' + ly + '" y2="' + ly + '"/>';   // named in the key: the debt line crosses it too often for a label on the plot
+    o.pay.forEach(function (a, j) { if (a) g += '<circle class="ch-end-dot is-partial" style="--c:var(--d-primary)" cx="' + r(X(j)) + '" cy="' + r(Y(o.v[j])) + '" r="3"/>'; });
+    g += '<text class="ch-xlab" x="' + x0 + '" y="' + (y1 + 17) + '">' + esc(F.date(o.x[0], 'd')) + '</text><text class="ch-xlab" text-anchor="end" x="' + x1 + '" y="' + (y1 + 17) + '">' + esc(F.date(o.x[n - 1], 'd')) + '</text>';
+    g += '<line class="ch-cross" y1="' + y0 + '" y2="' + y1 + '" visibility="hidden"/><g class="ch-dots"></g><rect class="ch-hit" x="0" y="0" width="' + W + '" height="' + H + '"/>';
+    var touch = matchMedia('(hover: none)').matches;
+    el.innerHTML = '<div class="ch-key bl-key"><span><i style="--c:var(--d-primary)"></i>' + esc(t('dr.debt')) + '</span><span><i class="k-dot"></i>' + esc(t('dr.pay')) + '</span><span><i class="k-lim"></i>' + esc(o.limitLabel) + '</span></div>' +
+      (touch ? '<div class="ch-readout" role="status">' + esc(t('kit.tap')) + '</div>' : '') +
+      '<svg class="ch" role="img" tabindex="0" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-label="' + esc(o.ariaLabel) + '">' + g + '</svg>';
+    var svg = el.querySelector('svg'), cross = svg.querySelector('.ch-cross'), dots = svg.querySelector('.ch-dots');
+    Kit.tooltip.attach(svg, { host: el, count: n, xOf: X, yOf: function (i) { return Y(o.v[i]); }, readout: el.querySelector('.ch-readout'), content: o.tooltip,
+      onIndex: function (i) {
+        if (i == null) { cross.setAttribute('visibility', 'hidden'); dots.innerHTML = ''; return; }
+        var cx = Math.round(X(i)) + .5; cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
+        dots.innerHTML = '<circle class="ch-dot" style="--c:var(--d-primary)" cx="' + r(X(i)) + '" cy="' + r(Y(o.v[i])) + '" r="4"/>';
+      } });
+  }
+  draw();
+  if (typeof ResizeObserver !== 'undefined') { var w = el.clientWidth; new ResizeObserver(function () { if (el.isConnected && Math.abs(el.clientWidth - w) > 1) { w = el.clientWidth; draw(); } }).observe(el); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (el.isConnected) draw(); });
+}
+function openClient() {
+  var s = NOW.filter(function (x) { return x.c.code === S.c; })[0];
+  if (!s) { Kit.state.set({ c: '' }, { silent: true }); S.c = ''; return; }
+  var c = s.c, DAYS = 182, a = E - DAYS + 1, xs = [], v = [], pay = [], inv = [], i, k;
+  for (i = a; i <= E; i++) { xs.push(dt(i)); v.push(BAL[c.i][i]); pay.push(PAYP[c.i][i + 1] - PAYP[c.i][i]); inv.push(SALP[c.i][i + 1] - SALP[c.i][i]); }
+  var nPay = pay.filter(function (x) { return x > 0; }).length, late = Math.round(c.avgLate);
+  var adv = s.st === 'stop' ? t('adv.stop', s.oldest, F.gel(Math.max(s.od, s.bal - c.lim))) : s.st === 'call' ? (s.od > 0 ? t('adv.call', F.gel(s.od), an(c.ag)) : t('adv.callLim', F.pct(s.util, 0), an(c.ag))) : t('adv.ok', F.pct(s.util, 0));
+  var open = s.open.slice().sort(function (x, y) { return ID[x] - ID[y]; }), shown = open.slice(0, 8), rest = open.slice(8);
+  var invRows = shown.map(function (q) { var d = ND - ID[q]; return '<tr><td><span class="code">' + INO[q] + '</span></td><td class="n">' + payDate(IS[q]) + '</td><td class="n">' + payDate(ID[q]) + '</td><td class="n">' + F.num(IA[q]) + '</td><td class="n">' + (d > 0 ? d : '<span class="dash">–</span>') + '</td></tr>'; }).join('') +
+    (rest.length ? '<tr class="more"><td colspan="3">' + esc(t('dr.more', rest.length)) + '</td><td class="n">' + F.num(sum(rest, function (q) { return IA[q]; })) + '</td><td></td></tr>' : '');
+  var pays = c.pays.slice(-4).reverse();
+  var th = function (l, n) { return '<th scope="col"' + (n ? ' class="n"' : '') + '>' + esc(l) + '</th>'; };
+  var d = Kit.drawer.open({
+    title: cn(c), sub: c.code + ' · ' + sn(c.seg) + ' · ' + ct(c.city) + ', ' + rg(c.reg) + ' · ' + t('dr.agent') + ': ' + an(c.ag),
+    onClose: function () { if (S.c) { S.c = ''; Kit.state.set({ c: '' }, { silent: true }); } },
+    html: '<p>' + pill(s) + '</p><p class="advice">' + adv + '</p>' +
+      '<dl class="dl"><dt>' + esc(t('dr.bal')) + '</dt><dd>' + F.gel(s.bal) + '</dd>' +
+      '<dt>' + esc(t('dr.od')) + '</dt><dd>' + F.gel(s.od) + '</dd>' + (s.od > 0 ? '<dt>' + esc(t('dr.oldest')) + '</dt><dd>' + esc(t('days', s.oldest)) + '</dd>' : '') +
+      '<dt>' + esc(t('dr.lim')) + '</dt><dd>' + F.gel(c.lim) + '</dd>' +
+      '<dt>' + esc(t('dr.util')) + '</dt><dd>' + limitBar(s) + '</dd>' +
+      '<dt>' + esc(t('dr.terms')) + '</dt><dd>' + esc(t('days', c.terms)) + '</dd>' +
+      '<dt>' + esc(t('dr.late')) + '</dt><dd>' + esc(late > 0 ? t('days', late) : late < 0 ? t('dr.early', -late) : t('dr.onTime')) + '</dd>' +
+      '<dt>' + esc(t('dr.last')) + '</dt><dd>' + (s.last ? payDate(s.last.d) + ' · ' + F.gel(s.last.amt) : '–') + '</dd></dl>' +
+      '<div id="dr-chart"><div class="dr-h"><h3>' + esc(t('dr.chart')) + '</h3><span class="panel-a"></span></div><div data-view="chart" id="dr-debt"></div></div>' +
+      '<h3>' + esc(t('dr.open', open.length)) + '</h3>' + (open.length ? '<div class="tbl-wrap"><table class="tbl" id="dr-inv"><thead><tr>' + th(t('dr.no')) + th(t('dr.date'), 1) + th(t('dr.due'), 1) + th(t('dr.amt'), 1) + th(t('dr.dl'), 1) + '</tr></thead><tbody>' + invRows +
+        '</tbody><tfoot><tr><td>' + esc(t('total')) + '</td><td></td><td></td><td class="n" data-total="' + s.bal + '">' + F.num(s.bal) + '</td><td></td></tr></tfoot></table></div>' : '<p class="panel-s">' + esc(t('dr.none')) + '</p>') +
+      '<h3>' + esc(t('dr.pays')) + '</h3><div class="tbl-wrap"><table class="tbl"><thead><tr>' + th(t('dr.date')) + th(t('dr.amt'), 1) + th(t('dr.dl'), 1) + '</tr></thead><tbody>' +
+      pays.map(function (p) { var l = Math.round(p.late / p.n); return '<tr><td>' + payDate(p.d) + ' · ' + esc(t('dr.docs', p.n)) + '</td><td class="n">' + F.num(p.amt) + '</td><td class="n">' + (l > 0 ? l : '<span class="dash">–</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>'
+  });
+  debtChart(d.body.querySelector('#dr-debt'), { x: xs, v: v, pay: pay, limit: c.lim, limitLabel: t('dr.limL', F.gel(c.lim)), ariaLabel: t('dr.aria', cn(c), F.gel(s.bal), F.gel(c.lim), nPay),
+    tooltip: function (j) {
+      var rows = [{ name: t('dr.debt'), value: F.gel(v[j]), color: 'var(--d-primary)' }];
+      if (pay[j]) rows.push({ name: t('dr.pay'), value: F.gel(-pay[j]) }); if (inv[j]) rows.push({ name: t('dr.inv'), value: F.gelSigned(inv[j]) });
+      return { title: F.date(xs[j], 'wdy'), rows: rows, note: t('dr.util') + ': ' + F.pct(v[j] / c.lim, 0), short: F.gel(v[j]) + (pay[j] ? ' · ' + t('dr.pay') + ' ' + F.gel(pay[j]) : '') };
+    } });
+  var weeks = []; for (i = 0; i < 26; i++) { var wa = a + i * 7, wb = wa + 6; weeks.push([rangeText(wa, wb), F.num(BAL[c.i][wb]), F.num(PAYP[c.i][wb + 1] - PAYP[c.i][wa]), F.num(SALP[c.i][wb + 1] - SALP[c.i][wa])]); }
+  Kit.asTable(d.body.querySelector('#dr-chart'), { id: 'debt', actions: d.body.querySelector('#dr-chart .panel-a'), label: t('dr.chart'),
+    columns: [{ label: t('dr.week') }, { label: t('dr.wEnd'), num: true }, { label: t('dr.wPay'), num: true }, { label: t('dr.wInv'), num: true }], rows: weeks.reverse() });
+}
+
+/* =====================================================================================
+   7. CSV, render cycle
+   ===================================================================================== */
+function exportCSV(call) {
+  var o = compute(); if (o.empty) return;
+  var key = sortKey(call ? 'od' : S.sort.split(':')[0]), dir = call || S.sort.split(':')[1] === 'desc' ? -1 : 1;
+  var rows = o.rows.filter(function (s) { return !call || s.od > 0; }).sort(function (a, b) { var x = key(a), y = key(b); return (typeof x === 'string' ? x.localeCompare(y, Kit.lang()) : x - y) * dir; });
+  var head = [t('col.code'), t('col.client'), t('col.seg'), t('col.place'), t('region'), t('col.agent'), t('col.bal'), t('col.od'), t('col.days'), t('col.limAmt'), t('col.util'), t('col.last'), t('col.st')].concat(call ? [t('col.act')] : []);
+  var iso = function (d) { return new Date(dt(d)).toISOString().slice(0, 10); };
+  Kit.exportCSV([head].concat(rows.map(function (s) {
+    var c = s.c; return [c.code, cn(c), sn(c.seg), ct(c.city), rg(c.reg), an(c.ag), s.bal, s.od, s.oldest, c.lim, Math.round(s.util * 100), s.last ? iso(s.last.d) : '', t('st.' + s.st)].concat(call ? [t('act.' + s.st)] : []);
+  })), call ? 'distridemo-call-list' : 'distridemo-ledger');
+}
+function render() {
+  S = Kit.state.get(); clean();
+  var o = compute();
+  Kit.rerender(document.body, function () { chrome(o); view(o); });
+  if (S.c && !Kit.drawer.isOpen()) openClient();
+  window.__distri = { state: S, data: o, clients: CL, now: NOW, snap: snap, inv: { issue: IS, due: ID, amt: IA, pay: IP, client: IC, no: INO }, E: E };
+}
+var VISUAL_ONLY = ['sort', 'c', 'q', 'all'];
+Kit.state.onChange(function (s, changed) {
+  if (changed.length === 1 && changed[0] === 'c' && !s.c) { Kit.drawer.close(); return; }
+  render();
+  if (changed.some(function (k) { return VISUAL_ONLY.indexOf(k) < 0; })) Kit.flash(main);
+});
+addEventListener('resize', fitLedger);
+['(min-width:1024px)', '(min-width:768px)', '(min-width:640px)'].forEach(function (q) { matchMedia(q).addEventListener('change', function () { render(); }); });
+Kit.onLang(function () { if (Kit.drawer.isOpen()) { var k = S.c; Kit.drawer.close(); Kit.state.set({ c: k }, { silent: true }); } render(); });
+render();
+Kit.endBand();
 })();
 </script>
 </body>

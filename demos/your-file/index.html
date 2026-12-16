@@ -1,246 +1,1789 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ka">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>თქვენი ფაილი, დეშბორდად · Ctrl დემო</title>
-<meta name="description" content="ჩასვით Excel-ის ცხრილი ან CSV ფაილი და ნახეთ, როგორ სუფთავდება და დეშბორდად იქცევა. ფაილი თქვენს ბრაუზერში რჩება და არსად იგზავნება.">
+<meta name="claude:search" content="An interactive tool by Ctrl: choose an Excel (XLSX) or CSV file, or paste a table, and get a cleaned dashboard in the browser. The file is read locally and is never uploaded. It unifies mixed date formats, strips currency words from numbers, merges spelling variants, removes title, blank, total and duplicate rows, and shows every change next to the original. Two invented sample files (cafe sales, supplier invoices) are included; KA and EN.">
+<meta name="description" content="აირჩიეთ Excel-ის ან CSV ფაილი და მიიღეთ გასუფთავებული დეშბორდი. ფაილი ბრაუზერში იკითხება და არსად იტვირთება. ორი გამოგონილი მაგალითი თან ახლავს.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/ctrlgo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/demo-kit.css">
 <style>
-@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
-@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
-@font-face{font-family:NSG;font-weight:900;font-display:swap;src:url(../../assets/fonts/noto-sans-georgian-georgian-900-normal.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
-@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
-/* Ctrl's own look: dark desk, paper sheets, mint only on keys and on "done". */
-:root{--ink:#15161A;--deep:#08090B;--key:#2B2E36;--key2:#383b46;--mint:#3ED6A6;--mint-d:#1f8a69;--done:#e3f7ef;--paper:#F4F2ED;--paper2:#E9E6DF;--rule:#d6d2c8;--i2:#44464d;--mute:#9a9da8;--mp:#6b6d74;--line:#2c2e35;--warn:#f6e7b8;--sans:NSG,SG,system-ui,sans-serif;--latin:SG,NSG,system-ui,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-body{background:var(--ink);color:var(--paper);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-.hero{padding:48px 0 28px}
-h1{font:900 clamp(28px,3.6vw,44px)/1.15 var(--sans);max-width:840px;text-wrap:balance}
-.lead{color:#c9cbd2;max-width:720px;margin-top:14px;font-size:17px}
-.safe svg{width:16px;flex:none}
-.safe{display:flex;width:fit-content;max-width:100%;gap:10px;align-items:center;margin-top:18px;font-size:14px;color:var(--mint);border:1px solid #2a4a40;border-radius:12px;padding:8px 14px}
-.lang{float:right;display:flex;gap:2px;border:1px solid var(--line);border-radius:12px;padding:3px;margin-top:4px}
-.lang button{padding:4px 10px;border-radius:9px;font-size:13px;color:var(--mute)}
-.lang button[aria-pressed=true]{background:var(--key);color:var(--paper)}
-.in{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
-@media(max-width:820px){.in{grid-template-columns:1fr}}
-.drop{border:2px dashed #3a3d47;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:10px;justify-content:center;min-height:180px;transition:border-color .15s,background .15s}
-.drop.over{border-color:var(--mint);background:#1b2a25}
-.drop b{font-size:17px}
-.drop p,.pastebox p{font-size:14px;color:var(--mute)}
-.pastebox{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
-textarea{width:100%;flex:1;min-height:96px;background:#121317;border:1.5px solid #3a3d47;border-radius:4px;color:var(--paper);font:13px/1.4 ui-monospace,Consolas,monospace;padding:10px;resize:vertical}
-textarea:focus{outline:none;border-color:var(--mute)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;font:700 15px var(--sans);text-decoration:none}
-.btn.p{background:var(--mint);color:var(--deep);box-shadow:0 4px 0 var(--mint-d)}
-.btn.p:active{transform:translateY(3px);box-shadow:0 1px 0 var(--mint-d)}
-.btn.g{border:1.5px solid #3a3d47;color:var(--paper)}
-.btn.g:hover{border-color:var(--mute)}
-.samples{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:30px}
-:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-.out{background:var(--paper);color:var(--ink);padding:36px 0 50px;display:none}
-.out.on{display:block}
-.out h2{font:900 26px/1.2 var(--sans);margin-bottom:6px}
-.out .sub{color:var(--i2);font-size:15px;margin-bottom:20px}
-.log{background:#fff;border:1px solid var(--rule);border-radius:4px;margin-bottom:26px}
-.log h3{font:700 14px var(--sans);padding:10px 16px;background:var(--paper2);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:10px}
-.log ul{list-style:none;padding:6px 16px 10px}
-.log li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid #eeebe4;font-size:14px}
-.log li:last-child{border-bottom:0}
-.log li i{font-style:normal;color:var(--mint-d);font-weight:700}
-.log li em{font-style:normal;font:500 13px var(--latin);color:var(--mp)}
-.pick{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px;font-size:14px}
-select{font:inherit;font-size:14px;min-height:38px;border:1px solid #c4c0b6;border-radius:4px;background:#fff;padding:0 10px;color:var(--ink)}
-.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:16px}
-@media(max-width:700px){.kp{grid-template-columns:1fr 1fr}}
-.kp div{background:var(--ink);color:var(--paper);padding:14px 16px;font-size:13px}
-.kp b{display:block;font:700 24px/1.25 var(--latin);color:var(--mint);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
-@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}}
-.card{background:#fff;border:1px solid var(--rule);border-radius:4px;padding:16px}
-.card h4{font:700 15px var(--sans);margin-bottom:10px}
-svg{display:block;width:100%}
-.bars .b{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}
-.bars .b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bars .t{height:12px;background:var(--paper2);border-radius:2px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--ink)}
-.bars em{font:500 13px var(--latin);font-style:normal;white-space:nowrap}
-.tbl{margin-top:16px;overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
-th,td{border:1px solid #e3e0d8;padding:6px 10px;text-align:left;white-space:nowrap}
-th{background:var(--paper2);font-weight:700;color:var(--mp);font-size:12px}
-td.n{text-align:right;font-family:var(--latin);font-variant-numeric:tabular-nums}
-td.fix{background:var(--done)}
-.note{font-size:13px;color:var(--mp);margin-top:10px}
-.cta{margin-top:30px;border-top:1px solid var(--rule);padding-top:24px;display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center}
-.cta p{max-width:620px;color:var(--i2)}
-.err{color:#ffb4a8;font-size:14px;margin-top:8px}
-footer{color:var(--mute);font-size:13px;padding:24px 0 40px}
+/* Ctrl's own tool: ink, paper, mint keys. Mint text on paper is unreadable, so the wordmark is ink and the mint
+   shows as the 2px line under the active tab and segment, and on the one key of the landing view. */
+:root{--client:#3ED6A6;--client-text:var(--d-text);--wash:var(--d-seq-1)}
+
+/* ---- landing: one upload panel, the samples beside it ---- */
+.yf-up{display:flex;flex-direction:column;padding:var(--s-6)}
+.yf-h{font:600 var(--d-kpi)/1.2 var(--sans);letter-spacing:-.01em;max-width:21em}
+.yf-lead{margin-top:var(--s-2);font-size:var(--d-17);line-height:1.45;color:var(--d-text-2);max-width:36em;text-wrap:pretty}
+.yf-drop{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--s-2);min-height:176px;margin-top:var(--s-5);padding:var(--s-5) var(--s-6);border:1.5px dashed var(--d-zero);border-radius:var(--r-2);background:var(--d-sunken);transition:background-color 150ms ease,border-color 150ms ease}
+.yf-drop.is-over{background:var(--wash);border-color:var(--mint-ink)}
+.yf-drop .btn{margin-bottom:var(--s-1)}
+.yf-or{color:var(--d-text-2)}
+.yf-hint{font-size:var(--d-sm);color:var(--d-tick)}
+.yf-err{display:flex;gap:var(--s-2);align-items:baseline;flex-wrap:wrap;margin-top:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r-1);background:color-mix(in srgb,var(--d-bad) 8%,var(--d-panel));color:var(--d-text)}
+.yf-err b{color:var(--d-bad)}
+.yf-paste{margin-top:var(--s-5)}
+.yf-paste-l{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;font-weight:500}
+.yf-paste-l span{margin-right:var(--s-1)}
+.yf-paste-l i{font-style:normal;color:var(--d-tick)}
+.yf-paste textarea{display:block;width:100%;height:92px;margin-top:var(--s-2);padding:var(--s-3);border:0;border-radius:var(--r-1);box-shadow:0 0 0 1px var(--d-rule);background:var(--d-panel);font:400 var(--d-14)/1.5 var(--sans);font-variant-numeric:tabular-nums lining-nums;color:var(--d-text);resize:vertical;white-space:pre;tab-size:30}
+.yf-paste textarea::placeholder{color:var(--d-tick);opacity:1}
+.yf-paste textarea:focus-visible{outline:2px solid var(--d-focus);outline-offset:2px}
+.yf-paste-a{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-3)}
+.yf-paste-a .btn{flex:none}
+.yf-paste-a span{font-size:var(--d-sm);color:var(--d-tick)}
+.yf-sm{display:flex;flex-direction:column}
+.yf-s{flex:1;display:flex;flex-direction:column;padding:var(--s-4) 0;border-top:1px solid var(--d-rule)}
+.yf-s:last-child{padding-bottom:0}
+.yf-s-h{display:flex;flex-direction:column}
+.yf-s-h b{font:600 var(--d-17)/1.3 var(--sans)}
+.yf-s-h span{font-size:var(--d-sm);color:var(--d-tick)}
+.yf-raw-w{overflow-x:auto;margin:var(--s-3) 0}
+.yf-raw{width:100%;border-collapse:collapse;font-size:var(--d-sm);font-variant-numeric:tabular-nums lining-nums;background:var(--d-sunken)}
+.yf-raw td{height:26px;padding:0 var(--s-2);border:1px solid var(--d-rule);white-space:nowrap;color:var(--d-text-2)}
+.yf-raw td:first-child{width:34px;padding:0 6px;text-align:right;color:var(--d-tick);background:var(--d-bg)}
+.yf-raw tr.is-off td{color:var(--d-tick)}
+.yf-spill{display:block;width:0}.yf-spill > span{display:block;width:min(40ch,44vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yf-raw td[colspan]{max-width:0;overflow:hidden;text-overflow:ellipsis}
+.yf-raw tr.is-head td:not(:first-child){font-weight:500;color:var(--d-text)}
+.yf-s .btn{align-self:flex-start;margin-top:auto}
+.yf-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
+.yf-step{padding:var(--s-4) var(--panel-pad) var(--panel-pad)}
+.yf-step + .yf-step{border-left:1px solid var(--d-rule)}
+.yf-step h3{display:flex;align-items:center;gap:var(--s-3);font:600 var(--d-14)/1.4 var(--sans)}
+.yf-step p{margin-top:var(--s-2);color:var(--d-text-2);text-wrap:pretty}
+/* while the landing key is on screen it is the only mint key: the bar key and the end-band key step back */
+html.yf-key #ctrl-bar .cb-cta{color:var(--on-ink)}
+html.yf-key #ctrl-bar .cb-cta span{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-ink) 28%,transparent)}
+.endband .btn-line{color:var(--on-ink)}
+
+/* ---- dashboard ---- */
+.yf-note{display:flex;align-items:center;gap:var(--s-1) var(--s-3);flex-wrap:wrap;min-height:40px;padding:var(--s-2) var(--s-4);border-radius:var(--r-1);background:var(--wash);color:var(--d-text)}
+.yf-note b{font-weight:600}
+.yf-note .link-go{margin-left:auto}
+.yf-note + .kpis{margin-top:var(--s-3)}
+.yf-ck{flex:none;width:7px;height:12px;margin:0 var(--s-1) 3px 3px;border:solid var(--mint-ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.kpi-d.flat{color:var(--d-text-2);font-weight:400}
+.m-only{display:none}.m-hide{display:inline}
+.yf-stack{display:flex;flex-direction:column;gap:var(--s-4)}
+.yf-stack > .panel{margin:0}
+.yf-stack > .panel:last-child{flex:1}
+.yf-ask p{color:var(--d-text-2);margin-bottom:var(--s-3)}
+.yf-ask p:last-child{margin-bottom:0}
+.yf-ask .yf-ask-e{margin:var(--s-3) 0 0;color:var(--d-bad)}
+.yf-ask .yf-ask-e[hidden]{display:none}
+.yf-more{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;margin-top:var(--s-3);font-size:var(--d-sm);color:var(--d-tick)}
+.yf-more .link-go{font-size:var(--d-14);color:var(--d-text)}
+.yf-bn{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-top:auto;padding-top:var(--s-3);font-size:var(--d-sm);color:var(--d-tick)}
+.yf-bn .seg{flex:none}   /* the note beside it wraps; the two options are never cut */
+#p-board{display:flex;flex-direction:column}
+#c-board-w{flex:1;display:flex;flex-direction:column}
+#c-board.is-long .hb-dv{display:none}
+#c-board .hb-row[data-key=rest] .hb-b{background:var(--d-other)}   /* "other" is a sum of the tail: it must not read as the leader */
+#p-trend .panel-a{gap:var(--s-4)}
+
+/* ---- cleaning tab ---- */
+@media (min-width:1024px){#p-log{align-self:start;position:sticky;top:calc(var(--bar-h) + 49px + var(--s-4))}}
+.lg{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-3)}
+.lg-h{grid-column:1 / -1;padding:var(--s-3) 0 var(--s-1);font:500 var(--d-sm)/1.4 var(--sans);color:var(--d-tick);border-bottom:1px solid var(--d-zero)}
+.lg-h:first-child{padding-top:0}
+.lg-r{display:grid;grid-template-columns:subgrid;grid-column:1 / -1;align-items:baseline;min-height:var(--row-h);margin:0 calc(var(--s-2) * -1);padding:var(--s-2);border:0;border-bottom:1px solid var(--d-rule);background:none;text-align:left;font:400 var(--d-14)/1.4 var(--sans);color:var(--d-text);transition:background-color 150ms ease}
+button.lg-r:hover{background:var(--d-sunken)}
+.lg-r:focus-visible{outline-offset:-2px}
+.lg-r[aria-pressed=true]{background:var(--wash)}
+.lg-r[aria-pressed=true] .lg-l{font-weight:600}
+.lg-e{display:block;font-size:var(--d-sm);font-weight:400;color:var(--d-tick)}
+.lg-n{text-align:right;font-weight:500}
+.lg-r.is-zero .lg-n{color:var(--d-tick);font-weight:400}
+.fx{display:inline-block;margin:-2px -5px;padding:2px 5px;border-radius:var(--r-1);background:var(--wash);cursor:help}
+.rx{text-decoration:underline dotted var(--d-warn) 1.5px;text-underline-offset:4px;cursor:help}
+.un{color:var(--d-bad);text-decoration:underline dotted 1.5px;text-underline-offset:4px;cursor:help}
+.yf-tag{display:inline-flex;align-items:center;height:24px;padding:0 var(--s-2);border-radius:var(--r-1);font:500 var(--d-sm)/1 var(--sans);white-space:nowrap;color:var(--d-text-2);background:color-mix(in srgb,var(--d-text) 7%,var(--d-panel))}
+#c-rows .tbl td{white-space:nowrap}
+#c-rows .tbl td.ln,#c-rows .tbl th.ln{width:1%;color:var(--d-tick);padding-right:var(--s-4)}
+#c-rows .tbl tr.is-off td{color:var(--d-tick)}
+#c-rows .tbl tr.is-head td:not(.ln){font-weight:500}
+.ct-tools{display:flex;align-items:center;gap:var(--s-2) var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-3)}
+.ct-tools .inp{flex:1 1 220px;max-width:320px}
+.ct-tools kbd{flex:none}
+.ct-tools > span{margin-left:auto;font-size:var(--d-sm);color:var(--d-tick)}
+.dl dd .was{display:block;font-size:var(--d-sm);color:var(--d-tick)}
+.dl dd .fx{margin:0}
+.dr-st{margin-bottom:var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-1);background:var(--d-sunken);color:var(--d-text-2)}
+.dr-st b{color:var(--d-text)}
+
+/* a file dragged over the page */
+.yf-over{position:fixed;inset:var(--s-3);z-index:90;display:none;place-items:center;border:2px dashed var(--mint-ink);border-radius:var(--r-2);background:color-mix(in srgb,var(--wash) 94%,transparent);font:600 var(--d-20)/1.3 var(--sans);color:var(--d-text);pointer-events:none}
+.yf-over.is-on{display:grid}
+
+@media (hover:none){.yf-or,.ct-tools kbd,.yf-paste-l kbd,.yf-paste-l i{display:none}.fx,.rx,.un{cursor:inherit}button.lg-r{min-height:44px}}
+@media (max-width:1023px){.yf-up{padding:var(--s-5)}}
+@media (max-width:767px){.yf-steps{grid-template-columns:1fr}.yf-step + .yf-step{border-left:0;border-top:1px solid var(--d-rule)}}
+@media (max-width:639px){
+  .yf-up{padding:var(--s-4) var(--s-3)}.yf-h{font-size:var(--d-20)}.yf-lead{font-size:var(--d-14)}
+  .yf-drop{min-height:0;margin-top:var(--s-4);padding:var(--s-4)}.yf-drop .btn{width:100%}
+  .yf-step{padding:var(--s-3) var(--s-3) var(--s-4)}
+  .yf-note{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:var(--s-1) var(--s-2);padding:var(--s-3)}
+  .yf-note .yf-ck{margin-top:3px}.yf-note .link-go{grid-column:2;justify-self:start;margin-left:0}
+  #c-board .hb-dv{display:none}
+  .m-only{display:inline}.m-hide{display:none}
+  .sheet .btn-s{padding-inline:var(--s-2)}
+  .yf-paste-a{flex-wrap:wrap;gap:var(--s-2)}
+  #p-trend .panel-hd{flex-basis:100%}#p-trend .panel-a{width:100%;justify-content:space-between}
+  .ct-tools .inp{flex-basis:100%;max-width:none}.ct-tools > span{margin-left:0}
+  #c-rows .tbl td.ln,#c-rows .tbl th.ln{padding-right:var(--s-2)}
+  /* long names (suppliers): the name takes a line of its own, so the bar keeps its length */
+  #c-board.is-long .hb{grid-template-columns:minmax(0,1fr) auto}
+  #c-board.is-long .hb-head span:first-child{display:none}
+  #c-board.is-long .hb-row{row-gap:var(--s-1);padding:var(--s-2) 0}
+  #c-board.is-long .hb-l{grid-column:1 / -1;max-width:none}
+}
 </style>
 </head>
 <body>
-<script src="../../assets/demo-bar.js" data-name="თქვენი ფაილი, დეშბორდად"></script>
-<div class="wrap hero">
- <div class="lang"><button id="lka" aria-pressed="true">ქარ</button><button id="len">ENG</button></div>
- <h1 id="h1"></h1><p class="lead" id="lead"></p>
- <div class="safe"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L15 4 V9 C15 13 12 16 8 17 C4 16 1 13 1 9 V4 Z" fill="none" stroke="#3ED6A6" stroke-width="1.8"/><path d="M5 9 L7.3 11.3 L11 7" stroke="#3ED6A6" stroke-width="1.8" fill="none"/></svg><span id="safe"></span></div>
-</div>
-<div class="wrap">
- <div class="in">
-  <label class="drop" id="drop"><b id="dt"></b><p id="dp"></p><span class="row"><span class="btn g" id="pickb"></span></span><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden></label>
-  <div class="pastebox"><b id="pt"></b><p id="pp"></p><textarea id="paste" aria-label="paste"></textarea><div class="row"><button class="btn p" id="go"></button></div></div>
- </div>
- <div class="samples"><span id="st"></span><button class="btn g" id="s1"></button><button class="btn g" id="s2"></button></div>
- <p class="err" id="err" role="alert"></p>
-</div>
-<section class="out" id="out"><div class="wrap">
- <h2 id="oh"></h2><p class="sub" id="os"></p>
- <div class="log"><h3><span id="lt"></span><span id="lc"></span></h3><ul id="log"></ul></div>
- <div class="pick"><label><span id="ml"></span> <select id="meas"></select></label><label><span id="dl"></span> <select id="dim"></select></label></div>
- <div class="kp" id="kp"></div>
- <div class="g2"><div class="card"><h4 id="c1"></h4><svg id="line" height="240" role="img"></svg></div><div class="card"><h4 id="c2"></h4><div class="bars" id="bars"></div></div></div>
- <div class="tbl"><table id="prev"></table></div><p class="note" id="pn"></p>
- <div class="cta"><p id="ctp"></p><a class="btn p" id="cta" target="_blank" rel="noopener"></a></div>
-</div></section>
-<footer class="wrap" id="ft"></footer>
+<script src="../../assets/demo-bar.js"
+  data-name="თქვენი ფაილი" data-name-en="Your file"
+  data-msg-ka="გამარჯობა! ვცადე დემო „თქვენი ფაილი“. მინდა ასეთი დეშბორდი ჩემს მონაცემებზე."
+  data-msg-en="Hello! I tried the “Your file” demo. I want a dashboard like this on my own data."></script>
+
+<header class="chead">
+  <div class="wrap chead-in">
+    <div class="chead-id"><span class="chead-w">Ctrl</span><h1 class="chead-t" id="h-title"></h1></div>
+    <nav class="tabs" id="tabs" aria-label="Views"></nav>
+    <p class="chead-m" id="h-meta"></p>
+  </div>
+</header>
+
+<section class="fbar" id="fbar">
+  <div class="wrap fbar-in">
+    <div id="f-period"></div>
+    <button type="button" class="btn btn-s btn-line fbar-open" id="f-open"></button>
+    <div class="fbar-more" id="f-more">
+      <label class="sel" id="w-m"><span id="l-m"></span><select id="f-m" data-fk="f-m"></select></label>
+      <label class="sel" id="w-g"><span id="l-g"></span><select id="f-g" data-fk="f-g"></select></label>
+      <label class="sel" id="w-cf"><span id="l-cf"></span><select id="f-cf" data-fk="f-cf"></select></label>
+    </div>
+    <div class="chips" id="f-chips"></div>
+    <div class="fbar-act" id="f-act">
+      <button type="button" class="btn btn-s btn-line" id="f-new" data-fk="f-new"></button>
+      <button type="button" class="btn btn-s btn-line" id="f-csv" data-fk="f-csv"></button>
+      <button type="button" class="btn btn-s btn-line" id="f-link" data-fk="f-link"></button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="main"></main>
+<div class="yf-over" id="over" aria-hidden="true"></div>
+
+<script src="../../assets/demo-kit.js"></script>
 <script>
-(()=>{
-const T={ka:{h1:'ჩასვით თქვენი ცხრილი და ნახეთ, რას აჩვენებს.',lead:'Excel-იდან დაკოპირებული უჯრები ან CSV ფაილი. პროგრამა თავად იპოვის თარიღებს, თანხებს და კატეგორიებს, გაასწორებს არეულ ჩანაწერებს და ააწყობს დეშბორდს. ასე იწყება ყველა ჩემი ავტომატიზაცია.',
- safe:'ფაილი თქვენს ბრაუზერში რჩება. არსად იგზავნება და არ ინახება.',dt:'ჩააგდეთ CSV ფაილი აქ',dp:'ან აირჩიეთ კომპიუტერიდან. Excel-ში: ფაილი → შენახვა როგორც → CSV.',pick:'ფაილის არჩევა',pt:'ან ჩასვით Excel-იდან',pp:'Excel-ში მონიშნეთ ცხრილი სათაურებიანად, დააკოპირეთ (Ctrl+C) და ჩასვით აქ (Ctrl+V).',go:'დეშბორდის აწყობა',
- st:'ფაილი არ გაქვთ ხელთ? სცადეთ:',s1:'არეული გაყიდვები (კაფე)',s2:'მომწოდებლის ინვოისები',
- oh:'დეშბორდი თქვენი ცხრილიდან',os:(r,c)=>`${r} სტრიქონი, ${c} სვეტი. დააჭირეთ ჩამონათვალს და შეცვალეთ, რას ვითვლით და რით ვაჯგუფებთ.`,
- lt:'რა გასწორდა ავტომატურად',lc:n=>`${n} ცვლილება`,ml:'ვითვლით:',dl:'ვაჯგუფებთ:',cnt:'სტრიქონების რაოდენობა',
- k:['სტრიქონი','ჯამი','საშუალო','პერიოდი'],c1:m=>`${m}: დინამიკა`,c1n:'თარიღის სვეტი ვერ ვიპოვე',c2:(m,d)=>`${m}: ${d}-ის მიხედვით`,
- pn:'პირველი 8 სტრიქონი გასუფთავების შემდეგ. მწვანე უჯრები ავტომატურად გასწორდა.',
- ctp:'ეს 30 წამიანი ვერსიაა. რეალურ პროექტში ეს ყოველ დილით თავისით ხდება: 1C-დან, Excel-იდან ან Google Sheets-იდან, თქვენი წესებით და თქვენი ტერმინებით.',cta:'მინდა ასე ყოველ დილით',
- msg:'გამარჯობა! ვცადე „თქვენი ფაილი, დეშბორდად“ დემო. მინდა ჩემი ცხრილები ავტომატურად აეწყოს.',
- log:{blank:n=>`ცარიელი სტრიქონები წაიშალა`,dup:n=>`გამეორებული სტრიქონები წაიშალა`,total:n=>`„სულ/ჯამი“ სტრიქონი წაიშალა, რომ ორჯერ არ დაითვალოს`,date:(c)=>`„${c}“: სხვადასხვა ფორმატის თარიღები ერთ ფორმატზე`,num:(c)=>`„${c}“: ტექსტად ჩაწერილი თანხები რიცხვად („420 ლ“ → 420)`,trim:(c)=>`„${c}“: ზედმეტი ჰარები და ასოების ზომა`,alias:(c)=>`„${c}“: ერთი და იგივე სახელი სხვადასხვანაირად („Vake“, „ვაკე “ → „ვაკე“)`,none:'გასასწორებელი ვერაფერი ვიპოვე. სუფთა ფაილია.'},
- e:{empty:'ცხრილი ცარიელია. ჩასვით მინიმუმ 2 სტრიქონი სათაურებით.',read:'ფაილი ვერ წავიკითხე. სცადეთ CSV ან ჩასვით უჯრები Excel-იდან.'},
- ft:'„კაფეს გაყიდვები“ და „ინვოისები“ გამოგონილი მაგალითებია. თქვენი ფაილი ამ გვერდიდან არსად გადის: ყველაფერი თქვენს კომპიუტერში ითვლება.',per:'დღე',mon:['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ']},
-en:{h1:'Paste your spreadsheet and see what it shows.',lead:'Cells copied from Excel, or a CSV file. The page finds the dates, amounts and categories itself, fixes the messy entries and builds a dashboard. This is how every automation I build starts.',
- safe:'Your file stays in your browser. It is not sent or stored anywhere.',dt:'Drop a CSV file here',dp:'or pick one from your computer. In Excel: File → Save as → CSV.',pick:'Choose file',pt:'Or paste from Excel',pp:'In Excel select the table with its headers, copy (Ctrl+C) and paste here (Ctrl+V).',go:'Build the dashboard',
- st:'No file at hand? Try:',s1:'Messy café sales',s2:'Supplier invoices',
- oh:'A dashboard from your table',os:(r,c)=>`${r} rows, ${c} columns. Use the drop-downs to change what we add up and how we group it.`,
- lt:'Fixed automatically',lc:n=>`${n} changes`,ml:'Add up:',dl:'Group by:',cnt:'Row count',
- k:['Rows','Total','Average','Period'],c1:m=>`${m} over time`,c1n:'No date column found',c2:(m,d)=>`${m} by ${d}`,
- pn:'First 8 rows after cleaning. Green cells were fixed automatically.',
- ctp:'This is the 30-second version. In a real project it happens by itself every morning: from 1C, Excel or Google Sheets, with your rules and your terms.',cta:'I want this every morning',
- msg:'Hello! I tried the "Your file as a dashboard" demo. I would like my spreadsheets to build themselves.',
- log:{blank:n=>`Empty rows removed`,dup:n=>`Duplicate rows removed`,total:n=>`"Total" row removed so it is not counted twice`,date:(c)=>`"${c}": dates in different formats made consistent`,num:(c)=>`"${c}": amounts typed as text turned into numbers ("420 GEL" → 420)`,trim:(c)=>`"${c}": extra spaces and letter case`,alias:(c)=>`"${c}": one name written different ways ("Vake", "ვაკე " → "ვაკე")`,none:'Nothing to fix. A clean file.'},
- e:{empty:'The table is empty. Paste at least 2 rows with headers.',read:'Could not read the file. Try CSV, or paste the cells from Excel.'},
- ft:'"Café sales" and "invoices" are invented examples. Your file never leaves this page: everything is computed on your computer.',per:'day',mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']}};
-let L='ka';try{L=localStorage.getItem('ctrl-file-l')||'ka'}catch(e){}
-const $=id=>document.getElementById(id);
-const fm=x=>(Math.abs(x)>=100?Math.round(x):Math.round(x*100)/100).toLocaleString('en-US').replace(/,/g,' ');
-/* ---------- samples ---------- */
-function sampleCafe(){let s=3;const R=()=>(s=(s*16807)%2147483647)/2147483647;
- const br=['ვაკე','საბურთალო','ვაკე ','Vake','საბ.','საბურთალო '],pr=['ხაჭაპური','ყავა','ლობიანი','ნამცხვარი','ლიმონათი','ყავა '],out=['თარიღი;პროდუქტი;ფილიალი;თანხა;რაოდენობა'];
- const mo=['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ'];
- for(let i=0;i<140;i++){const d=new Date(Date.UTC(2026,9,1+Math.floor(i/2.3))),dd=d.getUTCDate(),mm=d.getUTCMonth()+1;
-  const f=Math.floor(R()*5),dt=[`${dd}/${mm}`,`${String(dd).padStart(2,'0')}.${String(mm).padStart(2,'0')}.26`,`${dd} ${mo[mm-1]}`,`2026-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`,`${String(dd).padStart(2,'0')}.${String(mm).padStart(2,'0')}.2026`][f];
-  const p=Math.floor(R()*6),q=8+Math.floor(R()*60),price=[6.5,4.5,5,7,3.5,4.5][p],amt=q*price*(1+Math.floor(d.getUTCMonth()-9)*.08);
-  const a=[`${fm(amt)} ლ`,`${amt.toFixed(2).replace('.',',')}`,`₾${Math.round(amt)}`,`${Math.round(amt)}`,`${Math.round(amt)} ლარი`][Math.floor(R()*5)];
-  out.push([dt,pr[p],br[Math.floor(R()*br.length)],a,q].join(';'));
-  if(i%37===5)out.push(out[out.length-1]);if(i%41===9)out.push(';;;;')}
- out.push('სულ;;;'+'45 210;');return out.join('\n')}
-function sampleInv(){let s=9;const R=()=>(s=(s*16807)%2147483647)/2147483647;const sup=['GreenFarm Demo','AquaPure Demo','PaperLine Demo','MeatPro Demo','DairyDemo'],cat=['ბოსტნეული','სასმელი','შეფუთვა','ხორცი','რძის პროდუქტი'];
- const out=['Invoice date\tSupplier\tCategory\tAmount, GEL\tPaid'];for(let i=0;i<90;i++){const d=new Date(Date.UTC(2026,6,1+i*1.6|0));const k=Math.floor(R()*5);
-  out.push([`${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.2026`,sup[k],cat[k],(200+R()*2400).toFixed(2),R()<.8?'yes':'no'].join('\t'))}return out.join('\n')}
-/* ---------- parsing ---------- */
-function split(text){text=text.replace(/^﻿/,'').replace(/\r\n?/g,'\n');const first=text.split('\n').slice(0,5).join('\n');
- const dl=['\t',';',','].map(d=>[d,(first.match(new RegExp(d==='\t'?'\\t':d,'g'))||[]).length]).sort((a,b)=>b[1]-a[1])[0][0];
- const rows=[];let row=[],cell='',q=false;for(let i=0;i<text.length;i++){const c=text[i];
-  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
-  else if(c==='"')q=true;else if(c===dl){row.push(cell);cell=''}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}
- row.push(cell);rows.push(row);return rows}
-const MON={'იან':1,'თებ':2,'მარ':3,'აპრ':4,'მაი':5,'ივნ':6,'ივლ':7,'აგვ':8,'სექ':9,'ოქტ':10,'ნოე':11,'დეკ':12,jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
-let YEAR=new Date().getFullYear();
-function pDate(s){s=String(s).trim();if(!s)return null;let m;
- if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return D(+m[1],+m[2],+m[3]);
- if(m=s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/))return D(+m[3]<100?2000+ +m[3]:+m[3],+m[2],+m[1]);
- if(m=s.match(/^(\d{1,2})[./](\d{1,2})$/))return D(YEAR,+m[2],+m[1]);
- if(m=s.match(/^(\d{1,2})\s+([ა-ჿa-zA-Z]{3})[ა-ჿa-zA-Z]*\.?(?:\s+(\d{4}))?$/)){const mo=MON[m[2].toLowerCase()];if(mo)return D(m[3]?+m[3]:YEAR,mo,+m[1])}
- if(/^\d{5}$/.test(s)&&+s>36000&&+s<55000){const d=new Date(Date.UTC(1899,11,30)+ +s*864e5);return D(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}
- return null}
-function D(y,m,d){if(m<1||m>12||d<1||d>31||y<1990||y>2100)return null;return Date.UTC(y,m-1,d)}
-function pNum(s){s=String(s).trim();if(!s)return null;const raw=s;
- s=s.replace(/(₾|gel|lari|ლარი|ლ\.?|\$|€|usd|eur)/gi,'').replace(/\s| /g,'');
- if(!/^[-+]?[\d.,]+%?$/.test(s))return null;s=s.replace('%','');
- if(/,\d{1,2}$/.test(s)&&!/\.\d/.test(s.split(',').pop()))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');
- const v=parseFloat(s);return isFinite(v)?v:null}
-const fold=s=>String(s).trim().replace(/\s+/g,' ');
-const ALIAS={'vake':'ვაკე','საბ.':'საბურთალო','saburtalo':'საბურთალო','sab.':'საბურთალო'};
-let DATA=null;
-function build(text){const t=T[L];$('err').textContent='';
- let rows=split(text).map(r=>r.map(c=>c==null?'':String(c)));if(rows.length<2){$('err').textContent=t.e.empty;return}
- const head=rows.shift().map((h,i)=>fold(h)||'col '+(i+1)),nc=head.length;const log=[];let changes=0;
- let n0=rows.length;rows=rows.filter(r=>r.some(c=>c.trim()));if(n0-rows.length){log.push([t.log.blank(),n0-rows.length]);changes+=n0-rows.length}
- n0=rows.length;rows=rows.filter(r=>!/^(სულ|ჯამი|total|итого|sum)(\s|:|$)/i.test(fold(r[0]||'')));if(n0-rows.length){log.push([t.log.total(),n0-rows.length]);changes+=n0-rows.length}
- const seen=new Set();n0=rows.length;rows=rows.filter(r=>{const k=r.map(fold).join('\u0001');if(seen.has(k))return false;seen.add(k);return true});if(n0-rows.length){log.push([t.log.dup(),n0-rows.length]);changes+=n0-rows.length}
- if(!rows.length){$('err').textContent=t.e.empty;return}
- /* column roles */
- const fixed=rows.map(()=>new Set());
- const cols=head.map((h,ci)=>{const vals=rows.map(r=>(r[ci]||'').trim()).filter(Boolean);const nd=vals.filter(v=>pDate(v)!=null).length,nn=vals.filter(v=>pNum(v)!=null).length;
-  const isDate=vals.length&&nd/vals.length>=.6&&!vals.every(v=>/^\d+([.,]\d+)?$/.test(v)&&!/^\d{5}$/.test(v)),isNum=!isDate&&vals.length&&nn/vals.length>=.7;return{h,ci,type:isDate?'date':isNum?'num':'cat'}});
- cols.forEach(c=>{let f=0;rows.forEach((r,ri)=>{const v=(r[c.ci]||'').trim();
-  if(c.type==='date'){const d=pDate(v);r[c.ci]=d;const iso=d!=null&&/^\d{4}-\d{2}-\d{2}$/.test(v);if(d!=null&&!iso){f++;fixed[ri].add(c.ci)}}
-  else if(c.type==='num'){const x=pNum(v);if(x!=null&&!/^-?\d+(\.\d+)?$/.test(v)){f++;fixed[ri].add(c.ci)}r[c.ci]=x}
-  else{let x=fold(v);const a=ALIAS[x.toLowerCase()];if(a)x=a;if(x!==v){f++;fixed[ri].add(c.ci)}r[c.ci]=x}});
-  if(f){changes+=f;log.push([c.type==='date'?t.log.date(c.h):c.type==='num'?t.log.num(c.h):(rows.some(r=>ALIAS[String(r[c.ci]).toLowerCase()])||Object.values(ALIAS).some(a=>rows.some(r=>r[c.ci]===a)))?t.log.alias(c.h):t.log.trim(c.h),f])}});
- DATA={head,cols,rows,fixed,log,changes};
- const m=$('meas'),d=$('dim');const nums=cols.filter(c=>c.type==='num'),cats=cols.filter(c=>c.type==='cat'&&new Set(rows.map(r=>r[c.ci])).size<=60);
- m.innerHTML=nums.map(c=>`<option value="${c.ci}">${c.h}</option>`).join('')+`<option value="-1">${t.cnt}</option>`;
- const best=nums.find(c=>/თანხ|amount|sum|ჯამ|ფას|price|total|revenue|ბრუნვ/i.test(c.h))||nums[0];m.value=best?best.ci:-1;
- d.innerHTML=cats.map(c=>`<option value="${c.ci}">${c.h}</option>`).join('')||`<option value="-2">–</option>`;
- const bd=cats.find(c=>{const u=new Set(rows.map(r=>r[c.ci])).size;return u>1&&u<=20})||cats[0];if(bd)d.value=bd.ci;
- $('out').classList.add('on');render();$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
-function render(){if(!DATA)return;const t=T[L],{head,cols,rows,fixed,log,changes}=DATA;
- const mi=+$('meas').value,di=+$('dim').value,dc=cols.find(c=>c.type==='date');
- const mName=mi<0?t.cnt:head[mi],dName=di>=0?head[di]:'';const val=r=>mi<0?1:(r[mi]||0);
- $('os').textContent=t.os(rows.length,head.length);
- $('log').innerHTML=log.length?log.map(x=>`<li><i>✓</i><span>${x[0]}</span><em>${x[1]}</em></li>`).join(''):`<li><i>✓</i><span>${t.log.none}</span><em></em></li>`;$('lc').textContent=t.lc(changes);
- const tot=rows.reduce((a,r)=>a+val(r),0);let per='–';
- if(dc){const ds=rows.map(r=>r[dc.ci]).filter(x=>x!=null);if(ds.length){const a=new Date(Math.min(...ds)),b=new Date(Math.max(...ds));const f=d=>`${d.getUTCDate()} ${t.mon[d.getUTCMonth()]}`;per=f(a)+' – '+f(b)}}
- $('kp').innerHTML=[[t.k[0],fm(rows.length)],[t.k[1],fm(tot)],[t.k[2],fm(tot/rows.length)],[t.k[3],per]].map(x=>`<div>${x[0]}<b title="${x[1]}">${x[1]}</b></div>`).join('');
- /* line */
- const sv=$('line');$('c1').textContent=dc?t.c1(mName):t.c1n;
- if(dc){const ds=rows.filter(r=>r[dc.ci]!=null);const mn=Math.min(...ds.map(r=>r[dc.ci])),mx=Math.max(...ds.map(r=>r[dc.ci])),span=(mx-mn)/864e5;
-  const step=span>400?'m':span>70?'w':'d';const key=x=>{const d=new Date(x);if(step==='m')return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);if(step==='w'){const wd=(d.getUTCDay()+6)%7;return x-wd*864e5}return x};
-  const agg=new Map();ds.forEach(r=>{const k=key(r[dc.ci]);agg.set(k,(agg.get(k)||0)+val(r))});const pts=[...agg.entries()].sort((a,b)=>a[0]-b[0]);
-  const W=sv.clientWidth||600,H=240,p=[10,10,26,48],ymax=Math.max(...pts.map(x=>x[1]))*1.1||1,X=i=>p[3]+(W-p[3]-p[1])*(pts.length>1?i/(pts.length-1):.5),Y=v=>p[0]+(H-p[0]-p[2])*(1-v/ymax);
-  let g='';for(let j=0;j<=3;j++){const v=ymax*j/3;g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece9e2"/><text x="${p[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#6b6d74" font-family="SG">${v>=1e4?Math.round(v/1e3)+'K':fm(Math.round(v))}</text>`}
-  const nl=Math.min(6,pts.length);for(let j=0;j<nl;j++){const i=Math.round(j*(pts.length-1)/Math.max(1,nl-1)),d=new Date(pts[i][0]);g+=`<text x="${X(i)}" y="${H-7}" text-anchor="${j===0?'start':j===nl-1?'end':'middle'}" font-size="11" fill="#6b6d74" font-family="SG">${step==='m'?t.mon[d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2):d.getUTCDate()+' '+t.mon[d.getUTCMonth()]}</text>`}
-  const path=pts.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('');
-  g+=`<path d="${path} L${X(pts.length-1)} ${H-p[2]} L${X(0)} ${H-p[2]} Z" fill="#3ED6A6" opacity=".18"/><path d="${path}" fill="none" stroke="#15161A" stroke-width="2.2"/>`;sv.innerHTML=g}else sv.innerHTML='';
- /* bars */
- $('c2').textContent=di>=0?t.c2(mName,dName):'';
- if(di>=0){const agg=new Map();rows.forEach(r=>{const k=r[di]||'–';agg.set(k,(agg.get(k)||0)+val(r))});const top=[...agg.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10),mx=top[0]?top[0][1]:1;
-  $('bars').innerHTML=top.map(x=>`<div class="b"><span title="${x[0]}">${x[0]}</span><div class="t"><i style="width:${Math.max(1,x[1]/mx*100)}%"></i></div><em>${fm(x[1])} · ${Math.round(x[1]/tot*100)}%</em></div>`).join('')}else $('bars').innerHTML='';
- /* preview */
- const fmt=(c,v)=>v==null||v===''?'':c.type==='date'?(()=>{const d=new Date(v);return`${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${d.getUTCFullYear()}`})():c.type==='num'?fm(v):v;
- $('prev').innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.slice(0,8).map((r,ri)=>'<tr>'+cols.map(c=>`<td class="${c.type==='num'?'n':''}${fixed[ri].has(c.ci)?' fix':''}">${fmt(c,r[c.ci])}</td>`).join('')+'</tr>').join('')}
-function texts(){const t=T[L];document.documentElement.lang=L;
- ['h1','lead','safe','dt','dp','pt','pp','st','s1','s2','oh','lt','ml','dl','pn','ctp','ft'].forEach(k=>$(k).textContent=typeof t[k]==='string'?t[k]:'');
- $('pickb').textContent=t.pick;$('go').textContent=t.go;$('cta').textContent=t.cta;$('cta').href='https://m.me/61594882449936?text='+encodeURIComponent(t.msg);
- $('paste').placeholder=L==='ka'?'თარიღი\tპროდუქტი\tთანხა\n03.11.2026\tყავა\t185':'Date\tProduct\tAmount\n03.11.2026\tCoffee\t185';
- $('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');
- if(DATA){const m=$('meas').value,d=$('dim').value;build(DATA.src);$('meas').value=m;$('dim').value=d;render()}}
-const run=txt=>{build(txt);if(DATA)DATA.src=txt};
-$('go').onclick=()=>{const v=$('paste').value;if(!v.trim()){$('err').textContent=T[L].e.empty;return}run(v)};
-$('s1').onclick=()=>{const s=sampleCafe();$('paste').value=s;run(s)};$('s2').onclick=()=>{const s=sampleInv();$('paste').value=s;run(s)};
-$('meas').onchange=render;$('dim').onchange=render;
-const readFile=f=>{if(!f)return;const r=new FileReader();r.onload=()=>{let s=r.result;if(/�/.test(s.slice(0,2000))){const r2=new FileReader();r2.onload=()=>{$('paste').value=r2.result.slice(0,200000);run(r2.result)};r2.readAsText(f,'windows-1251');return}$('paste').value=s.slice(0,200000);run(s)};r.onerror=()=>$('err').textContent=T[L].e.read;r.readAsText(f,'utf-8')};
-$('file').onchange=e=>readFile(e.target.files[0]);
-const dz=$('drop');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
-dz.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
-const setL=l=>{L=l;try{localStorage.setItem('ctrl-file-l',l)}catch(e){}texts()};$('lka').onclick=()=>setL('ka');$('len').onclick=()=>setL('en');
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
-texts();
-if(location.hash==='#sample')$('s1').click();
+(function () {
+'use strict';
+var F = Kit.fmt, t = Kit.t, esc = Kit.esc;
+var DAY = 864e5, U = Date.UTC;
+var $ = function (id) { return document.getElementById(id); };
+var main = $('main');
+var p2 = function (n) { return String(n).padStart(2, '0'); };
+var sum = function (a, f) { var x = 0; for (var i = 0; i < a.length; i++) x += f(a[i]); return x; };
+/* the kit marks "no change" with a square the font does not have: here a flat delta is the plain number */
+var dlt = function (v, downIsGood) { return F.delta(v, downIsGood); };
+
+/* =====================================================================================
+   1. Dictionary. Column and value names come from the file, so sentences never inflect them:
+      they sit after a colon ("დაჯგუფება: პროდუქტი"). Month and weekday names are a closed
+      set and get their real case forms.
+   ===================================================================================== */
+Kit.dict({
+ka: {
+  title: 'ფაილიდან დეშბორდამდე', doc: 'თქვენი ფაილი, დეშბორდად · Ctrl დემო', views: 'ხედები',
+  'tab.dash': 'დეშბორდი', 'tab.clean': 'გასუფთავება',
+  meta: function (f, n, c) { return f + ' · ' + n + ' სტრიქონი · ' + c + ' სვეტი'; },
+  metaLand: 'ფაილი ბრაუზერში იკითხება და არსად იტვირთება', pasted: 'ჩასმული ცხრილი',
+  sheet: function (name, more) { return 'ფურცელი „' + name + '“; კიდევ ' + more + ' ფურცელი არ წამიკითხავს'; },
+  sheetN: function (name) { return 'ფურცელი: ' + name; },
+  over: 'ჩააგდეთ ფაილი: ახალი დეშბორდი აეწყობა', q: function (s) { return '„' + s + '“'; },
+  period: 'პერიოდი', all: 'ყველა', measure: 'მაჩვენებელი', group: 'დაჯგუფება', 'm.rows': 'სტრიქონების რაოდენობა',
+  view: 'ხედი', 'cv.clean': 'გასუფთავებული', 'cv.raw': 'ორიგინალი', change: 'ცვლილება', 'cf.all': 'ყველა სტრიქონი',
+  search: 'ძებნა', searchPh: 'ძებნა ცხრილში', other: 'სხვა ფაილი', csvT: 'გასუფთავებული ცხრილი CSV-ად',
+  colN: function (i) { return 'სვეტი ' + i; }, blankG: '(ცარიელი)',
+  hol: { ny: 'ახალი წელი', xmas: 'შობა', epiph: 'ნათლისღება', mother: 'დედის დღე', women: 'ქალთა დღე', apr9: '9 აპრილი', may9: '9 მაისი', andria: 'ანდრიაობა', indep: 'დამოუკიდებლობის დღე', mariam: 'მარიამობა', svet: 'სვეტიცხოვლობა', giorgi: 'გიორგობა' },
+  'k.any': 'შეცვლილი უჯრები', 'k.rm': 'წაშლილი სტრიქონები', 'k.date': 'თარიღი ერთ ფორმატზე', 'k.num': 'რიცხვს მოსცილდა ვალუტა ან ერთეული', 'k.alias': 'ერთი სახელის ვარიანტები გაერთიანდა', 'k.trim': 'ზედმეტი ჰარი წაიშალა',
+  'k.title': 'სათაური ან შენიშვნა', 'k.blank': 'ცარიელი სტრიქონი', 'k.total': 'ჯამის სტრიქონი', 'k.dup': 'ორჯერ შეყვანილი სტრიქონი', 'k.empty': 'რიცხვი არ წერია', 'k.unread': 'ვერ წავიკითხე', 'k.dupKept': 'გამეორებული სტრიქონები დავტოვე',
+  /* the same kinds, short: the filter select and its chip have to fit one line */
+  'kc.any': 'შეცვლილი უჯრები', 'kc.rm': 'წაშლილი სტრიქონები', 'kc.date': 'თარიღის ფორმატი', 'kc.num': 'ვალუტა ან ერთეული', 'kc.alias': 'სახელის ვარიანტები', 'kc.trim': 'ზედმეტი ჰარი',
+  'kc.title': 'სათაური ან შენიშვნა', 'kc.blank': 'ცარიელი სტრიქონი', 'kc.total': 'ჯამის სტრიქონი', 'kc.dup': 'ორმაგი სტრიქონი', 'kc.empty': 'რიცხვი არ წერია', 'kc.unread': 'ვერ წავიკითხე',
+  'ks.title': 'სათაური', 'ks.blank': 'ცარიელი', 'ks.total': 'ჯამი', 'ks.dup': 'ორმაგი',
+  's.cafe': 'კაფეს გაყიდვები', 's.cafeM': function (n) { return n + ' სტრიქონი · 3 ფილიალი · ოქტ–ნოე 2026'; },
+  's.inv': 'მომწოდებლების ინვოისები', 's.invM': function (n) { return n + ' სტრიქონი · 11 მომწოდებელი · ივლ–ნოე 2026'; },
+  's.pv': function (name) { return name + ': ფაილის რამდენიმე სტრიქონი'; },
+  'l.h': 'ჩააგდეთ Excel‑ის ან CSV ფაილი და ნახეთ, რას აჩვენებს',
+  'l.lead': 'არეულ თარიღებს, „420 ლ“-ს და ორჯერ შეყვანილ სტრიქონებს გავასწორებ და გაჩვენებთ, რა შევცვალე.',
+  'l.pick': 'აირჩიეთ ფაილი', 'l.or': 'ან ჩააგდეთ ფაილი ამ ჩარჩოში', 'l.hint': 'XLSX, CSV · ფაილი თქვენს ბრაუზერში რჩება',
+  'l.paste': 'ან ჩასვით ცხრილი Excel‑იდან', 'l.ph': 'თარიღი\tპროდუქტი\tთანხა\n03.10.2026\tყავა\t420\n3/10\tჩაი\t185 ლ',
+  'l.build': 'დეშბორდის აწყობა', 'l.pasteN': 'დააკოპირეთ სათაურების სტრიქონთან ერთად',
+  'l.open': 'მაგალითის გახსნა', 'l.sT': 'თუ ფაილი ხელთ არ გაქვთ, ნახეთ მაგალითზე', 'l.sS': 'ორი გამოგონილი ფაილი · წერტილებით ხაზგასმული უჯრები გასასწორებელია',
+  'st.aria': 'როგორ მუშაობს',
+  'st.1': 'ფაილს აქვე, ბრაუზერში ვკითხულობ', 'st.1p': 'არსად იტვირთება. ჩანართს რომ დახურავთ, მონაცემიც ქრება.',
+  'st.2': 'ვასუფთავებ და ვაჩვენებ, რა შევცვალე', 'st.2p': 'თარიღები ერთ ფორმატზე გადამყავს, „420 ლ“ რიცხვად იქცევა, „საბ.“ და „Saburtalo“ ერთ სახელად. ყველა შეცვლილი უჯრა მონიშნულია.',
+  'st.3': 'ვაწყობ დეშბორდს', 'st.3p': 'ჯამი, დღიური საშუალო, ტრენდი და ლიდერები. მაჩვენებელსა და დაჯგუფებას თვითონ ვარჩევ, თქვენ შეგიძლიათ შეცვალოთ.',
+  'e.pre': 'ვერ წავიკითხე.', 'e.sample': 'ნახეთ მაგალითზე',
+  'e.xls': 'ეს ძველი .xls ფორმატია ან პაროლით დაცული ფაილი. Excel‑ში შეინახეთ .xlsx-ად ან CSV-ად.',
+  'e.zip': 'ფაილი XLSX-ს ჰგავს, მაგრამ ცხრილი შიგნით ვერ ვიპოვე. სცადეთ CSV-ად შენახვა.',
+  'e.nostream': 'ეს ბრაუზერი XLSX-ს ვერ ხსნის. შეინახეთ CSV-ად ან ჩასვით ცხრილი ქვემოთ.',
+  'e.bin': 'ეს ცხრილი არ არის (PDF, სურათი ან სხვა ფაილია). მჭირდება XLSX ან CSV.',
+  'e.empty': 'ფაილში მონაცემი ვერ ვიპოვე.',
+  'e.cols': 'ცხრილს სულ მცირე ორი სვეტი და ორი სტრიქონი სჭირდება. თუ ჩასვით, დააკოპირეთ სათაურების სტრიქონთან ერთად.',
+  'e.big': 'ფაილი 20 მბ-ზე დიდია: ამ დემოსთვის ბევრია.', 'e.read': 'ფაილის წაკითხვა ვერ მოხერხდა.',
+  'kp.tot': 'სულ', 'kp.rows': function (n) { return n + ' სტრიქონი'; }, 'kp.avg': 'საშუალოდ დღეში', 'kp.days': function (n) { return n + ' დღე'; },
+  'kp.perDay': function (v) { return v + ' დღეში'; }, 'kp.split': function (a, b) { return 'ორშ–\u2060პარ ' + a + ' · შაბ–\u2060კვი ' + b; },
+  'kp.best': 'საუკეთესო დღე', 'kp.bestC': 'ყველაზე დიდი დღე', 'kp.over': function (p) { return 'საშუალო დღეზე ' + p + '\u2011ით მეტი'; }, 'kp.overX': function (x) { return 'საშუალო დღეზე ' + x + '\u2011ჯერ მეტი'; }, 'kp.avgTick': function (v) { return 'ხაზი: საშუალო დღე, ' + v; },
+  'kp.nodate': 'თარიღის სვეტის გარეშე', 'kp.avgRow': 'საშუალოდ სტრიქონზე', 'kp.med': function (v) { return 'მედიანა: ' + v; }, 'kp.max': 'ყველაზე დიდი ჩანაწერი', 'kp.ofTot': function (p) { return 'ჯამის ' + p; },
+  'kp.share': 'უდიდესი წილი', 'kp.shareSel': 'არჩეულის წილი',
+  'kp.second': function (l, p) { return 'ხაზი: მეორე, ' + l + ' ' + p; }, 'kp.lead': function (l, p) { return 'ლიდერი: ' + l + ' ' + p; }, 'kp.leadC': function (l, p) { return 'ყველაზე დიდი: ' + l + ' ' + p; },
+  lineN: function (n) { return 'სტრიქონი ' + n; }, lineH: 'სტრ.', groupBy: function (n) { return 'დაჯგუფება: ' + n; },
+  mLoc: ['იანვარში', 'თებერვალში', 'მარტში', 'აპრილში', 'მაისში', 'ივნისში', 'ივლისში', 'აგვისტოში', 'სექტემბერში', 'ოქტომბერში', 'ნოემბერში', 'დეკემბერში'],
+  mCom: ['იანვართან', 'თებერვალთან', 'მარტთან', 'აპრილთან', 'მაისთან', 'ივნისთან', 'ივლისთან', 'აგვისტოსთან', 'სექტემბერთან', 'ოქტომბერთან', 'ნოემბერთან', 'დეკემბერთან'],
+  mNom: ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'],
+  'h.mom': function (M, v, P, d, peak, notLast) {
+    return (notLast ? 'ბოლო სრული თვე, ' : '') + t('mNom')[M.mo] + ': ' + v + ', ' + t('mCom')[P.mo] + ' შედარებით ' + d + (peak ? '; პიკი: ' + peak : ''); },
+  'h.none': function (scope, range) { return 'ჩანაწერი არ არის: ' + [scope, range].filter(Boolean).join(', '); }, 'empty.hint': 'მოხსენით ფილტრი ან აირჩიეთ სხვა პერიოდი',
+  'h.tot': function (v, days, peak) { return 'სულ ' + v + ' ' + days + ' დღეში' + (peak ? '; პიკი: ' + peak : ''); },
+  'aria.trend': function (h, m, tot, range) { return h + '. ' + m + ': ' + tot + ', ' + range + '.'; },
+  peak: 'პიკი', peakW: 'ყველაზე ძლიერი კვირა', peakWC: 'ყველაზე დიდი კვირა',
+  gapL: function (v, r) { return v + ': ' + r + ' ჩანაწერი არ არის'; }, gapS: function (v) { return v + ': ჩანაწერი არ არის'; },
+  'ser.day': 'დღე', 'ser.dayT': 'ეს დღე', 'ser.roll': '7 დღის საშუალო', 'ser.rollS': '7 დღის საშ.',
+  rowsN: function (n) { return n + ' სტრიქონი ფაილში'; }, noRows: 'ამ დღეს ჩანაწერი არ არის', vsWeek: 'წინა კვირასთან', vsMonth: 'წინა თვესთან', daysN: function (n) { return n + ' დღე'; },
+  'h.sel': function (l, p) { return l + ': ჯამის ' + p; },
+  'h.only': function (l) { return 'ერთი მნიშვნელობაა: ' + l; },
+  'h.lead': function (a, pa, b, pb) { return 'ლიდერი: ' + a + ', ჯამის ' + pa + '; მეორე: ' + b + ', ' + pb; },
+  'h.leadC': function (a, pa, b, pb) { return 'ყველაზე დიდი: ' + a + ', ჯამის ' + pa + '; მეორე: ' + b + ', ' + pb; },
+  'h.tie': function (a, b, p) { return 'პირველი ორი თანაბარია, თითო ჯამის ' + p + ': ' + a + ' · ' + b; },
+  'h.tieN': function (k, p, all) { return (all ? 'ყველა თანაბარია' : 'პირველი ' + k + ' თანაბარია') + ': თითო ჯამის ' + p; },
+  otherN: function (n) { return 'სხვა · ' + n; }, share: 'წილი', rowsT: 'სტრიქონი', showAll: 'დააჭირეთ მეტის სანახავად',
+  'h.wd': function (a, va, b, vb) { return 'ყველაზე ძლიერი დღე: ' + a + ', საშუალოდ ' + va + '; ყველაზე სუსტი: ' + b + ', ' + vb; },
+  'h.wdC': function (a, va, b, vb) { return 'ყველაზე მეტი: ' + a + ', საშუალოდ ' + va + '; ყველაზე ნაკლები: ' + b + ', ' + vb; },
+  wdS: ['ორშ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი'], wdF: ['ორშაბათი', 'სამშაბათი', 'ოთხშაბათი', 'ხუთშაბათი', 'პარასკევი', 'შაბათი', 'კვირა'], wdCount: 'ასეთი დღე', wdH: 'კვირის დღე',
+  'u.inv': 'ინვოისი', 'u.row': 'სტრიქონი', paidAll: 'ამ ფილტრით ყველაფერი გადახდილია', paidAll0: 'ფაილში ყველაფერი გადახდილია', age: 'დღე',
+  'h.unpaid0': function (inv) { return 'გადაუხდელი ' + (inv ? 'ინვოისი' : 'სტრიქონი') + ' არ არის'; },
+  ageT: function (d) { return 'რამდენი დღეა გადაუხდელი (ფაილის ბოლო თარიღი: ' + d + ')'; },
+  moreN: function (n) { return 'კიდევ ' + n; }, shownN: function (a, b) { return 'ნაჩვენებია ' + a + ' / ' + b; },
+  'f.unpaid': function (n, who, age, inv) { return 'გადასახდელია ' + n + ' ' + (inv ? 'ინვოისი' : 'სტრიქონი') + (who ? '; ყველაზე ძველი: ' + who + ', ' + age + ' დღე' : ''); },
+  'f.fileTot': function (fv, cv, n) { return 'ფაილის „სულ“ სტრიქონში ' + fv + ' წერია, გასუფთავებული ჯამი ' + cv + ' არის: სხვაობა ' + n + ' ორჯერ შეყვანილი სტრიქონია'; },
+  'f.gap': function (v, r) { return v + ': ' + r + ' ჩანაწერი არ არის'; },
+  'f.move': function (l, up, M, cur, P, prev) { return l + (up ? ' ყველაზე მეტად გაიზარდა: ' : ' ყველაზე მეტად შემცირდა: ') + M + ' ' + cur + ', ' + P + ' ' + prev; },
+  'f.fresh': function (l, M) { return l + ' პირველად ' + t('mLoc')[M.mo] + ' ჩანს'; },
+  'f.blank': function (n, m) { return 'სტრიქონში „' + m + '“ ცარიელია და ჯამში არ ითვლება'; },
+  'f.conc': function (k, n, col, names) { return 'პირველ ' + (k === 3 ? 'სამზე' : 'ორზე') + ' მოდის, სულ ' + n + '\u2011დან: ' + names; },
+  'f.x': function (x) { return x + '\u2011ჯერ'; },
+  'f.wd': function (a, b) { return 'მეტია ყველაზე ძლიერ დღეს, ვიდრე ყველაზე სუსტს: ' + a + ' და ' + b; },
+  'f.wdC': function (a, b) { return 'მეტია ყველაზე ძვირ დღეს, ვიდრე ყველაზე იაფს: ' + a + ' და ' + b; },
+  'f.selMom': function (l, M, cur, P, prev, rest) { return l + ': ' + M + ' ' + cur + ', ' + P + ' ' + prev + (rest ? '; დანარჩენი ერთად: ' + rest : ''); },
+  'f.selRow': function (l, n, all) { return l + ': საშუალო ერთ სტრიქონზე (' + n + ' სტრიქონი); ყველას საშუალო: ' + all; },
+  'f.plain': function (n) { return 'ჯამი ' + n + ' სტრიქონიდან'; },
+  allRows: 'ყველა სტრიქონი',
+  note: function (a, b, c) {
+    return 'გასუფთავდა: ' + (a === '0' ? '<b>' + b + '</b> ზედმეტი სტრიქონი წაიშალა, დარჩა <b>' + c + '</b> სტრიქონი' : b === '0' ? '<b>' + a + '</b> უჯრა გასწორდა, წასაშლელი სტრიქონი არ იყო, დარჩა <b>' + c + '</b> სტრიქონი'
+      : '<b>' + a + '</b> უჯრა გასწორდა, <b>' + b + '</b> სტრიქონი წაიშალა, დარჩა <b>' + c + '</b> სტრიქონი'); },
+  note0: function (c) { return 'გასასწორებელი არაფერი იყო: <b>' + c + '</b> სტრიქონი ისე დარჩა, როგორც ფაილშია'; }, noteGo: 'რა შეიცვალა',
+  'sub.board': function (g, mom) { return 'დაჯგუფება: ' + g + (mom ? ' · ცვლილება: ' + mom : '') + ' · დააჭირეთ ფილტრისთვის'; },
+  'g.dayRoll': 'დღეების მიხედვით, მუქი ხაზი 7 დღის საშუალოა', 'g.day': 'დღეების მიხედვით', 'g.week': 'კვირების მიხედვით', 'g.month': 'თვეების მიხედვით',
+  'h.unpaid': function (n, s, age, inv) { return 'გადასახდელია ' + n + ' ' + (inv ? 'ინვოისი' : 'სტრიქონი') + (s ? ': ' + s : '') + '; ყველაზე ძველი ' + age + ' დღისაა'; },
+  'sub.unpaid': function (col, d) { return 'სვეტი „' + col + '“ = არა · დღეები ითვლება ფაილის ბოლო თარიღიდან: ' + d; },
+  'sub.wd': function (m, u, sub) { return m + ' · ' + (u ? u + ' · ' : '') + 'საშუალო კვირის დღეების მიხედვით · ' + sub; },
+  'sub.trend': function (m, u, g, sub) { return m + ' · ' + (u ? u + ' · ' : '') + g + ' · ' + sub; },
+  'ask.t': 'თარიღის სვეტი ვერ ვიპოვე', 'ask.p': 'ტრენდისა და დღიური საშუალოსთვის თარიღი მჭირდება. თუ ფაილში არის, მიმითითეთ.', 'ask.l': 'რომელი სვეტია თარიღი?', 'ask.none': 'აირჩიეთ',
+  'ask.p0': 'ტრენდსა და დღიურ საშუალოს თარიღი სჭირდება. ამ ცხრილის არც ერთი სვეტი თარიღს არ ჰგავს, ამიტომ ვაჩვენებ ჯამს, საშუალოსა და წილებს.',
+  'ask.bad': function (c) { return 'სვეტში „' + c + '“ თარიღი ვერ წავიკითხე. აირჩიეთ სხვა სვეტი.'; },
+  'end.own': 'ეს თქვენი ფაილია: ბრაუზერიდან არსად წასულა.',
+  'h.top': function (m) { return 'ყველაზე დიდი ჩანაწერები: ' + m; },
+  topN: 'რამდენი გამოჩნდეს', ofN: function (n) { return 'სულ ' + n + ' მნიშვნელობა'; }, top: function (n) { return 'ტოპ ' + n; }, grain: 'დაყოფა', 'gr.day': 'დღე', 'gr.week': 'კვირა', 'gr.month': 'თვე', 'col.date': 'თარიღი', 'col.period': 'პერიოდი',
+  'ex.trim': function (c) { return 'სვეტი: ' + c; }, 'ex.line': function (n) { return 'სტრიქონი ' + n; },
+  'ex.none.date': 'ყველა თარიღი უკვე ერთ ფორმატშია', 'ex.none.num': 'ყველა რიცხვი სუფთად წერია', 'ex.dupKept': 'ბევრია, ამიტომ ცალკე ჩანაწერებად ჩავთვალე',
+  'lg.cells': 'უჯრები', 'lg.rows': 'სტრიქონები', 'lg.warn': 'ყურადღება', 'lg.none': 'გასასწორებელი უჯრა არ იყო', 'lg.noRows': 'წასაშლელი სტრიქონი არ იყო',
+  'h.raw': function (n, rm) { return 'ორიგინალი ფაილი: ' + n + ' სტრიქონი' + (rm !== '0' ? ', აქედან ' + rm + ' წაიშლება' : ''); },
+  'h.clean': function (n, fx) { return 'გასუფთავებული ცხრილი: ' + n + ' სტრიქონი' + (fx !== '0' ? ', ' + fx + ' შეცვლილი უჯრა მონიშნულია' : ''); },
+  'h.log': function (fx, rm) { return 'გასწორდა ' + fx + ' უჯრა, წაიშალა ' + rm + ' სტრიქონი'; },
+  'sub.log': 'დააჭირეთ სტრიქონს და ცხრილში მხოლოდ ეს ცვლილება დარჩება',
+  'sub.raw': 'ზუსტად ისე, როგორც ფაილშია · წერტილებით ხაზგასმული უჯრები გასწორდება',
+  'sub.clean': 'მონიშნულ უჯრაზე ჩანს, რა ეწერა ფაილში · დააჭირეთ სტრიქონს დეტალებისთვის',
+  'ck.lines': 'სტრიქონი ფაილში', 'ck.linesB': function (c, h, has) { return c + ' სვეტი · ' + (has ? 'სვეტების სახელები: სტრიქონი ' + h : 'სვეტების სახელები არ აქვს'); },
+  'ck.fixed': 'გასწორებული უჯრა', 'ck.fixedB': function (p, n) { return 'უჯრების ' + p + ' · ' + n + ' სტრიქონში'; },
+  'ck.removed': 'წაშლილი სტრიქონი', 'ck.removed0': 'ზედმეტი სტრიქონი არ იყო', 'ck.rows': 'სუფთა სტრიქონი', 'ck.rowsB': 'დეშბორდი ამ სტრიქონებს ითვლის',
+  'empty.rows': 'ამ ფილტრით სტრიქონი არ მოიძებნა', 'col.st': 'სტატუსი',
+  'st.head': 'სვეტების სახელები', 'st.headS': 'სახელები', 'st.title': 'წაიშლება: სათაური', 'st.blank': 'წაიშლება: ცარიელი', 'st.total': 'წაიშლება: ჯამი', 'st.dup': 'წაიშლება: ორმაგი',
+  was: 'იყო', now: 'გახდა',
+  'dr.fixed': function (n) { return '<b>' + n + ' უჯრა გასწორდა.</b> მონიშნული მნიშვნელობები შეცვლილია; ქვეშ წერია, რა ეწერა ფაილში.'; },
+  'dr.ok': '<b>ეს სტრიქონი სუფთა იყო.</b> არაფერი შემიცვლია.',
+  'dr.title': '<b>წაიშალა: სათაური ან შენიშვნა.</b> მონაცემის სტრიქონი არ არის.', 'dr.blank': '<b>წაიშალა: ცარიელი სტრიქონი.</b>',
+  'dr.total': '<b>წაიშალა: ჯამის სტრიქონი.</b> რომ დარჩენილიყო, თანხა ორჯერ დაითვლებოდა.',
+  'dr.dup': '<b>წაიშალა: ზუსტად ასეთი სტრიქონი ზემოთ უკვე არის.</b>', 'dr.head': '<b>სვეტების სახელები.</b> ამ სტრიქონიდან ვიგებ, რომელ სვეტში რა წერია.'
+},
+en: {
+  title: 'From file to dashboard', doc: 'Your file as a dashboard · Ctrl demo', views: 'Views',
+  'tab.dash': 'Dashboard', 'tab.clean': 'Cleaning',
+  meta: function (f, n, c) { return f + ' · ' + n + ' lines · ' + c + ' columns'; },
+  metaLand: 'The file is read in your browser and uploaded nowhere', pasted: 'Pasted table',
+  sheet: function (name, more) { return 'sheet “' + name + '”; ' + more + ' more ' + (more === 1 ? 'sheet was' : 'sheets were') + ' not read'; },
+  sheetN: function (name) { return 'Sheet: ' + name; },
+  over: 'Drop the file to build a new dashboard', q: function (s) { return '“' + s + '”'; },
+  period: 'Period', all: 'All', measure: 'Measure', group: 'Group by', 'm.rows': 'Number of rows',
+  view: 'View', 'cv.clean': 'Cleaned', 'cv.raw': 'Original', change: 'Change', 'cf.all': 'All rows',
+  search: 'Search', searchPh: 'Search the table', other: 'Another file', csvT: 'The cleaned table as CSV',
+  colN: function (i) { return 'Column ' + i; }, blankG: '(empty)',
+  hol: { ny: 'New Year', xmas: 'Orthodox Christmas', epiph: 'Epiphany', mother: 'Mother’s Day', women: 'Women’s Day', apr9: '9 April', may9: '9 May', andria: 'St Andrew’s Day', indep: 'Independence Day', mariam: 'Mariamoba', svet: 'Svetitskhovloba', giorgi: 'Giorgoba' },
+  'k.any': 'Changed cells', 'k.rm': 'Removed lines', 'k.date': 'Dates put into one format', 'k.num': 'Currency or unit taken off a number', 'k.alias': 'Spellings of one name merged', 'k.trim': 'Stray spaces removed',
+  'k.title': 'Title or note', 'k.blank': 'Blank line', 'k.total': 'Total line', 'k.dup': 'Row typed twice', 'k.empty': 'Number missing', 'k.unread': 'Could not read', 'k.dupKept': 'Repeated rows kept',
+  'kc.any': 'Changed cells', 'kc.rm': 'Removed lines', 'kc.date': 'Date format', 'kc.num': 'Currency or unit', 'kc.alias': 'Name spellings', 'kc.trim': 'Stray spaces',
+  'kc.title': 'Title or note', 'kc.blank': 'Blank line', 'kc.total': 'Total line', 'kc.dup': 'Duplicate row', 'kc.empty': 'Number missing', 'kc.unread': 'Could not read',
+  'ks.title': 'title', 'ks.blank': 'blank', 'ks.total': 'total', 'ks.dup': 'duplicate',
+  's.cafe': 'Cafe sales', 's.cafeM': function (n) { return n + ' lines · 3 branches · Oct–Nov 2026'; },
+  's.inv': 'Supplier invoices', 's.invM': function (n) { return n + ' lines · 11 suppliers · Jul–Nov 2026'; },
+  's.pv': function (name) { return name + ': a few lines of the file'; },
+  'l.h': 'Drop an Excel or CSV file and see what it shows',
+  'l.lead': 'I fix mixed dates, “420 GEL” and rows typed twice, and show you what I changed.',
+  'l.pick': 'Choose a file', 'l.or': 'or drop the file into this frame', 'l.hint': 'XLSX, CSV · the file stays in your browser',
+  'l.paste': 'Or paste a table from Excel', 'l.ph': 'Date\tProduct\tAmount\n03.10.2026\tCoffee\t420\n3/10\tTea\t185 GEL',
+  'l.build': 'Build the dashboard', 'l.pasteN': 'Copy it together with the header row',
+  'l.open': 'Open the sample', 'l.sT': 'If you have no file at hand, try a sample', 'l.sS': 'Two invented files · cells with a dotted underline need fixing',
+  'st.aria': 'How it works',
+  'st.1': 'I read the file right here, in the browser', 'st.1p': 'It is uploaded nowhere. Close the tab and the data is gone.',
+  'st.2': 'I clean it and show what I changed', 'st.2p': 'Dates move to one format, “420 GEL” becomes a number, “Sab.” and “SABURTALO” become one name. Every changed cell is marked.',
+  'st.3': 'I build the dashboard', 'st.3p': 'Total, daily average, trend and leaders. I pick the measure and the grouping; you can change both.',
+  'e.pre': 'Could not read it.', 'e.sample': 'See a sample',
+  'e.xls': 'This is the old .xls format or a password-protected file. Save it as .xlsx or CSV in Excel.',
+  'e.zip': 'The file looks like XLSX, but I found no sheet inside. Try saving it as CSV.',
+  'e.nostream': 'This browser cannot open XLSX. Save the file as CSV or paste the table below.',
+  'e.bin': 'This is not a table (a PDF, an image or another file). I need XLSX or CSV.',
+  'e.empty': 'I found no data in the file.',
+  'e.cols': 'A table needs at least two columns and two rows. If you pasted it, copy it together with the header row.',
+  'e.big': 'The file is over 20 MB: too much for this demo.', 'e.read': 'The file could not be read.',
+  'kp.tot': 'total', 'kp.rows': function (n) { return n + (n === '1' ? ' row' : ' rows'); }, 'kp.avg': 'Average per day', 'kp.days': function (n) { return n + (n === '1' ? ' day' : ' days'); },
+  'kp.perDay': function (v) { return v + ' a day'; }, 'kp.split': function (a, b) { return 'Mon–\u2060Fri ' + a + ' · Sat–\u2060Sun ' + b; },
+  'kp.best': 'Best day', 'kp.bestC': 'Largest day', 'kp.over': function (p) { return p + ' above the average day'; }, 'kp.overX': function (x) { return x + '× the average day'; }, 'kp.avgTick': function (v) { return 'Line: the average day, ' + v; },
+  'kp.nodate': 'No date column', 'kp.avgRow': 'Average per row', 'kp.med': function (v) { return 'Median: ' + v; }, 'kp.max': 'Largest entry', 'kp.ofTot': function (p) { return p + ' of the total'; },
+  'kp.share': 'Largest share', 'kp.shareSel': 'Share of the selection',
+  'kp.second': function (l, p) { return 'Line: second, ' + l + ' ' + p; }, 'kp.lead': function (l, p) { return 'Leader: ' + l + ' ' + p; }, 'kp.leadC': function (l, p) { return 'Largest: ' + l + ' ' + p; },
+  lineN: function (n) { return 'Line ' + n; }, lineH: 'Line', groupBy: function (n) { return 'Grouped by: ' + n; },
+  mLoc: null, mCom: null,
+  mNom: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  'h.mom': function (M, v, P, d, peak, notLast) { return (notLast ? 'Last full month, ' : '') + t('mNom')[M.mo] + ': ' + v + ', ' + d + ' vs ' + t('mNom')[P.mo] + (peak ? '; peak: ' + peak : ''); },
+  'h.none': function (scope, range) { return 'No entries: ' + [scope, range].filter(Boolean).join(', '); }, 'empty.hint': 'Remove a filter or pick another period',
+  'h.tot': function (v, days, peak) { return v + ' in total over ' + days + (days === '1' ? ' day' : ' days') + (peak ? '; peak: ' + peak : ''); },
+  'aria.trend': function (h, m, tot, range) { return h + '. ' + m + ': ' + tot + ', ' + range + '.'; },
+  peak: 'Peak', peakW: 'Strongest week', peakWC: 'Largest week',
+  gapL: function (v, r) { return v + ': no entries on ' + r; }, gapS: function (v) { return v + ': no entries'; },
+  'ser.day': 'Day', 'ser.dayT': 'This day', 'ser.roll': '7-day average', 'ser.rollS': '7-day avg.',
+  rowsN: function (n) { return n + (n === '1' ? ' row' : ' rows') + ' in the file'; }, noRows: 'No entries on this day', vsWeek: 'vs the week before', vsMonth: 'vs the month before', daysN: function (n) { return n + (+n === 1 ? ' day' : ' days'); },
+  'h.sel': function (l, p) { return l + ': ' + p + ' of the total'; },
+  'h.only': function (l) { return 'A single value: ' + l; },
+  'h.lead': function (a, pa, b, pb) { return 'Leader: ' + a + ', ' + pa + ' of the total; second: ' + b + ', ' + pb; },
+  'h.leadC': function (a, pa, b, pb) { return 'Largest: ' + a + ', ' + pa + ' of the total; second: ' + b + ', ' + pb; },
+  'h.tie': function (a, b, p) { return 'The top two are level, ' + p + ' of the total each: ' + a + ' · ' + b; },
+  'h.tieN': function (k, p, all) { return (all ? 'All are level' : 'The top ' + k + ' are level') + ': ' + p + ' of the total each'; },
+  otherN: function (n) { return 'Other · ' + n; }, share: 'Share', rowsT: 'Rows', showAll: 'Click to show more',
+  'h.wd': function (a, va, b, vb) { return 'Strongest day: ' + a + ', ' + va + ' on average; weakest: ' + b + ', ' + vb; },
+  'h.wdC': function (a, va, b, vb) { return 'Highest: ' + a + ', ' + va + ' on average; lowest: ' + b + ', ' + vb; },
+  wdS: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], wdF: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], wdCount: 'Days counted', wdH: 'Weekday',
+  'u.inv': 'invoices', 'u.row': 'rows', paidAll: 'Everything is paid under this filter', paidAll0: 'Everything in the file is paid', age: 'Days',
+  'h.unpaid0': function (inv) { return 'No unpaid ' + (inv ? 'invoices' : 'rows'); },
+  ageT: function (d) { return 'Days unpaid (last date in the file: ' + d + ')'; },
+  moreN: function (n) { return n + ' more'; }, shownN: function (a, b) { return 'Showing ' + a + ' of ' + b; },
+  'f.unpaid': function (n, who, age, inv) { return n + ' ' + (inv ? (n === 1 ? 'invoice is' : 'invoices are') : (n === 1 ? 'row is' : 'rows are')) + ' unpaid' + (who ? '; oldest: ' + who + ', ' + age + (age === 1 ? ' day' : ' days') : ''); },
+  'f.fileTot': function (fv, cv, n) { return 'The file’s own “Total” line says ' + fv + ', the cleaned total is ' + cv + ': the difference is ' + n + (n === 1 ? ' row' : ' rows') + ' typed twice'; },
+  'f.gap': function (v, r) { return v + ': no entries on ' + r; },
+  'f.move': function (l, up, M, cur, P, prev) { return l + (up ? ' grew the most: ' : ' fell the most: ') + M + ' ' + cur + ', ' + P + ' ' + prev; },
+  'f.fresh': function (l, M) { return l + ' first appears in ' + t('mNom')[M.mo]; },
+  'f.blank': function (n, m) { return (n === 1 ? 'row has' : 'rows have') + ' an empty “' + m + '” and ' + (n === 1 ? 'is' : 'are') + ' left out of the total'; },
+  'f.conc': function (k, n, col, names) { return 'comes from the top ' + k + ' of ' + n + ': ' + names; },
+  'f.x': function (x) { return x + '×'; },
+  'f.wd': function (a, b) { return 'more on the strongest weekday than on the weakest: ' + a + ' vs ' + b; },
+  'f.wdC': function (a, b) { return 'more on the highest weekday than on the lowest: ' + a + ' vs ' + b; },
+  'f.selMom': function (l, M, cur, P, prev, rest) { return l + ': ' + M + ' ' + cur + ', ' + P + ' ' + prev + (rest ? '; the rest together: ' + rest : ''); },
+  'f.selRow': function (l, n, all) { return l + ': average per row (' + n + (n === '1' ? ' row' : ' rows') + '); average across all: ' + all; },
+  'f.plain': function (n) { return 'the total of ' + n + ' rows'; },
+  allRows: 'All rows',
+  note: function (a, b, c) {
+    var fx = '<b>' + a + '</b> ' + (a === '1' ? 'cell' : 'cells') + ' fixed', rm = '<b>' + b + '</b> ' + (b === '1' ? 'line' : 'lines') + ' removed', left = '<b>' + c + '</b> rows left';
+    return 'Cleaned: ' + (a === '0' ? rm + ', ' + left : b === '0' ? fx + ', no line had to go, ' + left : fx + ', ' + rm + ', ' + left); },
+  note0: function (c) { return 'Nothing needed fixing: <b>' + c + '</b> rows stay as they are in the file'; }, noteGo: 'What changed',
+  'sub.board': function (g, mom) { return 'Grouped by: ' + g + (mom ? ' · change: ' + mom : '') + ' · click to filter'; },
+  'g.dayRoll': 'by day, the dark line is the 7-day average', 'g.day': 'by day', 'g.week': 'by week', 'g.month': 'by month',
+  'h.unpaid': function (n, s, age, inv) { return n + ' ' + (inv ? (n === '1' ? 'invoice' : 'invoices') : (n === '1' ? 'row' : 'rows')) + ' to pay' + (s ? ': ' + s : '') + '; the oldest is ' + age + (age === 1 ? ' day' : ' days') + ' old'; },
+  'sub.unpaid': function (col, d) { return 'Column “' + col + '” = no · days are counted from the last date in the file: ' + d; },
+  'sub.wd': function (m, u, sub) { return m + ' · ' + (u ? u + ' · ' : '') + 'average by weekday · ' + sub; },
+  'sub.trend': function (m, u, g, sub) { return m + ' · ' + (u ? u + ' · ' : '') + g + ' · ' + sub; },
+  'ask.t': 'I found no date column', 'ask.p': 'A trend and a daily average need dates. If the file has them, point me to the column.', 'ask.l': 'Which column is the date?', 'ask.none': 'Choose',
+  'ask.p0': 'A trend and a daily average need dates. No column in this table looks like a date, so I show the total, the average and the shares.',
+  'ask.bad': function (c) { return 'I could not read dates in “' + c + '”. Choose another column.'; },
+  'end.own': 'This is your own file: it never left the browser.',
+  'h.top': function (m) { return 'Largest entries: ' + m; },
+  topN: 'How many to show', ofN: function (n) { return n + ' values in all'; }, top: function (n) { return 'Top ' + n; }, grain: 'Split', 'gr.day': 'Day', 'gr.week': 'Week', 'gr.month': 'Month', 'col.date': 'Date', 'col.period': 'Period',
+  'ex.trim': function (c) { return 'Column: ' + c; }, 'ex.line': function (n) { return 'Line ' + n; },
+  'ex.none.date': 'Every date is already in one format', 'ex.none.num': 'Every number is typed cleanly', 'ex.dupKept': 'There are many, so I treat them as separate entries',
+  'lg.cells': 'Cells', 'lg.rows': 'Lines', 'lg.warn': 'Check these', 'lg.none': 'No cell needed fixing', 'lg.noRows': 'No line had to go',
+  'h.raw': function (n, rm) { return 'The original file: ' + n + ' lines' + (rm !== '0' ? ', ' + rm + ' of them will be removed' : ''); },
+  'h.clean': function (n, fx) { return 'The cleaned table: ' + n + ' rows' + (fx !== '0' ? ', ' + fx + ' changed ' + (fx === '1' ? 'cell is' : 'cells are') + ' marked' : ''); },
+  'h.log': function (fx, rm) { return fx + (fx === '1' ? ' cell' : ' cells') + ' fixed, ' + rm + (rm === '1' ? ' line' : ' lines') + ' removed'; },
+  'sub.log': 'Click a line to keep only that change in the table',
+  'sub.raw': 'Exactly as it is in the file · cells with a dotted underline will be fixed',
+  'sub.clean': 'A marked cell shows what the file said · click a row for details',
+  'ck.lines': 'Lines in the file', 'ck.linesB': function (c, h, has) { return c + ' columns · ' + (has ? 'column names on line ' + h : 'no header row'); },
+  'ck.fixed': 'Cells fixed', 'ck.fixedB': function (p, n) { return p + ' of the cells · in ' + n + (n === '1' ? ' row' : ' rows'); },
+  'ck.removed': 'Lines removed', 'ck.removed0': 'No extra lines', 'ck.rows': 'Clean rows', 'ck.rowsB': 'The dashboard counts these rows',
+  'empty.rows': 'No row matches this filter', 'col.st': 'Status',
+  'st.head': 'Column names', 'st.headS': 'Names', 'st.title': 'Removed: title', 'st.blank': 'Removed: blank', 'st.total': 'Removed: total', 'st.dup': 'Removed: duplicate',
+  was: 'Was', now: 'Now',
+  'dr.fixed': function (n) { return '<b>' + n + (n === 1 ? ' cell was' : ' cells were') + ' fixed.</b> Marked values were changed; the line below each says what the file had.'; },
+  'dr.ok': '<b>This row was clean.</b> I changed nothing.',
+  'dr.title': '<b>Removed: a title or a note.</b> It is not a data row.', 'dr.blank': '<b>Removed: a blank line.</b>',
+  'dr.total': '<b>Removed: a total line.</b> Left in, the amount would be counted twice.',
+  'dr.dup': '<b>Removed: exactly the same row is already above.</b>', 'dr.head': '<b>Column names.</b> This line tells me what each column holds.'
+}});
+
+/* =====================================================================================
+   2. Reading a file: text or XLSX -> a grid of raw strings. Nothing here touches the network.
+   ===================================================================================== */
+function yfErr(code) { var e = new Error(code); e.yf = code; return e; }
+var u16 = function (b, o) { return b[o] | b[o + 1] << 8; };
+var u32 = function (b, o) { return (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0; };
+
+/* the delimiter that splits most lines into the same number of cells */
+function sniff(text) {
+  var lines = text.split(/\r\n|\n|\r/).filter(function (l) { return l.trim(); }).slice(0, 40), best = null;
+  ['\t', ';', ',', '|'].forEach(function (d, pri) {
+    var freq = {};
+    lines.forEach(function (l) { var n = 0, q = false; for (var i = 0; i < l.length; i++) { var c = l[i]; if (c === '"') q = !q; else if (c === d && !q) n++; } if (n) freq[n] = (freq[n] || 0) + 1; });
+    var mode = 0, hits = 0;
+    Object.keys(freq).forEach(function (k) { if (freq[k] > hits || (freq[k] === hits && +k > mode)) { hits = freq[k]; mode = +k; } });
+    if (!mode) return;
+    var score = hits * 10 + Math.min(mode, 9) - pri * .1;
+    if (!best || score > best.score) best = { d: d, score: score };
+  });
+  return best ? best.d : null;
+}
+function parseText(text) {
+  text = text.replace(/^﻿/, '');
+  var d = sniff(text) || '\u0000', rows = [], row = [], cell = '', q = false, n = text.length, c;
+  for (var i = 0; i < n; i++) {
+    c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"' && cell === '') q = true;
+    else if (c === d) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+function decodeBytes(b) {
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(b);
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(b);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
+  catch (e) { return new TextDecoder('windows-1251').decode(b); }       // old 1C and Excel exports
+}
+function looksBinary(b) {
+  if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return true;      // %PDF
+  if ((b[0] === 0xFF && b[1] === 0xFE) || (b[0] === 0xFE && b[1] === 0xFF)) return false;
+  var n = Math.min(b.length, 4096), z = 0;
+  for (var i = 0; i < n; i++) if (b[i] === 0) z++;
+  return z > n * .01;
+}
+
+/* ---- XLSX without a library: ZIP directory + the browser's own inflate + DOMParser ---- */
+function zipDir(b) {
+  var i = b.length - 22, stop = Math.max(0, b.length - 66000);
+  while (i >= stop && u32(b, i) !== 0x06054b50) i--;
+  if (i < stop) throw yfErr('zip');
+  var n = u16(b, i + 10), off = u32(b, i + 16), out = {}, td = new TextDecoder();
+  for (var k = 0; k < n && off + 46 <= b.length; k++) {
+    if (u32(b, off) !== 0x02014b50) break;
+    var nl = u16(b, off + 28);
+    out[td.decode(b.subarray(off + 46, off + 46 + nl))] = { method: u16(b, off + 10), size: u32(b, off + 20), at: u32(b, off + 42) };
+    off += 46 + nl + u16(b, off + 30) + u16(b, off + 32);
+  }
+  return out;
+}
+function zipRead(b, e) {
+  var o = e.at, start = o + 30 + u16(b, o + 26) + u16(b, o + 28), raw = b.subarray(start, start + e.size);
+  if (e.method === 0) return Promise.resolve(raw);
+  if (e.method !== 8) return Promise.reject(yfErr('zip'));
+  if (typeof DecompressionStream === 'undefined') return Promise.reject(yfErr('nostream'));
+  return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()
+    .then(function (a) { return new Uint8Array(a); }, function () { throw yfErr('zip'); });
+}
+/* which number formats mean "this number is a date" */
+function fmtKind(id, code) {
+  if (code == null) return (id >= 14 && id <= 17) || id === 22 || (id >= 27 && id <= 36) || (id >= 50 && id <= 58) ? 'date' : (id >= 18 && id <= 21) || (id >= 45 && id <= 47) ? 'time' : '';
+  var c = code.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').replace(/\\./g, '').replace(/[_*]./g, '');
+  if (/[dy]/i.test(c)) return 'date';
+  if (/[hs]/i.test(c)) return 'time';
+  return /m/i.test(c) ? 'date' : '';
+}
+function serialText(n, d1904) {
+  var D = new Date((d1904 ? U(1904, 0, 1) : U(1899, 11, 30)) + Math.floor(n + 1e-9) * DAY);
+  return p2(D.getUTCDate()) + '.' + p2(D.getUTCMonth() + 1) + '.' + D.getUTCFullYear();
+}
+function readXlsx(b) {
+  var z;
+  try { z = zipDir(b); } catch (e) { return Promise.reject(yfErr('zip')); }
+  if (!z['xl/workbook.xml']) return Promise.reject(yfErr('zip'));            // a .docx or some other archive
+  var get = function (name) { var e = z[name.replace(/^\//, '')]; return e ? zipRead(b, e) : Promise.resolve(null); };
+  var X = function (bytes) { return bytes ? new DOMParser().parseFromString(new TextDecoder('utf-8').decode(bytes), 'application/xml') : null; };
+  var els = function (node, name) { return node ? Array.prototype.slice.call(node.getElementsByTagNameNS('*', name)) : []; };
+  var plain = function (node) { return els(node, 't').filter(function (x) { return x.parentNode.localName !== 'rPh'; }).map(function (x) { return x.textContent; }).join(''); };
+  return Promise.all([get('xl/workbook.xml'), get('xl/_rels/workbook.xml.rels'), get('xl/styles.xml')]).then(function (r) {
+    var wb = X(r[0]), rels = X(r[1]), st = X(r[2]), relMap = {}, ssPath = 'xl/sharedStrings.xml';
+    els(rels, 'Relationship').forEach(function (e) {
+      var tgt = e.getAttribute('Target') || '';
+      tgt = tgt.charAt(0) === '/' ? tgt.slice(1) : 'xl/' + tgt.replace(/^\.\//, '');
+      relMap[e.getAttribute('Id')] = tgt;
+      if (/sharedStrings$/.test(e.getAttribute('Type') || '')) ssPath = tgt;
+    });
+    var sheets = els(wb, 'sheet').map(function (e) {
+      var rid = e.getAttribute('r:id') || e.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      return { name: e.getAttribute('name') || '', path: relMap[rid], hidden: (e.getAttribute('state') || 'visible') !== 'visible' };
+    }).filter(function (s) { return s.path && /worksheets\//.test(s.path); });
+    var pr = els(wb, 'workbookPr')[0], d1904 = !!pr && /^(1|true)$/.test(pr.getAttribute('date1904') || '');
+    var custom = {}; els(st, 'numFmt').forEach(function (e) { custom[e.getAttribute('numFmtId')] = e.getAttribute('formatCode') || ''; });
+    var xfKind = els(els(st, 'cellXfs')[0], 'xf').map(function (e) { var id = +e.getAttribute('numFmtId') || 0; return fmtKind(id, custom[id]); });
+    var visible = sheets.filter(function (s) { return !s.hidden; }); if (!visible.length) visible = sheets;
+    if (!visible.length) throw yfErr('empty');
+    return get(ssPath).then(function (ssb) {
+      var strings = els(X(ssb), 'si').map(plain);
+      var sheetGrid = function (doc) {
+        var grid = [], next = 0;
+        els(doc, 'row').forEach(function (rowEl) {
+          var r = +rowEl.getAttribute('r') || next + 1; next = r;
+          if (r > 200000) return;
+          var out = [], ci = 0;
+          els(rowEl, 'c').forEach(function (c) {
+            var m = /^([A-Z]+)/.exec(c.getAttribute('r') || '');
+            if (m) { ci = 0; for (var i = 0; i < m[1].length; i++) ci = ci * 26 + m[1].charCodeAt(i) - 64; ci--; }
+            var type = c.getAttribute('t') || 'n', vEl = null, s = '';
+            for (var k = 0; k < c.children.length; k++) if (c.children[k].localName === 'v') vEl = c.children[k];
+            var v = vEl ? vEl.textContent : '';
+            if (type === 's') s = strings[+v] || '';
+            else if (type === 'inlineStr') s = plain(c);
+            else if (type === 'b') s = v === '1' ? 'TRUE' : 'FALSE';
+            else if (type !== 'n') s = v;
+            else if (v !== '') {
+              var num = +v, kind = xfKind[+c.getAttribute('s') || 0];
+              if (!isFinite(num)) s = v;
+              else if (kind === 'date') s = serialText(num, d1904);
+              else if (kind === 'time') { var mins = Math.round((num % 1) * 1440); s = p2(Math.floor(mins / 60) % 24) + ':' + p2(mins % 60); }
+              else s = String(+num.toPrecision(15));
+            }
+            while (out.length < ci) out.push('');
+            out[ci] = s; ci++;
+          });
+          while (grid.length < r - 1) grid.push([]);
+          grid[r - 1] = out;
+        });
+        return grid;
+      };
+      var tryAt = function (k) {
+        return get(visible[k].path).then(function (sb) {
+          var grid = sheetGrid(X(sb));
+          if (!grid.some(function (row) { return row.some(function (c) { return c !== ''; }); }) && k + 1 < visible.length) return tryAt(k + 1);
+          return { grid: grid, sheet: visible[k].name, more: visible.length - 1 };
+        });
+      };
+      return tryAt(0);
+    });
+  });
+}
+function readFile(file) {
+  if (file.size > 20 * 1048576) return Promise.reject(yfErr('big'));
+  return file.arrayBuffer().then(function (ab) {
+    var b = new Uint8Array(ab);
+    if (!b.length) throw yfErr('empty');
+    if (b[0] === 0xD0 && b[1] === 0xCF && b[2] === 0x11 && b[3] === 0xE0) throw yfErr('xls');   // old binary .xls, or a password-protected workbook
+    if (b[0] === 0x50 && b[1] === 0x4B) return readXlsx(b).then(function (x) { x.name = file.name; return x; });
+    if (looksBinary(b)) throw yfErr('bin');
+    return { name: file.name, grid: parseText(decodeBytes(b)) };
+  });
+}
+
+/* =====================================================================================
+   3. Cleaning: grid -> typed rows, with a log of every change
+   ===================================================================================== */
+var trimS = function (s) { return String(s == null ? '' : s).replace(/[\s  ]+/g, ' ').trim(); };
+var MON_KA = ['იან', 'თებ', 'მარ', 'აპრ', 'მაი', 'ივნ', 'ივლ', 'აგვ', 'სექ', 'ოქტ', 'ნოე', 'დეკ'];
+var MON_EN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+var MON_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+function monIdx(w) {
+  var p = w.toLowerCase().slice(0, 3), i = MON_KA.indexOf(p);
+  if (i < 0) i = MON_EN.indexOf(p);
+  if (i < 0) i = MON_RU.indexOf(p === 'мая' ? 'май' : p);
+  return i;
+}
+/* one cell -> the parts of a date and the "signature" of the format it was typed in */
+function dParts(s) {
+  s = trimS(s); if (!s) return null;
+  var core = s.replace(/[ T]\d{1,2}:\d{2}(:\d{2})?(\.\d+)?( ?[AP]M)?Z?$/i, ''), m;
+  if ((m = /^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})$/.exec(core))) return { sig: 'Y' + m[2] + 'm' + m[2] + 'd', d: +m[4], mo: +m[3], y: +m[1] };
+  if ((m = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{4})\.?$/.exec(core))) return { sig: 'd' + m[2] + 'm' + m[2] + 'Y', a: +m[1], b: +m[3], y: +m[4] };
+  if ((m = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{2})$/.exec(core))) return { sig: 'd' + m[2] + 'm' + m[2] + 'y', a: +m[1], b: +m[3], y: 2000 + +m[4] };
+  if ((m = /^(\d{1,2})([/.])(\d{1,2})\.?$/.exec(core))) return { sig: 'd' + m[2] + 'm', a: +m[1], b: +m[3], weak: m[2] === '.' };
+  if ((m = /^(\d{1,2})[ .-]+([^\d\s.,-]{3,})\.?,?(?:[ .-]+(\d{4}|\d{2}))?$/.exec(core)) && monIdx(m[2]) >= 0)
+    return { sig: 'd mon' + (m[3] ? ' Y' : ''), d: +m[1], mo: monIdx(m[2]) + 1, y: m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null };
+  if ((m = /^([^\d\s.,-]{3,})\.? (\d{1,2}),? (\d{4})$/.exec(core)) && monIdx(m[1]) >= 0) return { sig: 'mon d Y', d: +m[2], mo: monIdx(m[1]) + 1, y: +m[3] };
+  if (/^\d{5}(\.\d+)?$/.test(core) && +core >= 20000 && +core < 80000) return { sig: 'serial', serial: +core, weak: true };   // an Excel date that lost its format
+  return null;
+}
+var dText = function (ms) { var D = new Date(ms); return p2(D.getUTCDate()) + '.' + p2(D.getUTCMonth() + 1) + '.' + D.getUTCFullYear(); };
+/* a column decides together: day/month order and the year of dates typed without one */
+function dateResolver(parts) {
+  var firstBig = false, secondBig = false, years = {};
+  parts.forEach(function (p) { if (!p) return; if (p.a > 12) firstBig = true; if (p.b > 12) secondBig = true; if (p.y) years[p.y] = (years[p.y] || 0) + 1; });
+  var swap = secondBig && !firstBig, year = +Object.keys(years).sort(function (a, b) { return years[b] - years[a]; })[0] || new Date().getFullYear();
+  return function (p) {
+    if (!p) return null;
+    if (p.serial) return U(1899, 11, 30) + Math.floor(p.serial) * DAY;
+    var d = p.a != null ? (swap ? p.b : p.a) : p.d, mo = p.a != null ? (swap ? p.a : p.b) : p.mo, y = p.y || year;
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    var ms = U(y, mo - 1, d);
+    return new Date(ms).getUTCDate() === d ? ms : null;
+  };
+}
+var CUR = /^(₾|\$|€|£|₽|ლ\.?|ლარი|gel|lari|usd|eur|руб\.?|р\.)$/i;
+/* one cell -> {v, tag}: the number and whatever was glued to it (currency sign or word, unit) */
+function nCore(s) {
+  var x = trimS(s); if (!x) return null;
+  var m = /^([^\d+\-−(\s]{0,5})\s?([+\-−(]?\s?\d[\d  .,'’]*\)?)\s?([^\d]{0,10})$/.exec(x);
+  if (!m) return null;
+  var pre = m[1].trim(), core = m[2].trim(), suf = m[3].trim();
+  if (pre && (suf || !CUR.test(pre))) return null;                      // only a currency may stand before the number
+  if (suf && !CUR.test(suf) && !/^[^\s\d,;:/\\()[\]]{1,6}\.?$/.test(suf)) return null;   // after it: a currency or one short unit word
+  var neg = /^[-−(]/.test(core), dg = core.replace(/[+\-−()\s '’]/g, '');
+  var lc = dg.lastIndexOf(','), ld = dg.lastIndexOf('.'), dec = -1;
+  if (lc >= 0 && ld >= 0) dec = Math.max(lc, ld);
+  else if (lc >= 0) dec = /^\d{1,3}(,\d{3})+$/.test(dg) ? -1 : dg.indexOf(',') === lc ? lc : -2;
+  else if (ld >= 0) dec = dg.indexOf('.') === ld ? ld : /^\d{1,3}(\.\d{3})+$/.test(dg) ? -1 : -2;
+  if (dec === -2) return null;
+  var ip = (dec >= 0 ? dg.slice(0, dec) : dg).replace(/[.,]/g, ''), fp = dec >= 0 ? dg.slice(dec + 1) : '';
+  if (!/^\d+$/.test(ip) || (fp && !/^\d+$/.test(fp))) return null;
+  var v = +(ip + (fp ? '.' + fp : ''));
+  if (!isFinite(v)) return null;
+  var tag = (pre || suf).toLowerCase().replace(/\.$/, '');
+  return { v: neg ? -v : v, tag: tag, cur: !!tag && CUR.test(pre || suf), dp: Math.min(2, fp.replace(/0+$/, '').length) };
+}
+var GEO = { 'ა': 'a', 'ბ': 'b', 'გ': 'g', 'დ': 'd', 'ე': 'e', 'ვ': 'v', 'ზ': 'z', 'თ': 't', 'ი': 'i', 'კ': 'k', 'ლ': 'l', 'მ': 'm', 'ნ': 'n', 'ო': 'o', 'პ': 'p', 'ჟ': 'zh', 'რ': 'r', 'ს': 's', 'ტ': 't', 'უ': 'u', 'ფ': 'p', 'ქ': 'k', 'ღ': 'gh', 'ყ': 'k', 'შ': 'sh', 'ჩ': 'ch', 'ც': 'ts', 'ძ': 'dz', 'წ': 'ts', 'ჭ': 'ch', 'ხ': 'kh', 'ჯ': 'j', 'ჰ': 'h' };
+/* „საბურთალო“, "Saburtalo" and "SABURTALO " share one skeleton */
+function skel(s) {
+  var x = trimS(s).toLowerCase(), k = x.replace(/[ა-ჰ]/g, function (c) { return GEO[c]; }).replace(/q/g, 'k').replace(/w/g, 'v').replace(/f/g, 'p').replace(/[^a-z0-9Ѐ-ӿ]+/g, '');
+  return k || x;
+}
+var YES = ['კი', 'დიახ', 'yes', 'y', 'true', 'да', 'გადახდილია', 'გადახდილი', 'paid', '+'], NO = ['არა', 'no', 'n', 'false', 'нет', 'გადასახდელია', 'გადაუხდელია', 'გადაუხდელი', 'unpaid', '-', '−'];
+var RE_TOTAL = /^(სულ|ჯამი|ჯამში|total|grand total|subtotal|итого|всего)([\s:.,;]|$)/i;
+var RE_DATE_H = /თარიღ|date|дата|period|პერიოდ/i, RE_ID_H = /№|#|(^|\s)(no|id)\.?(\s|$)|კოდი|ნომერი|code|номер|код|ინვოის|invoice|ჩეკი|receipt|ტელ|phone|sku/i;
+var RE_MONEY_H = /₾|ლარ|თანხა|ფასი|ღირებულ|ბრუნვა|შემოსავ|ხარჯ|გადახდ|amount|price|revenue|sales|cost|gel|сумма|цена|выручка|стоимость/i;
+var RE_PAID_H = /გადახდილ|paid|оплачен/i;
+/* the column to sum: an amount beats a unit price, money beats a count; a file of bills reads as spending, not as sales */
+var RE_AMT_H = /თანხა|ჯამი|სულ|ბრუნვა|შემოსავ|ღირებულ|amount|total|revenue|sales|turnover|сумма|итог|выручка/i, RE_PRICE_H = /ფასი|ტარიფ|ერთეულის|price|tariff|цена/i;
+var RE_COST_H = /ხარჯ|გასავ|cost|expense|spend|расход|затрат/i, RE_BUY_H = /მომწოდებ|შესყიდვ|supplier|vendor|purchase|поставщик|закуп/i;
+
+function analyse(src, forcedDate) {
+  var grid = src.grid.map(function (r) { return r.map(function (c) { return c == null ? '' : String(c); }); });
+  var filled = function (r) { return r.some(function (c) { return trimS(c); }); };
+  while (grid.length && !filled(grid[grid.length - 1])) grid.pop();          // empty lines after the last value are not part of the table
+  var W = 0, c, i;
+  grid.forEach(function (r) { for (var k = r.length - 1; k >= W; k--) if (trimS(r[k])) { W = k + 1; break; } });
+  var keep = []; for (c = 0; c < W; c++) if (grid.some(function (r) { return trimS(r[c]); })) keep.push(c);
+  if (!grid.length) throw yfErr('empty');
+  if (grid.length < 2 || keep.length < 2) throw yfErr('cols');
+  var NC = keep.length;
+  var lines = grid.map(function (r, k) { return { line: k + 1, raw: keep.map(function (x) { return r[x] == null ? '' : r[x]; }), st: 'ok' }; });
+  var fill = lines.map(function (l) { return l.raw.filter(function (x) { return trimS(x); }).length; });
+  var sorted = fill.filter(Boolean).sort(function (a, b) { return a - b; }), need = Math.max(2, Math.ceil((sorted[Math.floor(sorted.length / 2)] || 0) * .6));
+
+  /* the header: the first well-filled line made of words only */
+  var h = -1;
+  for (i = 0; i < Math.min(lines.length, 25); i++) {
+    if (fill[i] < need) continue;
+    if (lines[i].raw.every(function (x) { x = trimS(x); return !x || (!nCore(x) && !dParts(x)); })) h = i;
+    break;
+  }
+  for (i = 0; i < h; i++) lines[i].st = fill[i] ? 'title' : 'blank';
+  if (h >= 0) lines[h].st = 'head';
+  var names = keep.map(function (_, k) { return h >= 0 ? trimS(lines[h].raw[k]) || null : null; });
+  var headKey = h >= 0 ? lines[h].raw.map(trimS).join('\u0001') : null;
+  var rows = [], totals = [];
+  for (i = h + 1; i < lines.length; i++) {
+    var L = lines[i], cells = L.raw.map(trimS);
+    if (!fill[i]) L.st = 'blank';
+    else if (headKey && cells.join('\u0001') === headKey) L.st = 'title';
+    else if (fill[i] < NC && cells.some(function (x) { return RE_TOTAL.test(x); })) { L.st = 'total'; totals.push(L); }
+    else if (fill[i] === 1 && NC >= 3) L.st = 'title';
+    else { L.row = { line: L.line, raw: L.raw, v: [], fx: {}, warn: {} }; rows.push(L.row); }
+  }
+  if (!rows.length) throw yfErr('empty');
+
+  /* column types */
+  var log = { date: 0, num: 0, alias: 0, trim: 0, title: 0, blank: 0, total: 0, dup: 0, empty: 0, unread: 0, dupKept: 0 }, ex = {};
+  var note = function (kind, from, ci, line) { if (!ex[kind]) ex[kind] = { from: from, ci: ci, line: line }; };
+  var cols = keep.map(function (_, ci) {
+    var col = { i: ci, name: names[ci], type: 'text', money: false, dp: 0, vals: null, unit: '' };
+    var vals = rows.map(function (r) { return trimS(r.raw[ci]); }), ne = vals.filter(Boolean), n = ne.length;
+    var dps = ne.map(dParts), nd = dps.filter(Boolean).length, strong = dps.filter(function (p) { return p && !p.weak; }).length;
+    var nums = ne.map(nCore), nn = nums.filter(Boolean).length, hd = col.name || '';
+    var low = ne.map(function (x) { return x.toLowerCase(); });
+    var flagLike = n > 0 && low.every(function (x) { return YES.indexOf(x) >= 0 || NO.indexOf(x) >= 0; });
+    if (forcedDate === ci) col.type = 'date';
+    else if (forcedDate == null && n && (strong >= n * .7 || (RE_DATE_H.test(hd) && nd >= n * .6))) col.type = 'date';
+    else if (flagLike) col.type = 'flag';
+    else if (n && nn >= n * .8) {
+      var ints = nums.filter(Boolean).every(function (x) { return x.v % 1 === 0 && !x.tag; }), distinct = {};
+      ne.forEach(function (x) { distinct[x] = 1; });
+      var idLike = RE_ID_H.test(hd) || (ints && n >= 20 && Object.keys(distinct).length === n && nums.every(function (x) { return x && x.v >= 10000; }));
+      col.type = idLike ? 'text' : 'num'; col.idLike = idLike;
+    }
+    col.dateLike = n > 0 && nd >= n * .5;                                    // could be pointed at as the date column
+    col._ne = ne; col._dps = dps; col._nums = nums;
+    return col;
+  });
+  cols.forEach(function (col) {
+    var ci = col.i;
+    if (col.type === 'date') {
+      var parts = rows.map(function (r) { return dParts(r.raw[ci]); }), res = dateResolver(parts), sigs = {};
+      parts.forEach(function (p) { if (p) sigs[p.sig] = (sigs[p.sig] || 0) + 1; });
+      var mixed = Object.keys(sigs).length > 1;                               // one format everywhere is not something to fix
+      col.canon = mixed || !!sigs.serial; col.sigs = sigs;
+      rows.forEach(function (r, k) {
+        var raw = trimS(r.raw[ci]), ms = res(parts[k]);
+        r.v[ci] = ms;
+        if (!raw) return;
+        if (ms == null) { r.warn[ci] = 'unread'; return; }
+        if ((mixed || parts[k].sig === 'serial') && raw !== dText(ms)) { r.fx[ci] = { k: 'date', from: r.raw[ci] }; }
+      });
+    } else if (col.type === 'num') {
+      var parsed = rows.map(function (r) { return nCore(r.raw[ci]); }), tags = {}, np = 0;
+      parsed.forEach(function (p) { if (p) { np++; tags[p.tag] = (tags[p.tag] || 0) + 1; if (p.dp > col.dp) col.dp = p.dp; if (p.cur) col.money = true; } });
+      var top = Object.keys(tags).sort(function (a, b) { return tags[b] - tags[a]; })[0] || '';
+      col.unit = top && tags[top] >= np * .9 ? top : '';                      // "kg" in every cell is the column's unit, not a mess
+      if (RE_MONEY_H.test(col.name || '')) col.money = true;
+      if (col.money && col.dp === 1) col.dp = 2;
+      rows.forEach(function (r, k) {
+        var raw = trimS(r.raw[ci]), p = parsed[k];
+        r.v[ci] = p ? p.v : null;
+        if (!raw) { r.warn[ci] = 'empty'; return; }
+        if (!p) { r.warn[ci] = 'unread'; return; }
+        if (p.tag !== col.unit || /[()]/.test(raw)) r.fx[ci] = { k: 'num', from: r.raw[ci] };
+      });
+    } else {
+      /* words: merge spelling variants of one name, then decide whether the column is a category */
+      var groups = {}, order = [];
+      rows.forEach(function (r) {
+        var x = trimS(r.raw[ci]); if (!x) return;
+        var k = skel(x), g = groups[k] || (order.push(k), groups[k] = { k: k, n: 0, variants: {} });
+        g.n++; g.variants[x] = (g.variants[x] || 0) + 1;
+      });
+      var isCat = col.type === 'flag' || (!col.idLike && !RE_ID_H.test(col.name || '') && order.length >= 2 && order.length <= Math.max(12, Math.min(60, col._ne.length * .5)));
+      var into = {};
+      if (isCat) order.forEach(function (k) {                                 // „საბ.“ is the only name that starts with "sab"
+        var g = groups[k], abbr = Object.keys(g.variants).every(function (x) { return /\.$/.test(x); });
+        if (!abbr || k.length < 2) return;
+        var hits = order.filter(function (o) { return o !== k && o.indexOf(k) === 0; });
+        if (hits.length === 1) into[k] = hits[0];
+      });
+      var label = {};
+      order.forEach(function (k) {
+        if (into[k]) return;
+        var variants = Object.assign({}, groups[k].variants);
+        Object.keys(into).forEach(function (a) { if (into[a] === k) Object.assign(variants, groups[a].variants); });
+        var full = Object.keys(variants).filter(function (x) { return !/\.$/.test(x); }), pool = full.length ? full : Object.keys(variants);
+        label[k] = isCat ? pool.sort(function (a, b) { return variants[b] - variants[a]; })[0] : null;
+      });
+      rows.forEach(function (r) {
+        var raw = r.raw[ci], x = trimS(raw);
+        if (!x) { r.v[ci] = ''; return; }
+        var k = skel(x), canon = isCat ? label[into[k] || k] : x;
+        r.v[ci] = canon;
+        if (x !== canon) r.fx[ci] = { k: 'alias', from: raw };
+        else if (raw !== canon) r.fx[ci] = { k: 'trim', from: raw };
+      });
+      if (isCat) {
+        col.type = col.type === 'flag' ? 'flag' : 'cat';
+        col.vals = Object.keys(label).map(function (k) { return label[k]; });
+        if (col.type === 'flag') { col.yes = {}; col.vals.forEach(function (x) { col.yes[x] = YES.indexOf(x.toLowerCase()) >= 0; }); }
+      } else col.type = 'text';
+    }
+    delete col._ne; delete col._dps; delete col._nums;
+  });
+
+  /* exact duplicates (after cleaning). Many repeats mean the rows are separate sales, so they stay. */
+  var seen = {}, dups = [];
+  if (NC >= 3) rows.forEach(function (r) { var k = r.v.join('\u0001'); if (seen[k]) dups.push(r); else seen[k] = 1; });
+  if (dups.length && dups.length <= Math.max(3, rows.length * .03)) {
+    dups.forEach(function (r) { lines[r.line - 1].st = 'dup'; });
+    rows = rows.filter(function (r) { return lines[r.line - 1].st !== 'dup'; });
+  } else log.dupKept = dups.length;
+  /* the log counts changed cells of the rows that stay, and every removed line once */
+  lines.forEach(function (l) { if (log[l.st] != null && l.st !== 'ok') log[l.st]++; });
+  rows.forEach(function (r) {
+    Object.keys(r.fx).forEach(function (ci) { var f = r.fx[ci]; log[f.k]++; note(f.k, f.from, +ci, r.line); r.nfx = (r.nfx || 0) + 1; });
+    Object.keys(r.warn).forEach(function (ci) { log[r.warn[ci]]++; note(r.warn[ci], r.raw[ci], +ci, r.line); });
+  });
+  var D = { name: src.name, sheet: src.sheet || '', more: src.more || 0, lines: lines, rows: rows, cols: cols, log: log, ex: ex, head: h, totals: totals, nRemoved: log.title + log.blank + log.total + log.dup };
+  D.nFixed = log.date + log.num + log.alias + log.trim;
+  D.byLine = {}; rows.forEach(function (r) { D.byLine[r.line] = r; });
+  D.dateCol = -1; cols.forEach(function (x) { if (x.type === 'date' && D.dateCol < 0) D.dateCol = x.i; });
+  D.paidCol = -1; cols.forEach(function (x) { if (x.type === 'flag' && RE_PAID_H.test(x.name || '') && D.paidCol < 0) D.paidCol = x.i; });
+  var numCols = cols.filter(function (x) { return x.type === 'num'; }), cats = cols.filter(function (x) { return x.type === 'cat' && x.vals.length <= 40; });
+  var rank = function (x) { var nm = x.name || '', price = RE_PRICE_H.test(nm); return (RE_AMT_H.test(nm) && !price ? 4 : 0) + (x.money && !price ? 2 : 0) + (x.money ? 1 : 0); };
+  var bestM = numCols.slice().sort(function (a, b) { return rank(b) - rank(a) || a.i - b.i; })[0];
+  D.defM = (bestM && rank(bestM) ? bestM : numCols[numCols.length - 1] || { i: 'n' }).i;
+  /* group by the column with the most names that still fits a short list */
+  var short = cats.filter(function (x) { return x.vals.length <= 12; }).sort(function (a, b) { return b.vals.length - a.vals.length; });
+  D.defG = (short[0] || cats[0] || cols.filter(function (x) { return x.type === 'cat' || x.type === 'flag'; })[0] || { i: '' }).i;
+  if (D.dateCol >= 0) {
+    var ds = rows.map(function (r) { return r.v[D.dateCol]; }).filter(function (x) { return x != null; });
+    if (ds.length) {
+      D.dmin = Math.min.apply(null, ds); D.dmax = Math.max.apply(null, ds); D.nd = Math.round((D.dmax - D.dmin) / DAY) + 1;
+      D.months = [];
+      for (var A = new Date(D.dmin), y = A.getUTCFullYear(), mo = A.getUTCMonth(); U(y, mo, 1) <= D.dmax; mo++) {
+        var a = U(y, mo, 1), b = U(y, mo + 1, 0);
+        D.months.push({ key: new Date(a).getUTCFullYear() + '-' + p2(new Date(a).getUTCMonth() + 1), a: a, b: b, full: a >= D.dmin && b <= D.dmax, mo: new Date(a).getUTCMonth() });
+      }
+    } else D.dateCol = -1;
+  }
+  /* reconciliation: every line of the file is either the header, a removed line or a clean row */
+  Kit.assert(lines.length === rows.length + D.nRemoved + (h >= 0 ? 1 : 0), 'file lines = header + removed lines + clean rows');
+  Kit.assert(sum(rows, function (r) { return r.nfx || 0; }) === D.nFixed, 'changed cells in the table = changed cells in the log');
+  return D;
+}
+
+/* =====================================================================================
+   4. The two sample files. Each is generated as text (seeded) and goes through the same
+      reader and cleaner as a visitor's file. Every name is invented.
+   ===================================================================================== */
+var NAMES = {                                          // [KA, EN]: also carries a filter across a language switch
+  br: [['ვაკე', 'Vake'], ['საბურთალო', 'Saburtalo'], ['დიდუბე', 'Didube']],
+  pr: [['ყავა', 'Coffee'], ['ჩაი', 'Tea'], ['ხაჭაპური', 'Khachapuri'], ['ლობიანი', 'Lobiani'], ['ნამცხვარი', 'Cake'], ['ლიმონათი', 'Lemonade'], ['სენდვიჩი', 'Sandwich'], ['ცხელი შოკოლადი', 'Hot chocolate']],
+  sup: [['მარნეულის ბოსტანი', 'Marneuli Garden'], ['მწვანე კალათა', 'Green Basket'], ['თრიალეთის ფერმა', 'Trialeti Farm'], ['შავი მარცვალი', 'Black Bean'], ['გორის ბეღელი', 'Gori Granary'], ['ქაღალდის სახლი', 'Paper House'],
+    ['ცივი წყარო', 'Cold Spring'], ['სუფთა დახლი', 'Clean Counter'], ['ტკბილი კუთხე', 'Sweet Corner'], ['გემო და სუნელი', 'Taste & Spice'], ['ლიმონის ბაღი', 'Lemon Orchard']],
+  cat: [['ბოსტნეული', 'Vegetables'], ['ხილი და მწვანილი', 'Fruit and herbs'], ['რძის ნაწარმი', 'Dairy'], ['ყავა და ჩაი', 'Coffee and tea'], ['ფქვილი და ცომეული', 'Flour and dough'], ['შეფუთვა', 'Packaging'],
+    ['სასმელები', 'Drinks'], ['ჰიგიენა', 'Hygiene'], ['საკონდიტრო', 'Confectionery'], ['სანელებლები', 'Spices']],
+  yn: [['კი', 'yes'], ['არა', 'no']]
+};
+function sampleCafe(ka) {
+  var L = ka ? 0 : 1, rnd = Kit.seededRandom(20261130), sep = ka ? ';' : ',';
+  var BR = NAMES.br.map(function (x) { return x[L]; }), PR = NAMES.pr.map(function (x) { return x[L]; });
+  var PRICE = [7, 5, 12, 8, 9, 6, 11, 8.5], QTY = [62, 30, 24, 16, 14, 20, 15, 13], BS = [1.25, 1, .72];
+  var WD = [1.32, .80, .86, .90, .96, 1.12, 1.38];                              // Sunday … Saturday
+  var DUP = { '5-1-2': 1, '13-2-0': 1, '22-1-6': 1, '30-2-3': 1, '38-1-0': 1, '46-2-5': 1, '55-1-4': 1 }, NOAMT = { '12-2-4': 1, '33-2-1': 1, '47-2-6': 1 };
+  var D0 = U(2026, 9, 1), ND = 61, out = [], total = 0, oct = 0, qty = 0;
+  var dec = function (v) { return ka ? String(v).replace('.', ',') : String(v); };
+  var grp = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+  var line = function (a) { out.push(a.join(sep)); };
+  line([ka ? 'კაფეს გაყიდვები: ოქტომბერი–ნოემბერი 2026' : 'Cafe sales: October–November 2026', '', '', '', '']);
+  line(['', '', '', '', '']);
+  line(ka ? ['თარიღი', 'ფილიალი', 'პროდუქტი', 'რაოდენობა', 'თანხა'] : ['Date', 'Branch', 'Product', 'Qty', 'Amount']);
+  for (var d = 0; d < ND; d++) {
+    var T = new Date(D0 + d * DAY), day = T.getUTCDate(), mo = T.getUTCMonth() + 1, wd = T.getUTCDay(), f = d / (ND - 1), nov = mo === 11;
+    var ev = nov && day === 23 ? 2.05 : !nov && day === 14 ? 1.3 : 1;           // Giorgoba (a Monday off work), Svetitskhovloba
+    var full = p2(day) + '.' + p2(mo) + '.2026';
+    for (var b = 0; b < 3; b++) {
+      if (b === 2 && !nov && (day === 20 || day === 21)) continue;              // Didube sent nothing for two days
+      var bn = Math.exp(rnd.normal() * .06);
+      for (var p = 0; p < 8; p++) {
+        if (p === 7 && !nov) continue;                                          // hot chocolate joins the menu on 1 November
+        var season = p === 5 ? 1.2 - .55 * f : p === 1 ? .78 + .6 * f : p === 7 ? .8 + .7 * day / 30 : p === 0 ? 1 + .06 * f : 1;
+        var q = Math.max(1, Math.round(QTY[p] * BS[b] * WD[wd] * ev * season * bn * Math.exp(rnd.normal() * .10)));
+        var amt = Math.round(q * PRICE[p] * 100) / 100, whole = amt % 1 === 0, u = rnd(), u2 = rnd(), u3 = rnd(), key = d + '-' + b + '-' + p;
+        var dS = full, bS = BR[b], pS = PR[p], qS = String(q), aS = dec(amt);
+        if (b === 0) { if (u2 < .02) bS += ' '; }                               // Vake types cleanly
+        else if (b === 1) {                                                     // Saburtalo: short dates until a new cashier, "ლ" after sums, „საბ.“
+          if (!nov && day < 19) dS = day + '/' + mo;
+          if (u < .22 && whole) aS = grp(amt) + (ka ? ' ლ' : ' GEL');
+          if (u2 < .24) bS = ka ? 'საბ.' : 'Sab.'; else if (u2 < .32) bS = ka ? 'Saburtalo' : 'SABURTALO';
+        } else {                                                                // Didube: month names, a week exported from the till, ₾ and „ლარი“
+          if (!nov) dS = day + (ka ? ' ოქტ' : ' Oct'); else if (day >= 9 && day <= 15) dS = '2026-11-' + p2(day);
+          if (u < .14 && whole) aS = '₾' + amt; else if (u < .24 && whole) aS = amt + (ka ? ' ლარი' : ' gel');
+          if (u2 < .18) bS = ka ? 'Didube' : 'didube';
+          if (p === 5 && u3 < .3) pS = ka ? 'Limonati' : 'LEMONADE';
+          if (u3 > .88) qS = q + (ka ? ' ც' : ' pcs');
+        }
+        if (NOAMT[key]) aS = '';
+        else { total += amt; if (!nov) oct += amt; }
+        qty += q;
+        line([dS, bS, pS, qS, aS]);
+        if (DUP[key]) { line([dS, bS, pS, qS, aS]); total += amt; qty += q; if (!nov) oct += amt; }   // typed twice; the file's own total counts it twice too
+      }
+    }
+    if (d === 14 || d === 44) line(['', '', '', '', '']);
+    if (d === 30) { line([ka ? 'სულ ოქტომბერი' : 'Total October', '', '', '', dec(Math.round(oct * 100) / 100)]); line(['', '', '', '', '']); }
+  }
+  line(['', '', '', '', '']);
+  line([ka ? 'სულ' : 'Total', '', '', String(qty), dec(Math.round(total * 100) / 100)]);
+  return { name: ka ? 'კაფე_გაყიდვები_ოქტ-ნოე.csv' : 'cafe_sales_oct-nov.csv', grid: parseText(out.join('\r\n')) };
+}
+function sampleInv(ka) {
+  var L = ka ? 0 : 1, rnd = Kit.seededRandom(20261127), D0 = U(2026, 6, 1), END = U(2026, 10, 27);
+  /* [category, a delivery every N days, usual invoice ₾] */
+  var PLAN = [[0, 4, 420], [1, 6, 310], [2, 3, 560], [3, 10, 1850], [4, 7, 940], [5, 21, 680], [6, 9, 1250], [7, 30, 390], [8, 5, 720], [9, 28, 260], [1, 12, 240]];
+  var list = [];
+  PLAN.forEach(function (pl, s) {
+    for (var day = (s * 2) % pl[1]; ; day += pl[1]) {
+      var ms = D0 + (day + rnd.int(-1, 1)) * DAY;
+      if (ms < D0) ms = D0;
+      if (new Date(ms).getUTCDay() === 0) ms += DAY;                            // nobody delivers on Sunday
+      if (ms > END) break;
+      var mo = new Date(ms).getUTCMonth(), k = pl[0] === 6 ? (mo < 8 ? 1.3 : .85) : pl[0] === 3 ? .9 + .05 * (mo - 6) : 1;
+      list.push({ s: s, ms: ms, amt: Math.round(pl[2] * k * Math.exp(rnd.normal() * .22) * 10) / 10, u: rnd() });
+    }
+  });
+  list.sort(function (a, b) { return a.ms - b.ms || a.s - b.s; });
+  var money = function (v) { var x = v.toFixed(2).split('.'); return x[0].replace(/\B(?=(\d{3})+(?!\d))/g, ka ? ' ' : ',') + (ka ? ',' : '.') + x[1]; };
+  var out = [(ka ? ['ინვოისის №', 'თარიღი', 'მომწოდებელი', 'კატეგორია', 'თანხა, ₾', 'გადახდილია'] : ['Invoice No', 'Date', 'Supplier', 'Category', 'Amount, GEL', 'Paid']).join('\t')];
+  var total = 0, latin = 0, spaced = 0, oldA = false, oldB = false, dup = false;
+  list.forEach(function (x, i) {
+    var T = new Date(x.ms), age = Math.round((END - x.ms) / DAY), paid = age >= 21 || (age >= 10 && x.u < .55) || (age < 10 && x.u > .9);
+    if (x.s === 5 && !oldA && x.ms >= U(2026, 7, 10)) { paid = false; oldA = true; }      // two old invoices nobody paid
+    if (x.s === 6 && !oldB && x.ms >= U(2026, 8, 20)) { paid = false; oldB = true; }
+    var sup = NAMES.sup[x.s][L];
+    if (x.s === 1 && latin < 3 && x.u > .45) { sup = ka ? 'Mtsvane Kalata' : 'GREEN BASKET'; latin++; }
+    if (x.s === 3 && spaced < 2 && x.u > .5) { sup += '  '; spaced++; }
+    var row = ['INV-' + (1001 + i), p2(T.getUTCDate()) + '.' + p2(T.getUTCMonth() + 1) + '.' + T.getUTCFullYear(), sup, NAMES.cat[PLAN[x.s][0]][L], money(x.amt), NAMES.yn[paid ? 0 : 1][L]].join('\t');
+    out.push(row); total += x.amt;
+    if (x.s === 4 && !dup && x.ms >= U(2026, 8, 8)) { out.push(row); total += x.amt; dup = true; }   // one invoice entered twice
+    if (i === 96) out.push('\t\t\t\t\t');
+  });
+  out.push([ka ? 'სულ' : 'Total', '', '', '', money(total), ''].join('\t'));
+  return { name: ka ? 'ინვოისები_ივლ-ნოე.csv' : 'invoices_jul-nov.csv', grid: parseText(out.join('\n')) };
+}
+
+/* =====================================================================================
+   5. State (URL hash), the current source and its cleaned data
+   ===================================================================================== */
+/* the old deep link #sample keeps working */
+(function () {
+  var m = /^#sample(2|=inv)?(&|$)/.exec(location.hash);
+  if (m) history.replaceState(null, '', location.pathname + location.search + '#src=' + (m[1] ? 'inv' : 'cafe') + (/lang=en/.test(location.hash) ? '&lang=en' : ''));
+})();
+var DEF = { src: '', tab: 'dash', p: 'all', m: '', g: '', d: '', gr: '', n: '5', f: '', cv: 'clean', cf: '', q: '', cn: '25', row: '', csort: '', usort: 'age:desc', ua: '' };
+var S = Kit.state.init(DEF);
+addEventListener('hashchange', function () { if (/^#sample/.test(location.hash)) Kit.state.set({ src: /sample(2|=inv)/.test(location.hash) ? 'inv' : 'cafe' }); });
+
+var OWN = null, ERR = '', cache = {}, samples = {};
+try { var kept = sessionStorage.getItem('ctrl-yf'); if (kept) OWN = JSON.parse(kept); } catch (e) {}      // a reload keeps the visitor's table (this tab only)
+function source(src) {
+  if (src === 'own') return OWN;
+  var k = src + Kit.lang();
+  return samples[k] || (samples[k] = src === 'inv' ? sampleInv(Kit.lang() === 'ka') : sampleCafe(Kit.lang() === 'ka'));
+}
+function dataOf(src, d) {
+  var k = src + '|' + (src === 'own' ? '' : Kit.lang()) + '|' + (d || '');
+  return cache[k] || (cache[k] = analyse(source(src), d === '' || d == null ? null : +d));
+}
+var ROW_KINDS = ['rm', 'title', 'blank', 'total', 'dup'], CELL_KINDS = ['date', 'num', 'alias', 'trim'], WARN_KINDS = ['empty', 'unread'];
+function parseF(str, D) {
+  var out = [];
+  String(str).split(';;').forEach(function (p) {
+    var k = p.indexOf(':'); if (k < 1) return;
+    var ci = +p.slice(0, k), v = p.slice(k + 1), c = D.cols[ci];
+    if (c && c.vals && c.vals.indexOf(v) >= 0 && !out.some(function (x) { return x.ci === ci; })) out.push({ ci: ci, v: v });
+  });
+  return out;
+}
+var encF = function (list) { return list.map(function (x) { return x.ci + ':' + x.v; }).join(';;'); };
+/* coerce whatever is in the URL; returns the cleaned data or null for the landing view */
+function clean() {
+  if (['cafe', 'inv', 'own'].indexOf(S.src) < 0 || (S.src === 'own' && !OWN)) S.src = '';
+  if (!S.src) return null;
+  var base;
+  try { base = dataOf(S.src, ''); } catch (e) { S.src = ''; return null; }
+  if (S.d !== '' && (base.dateCol >= 0 || !/^\d+$/.test(S.d) || !base.cols[+S.d])) S.d = '';
+  var D = dataOf(S.src, S.d);
+  if (S.d !== '' && D.dateCol < 0) { S.d = ''; D = base; }
+  if (S.tab !== 'clean') S.tab = 'dash';
+  if (S.p !== 'all' && !(D.months || []).slice(-3).some(function (m) { return m.key === S.p; })) S.p = 'all';
+  if (!(S.m === 'n' || (/^\d+$/.test(S.m) && D.cols[+S.m] && D.cols[+S.m].type === 'num'))) S.m = String(D.defM);
+  if (!(/^\d+$/.test(S.g) && groupCols(D).some(function (c) { return c.i === +S.g; }))) S.g = String(D.defG);
+  if (['day', 'week', 'month'].indexOf(S.gr) < 0) S.gr = '';
+  if (S.n !== '10') S.n = '5';
+  S.f = encF(parseF(S.f, D));
+  if (ROW_KINDS.concat(CELL_KINDS, WARN_KINDS, ['any']).indexOf(S.cf) < 0 || (S.cf !== 'any' && S.cf !== 'rm' && !D.log[S.cf])) S.cf = '';
+  if (ROW_KINDS.indexOf(S.cf) >= 0) S.cv = 'raw';                               // removed lines exist only in the original
+  if (S.cv !== 'raw') S.cv = 'clean';
+  if (!/^\d+$/.test(S.cn) || +S.cn < 25) S.cn = '25';
+  if (S.row && !D.lines[+S.row - 1]) S.row = '';
+  if (!/^(id|date|who|amt|age):(asc|desc)$/.test(S.usort)) S.usort = 'age:desc';
+  return D;
+}
+var setS = function (patch) { Kit.state.set(patch); };
+/* yes/no columns group the table only when it has no column of names: "leader: yes" says nothing */
+function groupCols(D) { var c = D.cols.filter(function (x) { return x.type === 'cat'; }); return c.length ? c : D.cols.filter(function (x) { return x.type === 'flag'; }); }
+var colName = function (c) { return c.name ? (c.money ? c.name.replace(/[\s,(]*(₾|gel|ლარი|ლ\.?)\)?$/i, '') || c.name : c.name) : t('colN', c.i + 1); };
+var dayMs = function (D, i) { return D.dmin + i * DAY; };
+var HOL = { '1-1': 'ny', '1-2': 'ny', '1-7': 'xmas', '1-19': 'epiph', '3-3': 'mother', '3-8': 'women', '4-9': 'apr9', '5-9': 'may9', '5-12': 'andria', '5-26': 'indep', '8-28': 'mariam', '10-14': 'svet', '11-23': 'giorgi' };
+var holiday = function (ms) { var T = new Date(ms), k = HOL[(T.getUTCMonth() + 1) + '-' + T.getUTCDate()]; return k ? t('hol')[k] : ''; };
+
+function buckets(o, grain) {
+  var out = [], D = o.D, i = o.ia, b = o.ib, j;
+  if (grain === 'day') { for (; i <= b; i++) out.push({ a: i, b: i, v: o.daily[i], partial: false }); return out; }
+  while (i <= b) {
+    var T = new Date(dayMs(D, i)), e, full;
+    if (grain === 'week') { var wd = (T.getUTCDay() + 6) % 7; e = i + 6 - wd; full = wd === 0; }
+    else { e = Math.round((U(T.getUTCFullYear(), T.getUTCMonth() + 1, 0) - D.dmin) / DAY); full = T.getUTCDate() === 1; }
+    var end = Math.min(e, b), v = 0;
+    for (j = i; j <= end; j++) v += o.daily[j];
+    out.push({ a: i, b: end, v: v, partial: !full || e > b });
+    i = e + 1;
+  }
+  return out;
+}
+/* a branch or product that reports almost every day and then is silent for a few: worth a line on the chart */
+function findGap(o) {
+  var D = o.D, di = o.di, best = null;
+  D.cols.forEach(function (c) {
+    if (c.type !== 'cat' || c.vals.length > 12) return;
+    var seen = {};
+    o.rowsNoP.forEach(function (r) { var x = r.v[di]; if (x == null) return; var v = r.v[c.i]; (seen[v] || (seen[v] = new Uint8Array(D.nd)))[Math.round((x - D.dmin) / DAY)] = 1; });
+    Object.keys(seen).forEach(function (v) {
+      var a = seen[v], first = a.indexOf(1), last = a.lastIndexOf(1), present = 0, runs = [], run = null;
+      for (var i = first; i <= last; i++) { if (a[i]) { present++; run = null; } else if (run) run.to = i; else runs.push(run = { from: i, to: i }); }
+      var span = last - first + 1;
+      if (span >= 14 && present / span >= .9 && runs.length === 1 && (!best || runs[0].to - runs[0].from > best.to - best.from)) best = { ci: c.i, v: v, from: runs[0].from, to: runs[0].to };
+    });
+  });
+  return best;
+}
+/* everything the views need, from the current filters */
+function compute(D) {
+  var o = { D: D, filters: parseF(S.f, D) }, i;
+  var mi = S.m === 'n' ? -1 : +S.m, gi = S.g === '' ? -1 : +S.g, di = D.dateCol, mc = mi >= 0 ? D.cols[mi] : null;
+  o.mi = mi; o.gi = gi; o.di = di; o.kind = mc && mc.money ? 'gel' : 'num';
+  o.mName = mc ? colName(mc) : t('m.rows');
+  /* purchases or expenses (the measure is a cost, or the file has a supplier column): growth is not green. A paid/unpaid
+     column alone can be sales on credit, so it only turns the wording neutral: no "best day", no "leader". */
+  o.cost = RE_COST_H.test(mc && mc.name || '') || D.cols.some(function (c) { return RE_BUY_H.test(c.name || ''); });
+  o.neutral = o.cost || D.paidCol >= 0;
+  var val = o.val = mi < 0 ? function () { return 1; } : function (r) { return r.v[mi] || 0; };
+  var pass = o.pass = function (r, skip) { for (var k = 0; k < o.filters.length; k++) { var f = o.filters[k]; if (f.ci !== skip && r.v[f.ci] !== f.v) return false; } return true; };
+  var P = null;
+  if (di >= 0) {
+    if (S.p === 'all') P = { a: D.dmin, b: D.dmax };
+    else { var pm = D.months.filter(function (m) { return m.key === S.p; })[0]; P = { a: Math.max(pm.a, D.dmin), b: Math.min(pm.b, D.dmax), m: pm }; }
+  }
+  o.P = P;
+  var inP = function (r) { if (!P || S.p === 'all') return true; var x = r.v[di]; return x != null && x >= P.a && x <= P.b; };
+  o.rowsNoP = D.rows.filter(function (r) { return pass(r); });
+  o.rows = o.rowsNoP.filter(inP);
+  o.total = sum(o.rows, val); o.empty = !o.rows.length;
+  var tol = 1e-6 * Math.max(1, Math.abs(o.total));
+  o.blankM = mi >= 0 ? o.rows.filter(function (r) { return r.warn[mi]; }).length : 0;
+  o.maxRow = o.rows.reduce(function (m, r) { return !m || val(r) > val(m) ? r : m; }, null);
+  if (di >= 0) {
+    var daily = o.daily = new Float64Array(D.nd), cnt = o.cnt = new Uint32Array(D.nd);
+    o.rowsNoP.forEach(function (r) { var x = r.v[di]; if (x == null) return; var k = Math.round((x - D.dmin) / DAY); daily[k] += val(r); cnt[k]++; });
+    o.ia = Math.round((P.a - D.dmin) / DAY); o.ib = Math.round((P.b - D.dmin) / DAY); o.days = o.ib - o.ia + 1;
+    var dated = 0, best = { i: -1, v: -Infinity }, wd = [0, 1, 2, 3, 4, 5, 6].map(function () { return { sum: 0, n: 0 }; });
+    for (i = o.ia; i <= o.ib; i++) {
+      dated += daily[i];
+      if (cnt[i] && daily[i] > best.v) best = { i: i, v: daily[i] };
+      var w = wd[(new Date(dayMs(D, i)).getUTCDay() + 6) % 7]; w.sum += daily[i]; w.n++;
+    }
+    o.dated = dated; o.undated = o.total - dated; o.avg = dated / o.days; o.best = best;
+    wd.forEach(function (x) { x.avg = x.n ? x.sum / x.n : 0; }); o.wd = wd;
+    o.roll = []; for (i = 0; i < D.nd; i++) { if (i < 6) { o.roll.push(null); continue; } var s7 = 0; for (var j = i - 6; j <= i; j++) s7 += daily[j]; o.roll.push(s7 / 7); }
+    o.grain = S.gr || (o.days > 400 ? 'month' : o.days > 92 ? 'week' : 'day');
+    o.bk = buckets(o, o.grain);
+    var ms = D.months, k; o.mom = null;
+    if (S.p !== 'all') { k = ms.indexOf(P.m); if (k > 0 && ms[k].full && ms[k - 1].full) o.mom = { M: ms[k], P: ms[k - 1] }; }
+    else for (k = ms.length - 1; k > 0; k--) if (ms[k].full && ms[k - 1].full) { o.mom = { M: ms[k], P: ms[k - 1], notLast: k < ms.length - 1 }; break; }
+    o.mSum = function (m) { var x = 0; for (var q = Math.round((m.a - D.dmin) / DAY), e = Math.round((m.b - D.dmin) / DAY); q <= e; q++) x += daily[q]; return x; };
+    o.gap = findGap(o);
+    if (o.gap && (o.gap.to < o.ia || o.gap.from > o.ib)) o.gap = null;
+    /* reconciliation: buckets, weekdays and the daily average all describe the same total */
+    Kit.assert(Math.abs(sum(o.bk, function (x) { return x.v; }) + o.undated - o.total) < tol, 'buckets + rows without a date = total');
+    Kit.assert(Math.abs(sum(wd, function (x) { return x.sum; }) - dated) < tol, 'weekday sums = dated total');
+    Kit.assert(Math.abs(o.avg * o.days - dated) < tol, 'average per day x days = dated total');
+    Kit.assert(S.p !== 'all' || Math.abs(o.undated) < tol || o.rows.some(function (r) { return r.v[di] == null; }), 'only rows without a date stay outside the chart');
+  }
+  if (gi >= 0) {
+    var map = {}, sel = o.filters.filter(function (f) { return f.ci === gi; })[0], mom = o.mom;
+    D.cols[gi].vals.forEach(function (v, k) { map[v] = { key: String(k), label: v, value: 0, n: 0, cur: 0, prev: 0 }; });
+    D.rows.forEach(function (r) {
+      if (!pass(r, gi)) return;
+      var g = map[r.v[gi]] || (map[r.v[gi]] = { key: 'e', label: t('blankG'), value: 0, n: 0, cur: 0, prev: 0, blank: true }), x = di >= 0 ? r.v[di] : null;
+      if (inP(r)) { g.value += val(r); g.n++; }
+      if (mom && x != null) { if (x >= mom.M.a && x <= mom.M.b) g.cur += val(r); else if (x >= mom.P.a && x <= mom.P.b) g.prev += val(r); }
+    });
+    o.groups = Object.keys(map).map(function (k) { return map[k]; }).filter(function (g) { return g.n > 0; }).sort(function (a, b) { return b.value - a.value; });
+    o.groupTotal = sum(o.groups, function (g) { return g.value; });
+    o.sel = sel ? o.groups.filter(function (g) { return g.label === sel.v && !g.blank; })[0] || null : null; o.selOn = !!sel;
+    Kit.assert(sel ? Math.abs((o.sel ? o.sel.value : 0) - o.total) < tol : Math.abs(o.groupTotal - o.total) < tol, 'group rows sum to the total');
+    Kit.assert(!o.groupTotal || Math.abs(sum(o.groups, function (g) { return g.value / o.groupTotal; }) - 1) < 1e-6, 'group shares sum to 100%');
+  }
+  if (D.paidCol >= 0) {
+    /* what is owed is money even while the dashboard counts rows */
+    var pc = D.cols[D.paidCol], ui = mi >= 0 ? mi : typeof D.defM === 'number' ? D.defM : -1, uc = ui >= 0 ? D.cols[ui] : null;
+    o.ui = ui; o.uName = uc ? colName(uc) : ''; o.uGel = !!(uc && uc.money);
+    o.unpaid = o.rows.filter(function (r) { var v = r.v[D.paidCol]; return v !== '' && !pc.yes[v]; }).map(function (r) {
+      return { r: r, line: r.line, amt: ui >= 0 ? r.v[ui] || 0 : 0, age: di >= 0 && r.v[di] != null ? Math.round((D.dmax - r.v[di]) / DAY) : 0 };
+    });
+    o.unpaidSum = sum(o.unpaid, function (x) { return x.amt; });
+    Kit.assert(ui !== mi || o.unpaidSum <= o.total + tol, 'unpaid cannot exceed the total');
+  }
+  var fvOf = function (gel) { return gel ? function (v) { return F.gel(Math.round(v)); } : function (v) { return F.num(v, v % 1 && Math.abs(v) < 1000 ? 1 : 0); }; };
+  o.fv = fvOf(o.kind === 'gel'); o.ufv = fvOf(o.unpaid ? o.uGel : o.kind === 'gel');
+  o.fs = o.kind === 'gel' ? F.gelShort : function (v) { return Math.abs(v) >= 10000 ? F.short(v) : F.num(v, v % 1 && Math.abs(v) < 1000 ? 1 : 0); };
+  o.range = di >= 0 ? F.range(P.a, P.b, true) : '';
+  o.scope = o.filters.map(function (f) { var c = D.cols[f.ci]; return c.type === 'flag' ? colName(c) + ': ' + f.v : f.v; }).join(' · ');
+  return o;
+}
+
+/* =====================================================================================
+   6. Chrome: header, tabs, filter bar
+   ===================================================================================== */
+var keyOn = false;
+function setKey(on) {
+  keyOn = on; document.documentElement.classList.toggle('yf-key', on);
+  var a = document.querySelector('.endband .btn');
+  if (a) { a.classList.toggle('btn-key', !on); a.classList.toggle('btn-line', on); }
+}
+var keyIO = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(function (en) { setKey(en[en.length - 1].isIntersecting); }) : null;
+function opt(v, label, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+function chrome(o) {
+  var land = !o, D = o && o.D;
+  document.title = t('doc');
+  $('h-title').textContent = t('title'); $('tabs').setAttribute('aria-label', t('views')); $('fbar').setAttribute('aria-label', t('kit.filters'));
+  $('fbar').hidden = land; $('tabs').hidden = land; $('over').textContent = t('over');
+  if (land) { $('h-meta').textContent = t('metaLand'); $('tabs').innerHTML = ''; return; }
+  var fname = D.name.length > 44 ? D.name.slice(0, 41) + '…' : D.name;
+  $('h-meta').textContent = t('meta', fname || t('pasted'), F.num(D.lines.length), D.cols.length) + (D.sheet && D.more ? ' · ' + t('sheet', D.sheet, D.more) : '');
+  $('tabs').innerHTML = ['dash', 'clean'].map(function (k) {
+    return '<a href="#tab=' + k + '" data-tab="' + k + '" data-fk="tab-' + k + '"' + (S.tab === k ? ' aria-current="page"' : '') + '>' + esc(t('tab.' + k)) + '</a>';
+  }).join('');
+  var dash = S.tab === 'dash', per = $('f-period'), chips = [];
+  if (dash) {
+    per.hidden = o.di < 0;
+    if (o.di >= 0) {
+      var ms = D.months.slice(-3), years = D.months[0].key.slice(0, 4) !== D.months[D.months.length - 1].key.slice(0, 4);
+      Kit.seg(per, { label: t('period'), value: S.p, onChange: function (v) { setS({ p: v }); },
+        options: [{ value: 'all', label: t('all') }].concat(ms.map(function (m) { return { value: m.key, label: F.date(m.a, years ? 'my' : 'm') }; })) });
+    }
+    var numCols = D.cols.filter(function (c) { return c.type === 'num'; }), catCols = groupCols(D);
+    $('l-m').textContent = t('measure'); $('l-g').textContent = t('group');
+    $('f-m').innerHTML = numCols.map(function (c) { return opt(c.i, colName(c), +S.m === c.i && S.m !== 'n'); }).join('') + opt('n', t('m.rows'), S.m === 'n');
+    $('f-g').innerHTML = catCols.map(function (c) { return opt(c.i, colName(c), +S.g === c.i); }).join('');
+    $('w-g').hidden = !catCols.length;
+    o.filters.forEach(function (f) {
+      chips.push({ label: colName(D.cols[f.ci]), value: f.v, onRemove: function () { setS({ f: encF(o.filters.filter(function (x) { return x !== f; })) }); } });
+    });
+  } else {
+    per.hidden = false;
+    Kit.seg(per, { label: t('view'), value: S.cv, options: [{ value: 'clean', label: t('cv.clean') }, { value: 'raw', label: t('cv.raw') }],
+      onChange: function (v) { setS(v === 'clean' && ROW_KINDS.indexOf(S.cf) >= 0 ? { cv: v, cf: '' } : { cv: v }); } });
+    var L = D.log, kinds = ['any'].concat(CELL_KINDS.filter(function (k) { return L[k]; }), ['rm'], ROW_KINDS.slice(1).filter(function (k) { return L[k]; }), WARN_KINDS.filter(function (k) { return L[k]; }));
+    var count = function (k) { return k === 'any' ? D.nFixed : k === 'rm' ? D.nRemoved : L[k]; };
+    $('l-cf').textContent = t('change');
+    $('f-cf').innerHTML = opt('', t('cf.all'), !S.cf) + kinds.map(function (k) { return opt(k, t('kc.' + k) + ' · ' + F.num(count(k)), S.cf === k); }).join('');
+    if (S.cf) chips.push({ label: t('change'), value: t('kc.' + S.cf), onRemove: function () { setS({ cf: '' }); } });
+    if (S.q) chips.push({ label: t('search'), value: S.q, onRemove: function () { setS({ q: '' }); } });
+  }
+  $('w-m').hidden = !dash; if (!dash) $('w-g').hidden = true; $('w-cf').hidden = dash;
+  [$('f-m'), $('f-g'), $('f-cf')].forEach(function (s) { if (s.options.length) Kit.fitSelect(s); });
+  Kit.chips($('f-chips'), chips, clearFilters);
+  $('f-open').textContent = t('kit.filters') + (chips.length ? ' · ' + chips.length : '');
+  $('f-new').textContent = t('other'); $('f-csv').textContent = t('kit.csv'); $('f-csv').title = t('csvT');
+  $('f-link').hidden = S.src === 'own';
+  if (!$('f-link').__t) $('f-link').textContent = t('kit.link');
+  $('f-link').dataset.label = t('kit.link');
+}
+function clearFilters() { setS(S.tab === 'clean' ? { cf: '', q: '' } : { f: '', p: 'all' }); }
+function toggleF(o, ci, v) {
+  var list = o.filters.filter(function (x) { return x.ci !== ci; });
+  if (!o.filters.some(function (x) { return x.ci === ci && x.v === v; })) list.push({ ci: ci, v: v });
+  setS({ f: encF(list) });
+}
+$('tabs').addEventListener('click', function (e) { var a = e.target.closest('a[data-tab]'); if (a) { e.preventDefault(); setS({ tab: a.dataset.tab }); scrollTo(0, 0); } });
+/* the column the cleaner picked is the default, so it stays out of the link */
+$('f-m').addEventListener('change', function (e) { var D = dataOf(S.src, S.d); setS({ m: e.target.value === String(D.defM) ? '' : e.target.value }); });
+$('f-g').addEventListener('change', function (e) { var D = dataOf(S.src, S.d), v = e.target.value; setS({ g: v === String(D.defG) ? '' : v, n: '5' }); });
+$('f-cf').addEventListener('change', function (e) { setS({ cf: e.target.value, cn: '25' }); });
+$('f-new').addEventListener('click', function () { ERR = ''; setS(Object.assign({}, DEF)); scrollTo(0, 0); });
+$('f-link').addEventListener('click', function () { Kit.copyLink($('f-link')); });
+$('f-csv').addEventListener('click', exportCSV);
+Kit.filterSheet($('f-open'), { nodes: [$('f-more'), $('f-act')] });
+Kit.keys({
+  Escape: function () { if (!S.src || (S.tab === 'clean' ? !S.cf && !S.q : !S.f && S.p === 'all')) return false; clearFilters(); },
+  ArrowLeft: function () { return stepPeriod(-1); }, ArrowRight: function () { return stepPeriod(1); },
+  'ctrl+k': function () { if (!S.src) return false; if (S.tab !== 'clean') setS({ tab: 'clean' }); var q = $('ct-q'); if (q) q.focus(); }
+});
+function stepPeriod(dir) {
+  var D = S.src && S.tab === 'dash' ? dataOf(S.src, S.d) : null; if (!D || D.dateCol < 0) return false;
+  var keys = ['all'].concat(D.months.slice(-3).map(function (m) { return m.key; })), k = keys.indexOf(S.p);
+  setS({ p: keys[Math.max(0, Math.min(keys.length - 1, k + dir))] });
+}
+function panel(id, cls, title, sub, body) {
+  return '<section class="panel ' + cls + '" id="' + id + '"><header class="panel-h"><div class="panel-hd"><h2 class="panel-t">' + esc(title) + '</h2><p class="panel-s">' + esc(sub).replace(/ · /g, ' · ') + '</p></div><div class="panel-a"></div></header>' + (body || '') + '</section>';
+}
+
+/* =====================================================================================
+   7. Landing: choose a file, paste a table, or open a sample
+   ===================================================================================== */
+var PV_COLS = { cafe: [0, 1, 2, 3, 4], inv: [1, 2, 4, 5] }, PV_NARROW = { cafe: [0, 1, 4], inv: [1, 2, 4] };
+/* a few real lines of the sample: the top of the file, one clean row, then the rows that show the most kinds of mess */
+function preview(D, k, narrow) {
+  var cols = (!narrow && matchMedia('(min-width:640px)').matches ? PV_COLS : PV_NARROW)[k], pick = D.lines.slice(0, D.head + 1), pool = D.rows.slice(0, 400), got = {}, rows = [D.lines[D.rows[0].line - 1]];
+  for (var n = 0; n < 3; n++) {
+    var best = null, bs = 0;
+    pool.forEach(function (r) {
+      var sc = 0; cols.forEach(function (ci) { var f = r.fx[ci]; if (f && !got[ci + f.k + (/^[a-z]/i.test(f.from) ? 'L' : /\.$/.test(trimS(f.from)) ? 'A' : '')]) sc++; });
+      if (sc > bs) { bs = sc; best = r; }
+    });
+    if (!best) break;
+    cols.forEach(function (ci) { var f = best.fx[ci]; if (f) got[ci + f.k + (/^[a-z]/i.test(f.from) ? 'L' : /\.$/.test(trimS(f.from)) ? 'A' : '')] = 1; });
+    if (rows.indexOf(D.lines[best.line - 1]) < 0) rows.push(D.lines[best.line - 1]);
+  }
+  pick = pick.concat(rows.sort(function (a, b) { return a.line - b.line; }));
+  return '<table class="yf-raw"><tbody>' + pick.map(function (l) {
+    var cells = l.st === 'title' || l.st === 'blank' ? '<td colspan="' + cols.length + '">' + esc(l.raw.map(trimS).filter(Boolean).join(' ')) + '</td>' : cols.map(function (ci) {
+      var x = l.raw[ci] || '', bad = l.row && l.row.fx[ci];
+      return '<td>' + (bad ? '<span class="rx">' + esc(x) + '</span>' : esc(x)) + '</td>';
+    }).join('');
+    return '<tr class="' + (l.st === 'head' ? 'is-head' : l.st !== 'ok' ? 'is-off' : '') + '"><td>' + l.line + '</td>' + cells + '</tr>';
+  }).join('') + '</tbody></table>';
+}
+function viewLanding() {
+  var sm = ['cafe', 'inv'].map(function (k) {
+    var D = dataOf(k, '');
+    return '<div class="yf-s"><div class="yf-s-h"><b>' + esc(t('s.' + k)) + '</b><span class="num">' + esc(t('s.' + k + 'M', F.num(D.lines.length))) + '</span></div>' +
+      '<div class="yf-raw-w" data-k="' + k + '" tabindex="0" role="region" aria-label="' + esc(t('s.pv', t('s.' + k))) + '">' + preview(D, k) + '</div>' +
+      '<button type="button" class="btn btn-s btn-line" data-sample="' + k + '" data-fk="s-' + k + '">' + esc(t('l.open')) + '<span class="sr">: ' + esc(t('s.' + k)) + '</span></button></div>';
+  }).join('');
+  main.innerHTML = '<div class="grid">' +
+    '<section class="panel col-7 yf-up" id="p-up" aria-labelledby="up-h"><h2 class="yf-h" id="up-h">' + esc(t('l.h')) + '</h2><p class="yf-lead">' + esc(t('l.lead')) + '</p>' +
+    '<div class="yf-drop" id="drop"><button type="button" class="btn btn-key" id="pick" data-fk="pick">' + esc(t('l.pick')) + '</button>' +
+    '<p class="yf-or">' + esc(t('l.or')) + '</p><p class="yf-hint">' + esc(t('l.hint')) + '</p></div>' +
+    '<p class="yf-err" id="err" role="alert"' + (ERR ? '' : ' hidden') + '>' + (ERR ? '<b>' + esc(t('e.pre')) + '</b><span>' + esc(t('e.' + ERR)) + '</span><button type="button" class="link-go" data-sample="cafe" data-fk="err-s">' + esc(t('e.sample')) + '</button>' : '') + '</p>' +
+    '<div class="yf-paste"><label class="yf-paste-l" for="paste"><span>' + esc(t('l.paste')) + '</span><kbd>Ctrl</kbd><kbd>C</kbd><i aria-hidden="true">→</i><kbd>Ctrl</kbd><kbd>V</kbd></label>' +
+    '<textarea id="paste" data-fk="paste" spellcheck="false" placeholder="' + esc(t('l.ph')) + '"></textarea>' +
+    '<div class="yf-paste-a"><button type="button" class="btn btn-s btn-line" id="paste-go" data-fk="paste-go">' + esc(t('l.build')) + '</button><span>' + esc(t('l.pasteN')) + '</span></div></div>' +
+    '<input type="file" id="file" hidden accept=".xlsx,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></section>' +
+    '<section class="panel col-5" id="p-samples"><header class="panel-h"><div class="panel-hd"><h2 class="panel-t">' + esc(t('l.sT')) + '</h2><p class="panel-s">' + esc(t('l.sS')) + '</p></div></header><div class="yf-sm">' + sm + '</div></section></div>' +
+    '<section class="panel yf-steps" aria-label="' + esc(t('st.aria')) + '">' + [1, 2, 3].map(function (n) {
+      return '<div class="yf-step"><h3><kbd>' + n + '</kbd>' + esc(t('st.' + n)) + '</h3><p>' + esc(t('st.' + n + 'p')) + '</p></div>';
+    }).join('') + '</section>';
+  /* a preview that does not fit its card (two cards side by side on a tablet) shows fewer columns instead of a cut one */
+  main.querySelectorAll('.yf-raw-w').forEach(function (w) { if (w.scrollWidth > w.clientWidth + 1) w.innerHTML = preview(dataOf(w.dataset.k, ''), w.dataset.k, true); });
+  var drop = $('drop'), file = $('file'), ta = $('paste');
+  $('pick').addEventListener('click', function () { file.click(); });
+  file.addEventListener('change', function () { if (file.files[0]) openFile(file.files[0]); });
+  $('paste-go').addEventListener('click', function () { openText(ta.value, true); });
+  ta.addEventListener('paste', function () { setTimeout(function () { if (ta.value.indexOf('\n') > 0) openText(ta.value, false); }, 0); });
+  main.querySelectorAll('[data-sample]').forEach(function (b) { b.addEventListener('click', function () { ERR = ''; setS(Object.assign({}, DEF, { src: b.dataset.sample })); scrollTo(0, 0); }); });
+  if (keyIO) { keyIO.disconnect(); keyIO.observe($('pick')); } else setKey(true);
+}
+function fail(e) {
+  ERR = (e && e.yf) || 'read';
+  if (S.src) { Kit.state.set(Object.assign({}, DEF), { silent: true }); }
+  render(); scrollTo(0, 0);
+}
+function openOwn(x) {
+  try { analyse(x, null); } catch (e) { return fail(e); }                       // check that it reads as a table before leaving the landing view
+  OWN = { name: x.name || '', grid: x.grid, sheet: x.sheet || '', more: x.more || 0 }; ERR = ''; cache = {};
+  try { var js = JSON.stringify(OWN); if (js.length < 3e6) sessionStorage.setItem('ctrl-yf', js); else sessionStorage.removeItem('ctrl-yf'); } catch (e) {}
+  Kit.state.set(Object.assign({}, DEF, { src: 'own' }), { silent: true });
+  render(); Kit.flash(main); scrollTo(0, 0);
+}
+function openFile(f) { readFile(f).then(openOwn, fail); }
+function openText(text, loud) {
+  if (!text.trim()) { if (loud) fail(yfErr('empty')); return; }
+  openOwn({ name: '', grid: parseText(text) });
+}
+
+/* =====================================================================================
+   8. Dashboard
+   ===================================================================================== */
+function kv(o, v) {
+  if (o.kind === 'gel') return Kit.kpiValue(Math.round(v), 'gel');
+  return v % 1 && Math.abs(v) < 1000 ? { html: esc(F.num(v, 1)), title: F.num(v, 2) } : Kit.kpiValue(Math.round(v), 'num');
+}
+function kpis(el, o) {
+  var D = o.D, tiles = [], T = o.total, g1 = o.groups && o.groups[0], g2 = o.groups && o.groups[1], mom = o.mom && S.p !== 'all' ? o.mom : null;
+  if (o.di >= 0) {
+    var prev = mom ? o.mSum(mom.P) : 0, pd = mom ? prev / ((mom.P.b - mom.P.a) / DAY + 1) : 0, pn = mom ? F.date(mom.P.a, 'm') : '';
+    var weeks = buckets(o, 'week').filter(function (b) { return !b.partial; }).map(function (b) { return b.v / 7; });
+    var we = (o.wd[5].sum + o.wd[6].sum) / Math.max(1, o.wd[5].n + o.wd[6].n), wk = sum(o.wd.slice(0, 5), function (x) { return x.sum; }) / Math.max(1, sum(o.wd.slice(0, 5), function (x) { return x.n; }));
+    tiles.push({ key: 'tot', label: o.mName + ' · ' + t('kp.tot'), raw: T, value: kv(o, T),
+      delta: mom && prev ? dlt(T / prev - 1, o.cost) : { text: t('kp.rows', F.num(o.rows.length)), cls: 'flat' }, abs: mom && prev ? (o.kind === 'gel' ? F.gelSigned(Math.round(T - prev)) : '') : '',
+      base: mom && prev ? pn + ': ' + o.fs(prev) : o.range, spark: weeks.length >= 3 && o.dated ? { values: weeks } : null });
+    tiles.push({ key: 'avg', label: t('kp.avg'), raw: o.avg, value: kv(o, o.avg),
+      delta: mom && pd ? dlt(o.avg / pd - 1, o.cost) : { text: t('kp.days', F.num(o.days)), cls: 'flat' },
+      base: mom && pd ? pn + ': ' + t('kp.perDay', o.fv(pd)) : t('kp.split', o.fv(wk), o.fv(we)),
+      spark: o.days >= 10 && o.dated ? { values: o.roll.slice(o.ia, o.ib + 1) } : null });
+    var bi = o.best.i, bv = bi >= 0 ? o.best.v : 0, ratio = o.avg > 0 ? bv / o.avg : 0;
+    tiles.push({ key: 'best', label: t(o.neutral ? 'kp.bestC' : 'kp.best'), raw: bv, value: kv(o, bv),
+      delta: { text: bi >= 0 ? F.date(dayMs(D, bi), 'wd') + (holiday(dayMs(D, bi)) ? ' · ' + holiday(dayMs(D, bi)) : '') : '–', cls: 'flat' },
+      base: bi >= 0 && ratio >= 2 ? t('kp.overX', F.num(ratio, ratio >= 10 ? 0 : 1).replace(/[.,]0$/, '')) : bi >= 0 && ratio >= 1.005 ? t('kp.over', F.pct(ratio - 1, 0)) : '',   // "4,7 times" reads; "369% more" does not
+      bullet: bi >= 0 && bv > 0 ? { value: bv, target: o.avg, max: bv * 1.04, label: t('kp.avgTick', o.fv(o.avg)) } : null });
+  } else {
+    tiles.push({ key: 'tot', label: o.mName + ' · ' + t('kp.tot'), raw: T, value: kv(o, T), delta: { text: t('kp.rows', F.num(o.rows.length)), cls: 'flat' }, base: t('kp.nodate') });
+    if (o.mi >= 0) {                                                            // counting rows, the average and the largest row are both 1
+      var vs = o.rows.map(o.val).sort(function (a, b) { return a - b; }), med = vs.length ? (vs[(vs.length - 1) >> 1] + vs[vs.length >> 1]) / 2 : 0;
+      tiles.push({ key: 'avg', label: t('kp.avgRow'), raw: o.rows.length ? T / o.rows.length : 0, value: kv(o, o.rows.length ? T / o.rows.length : 0), delta: { text: t('kp.med', o.fv(med)), cls: 'flat' }, base: '' });
+      var mx = o.maxRow ? o.val(o.maxRow) : 0;
+      tiles.push({ key: 'best', label: t('kp.max'), raw: mx, value: kv(o, mx), delta: { text: o.maxRow ? t('lineN', o.maxRow.line) : '–', cls: 'flat' }, base: o.maxRow && T ? t('kp.ofTot', F.pct(mx / T, 1)) : '' });
+    }
+  }
+  if (o.groups && o.groups.length) {
+    var sh = o.selOn ? (o.sel ? o.sel.value / o.groupTotal : 0) : g1.value / o.groupTotal, name = o.selOn ? (o.sel ? o.sel.label : o.filters.filter(function (f) { return f.ci === o.gi; })[0].v) : g1.label;
+    /* picking the leader itself leaves this number as it was (the largest share IS the selection's share); the label and the detail line change */
+    tiles.push({ key: 'share', label: t(o.selOn ? 'kp.shareSel' : 'kp.share'), raw: sh, value: Kit.kpiValue(sh, 'pct'), delta: { text: name, cls: 'flat' },
+      base: t('groupBy', colName(D.cols[o.gi])),
+      bullet: { value: sh, target: !o.selOn && g2 ? g2.value / o.groupTotal : undefined, max: 1, label: !o.selOn && g2 ? t('kp.second', g2.label, F.pct(g2.value / o.groupTotal, 1)) : o.selOn && g1 ? t(o.neutral ? 'kp.leadC' : 'kp.lead', g1.label, F.pct(g1.value / o.groupTotal, 1)) : '' } });
+  }
+  Kit.kpis(el, tiles);
+}
+function trendHeadline(o) {
+  if (o.empty || !o.dated) return t('h.none', o.scope, o.range);
+  var D = o.D, mom = o.mom, pre = o.scope ? o.scope + ' · ' : '', bi = o.best.i, h = bi >= 0 ? holiday(dayMs(D, bi)) : '';
+  var peak = bi >= 0 && o.days > 7 ? F.date(dayMs(D, bi), 'wd') + (h ? ' (' + h + ')' : '') : '';
+  if (mom && o.mSum(mom.P) > 0 && o.mSum(mom.M) > 0)
+    return pre + t('h.mom', mom.M, o.fs(o.mSum(mom.M)), mom.P, dlt(o.mSum(mom.M) / o.mSum(mom.P) - 1).text, mom.notLast ? '' : peak, !!mom.notLast);
+  return pre + t('h.tot', o.fs(o.total), F.num(o.days), peak);
+}
+function trendChart(el, o) {
+  var D = o.D, g = o.grain, bk = o.bk, xs = bk.map(function (b) { return dayMs(D, b.a); }), vals = bk.map(function (b) { return b.v; });
+  var partial = []; bk.forEach(function (b, i) { if (b.partial) partial.push(i); });
+  var rng = function (b) { return F.range(dayMs(D, b.a), dayMs(D, b.b), true); }, ann = [], bi = o.best.i;
+  /* totals of a few periods are bars: a week cut short by the edge of the file is then a short dashed bar, not a cliff at the end of a line */
+  var asBars = g === 'month' || (g === 'week' && bk.length <= 26);
+  var opts = {
+    x: xs, grain: g, yKind: o.kind, height: innerWidth >= 1024 ? 320 : 0, partial: partial, empty: { onReset: clearFilters },
+    fill: function (box) { var nb = $('c-board'), bn = $('bn'); return innerWidth >= 1024 && nb ? Math.max(300, nb.getBoundingClientRect().bottom + (bn && !bn.hidden ? bn.offsetHeight : 0) - box.getBoundingClientRect().top) : 0; },
+    ariaLabel: t('aria.trend', trendHeadline(o), o.mName, o.fv(o.total), o.range)
+  };
+  if (g === 'day') {
+    var roll = o.roll.slice(o.ia, o.ib + 1), useRoll = bk.length >= 14;
+    if (bi >= 0 && bk.length > 7) { var hn = holiday(dayMs(D, bi)); ann.push({ i: bi - o.ia, label: t('peak') + ' · ' + F.date(dayMs(D, bi), 'wd') + (hn ? ' · ' + hn : '') + ' · ' + o.fv(o.best.v), short: t('peak') + ' ' + F.date(dayMs(D, bi), 'd') }); }
+    if (o.gap) {
+      var ga = Math.max(o.gap.from, o.ia), gb = Math.min(o.gap.to, o.ib), gt = F.range(dayMs(D, ga), dayMs(D, gb));
+      ann[o.filters.some(function (f) { return f.v === o.gap.v; }) ? 'unshift' : 'push']({ from: ga - o.ia, to: gb - o.ia, label: t('gapL', o.gap.v, gt), short: t('gapS', o.gap.v) });
+    }
+    opts.series = useRoll ? [{ name: t('ser.day'), values: vals, role: 'context' }, { name: t('ser.roll'), values: roll, role: 'primary' }] : [{ name: o.mName, values: vals, role: 'primary', type: 'area', label: false }];
+    opts.tooltip = function (i) {
+      var ms = dayMs(D, bk[i].a), hd = holiday(ms), rows = [{ name: useRoll ? t('ser.dayT') : o.mName, value: o.fv(vals[i]), color: useRoll ? 'var(--d-context)' : 'var(--d-primary)' }];
+      if (useRoll && roll[i] != null) rows.push({ name: t('ser.roll'), value: o.fv(roll[i]), color: 'var(--d-primary)' });
+      return { title: F.date(ms, 'wdy'), rows: rows, note: hd || (o.cnt[bk[i].a] ? t('rowsN', F.num(o.cnt[bk[i].a])) : t('noRows')),
+        short: o.fv(vals[i]) + (useRoll && roll[i] != null ? ' · ' + t('ser.rollS') + ' ' + o.fv(roll[i]) : '') };
+    };
+  } else {
+    var top = -1; bk.forEach(function (b, i) { if (!b.partial && (top < 0 || b.v > bk[top].v)) top = i; });
+    var pw = t(o.neutral ? 'peakWC' : 'peakW');
+    /* up to 12 bars carry their values, which already say which one is the tallest */
+    if (g === 'week' && top >= 0 && bk.length > 12) ann.push({ i: top, label: pw + ' · ' + rng(bk[top]) + ' · ' + o.fv(bk[top].v), short: pw });
+    opts.series = [{ name: o.mName, values: vals, role: 'primary', type: asBars ? 'bar' : 'area', label: false }];
+    opts.tooltip = function (i) {
+      var b = bk[i], n = b.b - b.a + 1, prev = i > 0 && !b.partial && !bk[i - 1].partial && bk[i - 1].v ? dlt(b.v / bk[i - 1].v - 1).text + ' ' + t(g === 'week' ? 'vsWeek' : 'vsMonth') : '';
+      return { title: (g === 'month' && !b.partial ? F.date(dayMs(D, b.a), 'my') : rng(b)) + (b.partial ? ' ' + t('kit.partial') : ''),
+        rows: [{ name: o.mName, value: o.fv(b.v), color: asBars ? 'var(--d-primary-fill)' : 'var(--d-primary)' }, { name: t('kp.avg'), value: o.fv(b.v / n) }],
+        note: prev || t('daysN', n), short: o.fv(b.v) + ' · ' + t('kp.perDay', o.fv(b.v / n)) };
+    };
+    if (g === 'week') {
+      /* ticks say the real first day of a bucket (the file starts on 1 October, not on the Monday before it) */
+      var want = Math.max(3, Math.floor((el.clientWidth || 600) / 84)), firsts = [];
+      bk.forEach(function (b, i) { if (i === 0 || new Date(dayMs(D, b.a)).getUTCMonth() !== new Date(dayMs(D, bk[i - 1].a)).getUTCMonth()) firsts.push(i); });
+      if (firsts.length < 3) { firsts = []; for (var q = 0; q < bk.length; q += Math.ceil(bk.length / want)) firsts.push(q); }
+      var step = Math.ceil(firsts.length / want);
+      opts.xTicks = firsts.filter(function (_, k) { return k % step === 0; }).map(function (i) { return { i: i, label: F.date(dayMs(D, bk[i].a), 'd') }; });
+      el.dataset.firstTick = dayMs(D, bk[0].a); el.dataset.dataStart = D.dmin;
+    }
+    if (asBars && bk.length <= 12) opts.barLabels = true;
+  }
+  opts.annotations = ann;
+  Kit.chart[asBars ? 'bars' : 'line'](el, opts);
+}
+function boardHeadline(o) {
+  var gs = o.groups, T = o.groupTotal, p = function (g) { return F.pct(g.value / T, 1); };   // one decimal, the same number the tile and the tooltip show
+  if (!gs.length || !T) return t('kit.empty');
+  if (o.sel) return t('h.sel', o.sel.label, p(o.sel));
+  if (gs.length === 1) return t('h.only', gs[0].label);
+  var k = 1; while (k < gs.length && p(gs[k]) === p(gs[0])) k++;
+  if (k > 2) return t('h.tieN', k, p(gs[0]), k === gs.length);
+  if (k === 2) return t('h.tie', gs[0].label, gs[1].label, p(gs[0]));
+  return t(o.neutral ? 'h.leadC' : 'h.lead', gs[0].label, p(gs[0]), gs[1].label, p(gs[1]));
+}
+function board(el, o) {
+  var D = o.D, gs = o.groups, N = +S.n, mom = o.mom, top = gs.slice(0, N), T = o.groupTotal;
+  if (o.sel && top.indexOf(o.sel) < 0) top.push(o.sel);
+  var rest = gs.filter(function (g) { return top.indexOf(g) < 0; });
+  if (rest.length === 1) { top.push(rest[0]); rest = []; }
+  var big = gs.length && gs[0].value >= 10000, vt = function (v) { return big ? F.short(v, true) : F.num(v, o.kind === 'gel' || v % 1 === 0 ? 0 : 1); };
+  var rows = top.map(function (g) { return { key: g.key, label: g.label, value: g.value, valueText: vt(g.value), delta: mom && g.prev > 0 ? g.cur / g.prev - 1 : NaN, g: g }; });
+  if (rest.length) {
+    var rc = sum(rest, function (g) { return g.cur; }), rp = sum(rest, function (g) { return g.prev; }), rv = sum(rest, function (g) { return g.value; });
+    rows.push({ key: 'rest', label: t('otherN', rest.length), value: rv, valueText: vt(rv), delta: mom && rp > 0 ? rc / rp - 1 : NaN, g: { n: sum(rest, function (g) { return g.n; }), cur: rc, prev: rp }, rest: true });
+  }
+  Kit.chart.hbars(el, {
+    rows: rows, head: [colName(D.cols[o.gi]), o.mi < 0 ? t('rowsT') : o.mName + (o.kind === 'gel' ? ', ₾' : ''), mom ? F.date(mom.M.a, 'm') + ' / ' + F.date(mom.P.a, 'm') : ''],
+    selected: o.sel ? o.sel.key : null, ariaLabel: boardHeadline(o), deltaDownIsGood: o.cost,
+    onClick: function (k) { if (k === 'rest') { setS({ n: '10' }); return; } var g = gs.filter(function (x) { return x.key === k; })[0]; if (g && !g.blank) toggleF(o, o.gi, g.label); },
+    tooltip: function (r) {
+      var tr = [{ name: o.mName, value: o.fv(r.value), color: 'var(--d-primary-fill)' }, { name: t('share'), value: F.pct(T ? r.value / T : 0, 1) }, { name: t('rowsT'), value: F.num(r.g.n) }];
+      if (mom) tr.push({ name: F.date(mom.M.a, 'my'), value: o.fv(r.g.cur) }, { name: F.date(mom.P.a, 'my'), value: o.fv(r.g.prev) });
+      return { title: r.label, rows: tr, hint: r.rest ? t('showAll') : r.g.blank ? '' : t('kit.clickFilter') };
+    }
+  });
+  el.dataset.total = T;
+  el.classList.toggle('is-long', rows.some(function (r) { return r.label.length > 14; }));   // phones: a long name gets its own line above the bar
+}
+function weekdayHeadline(o) {
+  var w = o.wd.map(function (x, i) { return { i: i, avg: x.avg, n: x.n }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.avg - a.avg; });
+  if (o.empty || !o.dated || w.length < 2) return t('kit.empty');
+  return t(o.neutral ? 'h.wdC' : 'h.wd', t('wdF')[w[0].i], o.fv(w[0].avg), t('wdF')[w[w.length - 1].i], o.fv(w[w.length - 1].avg));
+}
+function weekdayChart(el, o) {
+  var names = t('wdS'), full = t('wdF'), vals = o.wd.map(function (x) { return x.n ? x.avg : null; });
+  Kit.chart.bars(el, {
+    x: names, grain: null, yKind: o.kind, height: 236, barLabels: true, empty: { onReset: clearFilters }, ariaLabel: weekdayHeadline(o),
+    series: [{ name: t('kp.avg'), values: vals, role: 'primary' }],
+    tooltip: function (i) { var x = o.wd[i]; return { title: full[i], rows: [{ name: t('kp.avg'), value: o.fv(x.avg), color: 'var(--d-primary-fill)' }, { name: t('wdCount'), value: F.num(x.n) }, { name: t('kp.tot'), value: o.fv(x.sum) }], short: o.fv(x.avg) + ' · ' + t('daysN', x.n) }; }
+  });
+}
+function idCol(D) { var c = D.cols.filter(function (x) { return x.type === 'text'; })[0]; return c ? c.i : -1; }
+function whoCol(o) { var D = o.D, c = D.cols.filter(function (x) { return x.type === 'cat'; })[0]; return c ? c.i : -1; }
+function unpaidTable(el, o) {
+  var D = o.D, list = o.unpaid, so = S.usort.split(':'), ic = idCol(D), wc = whoCol(o), unit = t(S.src === 'inv' ? 'u.inv' : 'u.row');
+  if (!list.length) { Kit.empty(el, { height: 236, text: t(S.f || S.p !== 'all' ? 'paidAll' : 'paidAll0'), onReset: S.f || S.p !== 'all' ? clearFilters : null }); return; }
+  var dStyle = new Date(D.dmin).getUTCFullYear() === new Date(D.dmax).getUTCFullYear() ? 'd' : 'dmy', udp = o.ui >= 0 ? (o.uGel ? 2 : D.cols[o.ui].dp) : 0;   // the year is in the line under the title
+  var G = { id: function (x) { return ic >= 0 ? x.r.v[ic] : x.line; }, date: function (x) { return o.di >= 0 ? x.r.v[o.di] || 0 : 0; }, who: function (x) { return wc >= 0 ? x.r.v[wc] : ''; }, amt: function (x) { return x.amt; }, age: function (x) { return x.age; } }, get = G[so[0]];
+  var dir = so[1] === 'asc' ? 1 : -1, sorted = list.slice().sort(function (a, b) { var x = get(a), y = get(b); return (typeof x === 'string' ? x.localeCompare(y, Kit.lang()) : x - y) * dir || a.line - b.line; });
+  var cap = 7, shown = S.ua || sorted.length <= cap + 1 ? sorted : sorted.slice(0, cap), cols = [];
+  cols.push({ key: 'id', label: ic >= 0 ? colName(D.cols[ic]) : t('lineH'), hide: 'm', value: G.id, html: function (x) { return '<span class="num">' + esc(ic >= 0 ? x.r.v[ic] : x.line) + '</span>'; } });
+  if (o.di >= 0) cols.push({ key: 'date', label: colName(D.cols[o.di]), value: G.date, html: function (x) { return x.r.v[o.di] != null ? '<span class="nb">' + F.date(x.r.v[o.di], dStyle) + '</span>' : ''; } });
+  if (wc >= 0) cols.push({ key: 'who', label: colName(D.cols[wc]), value: G.who, html: function (x) { return esc(x.r.v[wc]); } });
+  if (o.ui >= 0) cols.push({ key: 'amt', label: o.uName + (o.uGel ? ', ₾' : ''), num: true, value: function (x) { return x.amt; }, html: function (x) { return F.num(x.amt, udp); } });
+  if (o.di >= 0) cols.push({ key: 'age', label: t('age'), num: true, title: t('ageT', F.date(D.dmax, 'dmy')), value: function (x) { return x.age; }, html: function (x) { return F.num(x.age); } });
+  var tot = { id: esc(t('kit.total')) + ' · ' + F.num(list.length) + ' ' + esc(unit), amt: F.num(o.unpaidSum, udp) };
+  if (cols[1]) tot[cols[1].key] = '<span class="m-only">' + esc(t('kit.total')) + '</span>';      // phones: the count is in the title; a second line here would break the row
+  Kit.table(el, { rows: shown, rowKey: function (x) { return x.line; }, sort: { key: so[0], dir: so[1] }, onSort: function (k, d) { setS({ usort: k + ':' + d }); },
+    onRow: function (x) { setS({ row: x.line }); }, columns: cols, total: tot });
+  el.dataset.sum = o.unpaidSum; el.dataset.count = list.length;
+  if (shown.length < sorted.length) {
+    el.insertAdjacentHTML('beforeend', '<div class="yf-more"><button type="button" class="link-go" id="ua" data-fk="ua">' + esc(t('moreN', sorted.length - shown.length)) + '</button><span>' + esc(t('shownN', shown.length, sorted.length)) + '</span></div>');
+    $('ua').addEventListener('click', function () { setS({ ua: '1' }); });
+  }
+}
+function findings(el, o) {
+  var D = o.D, rows = [], plain = !S.f && S.p === 'all', mom = o.mom, gs = o.groups || [], T = o.groupTotal;
+  if (o.unpaid && o.unpaid.length) {
+    var old = o.unpaid.slice().sort(function (a, b) { return b.age - a.age; })[0], wc = whoCol(o);
+    rows.push({ status: 'bad', num: o.ui >= 0 ? o.ufv(o.unpaidSum) : F.num(o.unpaid.length), text: t('f.unpaid', o.unpaid.length, wc >= 0 ? old.r.v[wc] : '', old.age, S.src === 'inv'), onShow: function () { setS({ usort: 'age:desc', ua: '1' }); var p = $('p-second'); if (p) p.scrollIntoView({ block: 'start' }); } });
+  }
+  /* the file's own "total" line against the cleaned total: visible only when nothing is filtered */
+  var fileTot = D.totals.length && o.mi >= 0 ? nCore(D.totals[D.totals.length - 1].raw[o.mi]) : null;
+  if (plain && fileTot && Math.abs(fileTot.v - o.total) > .5 && D.log.dup)
+    rows.push({ status: 'warn', num: o.kind === 'gel' ? F.gelSigned(Math.round(fileTot.v - o.total)) : (fileTot.v > o.total ? '+' : '\u2212') + F.num(Math.abs(fileTot.v - o.total)), text: t('f.fileTot', o.fv(fileTot.v), o.fv(o.total), D.log.dup),
+      onShow: function () { setS({ tab: 'clean', cv: 'raw', cf: 'dup', cn: '25' }); scrollTo(0, 0); } });
+  if (o.gap && rows.length < 3) {
+    var gp = o.gap, n = Math.min(gp.to, o.ib) - Math.max(gp.from, o.ia) + 1;
+    rows.push({ status: 'warn', num: t('daysN', n), text: t('f.gap', gp.v, F.range(dayMs(D, Math.max(gp.from, o.ia)), dayMs(D, Math.min(gp.to, o.ib)))),
+      onShow: o.filters.some(function (f) { return f.ci === gp.ci && f.v === gp.v; }) && S.gr === 'day' ? null : function () { setS({ f: encF(o.filters.filter(function (f) { return f.ci !== gp.ci; }).concat([{ ci: gp.ci, v: gp.v }])), gr: o.days > 92 ? 'day' : S.gr }); } });
+  }
+  if (mom && !o.selOn && rows.length < 3) {
+    var fresh = gs.filter(function (g) { return g.cur > 0 && g.prev === 0 && !g.blank; })[0];
+    var moved = gs.filter(function (g) { return g.prev > 0 && T && g.value / T >= .03; }).map(function (g) { return { g: g, d: g.cur / g.prev - 1 }; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); })[0];
+    if (moved && Math.abs(moved.d) >= .005) rows.push({ status: o.cost ? (moved.d > 0 ? 'warn' : 'good') : moved.d > 0 ? 'good' : 'bad', num: dlt(moved.d).text, text: t('f.move', moved.g.label, moved.d > 0, F.date(mom.M.a, 'm'), o.fv(moved.g.cur), F.date(mom.P.a, 'm'), o.fv(moved.g.prev)), onShow: function () { toggleF(o, o.gi, moved.g.label); } });
+    if (fresh && rows.length < 3) rows.push({ status: o.cost ? '' : 'good', num: o.fv(fresh.cur), text: t('f.fresh', fresh.label, mom.M), onShow: function () { toggleF(o, o.gi, fresh.label); } });
+  }
+  /* one value picked: how it moved against the rest, and what one of its rows is worth */
+  if (o.selOn && o.sel) {
+    var sl = o.sel, others = gs.filter(function (g) { return g !== sl; }), oc = sum(others, function (g) { return g.cur; }), op = sum(others, function (g) { return g.prev; });
+    if (mom && sl.prev > 0 && rows.length < 3) {
+      var sd = sl.cur / sl.prev - 1;
+      rows.push({ status: o.cost ? (sd > 0 ? 'warn' : 'good') : sd >= 0 ? 'good' : 'bad', num: dlt(sd).text, text: t('f.selMom', sl.label, F.date(mom.M.a, 'm'), o.fv(sl.cur), F.date(mom.P.a, 'm'), o.fv(sl.prev), op > 0 ? dlt(oc / op - 1).text : '') });
+    }
+    if (o.mi >= 0 && others.length && sl.n && rows.length < 3)
+      rows.push({ status: '', num: o.fv(sl.value / sl.n), text: t('f.selRow', sl.label, F.num(sl.n), o.fv(T / sum(gs, function (g) { return g.n; }))) });
+  }
+  if (o.blankM && rows.length < 3) rows.push({ status: 'warn', num: F.num(o.blankM), text: t('f.blank', o.blankM, o.mName), onShow: function () { setS({ tab: 'clean', cv: 'clean', cf: 'empty', cn: '25' }); scrollTo(0, 0); } });
+  if (rows.length < 3 && gs.length > 2 && !o.selOn) {
+    var k = Math.min(3, gs.length - 1), s3 = sum(gs.slice(0, k), function (g) { return g.value; }) / T;
+    rows.push({ status: '', num: F.pct(s3, 0), text: t('f.conc', k, gs.length, colName(D.cols[o.gi]), gs.slice(0, k).map(function (g) { return g.label; }).join(', ')) });
+  }
+  if (rows.length < 3 && o.di >= 0 && o.days >= 14) {
+    var w = o.wd.map(function (x, i) { return { i: i, avg: x.avg }; }).sort(function (a, b) { return b.avg - a.avg; });
+    if (w[6].avg > 0 && w[0].avg / w[6].avg >= 1.05) rows.push({ status: '', num: t('f.x', F.num(w[0].avg / w[6].avg, 1).replace(/[.,]0$/, '')), text: t(o.cost ? 'f.wdC' : 'f.wd', t('wdF')[w[0].i], t('wdF')[w[6].i]) });
+  }
+  if (!rows.length) rows.push({ status: '', num: o.fv(o.total), text: t('f.plain', F.num(o.rows.length)) });
+  Kit.findings(el, rows);
+}
+function topRows(el, o) {
+  var D = o.D, rows = o.rows.slice().sort(function (a, b) { return o.val(b) - o.val(a); }).slice(0, 8), show = D.cols.filter(function (c) { return c.i !== o.mi; }).slice(0, 3);
+  Kit.table(el, { rows: rows, rowKey: function (r) { return r.line; }, onRow: function (r) { setS({ row: r.line }); }, empty: { onReset: clearFilters },
+    columns: [{ key: 'line', label: t('lineH'), html: function (r) { return '<span class="num">' + r.line + '</span>'; } }].concat(show.map(function (c) { return { key: 'c' + c.i, label: colName(c), html: function (r) { return cellHtml(D, r, c, false); } }; }),
+      o.mi >= 0 ? [{ key: 'm', label: o.mName + (o.kind === 'gel' ? ', ₾' : ''), num: true, html: function (r) { return F.num(o.val(r), D.cols[o.mi].dp); } }] : []) });
+}
+function viewDash(o) {
+  var D = o.D, hasDate = o.di >= 0, hasG = o.gi >= 0, sub = (o.range ? o.range : t('allRows')) + (o.scope ? ' · ' + o.scope : '');
+  var note = '<div class="yf-note" id="note"><i class="yf-ck" aria-hidden="true"></i><span class="num">' + (D.nFixed || D.nRemoved ? t('note', F.num(D.nFixed), F.num(D.nRemoved), F.num(D.rows.length)) : t('note0', F.num(D.rows.length))) + '</span>' +
+    '<button type="button" class="link-go" id="note-go" data-fk="note-go">' + esc(t('noteGo')) + '</button></div>';
+  var gName = hasG ? colName(D.cols[o.gi]) : '', mom = o.mom;
+  var pBoard = hasG ? panel('p-board', hasDate ? 'col-4' : 'col-8', boardHeadline(o), t('sub.board', gName, mom ? F.date(mom.M.a, 'm') + ' / ' + F.date(mom.P.a, 'm') : ''), '<div id="c-board-w"><div id="c-board"></div><div class="yf-bn" id="bn" hidden><span></span><div id="f-n"></div></div></div>') : '';
+  var pFind = panel('p-find', hasDate ? 'col-4' : '', t('kit.main'), sub, '<div id="c-find"></div>'), h, inv = S.src === 'inv';
+  if (o.empty) {
+    /* nothing matches: say it once, with the way out; the leaderboard stays as the list of what the other filters do hold */
+    var wb = hasG && o.groups.length > 0;
+    if (!wb) pBoard = '';
+    h = '<div class="grid">' + panel('p-trend', wb ? 'col-8' : 'col-12', t('h.none', o.scope, o.range), o.mName + (o.kind === 'gel' ? ' · ₾' : ''), '<div id="c-trend"></div>') + pBoard + '</div>';
+  } else if (hasDate) {
+    var grainT = o.grain === 'day' ? (o.bk.length >= 14 ? t('g.dayRoll') : t('g.day')) : t('g.' + o.grain);
+    var second = o.unpaid ? panel('p-second', 'col-8', o.unpaid.length ? t('h.unpaid', F.num(o.unpaid.length), o.ui >= 0 ? o.ufv(o.unpaidSum) : '', Math.max.apply(null, o.unpaid.map(function (x) { return x.age; })), inv) : t('h.unpaid0', inv),
+        t('sub.unpaid', colName(D.cols[D.paidCol]), F.date(D.dmax, 'dmy')) + (o.scope || S.p !== 'all' ? ' · ' + sub : ''), '<div id="c-unpaid"></div>')
+      : panel('p-second', 'col-8', weekdayHeadline(o), t('sub.wd', o.mName, o.kind === 'gel' ? '₾' : '', sub), '<div data-view="chart" id="c-wd"></div>');
+    h = '<div class="grid">' + panel('p-trend', hasG ? 'col-8' : 'col-12', trendHeadline(o), t('sub.trend', o.mName, o.kind === 'gel' ? '₾' : '', grainT, sub), '<div data-view="chart" id="c-trend"></div>') + pBoard + '</div>' +
+      '<div class="grid">' + second + pFind + '</div>';
+  } else {
+    /* only columns whose values read as dates are offered; a table without any gets the plain explanation */
+    var cand = D.cols.filter(function (c) { return c.dateLike && c.type !== 'date'; });
+    var ask = '<section class="panel yf-ask" id="p-ask"><header class="panel-h"><div class="panel-hd"><h2 class="panel-t">' + esc(t('ask.t')) + '</h2></div></header><p>' + esc(t(cand.length ? 'ask.p' : 'ask.p0')) + '</p>' +
+      (cand.length ? '<label class="sel"><span>' + esc(t('ask.l')) + '</span><select id="ask-d" data-fk="ask-d">' + opt('', t('ask.none'), true) + cand.map(function (c) { return opt(c.i, colName(c), false); }).join('') + '</select></label>' +
+        '<p class="yf-ask-e" id="ask-e" role="alert" hidden></p>' : '') + '</section>';
+    h = '<div class="grid">' + (pBoard || panel('p-top', 'col-8', t('h.top', o.mName), sub, '<div id="c-top"></div>')) + '<div class="col-4 yf-stack">' + ask + pFind + '</div></div>';
+  }
+  main.innerHTML = note + '<div id="kpis"></div>' + h + '<div id="built"></div>';
+  $('note-go').addEventListener('click', function () { setS({ tab: 'clean' }); scrollTo(0, 0); });
+  kpis($('kpis'), o);
+  Kit.builtFrom($('built'), [D.name || t('pasted')].concat(D.sheet ? [t('sheetN', D.sheet)] : []));
+  if (o.empty) {
+    if ($('c-board')) board($('c-board'), o);
+    Kit.empty($('c-trend'), { height: innerWidth >= 1024 ? 300 : 180, text: t('empty.hint'), onReset: clearFilters });
+    return;
+  }
+  if (hasG) {
+    board($('c-board'), o);
+    if (o.groups.length > 6) {
+      $('bn').hidden = false; $('bn').firstChild.textContent = t('ofN', F.num(o.groups.length));
+      Kit.seg($('f-n'), { label: t('topN'), value: S.n, options: [{ value: '5', label: t('top', 5) }, { value: '10', label: t('top', 10) }], onChange: function (v) { setS({ n: v }); } });
+    }
+  } else if (!hasDate) topRows($('c-top'), o);
+  if (hasDate) {
+    var pa = $('p-trend').querySelector('.panel-a'), seg = document.createElement('div'); seg.id = 'f-grain'; pa.appendChild(seg);
+    Kit.seg(seg, { label: t('grain'), value: o.grain, options: ['day', 'week', 'month'].map(function (g) { return { value: g, label: t('gr.' + g) }; }), onChange: function (v) { setS({ gr: v }); } });
+    trendChart($('c-trend'), o);
+    var roll = o.grain === 'day' && o.bk.length >= 14;
+    Kit.asTable($('p-trend'), { id: 'trend', columns: [{ label: t(o.grain === 'day' ? 'col.date' : 'col.period') }, { label: o.mName + (o.kind === 'gel' ? ', ₾' : ''), num: true }].concat(roll ? [{ label: t('ser.roll'), num: true }] : [{ label: t('kp.avg'), num: true }]),
+      rows: o.bk.map(function (b) { return [o.grain === 'day' ? F.date(dayMs(D, b.a), 'wdy') : F.range(dayMs(D, b.a), dayMs(D, b.b), true) + (b.partial ? ' ' + t('kit.partial') : ''), F.num(Math.round(b.v)),
+        roll ? (o.roll[b.a] == null ? '–' : F.num(Math.round(o.roll[b.a]))) : F.num(Math.round(b.v / (b.b - b.a + 1)))]; }) });
+    if (o.unpaid) unpaidTable($('c-unpaid'), o);
+    else {
+      weekdayChart($('c-wd'), o);
+      Kit.asTable($('p-second'), { id: 'wd', columns: [{ label: t('wdH') }, { label: t('kp.avg'), num: true }, { label: t('wdCount'), num: true }, { label: t('kp.tot'), num: true }],
+        rows: o.wd.map(function (x, i) { return [t('wdF')[i], F.num(Math.round(x.avg)), F.num(x.n), F.num(Math.round(x.sum))]; }) });
+    }
+  } else if ($('ask-d')) $('ask-d').addEventListener('change', function (e) {
+    var v = e.target.value, ok = false, err = $('ask-e');
+    if (v === '') { err.hidden = true; return; }
+    try { var D2 = dataOf(S.src, v); ok = D2.dateCol >= 0 && D2.rows.filter(function (r) { return r.v[+v] != null; }).length >= D2.rows.length * .5; } catch (x) {}
+    if (ok) { setS({ d: v }); return; }
+    err.textContent = t('ask.bad', colName(D.cols[+v])); err.hidden = false; e.target.value = '';
+  });
+  findings($('c-find'), o);
+}
+
+/* =====================================================================================
+   9. Cleaning tab: the log, the cleaned table with marked cells, the original file
+   ===================================================================================== */
+function cellText(D, r, c) {
+  var v = r.v[c.i];
+  if (r.warn[c.i] === 'unread') return trimS(r.raw[c.i]);
+  if (c.type === 'date') return v == null ? '' : c.canon ? dText(v) : trimS(r.raw[c.i]);
+  if (c.type === 'num') return v == null ? '' : F.num(v, c.dp);
+  return v;
+}
+function cellHtml(D, r, c, marks) {
+  var x = esc(cellText(D, r, c)), f = r.fx[c.i];
+  if (!marks) return x;
+  if (r.warn[c.i] === 'unread') return '<span class="un" data-c="' + c.i + '">' + x + '</span>';
+  return f ? '<span class="fx" data-c="' + c.i + '">' + x + '</span>' : x;
+}
+function logPanel(el, D) {
+  var L = D.log, h = '<div class="lg">', has = function (type) { return D.cols.some(function (c) { return c.type === type; }); };
+  var row = function (k, always) {
+    var n = L[k]; if (!n && !always) return '';
+    var e = D.ex[k], c = e && e.ci != null ? D.cols[e.ci] : null, r = e ? D.byLine[e.line] : null, exText = '';
+    if (n && c && r && CELL_KINDS.indexOf(k) >= 0) exText = k === 'trim' ? t('ex.trim', colName(c)) : t('q', trimS(e.from)) + ' → ' + cellText(D, r, c);
+    else if (n && e && WARN_KINDS.indexOf(k) >= 0) exText = t('ex.line', e.line) + (c ? ' · ' + colName(c) : '');
+    else if (!n) exText = t('ex.none.' + k);
+    else if (ROW_KINDS.indexOf(k) >= 0) { var ln = D.lines.filter(function (l) { return l.st === k; })[0]; exText = ln ? t('ex.line', ln.line) + (k === 'blank' ? '' : ': ' + ln.raw.map(trimS).filter(Boolean).slice(0, 2).join(' · ')) : ''; }
+    return '<' + (n ? 'button type="button"' : 'div') + ' class="lg-r' + (n ? '' : ' is-zero') + '" data-log="' + k + '" data-n="' + n + '"' + (n ? ' data-fk="lg-' + k + '" aria-pressed="' + (S.cf === k) + '"' : '') + '>' +
+      '<span class="lg-l">' + esc(t('k.' + k)) + (exText ? '<span class="lg-e">' + esc(exText) + '</span>' : '') + '</span><span class="lg-n num">' + F.num(n) + '</span></' + (n ? 'button' : 'div') + '>';
+  };
+  h += '<div class="lg-h">' + esc(t('lg.cells')) + '</div>' + row('date', has('date')) + row('num', has('num')) + row('alias', false) + row('trim', false);
+  if (!D.nFixed && !has('date') && !has('num')) h += '<div class="lg-r is-zero"><span class="lg-l">' + esc(t('lg.none')) + '</span><span class="lg-n num">0</span></div>';
+  h += '<div class="lg-h">' + esc(t('lg.rows')) + '</div>' + (D.nRemoved ? row('title') + row('blank') + row('total') + row('dup') : '<div class="lg-r is-zero"><span class="lg-l">' + esc(t('lg.noRows')) + '</span><span class="lg-n num">0</span></div>');
+  if (L.empty || L.unread || L.dupKept) h += '<div class="lg-h">' + esc(t('lg.warn')) + '</div>' + row('empty') + row('unread') +
+    (L.dupKept ? '<div class="lg-r is-zero"><span class="lg-l">' + esc(t('k.dupKept')) + '<span class="lg-e">' + esc(t('ex.dupKept')) + '</span></span><span class="lg-n num">' + F.num(L.dupKept) + '</span></div>' : '');
+  el.innerHTML = h + '</div>';
+  el.querySelectorAll('button.lg-r').forEach(function (b) { b.addEventListener('click', function () { setS({ cf: S.cf === b.dataset.log ? '' : b.dataset.log, cn: '25' }); }); });
+}
+function viewClean(o) {
+  var D = o.D, L = D.log, raw = S.cv === 'raw', q = S.q.trim().toLowerCase(), nCells = D.rows.length * D.cols.length;
+  var rows, matchQ = function (cells) { return !q || cells.some(function (x) { return String(x).toLowerCase().indexOf(q) >= 0; }); };
+  if (raw) rows = D.lines.filter(function (l) {
+    var r = l.row && l.st === 'ok' ? l.row : null;
+    if (S.cf === 'rm') { if (['title', 'blank', 'total', 'dup'].indexOf(l.st) < 0) return false; }
+    else if (ROW_KINDS.indexOf(S.cf) >= 0) { if (l.st !== S.cf) return false; }
+    else if (S.cf === 'any') { if (!r || !r.nfx) return false; }
+    else if (CELL_KINDS.indexOf(S.cf) >= 0) { if (!r || !Object.keys(r.fx).some(function (ci) { return r.fx[ci].k === S.cf; })) return false; }
+    else if (S.cf) { if (!r || !Object.keys(r.warn).some(function (ci) { return r.warn[ci] === S.cf; })) return false; }
+    return matchQ(l.raw);
+  });
+  else rows = D.rows.filter(function (r) {
+    if (S.cf === 'any') { if (!r.nfx) return false; }
+    else if (CELL_KINDS.indexOf(S.cf) >= 0) { if (!Object.keys(r.fx).some(function (ci) { return r.fx[ci].k === S.cf; })) return false; }
+    else if (S.cf) { if (!Object.keys(r.warn).some(function (ci) { return r.warn[ci] === S.cf; })) return false; }
+    return matchQ(D.cols.map(function (c) { return cellText(D, r, c); }).concat(q ? r.raw : []));
+  });
+  var title = raw ? t('h.raw', F.num(D.lines.length), F.num(D.nRemoved)) : t('h.clean', F.num(D.rows.length), F.num(D.nFixed));
+  main.innerHTML = '<div id="kpis"></div><div class="grid">' +
+    panel('p-log', 'col-4', t('h.log', F.num(D.nFixed), F.num(D.nRemoved)), t('sub.log'), '<div id="c-log"></div>') +
+    panel('p-rows', 'col-8', title, t(raw ? 'sub.raw' : 'sub.clean'),
+      '<div class="ct-tools"><label class="inp"><span class="sr">' + esc(t('search')) + '</span><input id="ct-q" type="search" data-fk="ct-q" placeholder="' + esc(t('searchPh')) + '" value="' + esc(S.q) + '" autocomplete="off"><kbd>Ctrl K</kbd></label>' +
+      '<span class="num" id="ct-n">' + esc(t('shownN', F.num(Math.min(rows.length, +S.cn)), F.num(rows.length))) + '</span></div><div id="c-rows"></div>') + '</div><div id="built"></div>';
+  var pick = function (k) { return function () { setS({ cf: S.cf === k ? '' : k, cn: '25' }); }; };
+  Kit.kpis($('kpis'), [
+    { key: 'lines', label: t('ck.lines'), raw: D.lines.length, value: Kit.kpiValue(D.lines.length, 'num'), base: t('ck.linesB', D.cols.length, D.head + 1, D.head >= 0) },
+    { key: 'fixed', label: t('ck.fixed'), raw: D.nFixed, value: Kit.kpiValue(D.nFixed, 'num'), base: t('ck.fixedB', F.pct(nCells ? D.nFixed / nCells : 0, 1), F.num(D.rows.filter(function (r) { return r.nfx; }).length)), onClick: D.nFixed ? pick('any') : null },
+    { key: 'removed', label: t('ck.removed'), raw: D.nRemoved, value: Kit.kpiValue(D.nRemoved, 'num'), base: D.nRemoved ? ['title', 'blank', 'total', 'dup'].filter(function (k) { return L[k]; }).map(function (k) { return t('ks.' + k) + ' ' + L[k]; }).join(' · ') : t('ck.removed0'), onClick: D.nRemoved ? pick('rm') : null },
+    { key: 'rows', label: t('ck.rows'), raw: D.rows.length, value: Kit.kpiValue(D.rows.length, 'num'), base: t('ck.rowsB') }
+  ]);
+  logPanel($('c-log'), D);
+  var input = $('ct-q'), timer;
+  input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { setS({ q: input.value, cn: '25' }); }, 180); });
+  var el = $('c-rows'), so = (S.csort || 'line:asc').split(':'), key = so[0], dir = so[1] === 'desc' ? -1 : 1, ci = key.charAt(0) === 'c' ? +key.slice(1) : -1, sc = D.cols[ci];
+  var sv = function (x) {
+    if (!sc) return x.line;
+    if (raw) return trimS(x.raw[ci]);
+    var v = x.v[ci]; return sc.type === 'date' || sc.type === 'num' ? (v == null ? -Infinity : v) : v;
+  };
+  rows = rows.slice().sort(function (a, b) { var x = sv(a), y = sv(b); return (typeof x === 'string' ? x.localeCompare(y, Kit.lang()) : x === y ? 0 : x < y ? -1 : 1) * dir || a.line - b.line; });
+  var shown = rows.slice(0, +S.cn);
+  /* phones keep the three columns that explain a row (two in the original view, where the status needs room); the drawer has the rest */
+  var nKey = raw ? 2 : 3, keyCols = (raw ? [o.di, o.mi] : [o.di, o.gi, o.mi]).filter(function (x) { return x >= 0; }); D.cols.forEach(function (c) { if (keyCols.length < nKey && keyCols.indexOf(c.i) < 0) keyCols.push(c.i); });
+  if (!shown.length) Kit.empty(el, { height: 240, text: t('empty.rows'), onReset: clearFilters });
+  else Kit.table(el, {
+    rows: shown, rowKey: function (x) { return x.line; }, sort: { key: sc ? key : 'line', dir: dir < 0 ? 'desc' : 'asc' }, onSort: function (k, d) { setS({ csort: k === 'line' && d === 'asc' ? '' : k + ':' + d }); },
+    onRow: function (x) { setS({ row: x.line }); },
+    rowClass: function (x) { return raw ? (x.st === 'head' ? 'is-head' : x.st !== 'ok' ? 'is-off' : '') : ''; },
+    columns: [{ key: 'line', label: t('lineH'), cls: 'ln', value: function (x) { return x.line; }, html: function (x) { return '<span class="num">' + x.line + '</span>'; } }].concat(
+      D.cols.map(function (c) {
+        var numeric = c.type === 'num';
+        return { key: 'c' + c.i, label: colName(c), num: numeric && !raw, hide: keyCols.indexOf(c.i) < 0 ? 'm' : '', value: sv, html: function (x) {
+          if (!raw) return cellHtml(D, x, c, true);
+          var r = x.row && x.st === 'ok' ? x.row : null, s = esc(x.raw[c.i]);
+          /* a title line spills over the empty cells to its right, the way a spreadsheet shows it */
+          if (x.st === 'title' && s.length > 14 && !trimS(x.raw[c.i + 1] || '')) return '<span class="yf-spill"><span>' + s + '</span></span>';
+          return r && r.fx[c.i] ? '<span class="rx" data-c="' + c.i + '">' + s + '</span>' : r && r.warn[c.i] === 'unread' ? '<span class="un" data-c="' + c.i + '">' + s + '</span>' : s;
+        } };
+      }),
+      raw ? [{ key: 'st', label: t('col.st'), sortable: false, html: function (x) {
+        if (x.st === 'ok') return '';
+        if (x.st === 'head') return '<span class="yf-tag"><span class="m-hide">' + esc(t('st.head')) + '</span><span class="m-only">' + esc(t('st.headS')) + '</span></span>';
+        var lab = t('st.' + x.st).split(': ');                       // phones show the reason only; the panel title already says these lines go
+        return '<span class="pill warn"><span class="m-hide">' + esc(lab[0]) + ': </span>' + esc(lab[1]) + '</span>';
+      } }] : [])
+  });
+  el.querySelectorAll('th').forEach(function (th, i) { if (i === 0) th.classList.add('ln'); });
+  Kit.tooltip.bind(el, '.fx, .rx, .un', function (sp) {
+    var tr = sp.closest('tr'), r = D.byLine[+tr.dataset.row], c = D.cols[+sp.dataset.c]; if (!r || !c) return null;
+    if (r.warn[c.i] === 'unread') return { title: colName(c), rows: [{ name: t('was'), value: t('q', trimS(r.raw[c.i])) }], note: t('k.unread') };
+    return { title: colName(c) + ' · ' + t('lineN', r.line), rows: [{ name: t('was'), value: t('q', r.fx[c.i].from) }, { name: t('now'), value: cellText(D, r, c) }], note: t('k.' + r.fx[c.i].k) };
+  });
+  if (shown.length < rows.length) {
+    el.insertAdjacentHTML('beforeend', '<div class="yf-more"><button type="button" class="link-go" id="cn" data-fk="cn">' + esc(t('moreN', Math.min(50, rows.length - shown.length))) + '</button><span class="num">' + esc(t('shownN', F.num(shown.length), F.num(rows.length))) + '</span></div>');
+    $('cn').addEventListener('click', function () { setS({ cn: +S.cn + 50 }); });
+  }
+  el.dataset.rows = rows.length;
+  Kit.builtFrom($('built'), [D.name || t('pasted')].concat(D.sheet ? [t('sheetN', D.sheet)] : []));
+}
+/* one line of the file: what was typed, what it became */
+function openRow(D) {
+  var l = D.lines[+S.row - 1], r = l.row && l.st === 'ok' ? l.row : null;
+  var st = l.st === 'ok' ? (r.nfx ? t('dr.fixed', r.nfx) : t('dr.ok')) : t('dr.' + l.st);
+  var d = Kit.drawer.open({
+    title: t('lineN', l.line), sub: D.name || t('pasted'),
+    onClose: function () { if (S.row) { S.row = ''; Kit.state.set({ row: '' }, { silent: true }); } },
+    html: '<p class="dr-st">' + st + '</p><dl class="dl">' + D.cols.map(function (c) {
+      var f = r && r.fx[c.i], w = r && r.warn[c.i], rawT = trimS(l.raw[c.i]);
+      return '<dt>' + esc(colName(c)) + '</dt><dd>' + (r ? (f ? '<span class="fx">' + esc(cellText(D, r, c)) + '</span>' : esc(cellText(D, r, c)) || '–') +
+        (f ? '<span class="was">' + esc(t('was') + ': ' + t('q', f.from)) + '</span>' : w ? '<span class="was">' + esc(t('k.' + w)) + '</span>' : '') : esc(rawT) || '–') + '</dd>';
+    }).join('') + '</dl>'
+  });
+  return d;
+}
+
+/* =====================================================================================
+   10. CSV, render cycle, file drop
+   ===================================================================================== */
+function exportCSV() {
+  var D = clean(); if (!D) return;
+  var o = compute(D), rows = S.tab === 'dash' ? o.rows : D.rows;
+  var out = [D.cols.map(colName)].concat(rows.map(function (r) {
+    return D.cols.map(function (c) { var v = r.v[c.i]; return c.type === 'date' ? (v == null ? '' : new Date(v).toISOString().slice(0, 10)) : c.type === 'num' ? (v == null ? '' : v) : v; });
+  }));
+  Kit.exportCSV(out, (D.name || 'table').replace(/\.[a-z0-9]+$/i, '') + '-clean');
+}
+function render() {
+  S = Kit.state.get();
+  var D = clean(), o = D ? compute(D) : null;
+  Kit.rerender(document.body, function () {
+    chrome(o);
+    if (!o) viewLanding();
+    else { if (keyIO) keyIO.disconnect(); setKey(false); if (S.tab === 'clean') viewClean(o); else viewDash(o); }
+  });
+  if (o && S.row && !Kit.drawer.isOpen()) openRow(D);
+  endText();
+  window.__yf = { state: S, data: D, o: o, analyse: analyse, parseText: parseText, readXlsx: readXlsx };
+}
+/* "this is invented data" is true of the samples only */
+function endText() {
+  var p = document.querySelector('.endband p');
+  if (p && p.firstChild && p.firstChild.nodeType === 3) p.firstChild.nodeValue = t(S.src === 'own' ? 'end.own' : 'kit.end') + ' ';
+}
+var VISUAL_ONLY = ['csort', 'usort', 'cn', 'row', 'q', 'ua'];
+Kit.state.onChange(function (s, changed) {
+  if (changed.length === 1 && changed[0] === 'row' && !s.row) { Kit.drawer.close(); return; }
+  render();
+  if (changed.some(function (k) { return VISUAL_ONLY.indexOf(k) < 0; })) Kit.flash(main);
+});
+['(min-width:1024px)', '(min-width:768px)', '(min-width:640px)'].forEach(function (q) { matchMedia(q).addEventListener('change', function () { render(); }); });
+Kit.onLang(function (lang) {
+  /* a sample exists in both languages: carry the filter values across */
+  if (S.src && S.src !== 'own' && S.f) {
+    var from = lang === 'en' ? 0 : 1, all = [].concat(NAMES.br, NAMES.pr, NAMES.sup, NAMES.cat, NAMES.yn);
+    var f = S.f.split(';;').map(function (p) { var k = p.indexOf(':'), v = p.slice(k + 1), hit = all.filter(function (x) { return x[from] === v; })[0]; return p.slice(0, k + 1) + (hit ? hit[1 - from] : v); }).join(';;');
+    Kit.state.set({ f: f }, { silent: true });
+  }
+  var row = S.row;
+  if (Kit.drawer.isOpen()) { Kit.drawer.close(); Kit.state.set({ row: row }, { silent: true }); }
+  render();
+});
+/* a file dropped anywhere on the page; Ctrl V outside a field on the landing view */
+var over = $('over'), dragN = 0, isFile = function (e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };
+addEventListener('dragenter', function (e) { if (!isFile(e)) return; e.preventDefault(); dragN++; var dz = $('drop'); if (dz) dz.classList.add('is-over'); else over.classList.add('is-on'); });
+addEventListener('dragover', function (e) { if (isFile(e)) e.preventDefault(); });
+addEventListener('dragleave', function (e) { if (!isFile(e)) return; if (--dragN <= 0) { dragN = 0; over.classList.remove('is-on'); var dz = $('drop'); if (dz) dz.classList.remove('is-over'); } });
+addEventListener('drop', function (e) {
+  if (!isFile(e)) return; e.preventDefault(); dragN = 0; over.classList.remove('is-on'); var dz = $('drop'); if (dz) dz.classList.remove('is-over');
+  if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]);
+});
+addEventListener('paste', function (e) {
+  if (S.src || (e.target.matches && e.target.matches('input, textarea'))) return;
+  var text = e.clipboardData && e.clipboardData.getData('text/plain');
+  if (text && text.indexOf('\n') > 0) { e.preventDefault(); openText(text, true); }
+});
+render();
+Kit.endBand();
+Kit.onLang(function () { setKey(keyOn); endText(); });
+setKey(keyOn); endText();
 })();
 </script>
 </body>
