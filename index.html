@@ -701,6 +701,7 @@
      </div>
      <p class="fine" id="copied" role="status"></p>
      <p class="fine">ვპასუხობ 24 საათში. თუ Messenger ცარიელი გაიხსნა, ტექსტი უკვე დაკოპირებულია: ჩასვით და გაგზავნეთ.</p>
+     <p class="fine">ელფოსტითაც შეგიძლიათ მომწეროთ: <a class="link-go" id="mail" href="mailto:hello@ctrl.com.ge">hello@ctrl.com.ge</a></p>
     </div>
    </div>
   </div>
@@ -719,6 +720,7 @@
    <a href="demos/">დემოები</a>
    <a href="reklama/">რეკლამა ონლაინ მაღაზიებისთვის</a>
    <a href="https://m.me/61594882449936?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90!%20%E1%83%A1%E1%83%90%E1%83%98%E1%83%A2%E1%83%98%E1%83%93%E1%83%90%E1%83%9C%20%E1%83%92%E1%83%AC%E1%83%94%E1%83%A0%E1%83%97." target="_blank" rel="noopener">Messenger</a>
+   <a href="mailto:hello@ctrl.com.ge">hello@ctrl.com.ge</a>
    <span>© 2026 Ctrl</span>
   </nav>
  </div>
@@ -786,7 +788,7 @@
 
   /* ---- Contact: the chips and the text field compose one Messenger message ---- */
   var ans = { biz: [], staff: [], tools: [] }, plan = '';
-  var pain = $('pain'), preview = $('preview'), send = $('send'), copied = $('copied'), timer;
+  var pain = $('pain'), preview = $('preview'), send = $('send'), mail = $('mail'), copied = $('copied'), timer;
   function message() {
     var l = ['გამარჯობა! უფასო აუდიტი მაინტერესებს.'];
     if (ans.biz.length) l.push('ბიზნესი: ' + ans.biz.join(', '));
@@ -800,6 +802,7 @@
     var m = message();
     preview.textContent = m;
     send.href = 'https://m.me/61594882449936?text=' + encodeURIComponent(m);
+    mail.href = 'mailto:hello@ctrl.com.ge?subject=' + encodeURIComponent('უფასო აუდიტი') + '&body=' + encodeURIComponent(m);
   }
   $$('.chips[data-q]').forEach(function (g) {
     var q = g.getAttribute('data-q'), single = g.hasAttribute('data-single'), chips = $$('.chip', g);
