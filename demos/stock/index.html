@@ -1,176 +1,1069 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ka">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BuildDemo: შეკვეთის გეგმა · Ctrl დემო</title>
-<meta name="description" content="ინტერაქტიული დემო: რა და რამდენი შევუკვეთოთ. მიწოდების ვადა, მარაგის რეზერვი და ბიუჯეტი მოძრავი სლაიდერებით. გამოგონილი მონაცემები.">
+<meta name="description" content="ინტერაქტიული დემო: რა და რამდენი შევუკვეთოთ. მიწოდების ვადა, რეზერვი და ბიუჯეტი მოძრავი სლაიდერებით, მარაგის პროგნოზი 120 დღეზე. გამოგონილი მონაცემები.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/ctrlgo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/demo-kit.css">
 <style>
-@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
-@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
-@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
-/* Ops style: a planner's tool. White grid, grey chrome, one green for "order", red for "runs out", yellow for "held by budget". Dense on purpose. */
-:root{color-scheme:light;--bg:#eef0f2;--w:#fff;--ink:#16191d;--i2:#4b525b;--mu:#7d858f;--ln:#dde1e6;--ln2:#c8cdd4;--gr:#0d8a55;--gr2:#dff3e9;--rd:#d63c3c;--rd2:#fbe4e4;--yl:#b98300;--yl2:#fdf2cf;--bl:#2f6fd6;--num:SG,NSG,system-ui,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 NSG,SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}
-.top{background:var(--w);border-bottom:1px solid var(--ln);padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-.top h1{font:700 18px NSG,SG,system-ui,sans-serif}.top h1 b{display:inline-grid;place-items:center;width:26px;height:26px;background:var(--ink);color:#fff;border-radius:5px;font:700 14px var(--num);margin-right:8px;vertical-align:-3px}
-.top p{color:var(--mu);font-size:13px}
-.r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.lang{display:flex;border:1px solid var(--ln2);border-radius:6px;overflow:hidden}
-.lang button{border:0;background:var(--w);padding:6px 10px;cursor:pointer;color:var(--i2);font-size:13px}
-.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
-.btn{border:1px solid var(--gr);background:var(--gr);color:#fff;border-radius:6px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}
-.btn:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
-.lay{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;padding:14px 18px;max-width:1500px;margin:0 auto}
-@media(max-width:980px){.lay{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.lay{padding:10px}}
-.pn{background:var(--w);border:1px solid var(--ln);border-radius:8px;padding:14px 16px}
-.pn h2{font:700 13px NSG,SG,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--i2);margin-bottom:12px}
-.sl{margin-bottom:16px}
-.sl label{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:4px}
-.sl label b{font:700 15px var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
-.sl small{display:block;font-size:12px;color:var(--mu);margin-top:2px}
-input[type=range]{width:100%;accent-color:var(--gr);height:22px}
-.side{display:flex;flex-direction:column;gap:14px;align-self:start;position:sticky;top:10px}
-@media(max-width:980px){.side{position:static}}
-.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
-@media(max-width:700px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kp>div{background:var(--w);border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
-.kp span{font-size:12px;color:var(--mu)}
-.kp b{display:block;font:700 26px/1.2 var(--num);font-variant-numeric:tabular-nums}
-.kp em{font-style:normal;font-size:12px;color:var(--i2)}
-.kp .g b{color:var(--gr)}.kp .x b{color:var(--rd)}
-.bud{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-top:6px;display:flex}
-.bud i{background:var(--gr)}.bud s{background:var(--yl);text-decoration:none}
-.grid{overflow-x:auto;background:var(--w);border:1px solid var(--ln);border-radius:8px}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th{position:sticky;top:0;background:#f5f6f8;text-align:left;font-weight:700;color:var(--i2);font-size:12px;padding:7px 8px;border-bottom:1px solid var(--ln2);border-right:1px solid var(--ln);white-space:nowrap}
-td{padding:6px 8px;border-bottom:1px solid var(--ln);border-right:1px solid var(--ln);white-space:nowrap}
-td.n,th.n{text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums}
-tbody tr{cursor:pointer}
-tbody tr:hover td{background:#f7f9fb}
-tbody tr.sel td{background:#eaf2ff}
-td.q{font-weight:700;color:var(--gr)}
-td.q.z{color:var(--mu);font-weight:400}
-.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 7px}
-.p-r{background:var(--rd2);color:var(--rd)}.p-o{background:var(--gr2);color:var(--gr)}.p-y{background:var(--yl2);color:var(--yl)}.p-n{background:#eef0f2;color:var(--mu)}.p-x{background:#e9e2f7;color:#6544b0}
-.cov{display:inline-block;width:54px;height:6px;background:#eef0f2;border-radius:3px;position:relative;vertical-align:middle;margin-right:6px;overflow:hidden}
-.cov i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
-svg{display:block;width:100%}
-.chart{margin-top:14px}
-.chart h3{font:700 15px NSG,SG,system-ui,sans-serif}
-.chart p{font-size:13px;color:var(--i2);margin:2px 0 8px}
-.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--i2);margin-top:6px}.lg i{display:inline-block;width:14px;height:3px;vertical-align:3px;margin-right:6px}
-.foot{color:var(--mu);font-size:12px;padding:4px 18px 30px;max-width:1500px;margin:0 auto}
-.why{font-size:13px;background:#f5f6f8;border-left:3px solid var(--bl);padding:8px 10px;margin-top:8px;border-radius:0 6px 6px 0}
+/* BuildDemo personality: a dense ops grid. 36px rows, compact controls, units and pack multiples always in view.
+   The client amber touches the wordmark and the active segment only. */
+:root{--client:#D97706;--client-text:#8A4B00;--row-h:36px;--tr:10px}
+.fbar-l{font-size:var(--d-14);color:var(--d-tick);white-space:nowrap}
+@media (max-width:639px){.fbar-l{display:none}}
+
+/* rules strip: five sliders in one panel, directly above the numbers they drive */
+#p-rules{padding:var(--s-3) var(--panel-pad) var(--s-3)}
+#p-rules + .kpis{margin-top:var(--s-4)}
+.rules-h{display:flex;align-items:baseline;gap:var(--s-1) var(--s-3);margin-bottom:var(--s-2)}
+.rules-h h2{font:600 var(--d-14)/1.4 var(--sans)}
+.rules-h p{font-size:var(--d-sm);color:var(--d-tick)}
+.rules-h .link-go{margin-left:auto;font-size:var(--d-14);color:var(--d-text-2);white-space:nowrap}
+#r-open{display:none;margin-left:auto}
+.rules-live,.rules-reset2,.rules-sum{display:none}
+.rules-g{display:grid;grid-template-columns:1.45fr .95fr .95fr 1.2fr 1.2fr;gap:var(--s-4) var(--s-6)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-3);align-items:baseline;align-content:start}
+.sl label{font:400 var(--d-14)/1.4 var(--sans);color:var(--d-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl output{font:600 var(--d-14)/1.4 var(--sans);white-space:nowrap}
+.sl-t{grid-column:1 / -1;position:relative;height:24px}
+.sl-t::before,.sl-t::after{content:"";position:absolute;left:0;top:calc(50% - 2px);height:4px;border-radius:var(--r-1)}
+.sl-t::before{right:0;background:color-mix(in srgb,var(--d-text) 14%,transparent)}
+.sl-t::after{width:calc(var(--tr) + (100% - 2 * var(--tr)) * var(--p,0));background:var(--d-text)}
+.sl-t input{position:relative;z-index:1;display:block;width:100%;height:100%;margin:0;padding:0;border-radius:var(--r-1);background:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.sl-t input::-webkit-slider-runnable-track{height:100%;background:none}
+.sl-t input::-webkit-slider-thumb{-webkit-appearance:none;width:calc(2 * var(--tr));height:calc(2 * var(--tr));margin-top:calc(12px - var(--tr));border:1.5px solid var(--d-text);border-radius:50%;background:var(--d-panel)}
+.sl-t input::-moz-range-track{height:100%;background:none}
+.sl-t input::-moz-range-thumb{box-sizing:border-box;width:calc(2 * var(--tr));height:calc(2 * var(--tr));border:1.5px solid var(--d-text);border-radius:50%;background:var(--d-panel)}
+.sl-t .mk{position:absolute;top:calc(50% - 8px);left:calc(var(--tr) + (100% - 2 * var(--tr)) * var(--x,0));width:2px;height:16px;margin-left:-1px;background:var(--d-text)}
+.sl-k,.sl-m{grid-column:1 / -1;position:relative;height:20px;font-size:var(--d-sm);line-height:20px;color:var(--d-tick)}
+.sl-k span{position:absolute;left:calc(var(--tr) + (100% - 2 * var(--tr)) * var(--x));transform:translateX(-50%);white-space:nowrap}
+.sl-k span::before{content:"";position:absolute;left:50%;top:-6px;width:1px;height:4px;background:var(--d-zero)}
+.sl-k span.a{transform:none;margin-left:calc(var(--tr) * -1)}.sl-k span.a::before{left:var(--tr)}
+.sl-k span.z{transform:translateX(-100%);margin-left:var(--tr)}.sl-k span.z::before{left:auto;right:var(--tr)}
+.sl-m{white-space:nowrap}
+.sl-m .link-go{font-size:inherit;color:var(--d-text-2)}
+.sl-p{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;min-height:24px}
+.pre{height:24px;padding:0 6px;border:0;border-radius:var(--r-1);background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--d-text) 22%,transparent);font:500 var(--d-sm)/1 var(--sans);color:var(--d-text-2);white-space:nowrap;transition:background-color 150ms ease,color 150ms ease,box-shadow 150ms ease}
+.pre:hover{color:var(--d-text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--d-text) 60%,transparent)}
+.pre[aria-pressed=true]{background:var(--d-text);color:var(--d-panel);box-shadow:none}
+.sl small{display:none;grid-column:1 / -1;margin-top:var(--s-1);font-size:var(--d-sm);color:var(--d-tick)}
+@media (max-width:1339px){.rules-g{grid-template-columns:repeat(3,minmax(0,1fr))}.rules-g .sl[data-k=bud]{grid-column:span 2}}
+@media (max-width:1023px){.rules-g{grid-template-columns:repeat(2,minmax(0,1fr))}.rules-g .sl[data-k=bud]{grid-column:1 / -1}}
+@media (max-width:639px){
+  #p-rules{padding:var(--s-3)}
+  #p-rules + .kpis{margin-top:var(--s-3)}
+  #p-rules #rules,.rules-h p,#rules-reset{display:none}
+  #r-open{display:inline-flex}
+  .rules-h{align-items:center;margin-bottom:var(--s-1)}
+  .rules-sum{display:flex;flex-wrap:wrap;gap:2px var(--s-4);margin:0}
+  .rules-sum div{display:flex;gap:6px;white-space:nowrap}
+  .rules-sum dt{color:var(--d-tick)}.rules-sum dd{margin:0;font-weight:600}
+}
+/* the same slider nodes move into the bottom sheet on phones */
+.sheet .rules-g{grid-template-columns:minmax(0,1fr);gap:var(--s-5)}
+.sheet .rules-live{display:block;margin-bottom:var(--s-4);padding:var(--s-2) var(--s-3);border-radius:var(--r-1);background:var(--d-sunken);color:var(--d-text-2)}
+.sheet .rules-reset2{display:inline-flex;margin-top:var(--s-3)}
+.sheet .sl small{display:block}
+.sheet .sl label,.sheet .sl output{font-size:var(--d-17)}
+@media (hover:none){:root{--tr:14px}.sl-t{height:44px}.sl-t input::-webkit-slider-thumb{margin-top:calc(22px - var(--tr))}.pre{height:44px;padding:0 var(--s-2)}.sl-p{min-height:44px}.sl-k span::before{top:-16px}}
+
+/* the bar under each KPI value is a part of a whole: order lines of all items, money of the budget (the tick), urgent lines by cause, excess of the stock value */
+.kpi > .bud{grid-row:5;justify-self:stretch;position:relative;display:flex;height:8px;margin-top:var(--s-3);background:color-mix(in srgb,var(--d-text) 9%,transparent)}
+.kpi-d.same{font-weight:400;color:var(--d-text-2)}
+@media (max-width:1023px){.kpi-d span{white-space:normal}}   /* narrow tiles: the default-rules reference may wrap */
+.bud i{height:100%}
+.bud i + i{box-shadow:-1px 0 0 var(--d-panel)}
+.bud .f{background:var(--d-primary-fill)}.bud .p{background:color-mix(in srgb,var(--d-primary-fill) 50%,var(--d-panel))}.bud .o{background:var(--d-context)}
+.bud .h{background:color-mix(in srgb,var(--d-warn) 55%,var(--d-panel))}.bud .r{background:var(--d-bad)}.bud .x{background:var(--d-warn)}
+.tip-r i.is-part{opacity:.5}
+.bud b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--d-text)}
+
+/* statuses: a pill for the state, a suffix when the budget cut the line */
+.pill.ord{color:var(--d-text)}.pill.ord::before{content:"+";font-weight:600}
+.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.st-x{font-size:var(--d-sm);color:var(--d-warn);white-space:nowrap}
+
+/* hero chart: stepper, stock-out band in the alert tint, the explanation */
+.stp{display:inline-flex;align-items:center;gap:2px;color:var(--d-tick);font-size:var(--d-sm);white-space:nowrap}
+.stp button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--r-1);background:none;font:400 var(--d-17)/1 var(--sans);color:var(--d-text-2);transition:background-color 150ms ease,color 150ms ease}
+.stp button:hover{background:var(--d-sunken);color:var(--d-text)}
+.stp span{min-width:3.6em;text-align:center}
+#c-proj .ch-band{fill:var(--d-bad);opacity:.12}
+/* a narrow chart has no room for the three direct labels: its own key above the plot names both lines and the reorder point */
+.proj-w{container-type:inline-size}
+.proj-k,#c-proj .ch-key{display:none}
+.ch-key i.is-rop{width:14px;height:0;background:none;border-top:1px dashed var(--d-target)}
+@container (max-width:519.4px){.proj-k{display:flex}.proj-k:has(+ [hidden]){display:none}}
+@media (max-width:639px){#p-chart .panel-hd{flex-basis:100%}#p-chart .panel-a{flex:1;justify-content:space-between}#p-chart .panel-h{gap:var(--s-1) var(--s-3)}}
+.advice{margin-top:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r-1);background:var(--d-sunken);color:var(--d-text-2);text-wrap:pretty}
+.advice b{color:var(--d-text)}
+
+#c-sup .tbl{--cb:72px}
+#c-sup .tbl td:first-child{white-space:nowrap}
+#c-sup .cellbar .num{margin-left:auto}
+@media (min-width:1140px) and (max-width:1279px){#c-sup .tbl{--cb:40px}}
+@media (max-width:1139px){#p-chart,#p-sup{grid-column:span 12}}   /* below 1140 the supplier table needs the full row */
+@media (max-width:419px){#c-sup .cellbar i{display:none}}
+
+/* order lines: dense grid */
+.ln-tools{display:flex;align-items:center;gap:var(--s-2) var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-3)}
+.ln-tools .inp{flex:1 1 220px;max-width:320px;margin-left:auto}
+.ln-tools kbd{flex:none}
+#c-lines .tbl td{white-space:nowrap}
+#c-lines .tbl td:first-child{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+#c-lines .tbl .code{margin-left:var(--s-2)}
+#c-lines .tbl th.n,#c-lines .tbl td.n{padding-right:var(--s-2)}
+#c-lines .tbl th:last-child,#c-lines .tbl td:last-child{padding-left:var(--s-3)}
+.q b{font-weight:600}.q.z{color:var(--d-tick)}
+.q-of{color:var(--d-tick)}.q-tag{color:var(--d-warn);font-size:var(--d-sm)}
+.cov{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--s-2)}
+.cov-b{position:relative;width:52px;height:6px;background:color-mix(in srgb,var(--d-text) 10%,transparent);border-right:1px solid var(--d-text)}
+.cov-b i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--d-tick)}
+.cov-b.bad i{background:var(--d-bad)}.cov-b.warn i{background:var(--d-warn)}
+.cov-b s{position:absolute;left:var(--x);top:-3px;bottom:-3px;width:1px;background:var(--d-text)}
+.cov-n{min-width:2.4em;text-align:right}
+@media (max-width:1359px){#c-lines .tbl .code{display:none}}
+/* 1024 to 1279: supplier, daily rate, in transit and the budget tag give way; the pack column stays because it carries the unit */
+@media (max-width:1279px){#c-lines [data-hide~=t],#c-lines .q-tag{display:none}#c-lines .tbl td:first-child{max-width:220px}}
+@media (hover:none){.ln-tools kbd{display:none}.stp button{width:44px;height:44px}}
+/* phones and tablets: every order line is a card (item, order, status, days left) */
+.oc-list{display:grid;margin:0 calc(var(--s-3) * -1) calc(var(--s-4) * -1)}
+.oc{display:grid;gap:var(--s-1);min-height:44px;padding:var(--s-3);border:0;border-top:1px solid var(--d-rule);background:none;text-align:left;font:400 var(--d-14)/1.4 var(--sans);color:var(--d-text)}
+.oc:focus-visible{outline-offset:-2px}
+.oc-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);min-width:0}
+.oc-n{font-weight:500;min-width:0}
+.oc.is-on .oc-n{font-weight:600}
+.oc .cov{flex:none}.oc .cov-n{min-width:0}
+.oc-row:nth-child(2){flex-wrap:wrap;row-gap:2px}
+.oc-q{white-space:nowrap;margin-left:auto}
+.oc-m{font-size:var(--d-sm);color:var(--d-tick)}
+.oc-m > .num{flex:none}   /* the amount keeps its width; the supplier text beside it wraps */
+.oc-l{color:var(--d-tick);margin-right:6px}
+@media (min-width:640px){.oc-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s-6);margin:0}.oc{padding-inline:0}}
+@media (max-width:639px){.ln-tools kbd{display:none}.ln-tools .inp{flex-basis:100%;max-width:none;margin-left:0}}
+
+/* findings: three columns on a wide screen */
+@media (min-width:1024px){
+  #c-find .findings{flex-direction:row}
+  #c-find .finding{flex:1 1 0;padding:0 var(--s-5);border-top:0;border-left:1px solid var(--d-rule)}
+  #c-find .finding:first-child{padding-left:0;border-left:0}
+  #c-find .finding:last-child{padding-right:0}
+}
+/* drawer */
+.dl.led{gap:6px 0}.dl.led dd{padding-left:var(--s-4)}
+.dl.led .sum{padding-top:6px;border-top:1px solid var(--d-rule);font-weight:600;color:var(--d-text)}
+.dr-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);margin:var(--s-5) 0 var(--s-2)}
+.dr-h h3{margin:0}
+.dr-h .link-go,.dr-go{color:var(--d-text-2)}
+.dr-go{margin-top:var(--s-4)}
+.ov-b .st{flex-wrap:wrap}
 </style>
 </head>
 <body>
-<script src="../../assets/demo-bar.js" data-name="BuildDemo · შეკვეთის გეგმა"></script>
-<div class="top"><h1><b>B</b>BuildDemo · <span id="h1"></span></h1><p id="hp"></p>
- <div class="r"><div class="lang"><button id="lka" aria-pressed="true">ქარ</button><button id="len">ENG</button></div><button class="btn" id="csv"></button></div></div>
-<div class="lay">
- <div class="side">
-  <div class="pn"><h2 id="pt"></h2>
-   <div class="sl"><label for="s1"><span id="l1"></span><b id="v1"></b></label><input type="range" id="s1" min="7" max="90" step="1" value="35"><small id="d1"></small></div>
-   <div class="sl"><label for="s2"><span id="l2"></span><b id="v2"></b></label><input type="range" id="s2" min="0" max="30" step="1" value="10"><small id="d2"></small></div>
-   <div class="sl"><label for="s3"><span id="l3"></span><b id="v3"></b></label><input type="range" id="s3" min="14" max="90" step="1" value="30"><small id="d3"></small></div>
-   <div class="sl"><label for="s4"><span id="l4"></span><b id="v4"></b></label><input type="range" id="s4" min="-30" max="50" step="5" value="10"><small id="d4"></small></div>
-   <div class="sl" style="margin-bottom:0"><label for="s5"><span id="l5"></span><b id="v5"></b></label><input type="range" id="s5" min="20000" max="250000" step="5000" value="120000"><small id="d5"></small></div>
+<script src="../../assets/demo-bar.js"
+  data-name="BuildDemo" data-name-en="BuildDemo"
+  data-msg-ka="გამარჯობა! ვნახე BuildDemo-ს დემო (შეკვეთის გეგმა). მინდა ასეთი დეშბორდი ჩემს მონაცემებზე."
+  data-msg-en="Hello! I saw the BuildDemo demo (order plan). I want a dashboard like this on my own data."></script>
+
+<header class="chead">
+  <div class="wrap chead-in">
+    <div class="chead-id"><span class="chead-w">BuildDemo</span><h1 class="chead-t" id="h-title"></h1></div>
+    <p class="chead-m" id="h-meta"></p>
   </div>
-  <div class="pn"><h2 id="st"></h2><select id="sup" style="width:100%;min-height:34px;border:1px solid var(--ln2);border-radius:6px;padding:0 8px;background:#fff"></select><p id="why" class="why"></p></div>
- </div>
- <div>
-  <div class="kp" id="kp"></div>
-  <div class="grid"><table id="tb"><thead></thead><tbody></tbody></table></div>
-  <div class="pn chart"><h3 id="ct"></h3><p id="cp"></p><svg id="ch" height="240" role="img"></svg><div class="lg" id="clg"></div></div>
- </div>
-</div>
-<p class="foot" id="ft"></p>
+</header>
+
+<section class="fbar" id="fbar">
+  <div class="wrap fbar-in">
+    <span class="fbar-l" id="l-win"></span>
+    <div id="f-win"></div>
+    <button type="button" class="btn btn-s btn-line fbar-open" id="f-open"></button>
+    <div class="fbar-more" id="f-more">
+      <label class="sel"><span id="l-sup"></span><select id="f-sup" data-fk="f-sup"></select></label>
+    </div>
+    <div class="chips" id="f-chips"></div>
+    <div class="fbar-act" id="f-act">
+      <button type="button" class="btn btn-s btn-line" id="f-csv" data-fk="f-csv"></button>
+      <button type="button" class="btn btn-s btn-line" id="f-link" data-fk="f-link"></button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="main">
+  <section class="panel" id="p-rules" aria-labelledby="rules-t">
+    <header class="rules-h">
+      <h2 id="rules-t"></h2><p id="rules-s"></p>
+      <button type="button" class="link-go" id="rules-reset" data-fk="rules-reset" hidden></button>
+      <button type="button" class="btn btn-s btn-line" id="r-open" data-fk="r-open"></button>
+    </header>
+    <dl class="rules-sum" id="rules-sum"></dl>
+    <div id="rules">
+      <p class="rules-live num" id="rules-live" role="status"></p>
+      <div class="rules-g" id="rules-g"></div>
+      <button type="button" class="link-go rules-reset2" id="rules-reset2"></button>
+    </div>
+  </section>
+  <div id="kpis"></div>
+  <div class="grid">
+    <section class="panel col-7" id="p-chart"></section>
+    <section class="panel col-5" id="p-sup"></section>
+  </div>
+  <section class="panel" id="p-lines"></section>
+  <section class="panel" id="p-find"></section>
+  <div id="built"></div>
+</main>
+
+<script src="../../assets/demo-kit.js"></script>
 <script>
-(()=>{
-const T={ka:{h1:'რა და რამდენი შევუკვეთოთ',hp:'სამშენებლო მასალების მაღაზია · გაყიდვები ბოლო 90 დღე · განახლდა დღეს 07:00',csv:'შეკვეთის ფაილი (CSV)',pt:'წესები',
- l:['მიწოდების ვადა','რეზერვი, დღე','შეკვეთა ფარავს','გაყიდვების ცვლილება','ბიუჯეტი'],u:{d:n=>`${n} დღე`,p:n=>`${n>0?'+':''}${n}%`,g:n=>`${fm(n)} ₾`},
- dd:['შეკვეთიდან მაღაზიამდე. იმპორტზე, როგორც წესი, 30–45 დღე.','დამატებითი მარაგი მოულოდნელი მოთხოვნისთვის.','რამდენი დღის გაყიდვას ყიდულობთ ერთ შეკვეთაში.','სეზონი ან აქცია: შემდეგი თვე რამდენით განსხვავდება.','რამდენი ფულის დახარჯვა შეგიძლიათ ახლა.'],
- st:'მომწოდებელი',sall:'ყველა მომწოდებელი',
- k:['შესაკვეთი პოზიცია','შეკვეთის ღირებულება','ამოიწურება მიწოდებამდე','ზედმეტი მარაგი'],ke:[n=>`${n} პოზიციიდან`,(a,b)=>`ბიუჯეტის ${a} · ${b} გადაიდო`,()=>'თუ დღეს არ შევუკვეთეთ',()=>'120 დღეზე მეტი, ₾'],
- cols:['პროდუქტი','მომწოდებელი','დღეში','მარაგი','გზაში','დღე','შეკვეთა','შეფუთვა','თანხა, ₾','სტატუსი'],
- s:{r:'სასწრაფო',o:'შეუკვეთე',y:'ბიუჯეტი',n:'საკმარისია',x:'ზედმეტია'},
- ct:p=>`${p}: მარაგის პროგნოზი 120 დღეზე`,cp:'ნაცრისფერი: თუ არაფერს შევუკვეთავთ. მწვანე: ამ გეგმით. წყვეტილი: შეკვეთის წერტილი.',lg:['შეკვეთის გარეშე','ამ გეგმით','შეკვეთის წერტილი','მიწოდება'],
- why:(r,lt,ss)=>r.q>0?`${r.n}: დღეში ~${fd(r.d)} ${r.un}. ${lt} დღეში, სანამ შეკვეთა ჩამოვა, გაიყიდება ${fm(r.d*lt)}, რეზერვი ${fm(r.d*ss)}. მარაგი + გზაში = ${fm(r.pos)}, ამიტომ ვუკვეთავთ ${fm(r.q)} (${r.pk}-ის ჯერადი).`:`${r.n}: მარაგი + გზაში (${fm(r.pos)}) ფარავს მიწოდების ვადას და რეზერვს. ახლა შეკვეთა არ სჭირდება.`,
- day:'დღე',ft:'სადემონსტრაციო მონაცემები: მაღაზია, პროდუქტები და ციფრები გამოგონილია. რეალურ პროექტში: გაყიდვები და მარაგი 1C-დან, ფასები და შეფუთვა მომწოდებლის ფაილიდან, შეკვეთა ავტომატურად იგზავნება ელფოსტით.'},
-en:{h1:'What to order, and how much',hp:'Building materials store · sales of the last 90 days · updated today 07:00',csv:'Order file (CSV)',pt:'Rules',
- l:['Lead time','Safety stock, days','Order covers','Demand change','Budget'],u:{d:n=>`${n} days`,p:n=>`${n>0?'+':''}${n}%`,g:n=>`${fm(n)} ₾`},
- dd:['From order to shelf. Imports usually take 30–45 days.','Extra stock for surprise demand.','How many days of sales one order buys.','Season or promo: how next month differs.','How much cash you can spend now.'],
- st:'Supplier',sall:'All suppliers',
- k:['Lines to order','Order value','Run out before delivery','Excess stock'],ke:[n=>`of ${n} lines`,(a,b)=>`${a} of budget · ${b} held`,()=>'if we don\'t order today',()=>'over 120 days, ₾'],
- cols:['Product','Supplier','Per day','Stock','On order','Days','Order','Pack','Value, ₾','Status'],
- s:{r:'Urgent',o:'Order',y:'Budget',n:'Enough',x:'Excess'},
- ct:p=>`${p}: stock forecast, next 120 days`,cp:'Grey: if we order nothing. Green: with this plan. Dashed: reorder point.',lg:['No order','With this plan','Reorder point','Delivery'],
- why:(r,lt,ss)=>r.q>0?`${r.n}: about ${fd(r.d)} ${r.un} a day. In the ${lt} days until delivery we sell ${fm(r.d*lt)}, plus ${fm(r.d*ss)} safety. Stock + on order = ${fm(r.pos)}, so we order ${fm(r.q)} (multiple of ${r.pk}).`:`${r.n}: stock + on order (${fm(r.pos)}) covers the lead time and safety stock. No order needed now.`,
- day:'day',ft:'Demo data: the store, products and figures are invented. In a real project: sales and stock from 1C, prices and pack sizes from the supplier file, and the order goes out by email automatically.'}};
-const P={ka:[['ცემენტი M400, 50 კგ','ტომარა'],['ფითხი, თაბაშირის 25 კგ','ტომარა'],['ფილის წებო, 25 კგ','ტომარა'],['თაბაშირმუყაო 12,5 მმ','ფურცელი'],['პროფილი CD 60, 3 მ','ცალი'],['ხრახნი 3,5×25, 1000 ც','ყუთი'],['საღებავი, თეთრი 10 ლ','ვედრო'],['გრუნტი, 10 ლ','ვედრო'],['ლამინატი 8 მმ, მუხა','მ²'],['კერამიკული ფილა 30×60','მ²'],['მინაბამბა 50 მმ','რულონი'],['PPR მილი 20 მმ, 4 მ','ცალი'],['შემრევი, სამზარეულო','ცალი'],['სილიკონი, გამჭვირვალე','ცალი'],['სამონტაჟო ქაფი 750 მლ','ცალი'],['ელ. კაბელი 3×2,5, 100 მ','კოჭა'],['როზეტი, ორმაგი','ცალი'],['LED ნათურა 12W','ცალი']],
- en:[['Cement M400, 50 kg','bag'],['Gypsum plaster, 25 kg','bag'],['Tile adhesive, 25 kg','bag'],['Drywall 12.5 mm','sheet'],['Profile CD 60, 3 m','pc'],['Screws 3.5×25, 1000 pcs','box'],['Paint, white 10 l','bucket'],['Primer, 10 l','bucket'],['Laminate 8 mm, oak','m²'],['Ceramic tile 30×60','m²'],['Mineral wool 50 mm','roll'],['PPR pipe 20 mm, 4 m','pc'],['Kitchen mixer tap','pc'],['Silicone, clear','pc'],['Mounting foam 750 ml','pc'],['Cable 3×2.5, 100 m','coil'],['Double socket','pc'],['LED bulb 12W','pc']]};
-const SUP=['CemDemo','GipsDemo','FixDemo','PaintDemo','FloorDemo','AquaDemo','VoltDemo'];
-/* [supplier, avg/day, stock, on order, cost, pack] */
-const D=[[0,38,456,0,14.2,40],[1,22,308,200,11.5,50],[2,26,1170,0,9.8,50],[1,31,279,0,12.9,60],[1,55,990,600,3.1,100],[2,4.2,168,0,24,10],[3,9.5,238,0,48,12],[3,6.1,317,0,31,12],[4,24,1320,0,22,48],[4,19,2470,0,27,36],[1,7.8,47,0,38,24],[5,33,1155,0,4.6,50],[5,2.1,10,0,89,6],[2,14,308,0,6.2,24],[2,17,646,0,11.9,12],[6,1.3,62,0,168,5],[6,11,66,0,7.4,20],[6,26,4290,0,4.9,50]];
-let L='ka';try{L=localStorage.getItem('ctrl-stock-l')||'ka'}catch(e){}
-const $=id=>document.getElementById(id);
-const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
-const fd=x=>(Math.round(x*10)/10).toString().replace('.',L==='ka'?',':'.');
-let sel=12,sup=-1;
-const V=()=>({lt:+$('s1').value,ss:+$('s2').value,cy:+$('s3').value,gr:+$('s4').value,bud:+$('s5').value});
-function plan(){const v=V(),rows=D.map((x,i)=>{const d=x[1]*(1+v.gr/100),pos=x[2]+x[3],rop=d*(v.lt+v.ss),up=d*(v.lt+v.ss+v.cy);
- let q=pos<=rop?Math.ceil(Math.max(0,up-pos)/x[5])*x[5]:0;const cover=x[2]/d,ex=Math.max(0,x[2]-d*120)*x[4];
- return{i,n:P[L][i][0],un:P[L][i][1],s:x[0],d,stock:x[2],oo:x[3],cost:x[4],pk:x[5],pos,rop,q,cover,ex,risk:x[2]+x[3]<d*v.lt,held:false}});
- /* budget: urgent first, then by days of cover */
- let left=v.bud;[...rows].filter(r=>r.q>0).sort((a,b)=>(b.risk-a.risk)||(a.cover-b.cover)).forEach(r=>{const c=r.q*r.cost;if(c<=left)left-=c;else{const can=Math.floor(left/r.cost/r.pk)*r.pk;if(can>0&&r.risk){r.q0=r.q;r.q=can;left-=can*r.cost}else{r.held=true;r.q0=r.q;r.q=0}}});
- rows.forEach(r=>r.st=r.held?'y':r.q>0?(r.risk?'r':'o'):r.ex>0?'x':'n');return{rows,v,spent:v.bud-left}}
-function render(){const t=T[L],{rows,v,spent}=plan();
- $('v1').textContent=t.u.d(v.lt);$('v2').textContent=t.u.d(v.ss);$('v3').textContent=t.u.d(v.cy);$('v4').textContent=t.u.p(v.gr);$('v5').textContent=t.u.g(v.bud);
- const vis=rows.filter(r=>sup<0||r.s===sup),ord=vis.filter(r=>r.q>0),val=ord.reduce((a,r)=>a+r.q*r.cost,0),held=vis.filter(r=>r.held).length,risk=vis.filter(r=>r.risk).length,ex=vis.reduce((a,r)=>a+r.ex,0);
- $('kp').innerHTML=`<div class="g"><span>${t.k[0]}</span><b>${ord.length}</b><em>${t.ke[0](vis.length)}</em></div><div><span>${t.k[1]}</span><b>${fm(val)} ₾</b><em>${t.ke[1](Math.round(spent/v.bud*100)+'%',held)}</em><div class="bud"><i style="flex:${spent}"></i><s style="flex:${vis.filter(r=>r.held).reduce((a,r)=>a+r.q0*r.cost,0)}"></s><span style="flex:${Math.max(0,v.bud-spent)}"></span></div></div><div class="x"><span>${t.k[2]}</span><b>${risk}</b><em>${t.ke[2]()}</em></div><div><span>${t.k[3]}</span><b>${fm(ex)}</b><em>${t.ke[3]()}</em></div>`;
- $('tb').tHead.innerHTML='<tr>'+t.cols.map((c,i)=>`<th class="${i>=2&&i<=8?'n':''}">${c}</th>`).join('')+'</tr>';
- const order={r:0,o:1,y:2,n:3,x:4};
- $('tb').tBodies[0].innerHTML=[...vis].sort((a,b)=>order[a.st]-order[b.st]||a.cover-b.cover).map(r=>{const c=Math.min(1,r.cover/90),cl=r.cover<v.lt?'var(--rd)':r.cover>120?'#6544b0':'var(--gr)';
-  return`<tr data-i="${r.i}" class="${r.i===sel?'sel':''}"><td>${r.n}</td><td>${SUP[r.s]}</td><td class="n">${fd(r.d)}</td><td class="n">${fm(r.stock)}</td><td class="n">${r.oo?fm(r.oo):'–'}</td><td class="n"><span class="cov"><i style="width:${c*100}%;background:${cl}"></i></span>${r.cover>365?'365+':Math.round(r.cover)}</td><td class="n q${r.q?'':' z'}">${r.q?fm(r.q):r.held?'('+fm(r.q0)+')':'–'}</td><td class="n">${r.pk}</td><td class="n">${r.q?fm(r.q*r.cost):'–'}</td><td><span class="pill p-${r.st}">${t.s[r.st]}</span></td></tr>`}).join('');
- $('tb').tBodies[0].querySelectorAll('tr').forEach(tr=>tr.onclick=()=>{sel=+tr.dataset.i;render()});
- const r=rows[sel];$('why').textContent=t.why(r,v.lt,v.ss);
- $('csv').disabled=!ord.length;chart(r,v)}
-function chart(r,v){const t=T[L];$('ct').textContent=t.ct(r.n);$('cp').textContent=t.cp;
- const sv=$('ch'),W=sv.clientWidth||700,H=240,p=[10,10,26,46],N=120;
- const a=[],b=[];let s1=r.stock,s2=r.stock;for(let d=0;d<=N;d++){if(d===Math.min(v.lt,N)&&r.oo){s1+=r.oo;s2+=r.oo}if(d===v.lt&&r.q)s2+=r.q;
-  /* the plan keeps reordering every cycle after the first delivery */
-  if(r.q&&d>v.lt&&(d-v.lt)%v.cy===0)s2+=Math.ceil(r.d*v.cy/r.pk)*r.pk;
-  a.push(Math.max(0,s1));b.push(Math.max(0,s2));s1-=r.d;s2-=r.d}
- const mx=Math.max(...a,...b,r.rop)*1.1,X=d=>p[3]+(W-p[3]-p[1])*d/N,Y=x=>p[0]+(H-p[0]-p[2])*(1-x/mx);
- let g='';for(let j=0;j<=3;j++){const y=mx*j/3;g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(y)}" y2="${Y(y)}" stroke="#eef0f2"/><text x="${p[3]-6}" y="${Y(y)+4}" text-anchor="end" font-size="11" fill="#7d858f" font-family="SG">${fm(y)}</text>`}
- for(let d=0;d<=N;d+=30)g+=`<text x="${X(d)}" y="${H-7}" text-anchor="${d===N?'end':'middle'}" font-size="11" fill="#7d858f" font-family="SG">${d?d+' '+t.day:''}</text>`;
- const zero=a.findIndex(x=>x<=0);if(zero>0)g+=`<rect x="${X(zero)}" y="${p[0]}" width="${W-p[1]-X(zero)}" height="${H-p[0]-p[2]}" fill="#fbe4e4" opacity=".55"/>`;
- g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(r.rop)}" y2="${Y(r.rop)}" stroke="#2f6fd6" stroke-dasharray="5 5"/>`;
- if(v.lt<=N)g+=`<line x1="${X(v.lt)}" x2="${X(v.lt)}" y1="${p[0]}" y2="${H-p[2]}" stroke="#16191d" stroke-dasharray="2 3"/>`;
- const path=s=>s.map((x,d)=>(d?'L':'M')+X(d).toFixed(1)+' '+Y(x).toFixed(1)).join('');
- g+=`<path d="${path(a)}" fill="none" stroke="#a9b0b9" stroke-width="2"/><path d="${path(b)}" fill="none" stroke="#0d8a55" stroke-width="2.5"/>`;
- sv.innerHTML=g;sv.setAttribute('aria-label',t.ct(r.n));
- $('clg').innerHTML=`<span><i style="background:#a9b0b9"></i>${t.lg[0]}</span><span><i style="background:#0d8a55"></i>${t.lg[1]}</span><span><i style="background:repeating-linear-gradient(90deg,#2f6fd6 0 5px,transparent 5px 9px)"></i>${t.lg[2]}</span><span><i style="background:#16191d;width:2px;height:12px;vertical-align:-1px"></i>${t.lg[3]}</span>`}
-function csv(){const t=T[L],{rows}=plan();const o=rows.filter(r=>r.q>0&&(sup<0||r.s===sup)).sort((a,b)=>a.s-b.s);
- const head=[t.cols[1],t.cols[0],t.cols[6],t.cols[7],t.cols[8]].join(';');
- const lines=[head].concat(o.map(r=>[SUP[r.s],r.n,r.q,r.pk,Math.round(r.q*r.cost)].join(';')));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));a.download='BuildDemo-order.csv';a.click()}
-function texts(){const t=T[L];document.documentElement.lang=L;$('h1').textContent=t.h1;$('hp').textContent=t.hp;$('csv').textContent=t.csv;$('pt').textContent=t.pt;$('st').textContent=t.st;$('ft').textContent=t.ft;
- t.l.forEach((x,i)=>{$('l'+(i+1)).textContent=x;$('d'+(i+1)).textContent=t.dd[i]});
- $('sup').innerHTML=`<option value="-1">${t.sall}</option>`+SUP.map((s,i)=>`<option value="${i}">${s}</option>`).join('');$('sup').value=sup;
- $('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');render()}
-['s1','s2','s3','s4','s5'].forEach(id=>$(id).addEventListener('input',render));
-$('sup').onchange=e=>{sup=+e.target.value;render()};$('csv').onclick=csv;
-const setL=l=>{L=l;try{localStorage.setItem('ctrl-stock-l',l)}catch(e){}texts()};$('lka').onclick=()=>setL('ka');$('len').onclick=()=>setL('en');
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
-texts();
+(function () {
+'use strict';
+var F = Kit.fmt, t = Kit.t, esc = Kit.esc, NB = ' ';
+var DAY = 864e5, U = Date.UTC;
+
+/* =====================================================================================
+   1. Dictionary. Sentences take one context object with ready-formatted numbers; names stay in the nominative
+      (after a colon or in quotes), so the KA text never needs a case ending glued to a name.
+   ===================================================================================== */
+Kit.dict({
+ka: {
+  title: 'შეკვეთის გეგმა',
+  meta: function (d) { return 'მონაცემები: ' + d + ', 09:00 · წყარო: 1C:Enterprise 8.3'; },
+  win: 'გაყიდვის ტემპი', days: function (n) { return n + NB + 'დღე'; },
+  supplier: 'მომწოდებელი', all: 'ყველა', status: 'სტატუსი', search: 'ძებნა', searchPh: 'პოზიცია, კოდი ან მომწოდებელი',
+  budget: 'ბიუჯეტი', cutF: 'ვერ ჩაეტია', cutBtn: function (n) { return 'ბიუჯეტში ვერ ჩაეტია · ' + n; },
+  csvT: 'შეკვეთის ფაილი: დაფინანსებული პოზიციები მომწოდებლების მიხედვით', csvNone: 'ამ წესებით შეკვეთაში პოზიცია არ არის',
+  rules: 'შეკვეთის წესები', rulesS: 'გადაწიეთ სლაიდერი: გეგმა მაშინვე გადაითვლება', reset: 'საწყისი წესები', edit: 'შეცვლა',
+  'r.lt': 'მიწოდების ვადა', 'r.ss': 'რეზერვი', 'r.cy': 'შეკვეთა ფარავს', 'r.g': 'მოთხოვნის ცვლილება', 'r.bud': 'ბიუჯეტი',
+  's.lt': 'მიწოდება', 's.ss': 'რეზერვი', 's.cy': 'ფარავს', 's.g': 'მოთხოვნა', 's.bud': 'ბიუჯეტი',
+  'h.lt': 'შეკვეთიდან საწყობამდე. იმპორტს, როგორც წესი, 30–\u206045' + NB + 'დღე სჭირდება.',
+  'h.ss': 'დამატებითი მარაგი მოულოდნელი მოთხოვნისთვის.',
+  'h.cy': 'ერთი შეკვეთა რამდენი დღის გაყიდვას უნდა ეყოს.',
+  'h.g': 'სეზონი ან აქცია: რამდენით განსხვავდება მომდევნო პერიოდი ბოლო თვეებისგან.',
+  'h.bud': 'რამდენის დახარჯვა შეგიძლიათ ამ შეკვეთაზე.',
+  'pre.local': 'ადგილობრივი · 7 დღე', 'pre.import': 'იმპორტი · 45 დღე',
+  'bud.full': function (v) { return 'სრული გეგმა: ' + v; }, 'bud.over': function (v) { return 'სრულ გეგმას ' + v + ' სჭირდება'; }, 'bud.none': 'ამ წესებით შესაკვეთი არაფერია',
+  'bud.t': 'ბიუჯეტის გათანაბრება სრულ გეგმასთან',
+  live: function (n, v, r) { return 'შეკვეთაშია ' + n + ' პოზიცია · ' + v + ' · ამოწურვის რისკი: ' + r; },
+  'k.lines': 'შეკვეთაშია', 'k.value': 'შეკვეთის თანხა', 'k.risk': 'ამოწურვის რისკი', 'k.excess': 'ზედმეტი მარაგი', pos: 'პოზიცია',
+  'k.linesB': function (need, held, part) { return !need ? 'ამ წესებით შესაკვეთი არაფერია' : !held && !part ? 'ყველა საჭირო პოზიცია დაფინანსდა' :
+    [held ? held + NB + 'არ' + NB + 'დაფინანსდა' : '', part ? part + NB + 'ნაწილობრივ' : ''].filter(Boolean).join(' · '); },
+  'k.valueB': function (share, cutV, left) { return 'ბიუჯეტის' + NB + share + (cutV ? ' · ვერ ჩაეტია ' + cutV : ' · რჩება ' + left); },
+  'k.valueBS': function (all, bud) { return 'მთელი შეკვეთა: ' + all + ' · ბიუჯეტი: ' + bud; },
+  'k.riskB': function (lt, a, b) { return a || b ? [a ? a + NB + 'მიწოდების ვადის გამო' : '', b ? b + NB + 'ბიუჯეტის გამო' : ''].filter(Boolean).join(' · ') : 'ყველა პოზიცია მიწოდებამდე ეყოფა'; },
+  'k.excessB': function (n) { return n ? n + NB + 'პოზიცია · 120' + NB + 'დღეზე მეტი ხნის მარაგი' : '120' + NB + 'დღეზე მეტი ხნის მარაგი არ არის'; },
+  'k.base': function (v) { return 'საწყისი წესებით: ' + v; }, 'k.same': 'იგივეა, რაც საწყისი წესებით',
+  'kb.full': 'სრულად', 'kb.part': 'ნაწილობრივ', 'kb.held': 'არ დაფინანსდა', 'kb.rest': 'შეკვეთა არ სჭირდება', 'kb.lt': 'მიწოდების ვადის გამო', 'kb.bud': 'ბიუჯეტის გამო', 'kb.safe': 'რისკის გარეშე',
+  'kb.ex': '120 დღეზე მეტი ხნის მარაგი', 'kb.stock': 'მთელი მარაგი, თვითღირებულებით', 'kb.share': 'წილი მარაგში',
+  'bt.f': 'დაფინანსდა', 'bt.o': 'სხვა მომწოდებლები', 'bt.h': 'ბიუჯეტში ვერ ჩაეტია', 'bt.b': 'ბიუჯეტი', 'bt.n': 'სრული გეგმა',
+  'st.urgent': 'სასწრაფო', 'st.order': 'შესაკვეთი', 'st.ok': 'საკმარისია', 'st.excess': 'ზედმეტია',
+  'cut.held': 'არ დაფინანსდა', 'cut.part': 'ნაწილობრივ',
+  'c.name': 'პოზიცია', 'c.sup': 'მომწოდებელი', 'c.pack': 'შეფუთვა', 'c.d': 'დღეში', 'c.stock': 'მარაგი', 'c.oo': 'გზაში', 'c.cover': 'ეყოფა, დღე', 'c.q': 'შეკვეთა', 'c.amount': 'თანხა, ₾', 'c.st': 'სტატუსი',
+  'c.code': 'კოდი', 'c.unit': 'ერთეული', 'c.price': 'ფასი, ₾', 'c.need': 'საჭიროა', 'c.note': 'შენიშვნა',
+  'cover.t': function (lt) { return 'მარაგი ÷ დღიური გაყიდვა. ხაზი: მიწოდების ვადა, ' + lt + ' დღე. სკალის ბოლო: 120 დღე, მეტი ზედმეტია'; },
+  'cv.h': function (n) { return 'მარაგი ეყოფა ' + n + ' დღე'; }, 'cv.lt': 'მიწოდების ვადა', 'cv.ex': 'ზედმეტია', 'cv.exV': '120 დღიდან',
+  'h.lines': function (risk, cut, need) { return (risk ? risk + ' პოზიცია ამოიწურება მიწოდებამდე' : 'მიწოდებამდე არაფერი ამოიწურება') + '; ' +
+    (cut ? cut + ' ბიუჯეტში ვერ ეტევა' : need ? 'ბიუჯეტი მთელ გეგმას ფარავს' : 'შესაკვეთი არაფერია'); },
+  'sub.lines': function (n, w, s) { return n + ' პოზიცია · ტემპი: ბოლო ' + w + ' დღე · მომწოდებელი: ' + s; },
+  'empty.lines': 'ამ ფილტრით პოზიცია არ მოიძებნა', 'empty.sup': 'ამ მომწოდებელთან შესაკვეთი არაფერია',
+  'sub.proj': function (u) { return 'მარაგის პროგნოზი · ' + u + ' · მომდევნო 120 დღე'; }, 'h.proj0': 'მარაგის პროგნოზი',
+  'ser.plan': 'ამ გეგმით', 'ser.no': 'შეკვეთის გარეშე', rop: 'შეკვეთის წერტილი', today: 'დღეს', dayN: function (n) { return 'დღე ' + n; },
+  'an.deliv': function (n) { return 'მიწოდება · დღე ' + n; }, 'an.next': function (n) { return 'მომდევნო მიწოდება · დღე ' + n; },
+  'an.transit': function (q, n) { return 'გზაშია: +' + q + ' · დღე ' + n; }, 'an.transitS': function (n) { return 'გზაშია · დღე ' + n; },
+  'an.out': function (n) { return 'მარაგი არ იქნება: ' + n + ' დღე'; }, 'an.outOpen': function (n) { return 'მარაგი ამოიწურება · დღე ' + n; }, 'an.outS': 'მარაგი არ იქნება',
+  'tt.transit': 'გზაში', 'tt.arrive': function (q) { return 'მიწოდება: +' + q; }, 'tt.placed': function (q) { return 'შეკვეთა იგზავნება: ' + q; },
+  'tb.day': 'დღე', 'tb.date': 'თარიღი', prev: 'წინა პოზიცია (←)', next: 'შემდეგი პოზიცია (→)',
+  'aria.proj': function (h, s, rop, q) { return h + '. მარაგი დღეს ' + s + ', შეკვეთის წერტილი ' + rop + ', შეკვეთა ' + q + '.'; },
+  outs: function (n) { return n < 1 ? 'უკვე ამოიწურა' : n + NB + 'დღეში ამოიწურება'; },
+  'hd.urgent': function (c) { return c.name + ': მარაგი ' + (c.tr ? 'და გზაში მყოფი პარტია ' : '') + t('outs', c.out) + ', შეკვეთა ' + c.lt + ' დღეში ჩამოვა'; },
+  'hd.part': function (c) { return c.name + ': მარაგი ' + (c.tr ? 'და გზაში მყოფი პარტია ' : '') + t('outs', c.out) + '; ბიუჯეტში შეკვეთის ' + c.fund + ' ჩაეტია'; },
+  'hd.held': function (c) { return c.name + ': მარაგი ' + (c.tr ? 'და გზაში მყოფი პარტია ' : '') + t('outs', c.out) + ', შეკვეთა კი ბიუჯეტში ვერ ჩაეტია'; },
+  'hd.gap': function (c) { return c.name + ': მარაგი ' + t('outs', c.out) + ', გზაში მყოფი პარტია ' + c.eta + ' დღეში ჩამოვა'; },
+  'hd.order': function (c) { return c.name + ': მარაგი მიწოდებამდე ეყოფა, შეკვეთა ' + c.lt + ' დღეში ჩამოვა'; },
+  'hd.orderHeld': function (c) { return c.name + ': მარაგი ' + c.posDays + NB + 'დღე ეყოფა, შეკვეთა კი ბიუჯეტში ვერ ჩაეტია'; },
+  'hd.ok': function (c) { return c.name + ': მარაგი ' + (c.oo ? 'და გზაში მყოფი პარტია ' : '') + c.posDays + NB + 'დღე ეყოფა, შეკვეთა ჯერ არ არის საჭირო'; },
+  'hd.excess': function (c) { return c.name + ': მარაგი ' + c.cover + NB + 'დღე ეყოფა; ' + c.exV + ' ზედმეტია'; },
+  'why.rate': function (c) { return 'დღეში იყიდება დაახლოებით ' + c.d + NB + c.u + ' (ბოლო ' + c.w + ' დღის ტემპი' + (c.g ? ', ' + c.g : '') + ').'; },
+  'why.risk': function (c) { return 'მარაგი ' + (c.tr ? 'გზაში მყოფ პარტიასთან ერთად (' + c.tr + ') ' : '') + t('outs', c.out) + ', ახალ შეკვეთას კი ' + c.lt + NB + 'დღე სჭირდება.'; },
+  'why.need': function (c) { return 'მიწოდებამდე გაიყიდება ' + c.a + ', რეზერვია ' + c.b + ', შეკვეთამ კი კიდევ ' + c.cy + ' დღე უნდა დაფაროს: ' + c.cc + '. სულ საჭიროა ' + c.up + ', მარაგშია ' + c.stock + (c.oo ? ', გზაშია ' + c.oo : '') + '.'; },
+  'why.full': function (c) { return 'ამიტომ ვუკვეთავთ ' + c.q + NB + c.u + ' (შეფუთვის ჯერადი: ' + c.pack + ').'; },
+  'why.part': function (c) { return 'საჭიროა ' + c.need + NB + c.u + ', ბიუჯეტში ჩაეტია ' + c.q + '. დარჩენილი ' + c.rest + ' მომდევნო შეკვეთაზე გადადის.'; },
+  'why.held': function (c) { return 'მარაგი მიწოდების ვადას და რეზერვს ვერ ფარავს. საჭიროა ' + c.need + NB + c.u + ' (' + c.needAmt + '), მაგრამ ბიუჯეტში ვერ ჩაეტია.'; },
+  'why.late': function (c) { return 'მარაგი ' + (c.tr ? 'გზაში მყოფ პარტიასთან ერთად (' + c.tr + ') ' : '') + t('outs', c.out) + ', მომდევნო შეკვეთა კი მხოლოდ ' + c.next + NB + 'დღეში ჩამოვა.'; },
+  'why.heldOk': function (c) { return 'მარაგი მომდევნო შეკვეთის ჩამოსვლამდე (' + c.next + ' დღე) ეყოფა, მაგრამ რეზერვი დაიხარჯება.'; },
+  'why.partOk': function (c) { return 'ეს მომდევნო შეკვეთის ჩამოსვლამდე (' + c.next + ' დღე) საკმარისია.'; },
+  'hd.orderPart': function (c) { return c.name + ': ბიუჯეტში შეკვეთის ' + c.fund + ' ჩაეტია, მომდევნო შეკვეთამდე ეყოფა'; },
+  'why.ok': function (c) { return 'მარაგი' + (c.oo ? ' და გზაში მყოფი საქონელი' : '') + ' (' + c.pos + NB + c.u + ') ფარავს მიწოდების ვადას და რეზერვს: შეკვეთის წერტილია ' + c.rop + '. შეკვეთა დაახლოებით ' + c.until + ' დღეში გახდება საჭირო.'; },
+  'why.excess': function (c) { return 'მარაგი ' + c.cover + ' დღის გაყიდვას ფარავს. 120 დღეზე მეტი ნაწილი, ' + c.exV + ', ზედმეტია: ახალი შეკვეთა ჯერ არ არის საჭირო.'; },
+  'why.gap': function (c) { return 'მარაგი ' + t('outs', c.out) + ', გზაში მყოფი პარტია (' + c.oo + ') კი ' + c.eta + ' დღეში ჩამოვა. ახალი შეკვეთა ამ ვადას ვერ შეამცირებს.'; },
+  'h.sup': function (share, name, v) { return 'შეკვეთის ' + share + ' ერთ მომწოდებელზე მოდის: ' + name + ', ' + v; },
+  'h.supAll': function (name, v) { return 'მთელი შეკვეთა ერთ მომწოდებელზე მოდის: ' + name + ', ' + v; },
+  'h.sup0': 'ამ წესებით შეკვეთაში პოზიცია არ არის',
+  'h.supOne': function (name, n, v, cutV) { return name + ': ' + (n ? 'შეკვეთაშია ' + n + NB + 'პოზიცია, ' + v : cutV ? 'შეკვეთა ბიუჯეტში ვერ ჩაეტია' : 'ამ წესებით შესაკვეთი არაფერია') + (cutV && n ? '; ბიუჯეტში ვერ ჩაეტია ' + cutV : ''); },
+  'sub.sup': 'შეკვეთის თანხა მომწოდებლების მიხედვით · ₾ · დააჭირეთ ფილტრისთვის',
+  'sc.lines': 'პოზიცია', 'sc.amount': 'შეკვეთა, ₾', 'sc.cut': 'ვერ ჩაეტია, ₾', 'sc.lines.t': 'შეკვეთაშია / სულ',
+  'f.risk': function (n, name, d) { return 'პოზიცია ამოიწურება მიწოდებამდე; ყველაზე ადრე: ' + name + (d < 1 ? ', უკვე ამოიწურა' : ', ' + d + NB + 'დღეში'); },
+  'f.risk0': 'მიწოდებამდე არც ერთი პოზიცია არ ამოიწურება',
+  'f.cut': function (n, u) { return 'ბიუჯეტში ვერ ჩაეტია: ' + n + NB + 'პოზიცია' + (u ? '; ' + u + NB + 'მხოლოდ ამის გამო ამოიწურება' : ''); },
+  'f.fit': 'რჩება ბიუჯეტიდან: მთელი გეგმა დაფინანსდა', 'f.none': 'ამ წესებით შესაკვეთი არაფერია',
+  'f.excess': function (n, name) { return 'დევს ზედმეტ მარაგში: ' + n + NB + 'პოზიცია 120' + NB + 'დღეზე მეტხანს ეყოფა; ყველაზე მეტი: ' + name; },
+  'f.excess0': '120' + NB + 'დღეზე მეტი ხნის მარაგი არც ერთ პოზიციას არ აქვს',
+  findS: function (w, s) { return 'ტემპი: ბოლო ' + w + ' დღე · მომწოდებელი: ' + s; },
+  'd.calc': 'რატომ ამდენი', 'd.rate': function (w) { return 'დღიური გაყიდვა, ბოლო ' + w + ' დღე'; }, 'd.g': 'მოთხოვნის ცვლილება', 'd.fc': 'პროგნოზი დღეში',
+  'd.lt': function (n) { return 'მიწოდებამდე · ' + n + ' დღე'; }, 'd.ss': function (n) { return 'რეზერვი · ' + n + ' დღე'; }, 'd.cy': function (n) { return 'შეკვეთა ფარავს · ' + n + ' დღე'; },
+  'd.rop': 'შეკვეთის წერტილი', 'd.up': 'საჭირო დონე', 'd.stock': 'მარაგი', 'd.oo': 'გზაში', 'd.eta': function (q, n) { return q + ' · ჩამოვა ' + n + ' დღეში'; },
+  'd.short': 'აკლია', 'd.q': function (p) { return 'შეკვეთა · შეფუთვის ჯერადი: ' + p; }, 'd.fund': 'ბიუჯეტში ჩაეტია', 'd.price': 'ფასი', 'd.amount': 'თანხა',
+  'd.pos': 'მარაგი + გზაში', 'd.over': 'შეკვეთის წერტილს აღემატება',
+  'd.hist': function (u) { return 'გაყიდვა ბოლო 26 კვირაში, ' + u; }, 'd.win': function (w) { return 'ტემპის პერიოდი · ' + w + ' დღე'; }, 'd.before': 'უფრო ადრე',
+  'd.gap': 'მარაგი არ იყო 17–22 ნოე', 'd.gapS': 'მარაგი არ იყო', 'd.bulk': 'ერთი ობიექტის შეკვეთა · 3 დეკ: 420 ფურცელი', 'd.bulkS': 'ობიექტის შეკვეთა',
+  'd.sold': 'გაიყიდა', 'd.perDay': 'დღეში საშუალოდ', 'd.week': 'კვირა', 'd.go': 'მარაგის პროგნოზი ↑',
+  'd.aria': function (n, v, u) { return n + ': ბოლო 26 კვირაში გაიყიდა ' + v + ' ' + u; },
+  u: { bag: 'ტომარა', sheet: 'ფურცელი', pc: 'ც', roll: 'რულონი', box: 'ყუთი', bucket: 'ვედრო', m2: 'მ²', coil: 'კოჭა' },
+  sup: { cem: 'მთის ცემენტი', gyp: 'გიფსლაინი', fix: 'სამაგრი პლიუსი', pnt: 'ფერადი კედელი', flr: 'ფილის ეზო', plb: 'წყლის ხაზი', elc: 'შუქი და კაბელი' },
+  q: function (s) { return '„' + s + '“'; },
+  p: { 'BLD-CEM-M400': 'ცემენტი M400, 50 კგ', 'BLD-CEM-M500': 'ცემენტი M500, 50 კგ', 'BLD-MIX-TA25': 'ფილის წებო, 25 კგ', 'BLD-GYP-PL25': 'თაბაშირის ფითხი, 25 კგ',
+    'BLD-GYP-B125': 'თაბაშირმუყაო 12,5 მმ', 'BLD-PRF-CD60': 'პროფილი CD 60, 3 მ', 'BLD-INS-MW50': 'მინაბამბა 50 მმ', 'BLD-INS-XP30': 'ქაფპლასტი XPS 30 მმ',
+    'BLD-FIX-S325': 'ხრახნი 3,5×25, ყუთში 1000', 'BLD-FIX-SILC': 'სილიკონი, გამჭვირვალე', 'BLD-FIX-FOAM': 'სამონტაჟო ქაფი, 750 მლ', 'BLD-PNT-W10': 'საღებავი, თეთრი, 10 ლ',
+    'BLD-PNT-PR10': 'გრუნტი, 10 ლ', 'BLD-FLR-LM08': 'ლამინატი 8 მმ, მუხა', 'BLD-FLR-CT36': 'კერამიკული ფილა 30×60', 'BLD-PLB-PP20': 'PPR მილი 20 მმ, 4 მ',
+    'BLD-PLB-MIXK': 'შემრევი, სამზარეულოს', 'BLD-ELC-C325': 'კაბელი 3×2,5 მმ², 100 მ', 'BLD-ELC-SOC2': 'როზეტი, ორმაგი', 'BLD-ELC-LED12': 'LED ნათურა 12 W' },
+  built: ['1C: РегистрНакопления.ТоварыНаСкладах', '1C: РегистрНакопления.Продажи', '1C: Документ.ЗаказПоставщику', 'მომწოდებლების ფასები_2026.xlsx', 'შეფუთვის ჯერადები.xlsx']
+},
+en: {
+  title: 'Order plan',
+  meta: function (d) { return 'Data as of ' + d + ', 09:00 · Source: 1C:Enterprise 8.3'; },
+  win: 'Sales rate', days: function (n) { return n + NB + (String(n) === '1' ? 'day' : 'days'); },
+  supplier: 'Supplier', all: 'All', status: 'Status', search: 'Search', searchPh: 'Item, code or supplier',
+  budget: 'Budget', cutF: 'did not fit', cutBtn: function (n) { return 'Cut by the budget · ' + n; },
+  csvT: 'Order file: the funded lines, by supplier', csvNone: 'No lines in the order under these rules',
+  rules: 'Ordering rules', rulesS: 'Move a slider and the plan is recalculated at once', reset: 'Default rules', edit: 'Change',
+  'r.lt': 'Lead time', 'r.ss': 'Safety stock', 'r.cy': 'Order covers', 'r.g': 'Demand change', 'r.bud': 'Budget',
+  's.lt': 'Lead time', 's.ss': 'Safety', 's.cy': 'Covers', 's.g': 'Demand', 's.bud': 'Budget',
+  'h.lt': 'From order to warehouse. Imports usually take 30–45 days.',
+  'h.ss': 'Extra stock for demand you did not expect.',
+  'h.cy': 'How many days of sales one order buys.',
+  'h.g': 'Season or promotion: how the coming period differs from the last months.',
+  'h.bud': 'How much you can spend on this order.',
+  'pre.local': 'Local · 7 days', 'pre.import': 'Import · 45 days',
+  'bud.full': function (v) { return 'Full plan: ' + v; }, 'bud.over': function (v) { return 'The full plan needs ' + v; }, 'bud.none': 'Nothing to order under these rules',
+  'bud.t': 'Set the budget to the full plan',
+  live: function (n, v, r) { return n + (n === 1 ? ' line' : ' lines') + ' in the order · ' + v + ' · stock-out risk: ' + r; },
+  'k.lines': 'In the order', 'k.value': 'Order value', 'k.risk': 'Stock-out risk', 'k.excess': 'Excess stock', pos: 'items',
+  'k.linesB': function (need, held, part) { return !need ? 'Nothing to order under these rules' : !held && !part ? 'Every needed item is funded' :
+    [held ? held + NB + 'not funded' : '', part ? part + NB + 'partly funded' : ''].filter(Boolean).join(' · '); },
+  'k.valueB': function (share, cutV, left) { return share + ' of the budget' + (cutV ? ' · ' + cutV + ' did not fit' : ' · ' + left + ' left'); },
+  'k.valueBS': function (all, bud) { return 'Whole order: ' + all + ' · budget: ' + bud; },
+  'k.riskB': function (lt, a, b) { return a || b ? [a ? a + NB + 'due to the lead time' : '', b ? b + NB + 'due to the budget' : ''].filter(Boolean).join(' · ') : 'Every item lasts until its delivery'; },
+  'k.excessB': function (n) { return n ? n + (n === 1 ? ' item' : ' items') + ' · over 120 days of stock' : 'No item has over 120 days of stock'; },
+  'k.base': function (v) { return 'default rules: ' + v; }, 'k.same': 'same as under the default rules',
+  'kb.full': 'In full', 'kb.part': 'Partly', 'kb.held': 'Not funded', 'kb.rest': 'No order needed', 'kb.lt': 'Due to the lead time', 'kb.bud': 'Due to the budget', 'kb.safe': 'No risk',
+  'kb.ex': 'Over 120 days of stock', 'kb.stock': 'All stock, at cost', 'kb.share': 'Share of stock',
+  'bt.f': 'Funded', 'bt.o': 'Other suppliers', 'bt.h': 'Did not fit the budget', 'bt.b': 'Budget', 'bt.n': 'Full plan',
+  'st.urgent': 'Urgent', 'st.order': 'To order', 'st.ok': 'Enough', 'st.excess': 'Excess',
+  'cut.held': 'not funded', 'cut.part': 'partly funded',
+  'c.name': 'Item', 'c.sup': 'Supplier', 'c.pack': 'Pack', 'c.d': 'Per day', 'c.stock': 'Stock', 'c.oo': 'In transit', 'c.cover': 'Cover, days', 'c.q': 'Order', 'c.amount': 'Value, ₾', 'c.st': 'Status',
+  'c.code': 'Code', 'c.unit': 'Unit', 'c.price': 'Price, ₾', 'c.need': 'Needed', 'c.note': 'Note',
+  'cover.t': function (lt) { return 'Stock ÷ daily sales. Line: the lead time, ' + lt + ' days. End of the scale: 120 days, more is excess'; },
+  'cv.h': function (n) { return 'Stock lasts ' + n + (String(n) === '1' ? ' day' : ' days'); }, 'cv.lt': 'Lead time', 'cv.ex': 'Excess', 'cv.exV': 'from 120 days',
+  'h.lines': function (risk, cut, need) { return (risk ? risk + (risk === 1 ? ' item runs out' : ' items run out') + ' before delivery' : 'Nothing runs out before delivery') + '; ' +
+    (cut ? cut + (cut === 1 ? ' does' : ' do') + ' not fit the budget' : need ? 'the budget covers the whole plan' : 'nothing to order'); },
+  'sub.lines': function (n, w, s) { return n + (n === 1 ? ' item' : ' items') + ' · rate: last ' + w + ' days · supplier: ' + s; },
+  'empty.lines': 'No item matches this filter', 'empty.sup': 'Nothing to order from this supplier',
+  'sub.proj': function (u) { return 'Stock projection · ' + u + ' · next 120 days'; }, 'h.proj0': 'Stock projection',
+  'ser.plan': 'With this plan', 'ser.no': 'No order', rop: 'Reorder point', today: 'Today', dayN: function (n) { return 'Day ' + n; },
+  'an.deliv': function (n) { return 'Delivery · day ' + n; }, 'an.next': function (n) { return 'Next delivery · day ' + n; },
+  'an.transit': function (q, n) { return 'In transit: +' + q + ' · day ' + n; }, 'an.transitS': function (n) { return 'In transit · day ' + n; },
+  'an.out': function (n) { return 'Out of stock: ' + n + (n === 1 ? ' day' : ' days'); }, 'an.outOpen': function (n) { return 'Out of stock from day ' + n; }, 'an.outS': 'Out of stock',
+  'tt.transit': 'In transit', 'tt.arrive': function (q) { return 'Delivery: +' + q; }, 'tt.placed': function (q) { return 'Order placed: ' + q; },
+  'tb.day': 'Day', 'tb.date': 'Date', prev: 'Previous item (←)', next: 'Next item (→)',
+  'aria.proj': function (h, s, rop, q) { return h + '. Stock today ' + s + ', reorder point ' + rop + ', order ' + q + '.'; },
+  outs: function (n) { return n < 1 ? 'is already out' : 'runs out in ' + n + (n === 1 ? ' day' : ' days'); },
+  'hd.urgent': function (c) { return c.name + ': stock ' + (c.tr ? 'plus the lot in transit ' : '') + t('outs', c.out) + ', the order arrives in ' + c.lt + NB + 'days'; },
+  'hd.part': function (c) { return c.name + ': stock ' + (c.tr ? 'plus the lot in transit ' : '') + t('outs', c.out) + '; the budget covers ' + c.fund + ' of the order'; },
+  'hd.held': function (c) { return c.name + ': stock ' + (c.tr ? 'plus the lot in transit ' : '') + t('outs', c.out) + ' and the order did not fit the budget'; },
+  'hd.gap': function (c) { return c.name + ': stock ' + t('outs', c.out) + ', the lot in transit arrives in ' + c.eta + ' days'; },
+  'hd.order': function (c) { return c.name + ': stock lasts until delivery, the order arrives in ' + c.lt + ' days'; },
+  'hd.orderHeld': function (c) { return c.name + ': stock lasts ' + c.posDays + ' days, but the order did not fit the budget'; },
+  'hd.ok': function (c) { return c.name + ': stock ' + (c.oo ? 'plus the lot in transit ' : '') + 'lasts ' + c.posDays + NB + 'days, no order needed yet'; },
+  'hd.excess': function (c) { return c.name + ': stock lasts ' + c.cover + ' days; ' + c.exV + ' is excess'; },
+  'why.rate': function (c) { return 'About ' + c.d + NB + c.u + ' sell per day (rate of the last ' + c.w + ' days' + (c.g ? ', ' + c.g : '') + ').'; },
+  'why.risk': function (c) { return 'Stock ' + (c.tr ? 'plus the lot in transit (' + c.tr + ') ' : '') + t('outs', c.out) + ', and a new order takes ' + c.lt + NB + 'days.'; },
+  'why.need': function (c) { return 'Until delivery ' + c.a + ' will sell, safety stock is ' + c.b + ', and the order has to cover ' + c.cy + ' more days: ' + c.cc + '. Total needed ' + c.up + ', in stock ' + c.stock + (c.oo ? ', in transit ' + c.oo : '') + '.'; },
+  'why.full': function (c) { return 'So the order is ' + c.q + NB + c.u + ' (in packs of ' + c.pack + ').'; },
+  'why.part': function (c) { return c.need + NB + c.u + ' are needed, the budget covers ' + c.q + '. The other ' + c.rest + ' move to the next order.'; },
+  'why.held': function (c) { return 'Stock does not cover the lead time and the safety stock. ' + c.need + NB + c.u + ' (' + c.needAmt + ') are needed, but they did not fit the budget.'; },
+  'why.late': function (c) { return 'Stock ' + (c.tr ? 'plus the lot in transit (' + c.tr + ') ' : '') + t('outs', c.out) + ', and the next order only arrives in ' + c.next + ' days.'; },
+  'why.heldOk': function (c) { return 'Stock lasts until the next order arrives (' + c.next + ' days), but the safety stock will be used up.'; },
+  'why.partOk': function (c) { return 'That is enough until the next order arrives (' + c.next + ' days).'; },
+  'hd.orderPart': function (c) { return c.name + ': the budget covers ' + c.fund + ' of the order, enough until the next one'; },
+  'why.ok': function (c) { return 'Stock' + (c.oo ? ' plus the lot in transit' : '') + ' (' + c.pos + NB + c.u + ') covers the lead time and the safety stock: the reorder point is ' + c.rop + '. An order becomes due in about ' + c.until + ' days.'; },
+  'why.excess': function (c) { return 'Stock covers ' + c.cover + ' days of sales. The part beyond 120 days, ' + c.exV + ', is excess: no new order is needed yet.'; },
+  'why.gap': function (c) { return 'Stock ' + t('outs', c.out) + ', and the lot in transit (' + c.oo + ') arrives in ' + c.eta + ' days. A new order cannot shorten that.'; },
+  'h.sup': function (share, name, v) { return share + ' of the order goes to one supplier: ' + name + ', ' + v; },
+  'h.supAll': function (name, v) { return 'The whole order goes to one supplier: ' + name + ', ' + v; },
+  'h.sup0': 'No lines in the order under these rules',
+  'h.supOne': function (name, n, v, cutV) { return name + ': ' + (n ? n + (n === 1 ? ' line' : ' lines') + ' in the order, ' + v : cutV ? 'the order did not fit the budget' : 'nothing to order under these rules') + (cutV && n ? '; ' + cutV + ' did not fit the budget' : ''); },
+  'sub.sup': 'Order value by supplier · ₾ · click to filter',
+  'sc.lines': 'Lines', 'sc.amount': 'Order, ₾', 'sc.cut': 'Did not fit, ₾', 'sc.lines.t': 'In the order / all',
+  'f.risk': function (n, name, d) { return (n === 1 ? 'item runs out' : 'items run out') + ' before delivery; first: ' + name + (d < 1 ? ', already out' : ', in ' + d + (d === 1 ? ' day' : ' days')); },
+  'f.risk0': 'No item runs out before a delivery can arrive',
+  'f.cut': function (n, u) { return 'did not fit the budget: ' + n + (n === 1 ? ' item' : ' items') + (u ? '; ' + u + (u === 1 ? ' runs' : ' run') + ' out only because of it' : ''); },
+  'f.fit': 'left in the budget: the whole plan is funded', 'f.none': 'Nothing to order under these rules',
+  'f.excess': function (n, name) { return 'sits in excess stock: ' + n + (n === 1 ? ' item lasts' : ' items last') + ' over 120 days; the largest: ' + name; },
+  'f.excess0': 'No item has over 120 days of stock',
+  findS: function (w, s) { return 'Rate: last ' + w + ' days · supplier: ' + s; },
+  'd.calc': 'Why this quantity', 'd.rate': function (w) { return 'Daily sales, last ' + w + ' days'; }, 'd.g': 'Demand change', 'd.fc': 'Forecast per day',
+  'd.lt': function (n) { return 'Until delivery · ' + n + ' days'; }, 'd.ss': function (n) { return 'Safety stock · ' + n + ' days'; }, 'd.cy': function (n) { return 'Order covers · ' + n + ' days'; },
+  'd.rop': 'Reorder point', 'd.up': 'Target level', 'd.stock': 'Stock', 'd.oo': 'In transit', 'd.eta': function (q, n) { return q + ' · arrives in ' + n + ' days'; },
+  'd.short': 'Short by', 'd.q': function (p) { return 'Order · in packs of ' + p; }, 'd.fund': 'Fits the budget', 'd.price': 'Price', 'd.amount': 'Value',
+  'd.pos': 'Stock + in transit', 'd.over': 'Above the reorder point by',
+  'd.hist': function (u) { return 'Sales in the last 26 weeks, ' + u; }, 'd.win': function (w) { return 'Rate period · ' + w + ' days'; }, 'd.before': 'Earlier',
+  'd.gap': 'Out of stock 17–22 Nov', 'd.gapS': 'Out of stock', 'd.bulk': 'One site order · 3 Dec: 420 sheets', 'd.bulkS': 'Site order',
+  'd.sold': 'Sold', 'd.perDay': 'Average per day', 'd.week': 'Week', 'd.go': 'Stock projection ↑',
+  'd.aria': function (n, v, u) { return n + ': ' + v + ' ' + u + ' sold in the last 26 weeks'; },
+  u: { bag: 'bags', sheet: 'sheets', pc: 'pcs', roll: 'rolls', box: 'boxes', bucket: 'buckets', m2: 'm²', coil: 'coils' },
+  sup: { cem: 'Mtis Tsementi', gyp: 'Gipsline', fix: 'Samagri Plus', pnt: 'Peradi Kedeli', flr: 'Pilis Ezo', plb: 'Tsqlis Khazi', elc: 'Shuki da Kabeli' },
+  q: function (s) { return s; },
+  p: { 'BLD-CEM-M400': 'Cement M400, 50 kg', 'BLD-CEM-M500': 'Cement M500, 50 kg', 'BLD-MIX-TA25': 'Tile adhesive, 25 kg', 'BLD-GYP-PL25': 'Gypsum filler, 25 kg',
+    'BLD-GYP-B125': 'Drywall 12.5 mm', 'BLD-PRF-CD60': 'Profile CD 60, 3 m', 'BLD-INS-MW50': 'Mineral wool 50 mm', 'BLD-INS-XP30': 'XPS foam board 30 mm',
+    'BLD-FIX-S325': 'Screws 3.5×25, box of 1000', 'BLD-FIX-SILC': 'Silicone, clear', 'BLD-FIX-FOAM': 'Mounting foam, 750 ml', 'BLD-PNT-W10': 'Paint, white, 10 l',
+    'BLD-PNT-PR10': 'Primer, 10 l', 'BLD-FLR-LM08': 'Laminate 8 mm, oak', 'BLD-FLR-CT36': 'Ceramic tile 30×60', 'BLD-PLB-PP20': 'PPR pipe 20 mm, 4 m',
+    'BLD-PLB-MIXK': 'Kitchen mixer tap', 'BLD-ELC-C325': 'Cable 3×2.5 mm², 100 m', 'BLD-ELC-SOC2': 'Double socket', 'BLD-ELC-LED12': 'LED bulb 12 W' },
+  built: ['1C: РегистрНакопления.ТоварыНаСкладах', '1C: РегистрНакопления.Продажи', '1C: Документ.ЗаказПоставщику', 'supplier prices_2026.xlsx', 'pack multiples.xlsx']
+}});
+var pn = function (code) { return t('p')[code]; }, sn = function (k) { return t('sup')[k]; }, snq = function (k) { return t('q', sn(k)); };
+var un = function (code) { return t('u')[BYCODE[code].unit]; };
+var qty = function (v, code) { return F.num(v) + NB + un(code); };
+
+/* =====================================================================================
+   2. Data model: seeded daily sales per item (26 weeks), stock counted on the morning of 14 Dec 2026
+   ===================================================================================== */
+var ASOF = U(2026, 11, 14), END = U(2026, 11, 13);      // stock on the morning of 14 Dec; sales up to 13 Dec
+var HIST = 182, HORIZON = 120, EXCESS = 120;            // 26 weeks of sales; 120-day projection; over 120 days of cover is excess
+var H0 = END - (HIST - 1) * DAY;                        // first day of the sales history: Monday 15 Jun 2026
+var SUP = ['cem', 'gyp', 'fix', 'pnt', 'flr', 'plb', 'elc'];
+var SEASON = {                                          // month factors, anchored mid-month
+  ext: [.45, .55, .85, 1.15, 1.3, 1.35, 1.3, 1.3, 1.25, 1.1, .8, .5],       // outdoor work stops in winter
+  int: [.8, .85, 1, 1.05, 1.05, 1, .95, 1, 1.15, 1.2, 1.1, .9],             // interior finishing: autumn peak
+  aut: [.7, .7, .8, .9, .9, .85, .85, 1, 1.3, 1.6, 1.5, 1],                 // insulation and sealants before the cold
+  flat: [.9, .9, 1, 1, 1, 1, 1, 1, 1.05, 1.05, 1.05, 1],
+  win: [1.3, 1.15, 1, .9, .8, .75, .75, .8, .95, 1.15, 1.35, 1.5]           // lighting: short days
+};
+var WDF = [.58, .96, 1, 1.02, 1.05, 1.12, 1.27];        // Sunday half day, Saturday peak
+/* [code, supplier, unit, season, average units per day, cost ₾, pack multiple, stock, in transit, days until that lot arrives] */
+var SKU = [
+  ['BLD-CEM-M400', 'cem', 'bag', 'ext', 46, 14.2, 40, 1240, 0, 0],
+  ['BLD-CEM-M500', 'cem', 'bag', 'ext', 18, 16.8, 40, 980, 0, 0],
+  ['BLD-MIX-TA25', 'cem', 'bag', 'int', 24, 9.8, 48, 1170, 0, 0],
+  ['BLD-GYP-PL25', 'gyp', 'bag', 'int', 22, 11.5, 50, 410, 300, 4],
+  ['BLD-GYP-B125', 'gyp', 'sheet', 'int', 31, 12.9, 60, 830, 0, 0],
+  ['BLD-PRF-CD60', 'gyp', 'pc', 'int', 55, 3.1, 100, 1900, 1200, 6],
+  ['BLD-INS-MW50', 'gyp', 'roll', 'aut', 7.8, 38, 24, 61, 0, 0],
+  ['BLD-INS-XP30', 'gyp', 'sheet', 'aut', 12, 9.4, 20, 1240, 0, 0],
+  ['BLD-FIX-S325', 'fix', 'box', 'int', 4.2, 24, 10, 168, 0, 0],
+  ['BLD-FIX-SILC', 'fix', 'pc', 'aut', 14, 6.2, 24, 760, 0, 0],
+  ['BLD-FIX-FOAM', 'fix', 'pc', 'aut', 17, 11.9, 12, 1560, 0, 0],
+  ['BLD-PNT-W10', 'pnt', 'bucket', 'int', 9.5, 48, 12, 640, 0, 0],
+  ['BLD-PNT-PR10', 'pnt', 'bucket', 'int', 6.1, 31, 12, 317, 0, 0],
+  ['BLD-FLR-LM08', 'flr', 'm2', 'int', 24, 22, 48, 1320, 480, 9],
+  ['BLD-FLR-CT36', 'flr', 'm2', 'int', 19, 27, 36, 3170, 0, 0],
+  ['BLD-PLB-PP20', 'plb', 'pc', 'flat', 33, 4.6, 50, 1290, 0, 0],
+  ['BLD-PLB-MIXK', 'plb', 'pc', 'flat', 2.1, 89, 6, 10, 0, 0],
+  ['BLD-ELC-C325', 'elc', 'coil', 'flat', 1.3, 168, 5, 62, 0, 0],
+  ['BLD-ELC-SOC2', 'elc', 'pc', 'flat', 11, 7.4, 20, 66, 0, 0],
+  ['BLD-ELC-LED12', 'elc', 'pc', 'win', 26, 4.9, 50, 5200, 0, 0]
+].map(function (r, i) { return { i: i, code: r[0], sup: r[1], unit: r[2], season: r[3], base: r[4], cost: r[5], pack: r[6], stock: r[7], oo: r[8], eta: r[9] }; });
+var BYCODE = {}; SKU.forEach(function (k) { BYCODE[k.code] = k; });
+/* two annotated anomalies in the history */
+var GAP = { code: 'BLD-INS-MW50', from: U(2026, 10, 17), to: U(2026, 10, 22) };   // mineral wool was out of stock for six days
+var BULK = { code: 'BLD-GYP-B125', day: U(2026, 11, 3), units: 420 };              // one construction site bought 420 sheets in a day
+
+/* SALES[item] = units per day for HIST days; PRE = prefix sums */
+var SALES = [], PRE = [];
+(function build() {
+  var rnd = Kit.seededRandom(20261214);
+  SKU.forEach(function (k) {
+    var a = new Float64Array(HIST), p = new Float64Array(HIST + 1), S = SEASON[k.season];
+    for (var d = 0; d < HIST; d++) {
+      var ms = H0 + d * DAY, D = new Date(ms), m = D.getUTCMonth(), dd = D.getUTCDate();
+      var mid = dd >= 15 ? m : (m + 11) % 12, frac = dd >= 15 ? (dd - 15) / 30 : (dd + 15) / 30;
+      var mean = k.base * (S[mid] + (S[(mid + 1) % 12] - S[mid]) * frac) * WDF[D.getUTCDay()];
+      if (m === 7 && dd === 28) mean *= .45;                                   // Mariamoba
+      if (m === 10 && dd === 23) mean *= .55;                                  // Giorgoba
+      var v;
+      if (mean < 8) { var L = Math.exp(-mean), n = 0, q = 1; do { n++; q *= rnd(); } while (q > L); v = n - 1; }   // small counts: Poisson
+      else v = Math.max(0, Math.round(mean * Math.exp(rnd.normal() * .16)));
+      if (k.code === GAP.code && ms >= GAP.from && ms <= GAP.to) v = 0;
+      if (k.code === BULK.code && ms === BULK.day) v += BULK.units;
+      a[d] = v; p[d + 1] = p[d] + v;
+    }
+    SALES.push(a); PRE.push(p);
+  });
+})();
+function soldIn(k, a, b) { return PRE[k.i][b + 1] - PRE[k.i][a]; }            // units sold on history days a..b
+function rateOf(k, w) { return soldIn(k, HIST - w, HIST - 1) / w; }            // average per day over the last w days
+
+var RULES = { lt: 35, ss: 10, cy: 45, g: 0, bud: 170000 };
+/* The plan. R = {lt, ss, cy, g, bud, w}. The budget is company-wide: a supplier filter only chooses which lines are shown. */
+function plan(R) {
+  var rows = SKU.map(function (k) {
+    var d = rateOf(k, R.w) * (1 + R.g / 100), pos = k.stock + k.oo;
+    var rop = d * (R.lt + R.ss), up = d * (R.lt + R.ss + R.cy);
+    var r = { k: k, code: k.code, sup: k.sup, d: d, stock: k.stock, oo: k.oo, eta: k.eta, pos: pos, rop: rop, up: up,
+      cover: d > 0 ? k.stock / d : 9999, need: 0, q: 0, cut: '' };
+    /* rush: even an order placed today arrives after the shelf is empty (the lot in transit is counted) */
+    var s = k.stock; r.rush = false;
+    for (var t = 0; t <= R.lt; t++) { if (t === k.eta && k.oo) s += k.oo; if (s <= 1e-6) { r.rush = true; break; } s -= d; }
+    if (pos <= rop) r.need = Math.ceil(Math.max(0, up - pos) / k.pack) * k.pack;
+    r.excessV = d > 0 ? Math.max(0, k.stock - d * EXCESS) * k.cost : 0;   // depends on stock and the sales rate only: lead time, safety stock, cycle and budget never move the excess KPI
+    return r;
+  });
+  /* budget: rush lines first, then by days of cover. What does not fit in full is ordered in part,
+     in whole packs, but only when the part is at least a fifth of what is needed. */
+  var left = R.bud;
+  rows.filter(function (r) { return r.need > 0; }).sort(function (a, b) { return (b.rush - a.rush) || (a.cover - b.cover); }).forEach(function (r) {
+    var cost = r.need * r.k.cost;
+    if (cost <= left) { r.q = r.need; left -= cost; return; }
+    var can = Math.floor(left / r.k.cost / r.k.pack) * r.k.pack;
+    if (can >= r.need * .2) { r.q = can; r.cut = 'part'; left -= can * r.k.cost; } else r.cut = 'held';
+  });
+  /* risk: with this plan the shelf is empty at some point before the next order cycle can deliver.
+     It is read off the same projection the chart draws, so a status and its chart cannot disagree. */
+  rows.forEach(function (r) {
+    r.amount = r.q * r.k.cost; r.needAmount = r.need * r.k.cost;
+    r.pr = project(r, R); r.out = Infinity;
+    for (var t = 0; t <= Math.min(HORIZON, R.lt + R.cy); t++) if (r.pr.plan[t] <= 1e-6) { r.out = t; break; }
+    r.risk = r.out < Infinity; r.byBudget = r.risk && !r.rush;
+    r.st = r.risk ? 'urgent' : r.need > 0 ? 'order' : r.cover > EXCESS ? 'excess' : 'ok';
+  });
+  return { rows: rows, spent: R.bud - left, left: left };
+}
+/* 120-day projection for one line: stock at the start of each day, with this plan and with no new order.
+   After today the policy keeps running: when stock + in transit falls to the reorder point, a new lot is ordered
+   and arrives a lead time later. A line cut by the budget waits for the next order cycle. */
+function project(r, R) {
+  var no = [], pl = [], tr = [], ev = [], arr = {}, s1 = r.stock, s2 = r.stock, pipe = r.oo + r.q;
+  if (r.q > 0) arr[R.lt] = r.q;
+  var review = r.cut ? R.cy : 1;
+  for (var t = 0; t <= HORIZON; t++) {
+    if (t === r.eta && r.oo) { s1 += r.oo; s2 += r.oo; pipe -= r.oo; ev.push({ t: t, q: r.oo, kind: 'transit' }); }
+    if (arr[t]) { s2 += arr[t]; pipe -= arr[t]; ev.push({ t: t, q: arr[t], kind: t === R.lt && r.q > 0 ? 'order' : 'next' }); }
+    if (t >= review && r.d > 0 && s2 + pipe <= r.rop + r.d) {             // one day ahead, so the lot lands before the safety stock is touched
+      var q = Math.ceil((r.up - s2 - pipe) / r.k.pack) * r.k.pack;
+      if (q > 0) { arr[t + R.lt] = (arr[t + R.lt] || 0) + q; pipe += q; ev.push({ t: t, q: q, kind: 'placed' }); }
+    }
+    no.push(s1); pl.push(s2); tr.push(pipe);
+    s1 = Math.max(0, s1 - r.d); s2 = Math.max(0, s2 - r.d);
+  }
+  return { no: no, plan: pl, transit: tr, events: ev };
+}
+
+/* =====================================================================================
+   3. State
+   ===================================================================================== */
+var RD = [
+  { k: 'lt', min: 3, max: 90, step: 1, ticks: [7, 30, 45, 60, 90] },
+  { k: 'ss', min: 0, max: 30, step: 1, ticks: [0, 10, 20, 30] },
+  { k: 'cy', min: 14, max: 90, step: 1, ticks: [14, 30, 60, 90] },
+  { k: 'g', min: -30, max: 50, step: 5, ticks: [-30, 0, 25, 50] },
+  { k: 'bud', min: 20000, max: 300000, step: 5000, ticks: [] }
+];
+var WINS = ['30', '90', '180'], STS = ['urgent', 'order', 'ok', 'excess'];
+var DEF = { w: '90', lt: '35', ss: '10', cy: '45', g: '0', bud: '170000', sup: 'all', st: 'all', b: '', q: '', i: '', d: '', sort: 'st:asc' };
+var S = Kit.state.init(DEF);
+function clean() {                                           // coerce anything typed into the URL
+  if (WINS.indexOf(S.w) < 0) S.w = '90';
+  RD.forEach(function (d) { var x = Math.round(+S[d.k]); if (!isFinite(x)) x = RULES[d.k]; x = Math.max(d.min, Math.min(d.max, Math.round(x / d.step) * d.step)); S[d.k] = String(x); });
+  if (S.sup !== 'all' && SUP.indexOf(S.sup) < 0) S.sup = 'all';
+  if (S.st !== 'all' && STS.indexOf(S.st) < 0) S.st = 'all';
+  if (S.b !== '1') S.b = '';
+  if (S.i && !BYCODE[S.i]) S.i = '';
+  if (S.d && !BYCODE[S.d]) S.d = '';
+  var so = S.sort.split(':'); if (!SORT[so[0]] || (so[1] !== 'asc' && so[1] !== 'desc')) S.sort = 'st:asc';
+}
+var RANK = { urgent: 0, order: 1, ok: 2, excess: 3 };
+var SORT = {
+  st: function (r) { return RANK[r.st] * 1e6 + Math.min(r.cover, 999); },                                      // by status, the shortest cover first
+  name: function (r) { return pn(r.code); }, sup: function (r) { return sn(r.sup); }, pack: function (r) { return r.k.pack; }, d: function (r) { return r.d; },
+  stock: function (r) { return r.stock; }, oo: function (r) { return r.oo; }, cover: function (r) { return r.cover; }, q: function (r) { return r.q * 1e6 + r.need; }, amount: function (r) { return r.amount; }
+};
+var dayUp = function (x) { return Math.ceil(x - 1e-9); };   // days of cover are shown as the day the shelf goes empty: the grid, the headline and the chart band then agree
+var rulesNow = function () { return { lt: +S.lt, ss: +S.ss, cy: +S.cy, g: +S.g, bud: +S.bud, w: +S.w }; };
+var rulesChanged = function () { return RD.some(function (d) { return +S[d.k] !== RULES[d.k]; }); };
+function summary(rows) {
+  var o = { n: rows.length, lines: 0, needN: 0, held: 0, part: 0, amount: 0, needAmount: 0, risk: 0, riskBud: 0, excessN: 0, excessV: 0, stockV: 0, c: { urgent: 0, order: 0, ok: 0, excess: 0 } };
+  rows.forEach(function (r) {
+    o.c[r.st]++; o.amount += r.amount; o.needAmount += r.needAmount; o.excessV += r.excessV; o.stockV += r.stock * r.k.cost;
+    if (r.q > 0) o.lines++; if (r.need > 0) o.needN++; if (r.cut === 'held') o.held++; if (r.cut === 'part') o.part++;
+    if (r.risk) { o.risk++; if (r.byBudget) o.riskBud++; } if (r.excessV > 0) o.excessN++;
+  });
+  o.cutN = o.held + o.part; o.cutV = o.needAmount - o.amount;
+  return o;
+}
+/* everything the page needs, computed once per render */
+function compute() {
+  var R = rulesNow(), P = plan(R), o = { R: R, P: P };
+  var vis = function (rows) { return rows.filter(function (r) { return S.sup === 'all' || r.sup === S.sup; }); };
+  o.all = vis(P.rows); o.sum = summary(o.all); o.tot = summary(P.rows);
+  o.base = rulesChanged() ? summary(vis(plan(Object.assign({}, RULES, { w: R.w })).rows)) : null;   // the same lines under the default rules
+  var q = S.q.trim().toLowerCase();
+  /* status, budget and search narrow the table and the chart selection; the KPI strip keeps describing the whole
+     plan for the chosen supplier, because its tiles are the status filters themselves */
+  o.rows = o.all.filter(function (r) {
+    return (S.st === 'all' || r.st === S.st) && (!S.b || r.cut) &&
+      (!q || pn(r.code).toLowerCase().indexOf(q) >= 0 || r.code.toLowerCase().indexOf(q) >= 0 || sn(r.sup).toLowerCase().indexOf(q) >= 0);
+  });
+  var so = S.sort.split(':'), val = SORT[so[0]], dir = so[1] === 'asc' ? 1 : -1;
+  o.sorted = o.rows.slice().sort(function (a, b) { var x = val(a), y = val(b); return (typeof x === 'string' ? x.localeCompare(y, Kit.lang()) : x - y) * dir; });
+  o.sel = o.sorted.filter(function (r) { return r.code === S.i; })[0] || o.sorted[0] || null;
+  o.sups = SUP.map(function (k) { var rows = P.rows.filter(function (r) { return r.sup === k; }); return { key: k, s: summary(rows) }; });
+  /* reconciliation (spec §7.7): must hold for every rule and filter combination */
+  var sumAmt = P.rows.reduce(function (x, r) { return x + r.amount; }, 0);
+  Kit.assert(Math.abs(sumAmt - P.spent) < 1, 'order lines must sum to the money spent');
+  Kit.assert(P.spent <= R.bud + .5, 'the plan must stay inside the budget');
+  Kit.assert(Math.abs(o.sups.reduce(function (x, r) { return x + r.s.amount; }, 0) - o.tot.amount) < 1, 'supplier rows must sum to the order value');
+  Kit.assert(o.sum.c.urgent === o.sum.risk, 'the count of urgent pills must equal the stock-out KPI');
+  Kit.assert(P.rows.every(function (r) { return r.risk === r.pr.plan.slice(0, Math.min(HORIZON, R.lt + R.cy) + 1).some(function (v) { return v <= 1e-6; }) && (!r.byBudget || r.cut); }), 'a line is urgent exactly when its projection hits zero, and only a budget cut can add to the rush lines');
+  Kit.assert(o.sum.c.urgent + o.sum.c.order + o.sum.c.ok + o.sum.c.excess === o.sum.n, 'status counts must add up to the item count');
+  Kit.assert(o.sum.lines + o.sum.held >= o.sum.needN && o.sum.lines <= o.sum.needN, 'funded + held lines must cover the needed lines');
+  Kit.assert(P.rows.every(function (r) { return r.q <= r.need && r.q % r.k.pack === 0 && (!r.cut || r.q < r.need) && (r.cut || r.q === r.need); }), 'an order is a whole number of packs, and a cut line gets less than it needs');
+  Kit.assert(P.rows.every(function (r) { return !(r.st === 'excess' && r.need > 0); }), 'an excess line is never ordered');
+  return o;
+}
+var setS = function (patch) { Kit.state.set(patch); };
+function clearFilters() { setS({ sup: 'all', st: 'all', b: '', q: '' }); }
+var filtered = function () { return S.sup !== 'all' || S.st !== 'all' || S.b || S.q; };
+
+/* =====================================================================================
+   4. Chrome: header, filter bar, the rules strip (its slider nodes are built once and never replaced,
+      so a drag survives the re-render it causes)
+   ===================================================================================== */
+var $ = function (id) { return document.getElementById(id); };
+var main = $('main');
+var ruleText = function (k, v) { return k === 'g' ? F.pct(v / 100, 0, true) : k === 'bud' ? F.gel(v) : t('days', v); };
+var tickText = function (k, v) { return k === 'g' ? F.pct(v / 100, 0, true) : String(v); };
+(function buildRules() {
+  $('rules-g').innerHTML = RD.map(function (d) {
+    var foot = d.k === 'lt' ? '<div class="sl-p"><button type="button" class="pre" data-v="7" data-fk="pre-7"></button><button type="button" class="pre" data-v="45" data-fk="pre-45"></button></div>'
+      : d.k === 'bud' ? '<div class="sl-m" id="bud-m"></div>'
+      : '<div class="sl-k" aria-hidden="true">' + d.ticks.map(function (v, i) { var x = (v - d.min) / (d.max - d.min); return '<span class="' + (x === 0 ? 'a' : x === 1 ? 'z' : '') + '" style="--x:' + x.toFixed(4) + '" data-v="' + v + '"></span>'; }).join('') + '</div>';
+    return '<div class="sl" data-k="' + d.k + '"><label for="r-' + d.k + '" id="rl-' + d.k + '"></label><output id="rv-' + d.k + '" for="r-' + d.k + '" class="num"></output>' +
+      '<div class="sl-t"><input type="range" id="r-' + d.k + '" data-fk="r-' + d.k + '" min="' + d.min + '" max="' + d.max + '" step="' + d.step + '">' + (d.k === 'bud' ? '<i class="mk" id="bud-mk" hidden></i>' : '') + '</div>' +
+      foot + '<small id="rh-' + d.k + '"></small></div>';
+  }).join('');
+  RD.forEach(function (d) {
+    $('r-' + d.k).addEventListener('input', function (e) { var p = {}; p[d.k] = e.target.value; setS(p); });
+  });
+  $('rules-g').addEventListener('click', function (e) {
+    var b = e.target.closest('.pre'); if (b) return setS({ lt: b.dataset.v });
+    var f = e.target.closest('#bud-full'); if (f) setS({ bud: f.dataset.v });
+  });
+  var reset = function () { var p = {}; RD.forEach(function (d) { p[d.k] = RULES[d.k]; }); setS(p); };
+  $('rules-reset').addEventListener('click', reset); $('rules-reset2').addEventListener('click', reset);
+  Kit.filterSheet($('r-open'), { title: function () { return t('rules'); }, nodes: [$('rules')] });
+})();
+function chrome(o) {
+  document.title = 'BuildDemo: ' + t('title') + (Kit.lang() === 'ka' ? ' · Ctrl დემო' : ' · Ctrl demo');
+  $('h-title').textContent = t('title'); $('h-meta').textContent = t('meta', F.date(ASOF, 'dmy'));
+  $('fbar').setAttribute('aria-label', t('kit.filters'));
+  $('l-win').textContent = t('win');
+  Kit.seg($('f-win'), { label: t('win'), value: S.w, onChange: function (v) { setS({ w: v }); }, options: WINS.map(function (w) { return { value: w, label: t('days', w) }; }) });
+  $('l-sup').textContent = t('supplier');
+  $('f-sup').innerHTML = '<option value="all">' + esc(t('all')) + '</option>' + SUP.map(function (k) { return '<option value="' + k + '">' + esc(sn(k)) + '</option>'; }).join('');
+  $('f-sup').value = S.sup; Kit.fitSelect($('f-sup'));
+  var chips = [];
+  if (S.sup !== 'all') chips.push({ label: t('supplier'), value: sn(S.sup), onRemove: function () { setS({ sup: 'all' }); } });
+  if (S.st !== 'all') chips.push({ label: t('status'), value: t('st.' + S.st), onRemove: function () { setS({ st: 'all' }); } });
+  if (S.b) chips.push({ label: t('budget'), value: t('cutF'), onRemove: function () { setS({ b: '' }); } });
+  if (S.q) chips.push({ label: t('search'), value: S.q, onRemove: function () { setS({ q: '' }); } });
+  Kit.chips($('f-chips'), chips, clearFilters);
+  $('f-open').textContent = t('kit.filters') + (chips.length ? ' · ' + chips.length : '');
+  $('f-csv').textContent = t('kit.csv'); $('f-csv').disabled = !o.sum.lines; $('f-csv').title = o.sum.lines ? t('csvT') : t('csvNone');
+  if (!$('f-link').__t) $('f-link').textContent = t('kit.link');
+  $('f-link').dataset.label = t('kit.link');
+  /* rules strip */
+  $('rules-t').textContent = t('rules'); $('rules-s').textContent = t('rulesS'); $('r-open').textContent = t('edit');
+  $('rules-reset').textContent = $('rules-reset2').textContent = t('reset');
+  $('rules-reset').hidden = $('rules-reset2').hidden = !rulesChanged();
+  RD.forEach(function (d) {
+    var v = +S[d.k], inp = $('r-' + d.k);
+    $('rl-' + d.k).textContent = t('r.' + d.k); $('rv-' + d.k).textContent = ruleText(d.k, v); $('rh-' + d.k).textContent = t('h.' + d.k);
+    if (+inp.value !== v) inp.value = v;
+    inp.parentNode.style.setProperty('--p', ((v - d.min) / (d.max - d.min)).toFixed(4));
+    inp.setAttribute('aria-valuetext', ruleText(d.k, v));
+    inp.parentNode.parentNode.querySelectorAll('.sl-k span').forEach(function (sp) { sp.textContent = tickText(d.k, +sp.dataset.v); });
+  });
+  main.querySelectorAll('.pre').forEach(function (b) { b.textContent = t(b.dataset.v === '7' ? 'pre.local' : 'pre.import'); b.setAttribute('aria-pressed', String(S.lt === b.dataset.v)); });
+  document.querySelectorAll('.sheet .pre').forEach(function (b) { b.textContent = t(b.dataset.v === '7' ? 'pre.local' : 'pre.import'); b.setAttribute('aria-pressed', String(S.lt === b.dataset.v)); });
+  /* the budget slider carries a marker at the cost of the full plan */
+  var need = o.tot.needAmount, bd = RD[4], mk = $('bud-mk'), full = Math.ceil(need / bd.step) * bd.step;
+  mk.hidden = !need || need > bd.max;
+  mk.style.setProperty('--x', Math.min(1, Math.max(0, (need - bd.min) / (bd.max - bd.min))).toFixed(4));
+  $('bud-m').innerHTML = !need ? esc(t('bud.none')) : full > bd.max ? esc(t('bud.over', F.gel(need)))
+    : '<button type="button" class="link-go" id="bud-full" data-fk="bud-full" data-v="' + Math.max(bd.min, full) + '" title="' + esc(t('bud.t')) + '">' + esc(t('bud.full', F.gel(need))) + '</button>';
+  $('rules-sum').innerHTML = RD.map(function (d) { return '<div><dt>' + esc(t('s.' + d.k)) + '</dt><dd class="num">' + esc(ruleText(d.k, +S[d.k])) + '</dd></div>'; }).join('');
+  $('rules-live').textContent = t('live', o.tot.lines, F.gel(o.tot.amount), o.tot.risk);
+}
+$('f-sup').addEventListener('change', function (e) { setS({ sup: e.target.value }); });
+$('f-link').addEventListener('click', function () { Kit.copyLink($('f-link')); });
+$('f-csv').addEventListener('click', exportCSV);
+Kit.filterSheet($('f-open'), { nodes: [$('f-more'), $('f-act')] });
+function step(dir) {
+  var o = window.__stock.data, i = o.sorted.indexOf(o.sel); if (i < 0) return false;
+  var n = o.sorted[Math.max(0, Math.min(o.sorted.length - 1, i + dir))]; if (n !== o.sel) setS({ i: n.code });
+}
+Kit.keys({
+  Escape: function () { if (!filtered()) return false; clearFilters(); },
+  ArrowLeft: function () { return step(-1); }, ArrowRight: function () { return step(1); },
+  'ctrl+k': function () { var q = $('ln-q'); if (q) { q.focus(); q.select(); } }
+});
+Kit.tooltip.bind($('kpis'), '.bud', function (bar) {
+  var o = window.__stock.data, s = o.sum, k = bar.dataset.bar, rows;
+  if (k === 'lines') rows = [{ name: t('kb.full'), value: String(s.lines - s.part), color: 'var(--d-primary-fill)' }, { name: t('kb.part'), value: String(s.part), color: 'var(--d-primary-fill)', cls: 'is-part' },
+    { name: t('kb.held'), value: String(s.held), color: 'var(--d-warn)' }, { name: t('kb.rest'), value: String(s.n - s.needN) }];
+  else if (k === 'risk') rows = [{ name: t('kb.lt'), value: String(s.risk - s.riskBud), color: 'var(--d-bad)' }, { name: t('kb.bud'), value: String(s.riskBud), color: 'var(--d-warn)' }, { name: t('kb.safe'), value: String(s.n - s.risk) }];
+  else if (k === 'excess') rows = [{ name: t('kb.ex'), value: F.gel(s.excessV), color: 'var(--d-warn)' }, { name: t('kb.stock'), value: F.gel(s.stockV) }, { name: t('kb.share'), value: F.pct(s.stockV ? s.excessV / s.stockV : 0) }];
+  else {
+    rows = [{ name: t('bt.f'), value: F.gel(s.amount), color: 'var(--d-primary-fill)' }];
+    if (S.sup !== 'all') rows.push({ name: t('bt.o'), value: F.gel(o.tot.amount - s.amount), color: 'var(--d-context)' });
+    if (s.cutV > .5) rows.push({ name: t('bt.h'), value: F.gel(s.cutV), color: 'var(--d-warn)' });
+    rows.push({ name: t('bt.b'), value: F.gel(o.R.bud), color: 'var(--d-text)' }, { name: t('bt.n'), value: F.gel(o.tot.needAmount) });
+  }
+  return { title: t('k.' + k), rows: rows };
+});
+
+/* =====================================================================================
+   5. KPI strip
+   ===================================================================================== */
+function panelIn(title, sub, body, acts) {
+  return '<header class="panel-h"><div class="panel-hd"><h2 class="panel-t">' + esc(title) + '</h2>' + (sub ? '<p class="panel-s">' + esc(sub).replace(/ · /g, NB + '· ') + '</p>' : '') + '</div><div class="panel-a">' + (acts || '') + '</div></header>' + (body || '');
+}
+var same = function () { return { text: t('k.same'), cls: 'flat same' }; };   // a tile the changed rules did not move says so in words
+var countDelta = function (cur, base, downIsGood) {          // difference between two counts: ▲ +2
+  var d = cur - base;
+  return { text: (d > 0 ? '▲' : '▼') + NB + (d > 0 ? '+' : '−') + Math.abs(d), cls: (d > 0) !== !!downIsGood ? 'good' : 'bad' };
+};
+/* the bar under each KPI value: a part of a whole (lines of all items, money of the budget, stock value) */
+function kbar(key, segs, max, mark, focusable) {
+  var pc = function (v) { return (Math.max(0, v) / (max || 1) * 100).toFixed(2) + '%'; };
+  return '<span class="bud" data-bar="' + key + '"' + (focusable ? ' tabindex="0" role="img" data-fk="bar-' + key + '" aria-label="' + esc(segs.filter(function (x) { return x.name; }).map(function (x) { return x.name + ' ' + x.text; }).join(', ')) + '"' : ' aria-hidden="true"') + '>' +
+    segs.map(function (x) { return x.v > 0 ? '<i class="' + x.cls + '" style="width:' + pc(x.v) + '"></i>' : ''; }).join('') + (mark != null ? '<b style="left:' + pc(mark) + '"></b>' : '') + '</span>';
+}
+function kpis(o) {
+  var s = o.sum, b = o.base, R = o.R, el = $('kpis');
+  var small = function (n, w) { return { html: esc(F.num(n)) + '<small> ' + esc(w) + '</small>', title: '' }; };
+  var pick = function (st) { return function () { setS({ st: S.st === st ? 'all' : st }); }; };
+  var eq = function (x, y) { return Math.abs(x - y) < .5; };
+  var pct = function (cur, base, downIsGood) {              // under half a percent the difference is told in lari
+    var d = base ? F.delta(cur / base - 1, downIsGood) : { text: '▲', cls: downIsGood ? 'bad' : 'good' };
+    return d.cls === 'flat' ? { text: F.gelSigned(Math.round(cur - base)), cls: 'flat' } : d;
+  };
+  var dl = function (cur, base, d, baseText) { return !b ? {} : eq(cur, base) ? { delta: same() } : { delta: d, abs: t('k.base', baseText) }; };
+  var neutral = function (d) { return { text: d.text, cls: 'flat' }; };          // more or fewer order lines, more or less money: neither good nor bad
+  Kit.kpis(el, [
+    Object.assign({ key: 'lines', label: t('k.lines'), raw: s.lines, value: small(s.lines, t('pos')), base: t('k.linesB', s.needN, s.held, s.part) },
+      b ? dl(s.lines, b.lines, neutral(countDelta(s.lines, b.lines)), b.lines) : {}),
+    Object.assign({ key: 'value', label: t('k.value'), raw: s.amount, value: Kit.kpiValue(Math.round(s.amount), 'gel'),
+      base: S.sup === 'all' ? t('k.valueB', F.pct(o.P.spent / R.bud, 0), s.cutV > .5 ? F.gel(s.cutV) : '', F.gel(o.P.left)) : t('k.valueBS', F.gel(o.tot.amount), F.gel(R.bud)) },
+      b ? dl(s.amount, b.amount, neutral(pct(s.amount, b.amount)), F.gel(b.amount)) : {}),
+    Object.assign({ key: 'risk', label: t('k.risk'), raw: s.risk, value: small(s.risk, t('pos')), base: t('k.riskB', R.lt, s.risk - s.riskBud, s.riskBud), onClick: pick('urgent') },
+      b ? dl(s.risk, b.risk, countDelta(s.risk, b.risk, true), b.risk) : {}),
+    Object.assign({ key: 'excess', label: t('k.excess'), raw: s.excessV, value: Kit.kpiValue(Math.round(s.excessV), 'gel'), base: t('k.excessB', s.excessN), onClick: pick('excess') },
+      b ? dl(s.excessV, b.excessV, pct(s.excessV, b.excessV, true), F.gel(b.excessV)) : {})
+  ]);
+  var tile = function (k) { return el.querySelector('[data-kpi=' + k + ']'); };
+  el.querySelectorAll('.kpi-b').forEach(function (x) { x.textContent = x.textContent.replace(/ · /g, NB + '· '); });   // a wrapped line never starts with the dot
+  var full = s.lines - s.part, rush = s.risk - s.riskBud;
+  tile('lines').insertAdjacentHTML('beforeend', kbar('lines', [{ cls: 'f', v: full, name: t('kb.full'), text: String(full) }, { cls: 'p', v: s.part, name: t('kb.part'), text: String(s.part) },
+    { cls: 'h', v: s.held, name: t('kb.held'), text: String(s.held) }, { v: 0, name: t('kb.rest'), text: String(s.n - s.needN) }], s.n, null, true));
+  /* budget bar: scale = the larger of the budget and the full plan; the tick is the budget */
+  tile('value').insertAdjacentHTML('beforeend', kbar('value', [{ cls: 'f', v: s.amount, name: t('bt.f'), text: F.gel(s.amount) }, { cls: 'o', v: o.tot.amount - s.amount }, { cls: 'h', v: s.cutV, name: t('bt.h'), text: F.gel(s.cutV) },
+    { v: 0, name: t('bt.b'), text: F.gel(R.bud) }], Math.max(R.bud, o.tot.needAmount), R.bud, true));
+  /* the two tiles below are buttons (status filters), so their bars are not focusable: the numbers are in the tile text */
+  tile('risk').insertAdjacentHTML('beforeend', kbar('risk', [{ cls: 'r', v: rush }, { cls: 'h', v: s.riskBud }], s.n));
+  tile('excess').insertAdjacentHTML('beforeend', kbar('excess', [{ cls: 'x', v: s.excessV }], s.stockV));
+  tile('value').dataset.spent = o.P.spent; tile('value').dataset.budget = R.bud; tile('value').dataset.need = s.needAmount;
+  tile('lines').dataset.need = s.needN; tile('excess').dataset.count = s.excessN;
+}
+
+/* =====================================================================================
+   6. One line told in words: headline for the chart, explanation under it
+   ===================================================================================== */
+function ctx(r, o) {
+  var R = o.R, n = function (v) { return F.num(Math.round(v)); }, up = Math.round(r.up), a = Math.round(r.d * R.lt), b = Math.round(r.d * R.ss);
+  return { name: pn(r.code), u: un(r.code), d: F.num(r.d, 1), w: R.w, g: R.g ? F.pct(R.g / 100, 0, true) : '', lt: R.lt, ss: R.ss, cy: R.cy,
+    a: n(a), b: n(b), cc: n(up - a - b), up: n(up), pos: n(r.pos), stock: n(r.stock), oo: r.oo ? n(r.oo) : '', tr: r.oo && r.out > r.eta ? n(r.oo) : '', eta: r.eta, rop: n(r.rop),
+    need: n(r.need), q: n(r.q), rest: n(r.need - r.q), pack: r.k.pack, out: r.out, cover: n(dayUp(r.cover)), posDays: n(dayUp(r.pos / r.d)),
+    until: n(Math.max(1, Math.floor((r.pos - r.rop) / r.d))), exV: F.gel(r.excessV), needAmt: F.gel(r.needAmount), next: R.cy + R.lt, fund: r.need ? F.pct(r.q / r.need, 0) : '' };
+}
+function story(r, o) {
+  var c = ctx(r, o), rate = t('why.rate', c), head, why;
+  if (r.risk && !r.need) { head = t('hd.gap', c); why = rate + ' ' + t('why.gap', c); }
+  else if (r.risk && r.cut === 'held') { head = t('hd.held', c); why = rate + ' ' + t('why.held', c) + ' ' + t('why.late', c); }
+  else if (r.risk && r.cut === 'part' && r.rush) { head = t('hd.part', c); why = rate + ' ' + t('why.risk', c) + ' ' + t('why.part', c); }
+  else if (r.risk && r.cut === 'part') { head = t('hd.part', c); why = rate + ' ' + t('why.part', c) + ' ' + t('why.late', c); }
+  else if (r.risk) { head = t('hd.urgent', c); why = rate + ' ' + t('why.risk', c) + ' ' + t('why.need', c) + ' ' + t('why.full', c); }
+  else if (r.need && r.cut === 'held') { head = t('hd.orderHeld', c); why = rate + ' ' + t('why.held', c) + ' ' + t('why.heldOk', c); }
+  else if (r.need && r.cut) { head = t('hd.orderPart', c); why = rate + ' ' + t('why.part', c) + ' ' + t('why.partOk', c); }
+  else if (r.need) { head = t('hd.order', c); why = rate + ' ' + t('why.need', c) + ' ' + t('why.full', c); }
+  else if (r.st === 'excess') { head = t('hd.excess', c); why = rate + ' ' + t('why.excess', c); }
+  else { head = t('hd.ok', c); why = rate + ' ' + t('why.ok', c); }
+  return { head: head, why: why };
+}
+function statusHtml(r) {
+  var cls = { urgent: 'bad', order: 'ord', ok: 'ok', excess: 'warn' }[r.st];
+  return '<span class="st"><span class="pill ' + cls + '" data-st="' + r.st + '">' + esc(t('st.' + r.st)) + '</span>' + (r.cut ? '<span class="st-x" data-cut="' + r.cut + '">' + esc(t('cut.' + r.cut)) + '</span>' : '') + '</span>';
+}
+
+/* =====================================================================================
+   7. Hero chart: 120-day stock projection for the selected line
+   ===================================================================================== */
+function emptyText() { return S.sup !== 'all' && (S.st === 'urgent' || S.st === 'order' || S.b) && !S.q ? t('empty.sup') : t('empty.lines'); }
+function projChart(el, o) {
+  var r = o.sel, R = o.R;
+  if (!r) { Kit.empty(el, { height: 320, text: emptyText(), onReset: clearFilters }); return null; }
+  var pr = r.pr, n = HORIZON + 1, xs = [], i, st = story(r, o);
+  for (i = 0; i < n; i++) xs.push(i);
+  /* stock-out bands come from the plan line only */
+  var runs = [], a = -1;
+  for (i = 0; i < n; i++) { var z = pr.plan[i] <= 1e-6; if (z && a < 0) a = i; if (!z && a >= 0) { runs.push([a, i - 1]); a = -1; } }
+  if (a >= 0) runs.push([a, n - 1]);
+  var first = pr.events.filter(function (e) { return (e.kind === 'order' || e.kind === 'next') && e.t <= HORIZON; })[0];
+  var tr = pr.events.filter(function (e) { return e.kind === 'transit'; })[0];
+  var deliv = first ? [{ i: first.t, label: t(first.kind === 'order' ? 'an.deliv' : 'an.next', first.t), short: t('an.deliv', first.t) }] : [];
+  var band = runs.slice(0, 1).map(function (x) {
+    var open = x[1] === n - 1, ends = first && first.t === x[1] + 1;
+    return { from: x[0], to: x[1], label: '! ' + (open ? t('an.outOpen', x[0]) : t('an.out', x[1] - x[0] + 1)), short: '! ' + t('an.outS') + (ends ? ' · ' + t('an.deliv', first.t).toLowerCase() : '') };
+  });
+  /* a wide chart labels the delivery first and the stock-out band above it; a phone keeps one label, so the band's short text names both */
+  var ann = (el.clientWidth < 520 ? band.concat(deliv) : deliv.concat(band)).concat(tr ? [{ i: tr.t, label: t('an.transit', F.num(tr.q), tr.t), short: t('an.transitS', tr.t) }] : []);
+  var evAt = function (d) { return pr.events.filter(function (e) { return e.t === d; }); };
+  Kit.chart.line(el, {
+    x: xs, grain: null, yKind: 'num', height: 300,
+    xTicks: [{ i: 0, label: t('today') }, { i: 30, label: '30' }, { i: 60, label: '60' }, { i: 90, label: '90' }, { i: 120, label: el.clientWidth < 520 ? '120' : t('days', 120) }],   // a phone has no right margin for the unit; the subtitle names it
+    /* desktop: the chart and its explanation end where the supplier table next to them ends */
+    fill: function (box) { var nb = $('c-sup'), why = $('why'); return nb && $('p-sup').offsetTop === $('p-chart').offsetTop ? Math.max(250, nb.getBoundingClientRect().bottom - box.getBoundingClientRect().top - (why ? why.offsetHeight + 12 : 0)) : 0; },
+    series: [{ name: t('ser.plan'), values: pr.plan, role: 'primary', type: 'area' }, { name: t('ser.no'), values: pr.no, role: 'compare' }],   // the grey dashes stay on top, so the "no order" path is visible where the two coincide
+    target: { value: r.rop, get label() { return el.clientWidth < 520 ? '' : t('rop'); } /* a phone names the line in the key above the chart */, at: function (g) {
+      /* the label sits on the dashed line; put it at the rightmost stretch that neither stock line nor a delivery rule crosses */
+      var ty = g.Y(r.rop), top = ty - g.h - 5, bot = ty + 3, wd = Math.ceil(g.w / (g.X(1) - g.X(0))) + 2, rules = ann.filter(function (a) { return a.i != null; }).map(function (a) { return a.i; });
+      var gap = function (v0, v1) { var a = Math.min(g.Y(v0), g.Y(v1)), b = Math.max(g.Y(v0), g.Y(v1)); return a > bot ? a - bot : b < top ? top - b : 0; };
+      var best = n - 1, bestC = -1;
+      for (var e = n - 1; e >= wd; e--) {
+        var c = 1e9;
+        for (var j = e - wd; j < Math.min(n - 1, e + 1); j++) c = Math.min(c, gap(pr.plan[j], pr.plan[j + 1]), gap(pr.no[j], pr.no[j + 1]));
+        if (rules.some(function (x) { return x >= e - wd && x <= e + 1; })) c = Math.min(c, 1);
+        if (c >= 8) return e;
+        if (c > bestC) { bestC = c; best = e; }
+      }
+      return best;
+    } }, annotations: ann,
+    ariaLabel: t('aria.proj', st.head, qty(r.stock, r.code), F.num(Math.round(r.rop)), qty(r.q, r.code)),
+    tooltip: function (d) {
+      var notes = evAt(d).map(function (e) { return e.kind === 'placed' ? t('tt.placed', F.num(e.q)) : t('tt.arrive', F.num(e.q)); });
+      var rows = [{ name: t('ser.plan'), value: qty(Math.round(pr.plan[d]), r.code), color: 'var(--d-primary)' },
+        { name: t('ser.no'), value: qty(Math.round(pr.no[d]), r.code), color: 'var(--d-compare)', cls: 'is-compare' }];
+      if (pr.transit[d] > 0) rows.push({ name: t('tt.transit'), value: qty(pr.transit[d], r.code) });
+      return { title: (d ? t('dayN', d) : t('today')) + ' · ' + F.date(ASOF + d * DAY, 'wdy'), rows: rows, note: notes.join(' · '),
+        short: t('ser.plan') + ' ' + F.num(Math.round(pr.plan[d])) + ' · ' + t('ser.no') + ' ' + F.num(Math.round(pr.no[d])) + (notes.length ? ' · ' + notes[0] : '') };
+    }
+  });
+  return pr;
+}
+function chartPanel(o) {
+  var r = o.sel, el = $('p-chart');
+  if (!r) { el.innerHTML = panelIn(t('h.proj0'), '', '<div data-view="chart" id="c-proj"></div>'); projChart($('c-proj'), o); el.dataset.sel = ''; return; }
+  var st = story(r, o), idx = o.sorted.indexOf(r);
+  var key = '<div class="ch-key proj-k"><span><i style="--c:var(--d-primary)"></i>' + esc(t('ser.plan')) + '</span><span><i class="is-compare" style="--c:var(--d-compare)"></i>' + esc(t('ser.no')) + '</span><span><i class="is-rop"></i>' + esc(t('rop')) + '</span></div>';
+  el.innerHTML = panelIn(st.head, t('sub.proj', un(r.code)), '<div class="proj-w">' + key + '<div data-view="chart" id="c-proj"></div></div><p class="advice" id="why">' + esc(st.why) + '</p>',
+    '<span class="stp"><button type="button" id="i-prev" data-fk="i-prev" aria-label="' + esc(t('prev')) + '" title="' + esc(t('prev')) + '"' + (idx <= 0 ? ' disabled' : '') + '>←</button><span class="num">' + (idx + 1) + ' / ' + o.sorted.length + '</span>' +
+    '<button type="button" id="i-next" data-fk="i-next" aria-label="' + esc(t('next')) + '" title="' + esc(t('next')) + '"' + (idx >= o.sorted.length - 1 ? ' disabled' : '') + '>→</button></span>');
+  el.dataset.sel = r.code; el.dataset.risk = r.risk ? 1 : 0;
+  $('i-prev').addEventListener('click', function () { step(-1); }); $('i-next').addEventListener('click', function () { step(1); });
+  var pr = projChart($('c-proj'), o), days = {};
+  for (var d = 0; d <= HORIZON; d += 7) days[d] = 1;
+  pr.events.forEach(function (e) { if (e.t <= HORIZON) days[e.t] = 1; });
+  Kit.asTable(el, { id: 'proj', columns: [{ label: t('tb.day'), num: true }, { label: t('tb.date') }, { label: t('ser.plan'), num: true }, { label: t('ser.no'), num: true }, { label: t('tt.transit'), num: true }],
+    rows: Object.keys(days).map(Number).sort(function (a, b) { return a - b; }).map(function (d) { return [String(d), F.date(ASOF + d * DAY, 'dmy'), F.num(Math.round(pr.plan[d])), F.num(Math.round(pr.no[d])), pr.transit[d] > 0 ? F.num(pr.transit[d]) : '–']; }) });
+}
+
+/* =====================================================================================
+   8. Suppliers (the leaderboard that filters), order lines, findings
+   ===================================================================================== */
+function supHeadline(o) {
+  if (S.sup !== 'all') { var s = o.sum; return t('h.supOne', snq(S.sup), s.lines, F.gel(s.amount), s.cutV > .5 ? F.gel(s.cutV) : ''); }
+  var top = o.sups.slice().sort(function (a, b) { return b.s.amount - a.s.amount; })[0];
+  if (!o.tot.amount) return t('h.sup0');
+  var share = top.s.amount / o.tot.amount;
+  return share > .995 ? t('h.supAll', snq(top.key), F.gel(top.s.amount)) : t('h.sup', F.pct(share, 0), snq(top.key), F.gel(top.s.amount));
+}
+function supTable(el, o) {
+  var max = Math.max.apply(null, o.sups.map(function (r) { return r.s.amount; })) || 1;
+  Kit.table(el, {
+    rows: o.sups, rowKey: function (r) { return r.key; }, sort: { key: 'amount', dir: 'desc' },
+    onRow: function (r) { setS({ sup: S.sup === r.key ? 'all' : r.key }); },
+    rowClass: function (r) { return S.sup === 'all' ? '' : S.sup === r.key ? 'is-on' : 'is-context'; },
+    columns: [
+      { key: 'name', label: t('c.sup'), html: function (r) { return esc(sn(r.key)); } },
+      { key: 'lines', label: t('sc.lines'), num: true, hide: 'm', html: function (r) { return r.s.lines + ' / ' + r.s.n; } },
+      { key: 'amount', label: t('sc.amount'), num: true, value: function (r) { return r.s.amount; }, html: function (r) {
+          return '<span class="cellbar" data-value="' + r.s.amount + '"><i style="--f:' + (r.s.amount / max).toFixed(3) + '"' + (r.s.amount ? '' : ' hidden') + '></i><span class="num">' + (r.s.amount ? F.num(r.s.amount) : '–') + '</span></span>'; } },
+      { key: 'cut', label: t('sc.cut'), num: true, html: function (r) { return r.s.cutV > .5 ? '<span class="warn">' + F.num(r.s.cutV) + '</span>' : '–'; } }
+    ],
+    total: { name: esc(t('kit.total')), lines: o.tot.lines + ' / ' + o.tot.n, amount: F.num(o.tot.amount), cut: o.tot.cutV > .5 ? F.num(o.tot.cutV) : '–' }
+  });
+  Kit.tooltip.bind(el, 'tr[data-row]', function (tr) {
+    var r = o.sups.filter(function (x) { return x.key === tr.dataset.row; })[0]; if (!r) return null;
+    return { title: sn(r.key), rows: [{ name: t('sc.lines.t'), value: r.s.lines + ' / ' + r.s.n }, { name: t('k.value'), value: F.gel(r.s.amount), color: 'var(--d-primary-fill)' },
+      { name: t('bt.h'), value: F.gel(r.s.cutV) }, { name: t('k.risk'), value: String(r.s.risk) }], hint: t('kit.clickFilter') };
+  });
+}
+function qHtml(r, card) {                                    // a card carries the unit, the grid has it in the pack column
+  var u = card ? NB + esc(un(r.code)) : '';
+  if (!r.need) return '<span class="q z">–</span>';
+  if (!r.cut) return '<span class="q"><b>' + F.num(r.q) + '</b>' + u + '</span>';
+  return '<span class="q' + (r.q ? '' : ' z') + '"><b>' + F.num(r.q) + '</b><span class="q-of"> / ' + F.num(r.need) + '</span>' + u + (card ? '' : ' <span class="q-tag">· ' + esc(t('budget')) + '</span>') + '</span>';
+}
+function covHtml(r, R, unit) {
+  var c = dayUp(r.cover);
+  return '<span class="cov"><span class="cov-b ' + (r.risk ? 'bad' : r.st === 'excess' ? 'warn' : '') + '" data-cov="' + c + '" aria-hidden="true"><i style="--w:' + Math.min(100, r.cover / EXCESS * 100).toFixed(1) + '%"></i><s style="--x:' + (R.lt / EXCESS * 100).toFixed(1) + '%"></s></span><span class="cov-n">' + (unit ? esc(t('days', c > 365 ? '365+' : F.num(c))) : c > 365 ? '365+' : F.num(c)) + '</span></span>';
+}
+function linesPanel(o) {
+  var s = o.sum, R = o.R, el = $('p-lines'), so = S.sort.split(':'), wide = innerWidth >= 640, grid = innerWidth >= 1024;
+  el.innerHTML = panelIn(t('h.lines', s.risk, s.cutN, s.needN), t('sub.lines', s.n, R.w, S.sup === 'all' ? t('all').toLowerCase() : snq(S.sup)),
+    '<div class="ln-tools"><div id="st-seg"></div><button type="button" class="btn btn-s btn-line" id="ln-cut" data-fk="ln-cut" aria-pressed="' + (S.b === '1') + '"' + (s.cutN || S.b ? '' : ' hidden') + '>' + esc(t('cutBtn', s.cutN)) + '</button>' +
+    '<label class="inp"><span class="sr">' + esc(t('search')) + '</span><input id="ln-q" type="search" data-fk="ln-q" placeholder="' + esc(t('searchPh')) + '" value="' + esc(S.q) + '" autocomplete="off"><kbd>Ctrl K</kbd></label></div><div id="c-lines"></div>');
+  Kit.seg($('st-seg'), { label: t('status'), value: S.st, onChange: function (v) { setS({ st: v }); },
+    options: [{ value: 'all', label: t('all') + (wide ? ' · ' + s.n : '') }].concat(STS.map(function (k) { return { value: k, label: t('st.' + k) + (wide ? ' · ' + s.c[k] : '') }; })) });
+  $('st-seg').dataset.counts = JSON.stringify(s.c);
+  $('ln-cut').addEventListener('click', function () { setS({ b: S.b ? '' : '1' }); });
+  var input = $('ln-q'), timer;
+  input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { setS({ q: input.value }); }, 180); });
+  var box = $('c-lines'), open = function (r) { setS({ i: r.code, d: r.code }); };
+  if (!o.sorted.length) { Kit.empty(box, { height: 240, text: emptyText(), onReset: clearFilters }); return; }
+  if (!grid) {                                               // phones and tablets: cards
+    box.innerHTML = '<div class="oc-list">' + o.sorted.map(function (r) {
+      return '<button type="button" class="oc' + (o.sel === r ? ' is-on' : '') + '" data-row="' + r.code + '" data-fk="row-' + r.code + '">' +
+        '<span class="oc-row"><span class="oc-n">' + esc(pn(r.code)) + '</span>' + covHtml(r, R, true) + '</span>' +
+        '<span class="oc-row">' + statusHtml(r) + '<span class="oc-q num"><span class="oc-l">' + esc(t('c.q')) + '</span>' + qHtml(r, true) + '</span></span>' +
+        '<span class="oc-row oc-m"><span>' + esc(sn(r.sup)) + ' · ' + esc(t('c.pack').toLowerCase() + ' ' + F.num(r.k.pack) + NB + un(r.code)) + '</span><span class="num">' + (r.amount ? F.gel(r.amount) : '') + '</span></span></button>';
+    }).join('') + '</div>';
+    box.querySelectorAll('.oc').forEach(function (b) { b.addEventListener('click', function () { open(o.P.rows.filter(function (r) { return r.code === b.dataset.row; })[0]); }); });
+    return;
+  }
+  Kit.table(box, {
+    rows: o.sorted, rowKey: function (r) { return r.code; }, sort: { key: so[0], dir: so[1] }, onSort: function (k, d) { setS({ sort: k + ':' + d }); },
+    onRow: open, rowClass: function (r) { return o.sel === r ? 'is-on' : ''; },
+    columns: [
+      { key: 'name', label: t('c.name'), value: SORT.name, html: function (r) { return esc(pn(r.code)) + '<span class="code">' + r.code + '</span>'; } },
+      { key: 'sup', label: t('c.sup'), hide: 't', value: SORT.sup, html: function (r) { return esc(sn(r.sup)); } },
+      { key: 'pack', label: t('c.pack'), value: SORT.pack, html: function (r) { return F.num(r.k.pack) + NB + esc(un(r.code)); } },
+      { key: 'd', label: t('c.d'), num: true, hide: 't', html: function (r) { return F.num(r.d, 1); } },
+      { key: 'stock', label: t('c.stock'), num: true, html: function (r) { return F.num(r.stock); } },
+      { key: 'oo', label: t('c.oo'), num: true, hide: 't', html: function (r) { return r.oo ? F.num(r.oo) : '–'; } },
+      { key: 'cover', label: t('c.cover'), num: true, title: t('cover.t', R.lt), html: function (r) { return covHtml(r, R); } },
+      { key: 'q', label: t('c.q'), num: true, value: SORT.q, html: function (r) { return qHtml(r); } },
+      { key: 'amount', label: t('c.amount'), num: true, html: function (r) { return r.amount ? F.num(r.amount) : '–'; } },
+      { key: 'st', label: t('c.st'), value: SORT.st, html: statusHtml }
+    ],
+    total: { name: esc(t('kit.total')) + ' · ' + o.sorted.length, amount: F.num(o.sorted.reduce(function (x, r) { return x + r.amount; }, 0)) }
+  });
+  Kit.tooltip.bind(box, '.cov', function (c) {
+    var n = +c.querySelector('.cov-b').dataset.cov;
+    return { title: t('cv.h', n > 365 ? '365+' : F.num(n)), rows: [{ name: t('cv.lt'), value: t('days', R.lt), color: 'var(--d-text)' }, { name: t('cv.ex'), value: t('cv.exV') }] };
+  });
+}
+function findings(o) {
+  var s = o.sum, rows = [], el = $('p-find');
+  el.innerHTML = panelIn(t('kit.main'), t('findS', o.R.w, S.sup === 'all' ? t('all').toLowerCase() : snq(S.sup)), '<div id="c-find"></div>');
+  var risky = o.all.filter(function (r) { return r.risk; }).sort(function (a, b) { return a.out - b.out || a.cover - b.cover; });
+  if (risky.length) rows.push({ status: 'bad', num: String(risky.length), text: t('f.risk', risky.length, pn(risky[0].code), risky[0].out), onShow: function () { setS({ st: 'urgent', b: '', q: '' }); } });
+  else rows.push({ status: 'good', num: '0', text: t('f.risk0') });
+  if (s.cutN) rows.push({ status: s.riskBud ? 'bad' : 'warn', num: F.gel(s.cutV), text: t('f.cut', s.cutN, s.riskBud), onShow: function () { setS({ st: 'all', b: '1', q: '' }); } });
+  else if (s.needN && S.sup === 'all') rows.push({ status: 'good', num: F.gel(o.P.left), text: t('f.fit') });
+  else if (!s.needN) rows.push({ status: 'good', num: '0', text: t('f.none') });
+  var ex = o.all.filter(function (r) { return r.excessV > 0; }).sort(function (a, b) { return b.excessV - a.excessV; });
+  if (ex.length) rows.push({ status: 'warn', num: F.gel(s.excessV), text: t('f.excess', ex.length, pn(ex[0].code)), onShow: function () { setS({ st: 'excess', b: '', q: '' }); } });
+  else rows.push({ status: 'good', num: '0', text: t('f.excess0') });
+  Kit.findings($('c-find'), rows);
+}
+
+/* =====================================================================================
+   9. Drawer: why this quantity (the calculation as a ledger) and the sales behind the daily rate
+   ===================================================================================== */
+function ledger(r, o) {
+  var R = o.R, c = ctx(r, o), k = r.k, u = c.u, L = [], add = function (l, v, cls) { L.push('<dt class="' + (cls || '') + '">' + esc(l) + '</dt><dd class="' + (cls || '') + '">' + esc(v) + '</dd>'); };
+  add(t('d.rate', R.w), F.num(rateOf(k, R.w), 1) + NB + u);
+  if (R.g) { add(t('d.g'), c.g); add(t('d.fc'), c.d + NB + u); }
+  add(t('d.lt', R.lt), c.a); add(t('d.ss', R.ss), c.b); add(t('d.cy', R.cy), c.cc); add(t('d.up'), c.up, 'sum');
+  add(t('d.stock'), c.stock); add(t('d.oo'), r.oo ? t('d.eta', c.oo, r.eta) : '–');
+  if (r.need) {
+    add(t('d.short'), F.num(Math.max(0, Math.round(r.up) - r.pos))); add(t('d.q', k.pack), qty(r.need, r.code), 'sum');
+    if (r.cut) add(t('d.fund'), qty(r.q, r.code));
+    add(t('d.price'), F.gel(k.cost, 2)); add(t('d.amount'), F.gel(r.amount), 'sum');
+  } else { add(t('d.rop'), c.rop); add(t('d.over'), qty(Math.round(r.pos - r.rop), r.code), 'sum'); }
+  return '<dl class="dl led">' + L.join('') + '</dl>';
+}
+function openItem(o) {
+  var r = o.P.rows.filter(function (x) { return x.code === S.d; })[0];
+  if (!r) { Kit.state.set({ d: '' }, { silent: true }); S.d = ''; return; }
+  var k = r.k, R = o.R, st = story(r, o), u = un(r.code), weeks = [], from = HIST - R.w;
+  for (var w = 0; w < 26; w++) { var a = w * 7, b = a + 6; weeks.push({ a: a, b: b, t: H0 + a * DAY, u: soldIn(k, a, b), win: b - Math.max(a, from) + 1 >= 4 }); }
+  var total = weeks.reduce(function (x, y) { return x + y.u; }, 0), ann = [];
+  var wk = function (ms) { return Math.floor((ms - H0) / DAY / 7); };
+  if (k.code === GAP.code) ann.push({ i: wk(GAP.from), label: t('d.gap'), short: t('d.gapS') });
+  if (k.code === BULK.code) ann.push({ i: wk(BULK.day), label: t('d.bulk'), short: t('d.bulkS') });
+  var d = Kit.drawer.open({
+    title: pn(r.code), sub: r.code + ' · ' + sn(r.sup) + ' · ' + t('c.pack').toLowerCase() + ': ' + F.num(k.pack) + NB + u,
+    onClose: function () { if (S.d) { S.d = ''; Kit.state.set({ d: '' }, { silent: true }); } },
+    html: '<p>' + statusHtml(r) + '</p><p class="advice">' + esc(st.why) + '</p><h3>' + esc(t('d.calc')) + '</h3>' + ledger(r, o) +
+      '<div id="dr-chart"><div class="dr-h"><h3>' + esc(t('d.hist', u)) + '</h3><span class="panel-a"></span></div><div data-view="chart" id="dr-hist"></div></div>' +
+      '<button type="button" class="link-go dr-go" id="dr-go">' + esc(t('d.go')) + '</button>'
+  });
+  var some = weeks.some(function (x) { return !x.win; });
+  Kit.chart.bars(d.body.querySelector('#dr-hist'), { x: weeks.map(function (x) { return x.t; }), grain: 'week', height: 170, yKind: 'num', ticks: 3, annotations: ann,
+    series: (some ? [{ name: t('d.before'), values: weeks.map(function (x) { return x.win ? null : x.u; }), role: 'context' }] : []).concat([{ name: t('d.win', R.w), values: weeks.map(function (x) { return x.win ? x.u : null; }), role: 'primary' }]),
+    ariaLabel: t('d.aria', pn(r.code), F.num(total), u),
+    tooltip: function (i) { var x = weeks[i]; return { title: F.range(H0 + x.a * DAY, H0 + x.b * DAY, true), rows: [{ name: t('d.sold'), value: qty(x.u, r.code), color: x.win ? 'var(--d-primary-fill)' : 'var(--d-context)' }, { name: t('d.perDay'), value: F.num(x.u / 7, 1) }],
+      short: qty(x.u, r.code) + ' · ' + t('d.perDay') + ' ' + F.num(x.u / 7, 1) }; } });
+  Kit.asTable(d.body.querySelector('#dr-chart'), { id: 'hist', actions: d.body.querySelector('#dr-chart .panel-a'), label: t('d.hist', u), columns: [{ label: t('d.week') }, { label: t('d.sold'), num: true }, { label: t('d.perDay'), num: true }],
+    rows: weeks.map(function (x) { return [F.range(H0 + x.a * DAY, H0 + x.b * DAY, true), F.num(x.u), F.num(x.u / 7, 1)]; }) });
+  d.body.querySelector('#dr-go').addEventListener('click', function () { Kit.drawer.close(); var y = $('p-chart').getBoundingClientRect().top + scrollY - 112; scrollTo(0, Math.max(0, y)); });
+}
+
+/* =====================================================================================
+   10. CSV, render cycle
+   ===================================================================================== */
+function exportCSV() {
+  var o = compute(), lines = o.all.filter(function (r) { return r.q > 0; }).sort(function (a, b) { return SUP.indexOf(a.sup) - SUP.indexOf(b.sup) || SORT.st(a) - SORT.st(b); });
+  if (!lines.length) return;
+  Kit.exportCSV([[t('c.sup'), t('c.code'), t('c.name'), t('c.q'), t('c.unit'), t('c.pack'), t('c.price'), t('c.amount'), t('c.need'), t('c.st')]].concat(lines.map(function (r) {
+    return [sn(r.sup), r.code, pn(r.code), r.q, un(r.code), r.k.pack, r.k.cost, Math.round(r.amount * 100) / 100, r.need, t('st.' + r.st) + (r.cut ? ' · ' + t('cut.' + r.cut) : '')];
+  })), 'builddemo-order' + (S.sup !== 'all' ? '-' + S.sup : ''));
+}
+function render() {
+  S = Kit.state.get(); clean();
+  var o = compute();
+  window.__stock = { state: S, data: o, plan: plan, project: project, rateOf: rateOf, SKU: SKU, RULES: RULES };
+  Kit.rerender(document.body, function () {
+    chrome(o); kpis(o);
+    $('p-sup').innerHTML = panelIn(supHeadline(o), t('sub.sup'), '<div id="c-sup"></div>');
+    supTable($('c-sup'), o); chartPanel(o); linesPanel(o); findings(o);
+    Kit.builtFrom($('built'), t('built'));
+  });
+  if (S.d && !Kit.drawer.isOpen()) openItem(o);
+}
+/* No skeleton while a slider moves (the numbers follow the thumb), for sort, selection, search typing or the drawer. */
+var QUIET = ['lt', 'ss', 'cy', 'g', 'bud', 'sort', 'i', 'd', 'q'];
+Kit.state.onChange(function (s, changed) {
+  if (changed.length === 1 && changed[0] === 'd' && !s.d) { Kit.drawer.close(); return; }
+  render();
+  if (changed.some(function (k) { return QUIET.indexOf(k) < 0; })) { Kit.flash(main); var sk = $('p-rules').querySelector(':scope > .skel'); if (sk) sk.remove(); }
+});
+['(min-width:1140px)', '(min-width:1024px)', '(min-width:640px)'].forEach(function (q) { matchMedia(q).addEventListener('change', function () { render(); }); });
+Kit.onLang(function () { if (Kit.drawer.isOpen() && S.d) { var k = S.d; Kit.drawer.close(); Kit.state.set({ d: k }, { silent: true }); } render(); });
+render();
+Kit.endBand();
 })();
 </script>
 </body>

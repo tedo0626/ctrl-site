@@ -3,494 +3,836 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ctrl · კონტროლი: დეშბორდები, ავტომატიზაცია, 1C და მონაცემები</title>
-<meta name="description" content="დეშბორდები, რეპორტების ავტომატიზაცია და ანგარიშები 1C-დან და Excel-იდან. 7 ინტერაქტიული დემო, რომელსაც ბრაუზერში გამოცდით. დაიწყეთ უფასო 20-წუთიანი აუდიტით.">
-<meta property="og:title" content="Ctrl · კონტროლი">
-<meta property="og:description" content="რასაც ყოველ კვირას ხელით აკეთებთ, ერთ ღილაკამდე დავიყვან. უფასო აუდიტი, 20 წუთი.">
-<meta property="og:image" content="https://tedo0626.github.io/ctrl-site/assets/og.png">
+<title>დეშბორდები, რეპორტების ავტომატიზაცია და 1C-ის მონაცემები · Ctrl</title>
+<meta name="description" content="რასაც ყოველ კვირას ხელით აკეთებთ Excel-ში ან 1C-ში, ერთ ღილაკამდე დამყავს: დეშბორდები, ავტომატური რეპორტები და 1C-ის მონაცემები. შვიდი დემო ბრაუზერში. დაიწყეთ უფასო 20-წუთიანი აუდიტით.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="დეშბორდები, რეპორტების ავტომატიზაცია და 1C-ის მონაცემები · Ctrl">
+<meta property="og:description" content="რასაც ყოველ კვირას ხელით აკეთებთ Excel-ში ან 1C-ში, ერთ ღილაკამდე დამყავს: დეშბორდები, ავტომატური რეპორტები და 1C-ის მონაცემები. შვიდი დემო ბრაუზერში. დაიწყეთ უფასო 20-წუთიანი აუდიტით.">
+<meta property="og:image" content="https://tedo0626.github.io/ctrl-site/assets/og-ctrl.png">
 <meta name="theme-color" content="#15161A">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/ctrlgo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
 <style>
-@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
-@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
-@font-face{font-family:NSG;font-weight:900;font-display:swap;src:url(assets/fonts/noto-sans-georgian-georgian-900-normal.woff2) format('woff2');unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
-@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
-/* Layout: a dark desk (ink) with paper spreadsheets laid on it; mint only on keys you press and on "done". Two radii: 12px pressable, 4px everything else. */
-:root{color-scheme:dark;
- --ink:#15161A;--deep:#08090B;--key:#2B2E36;--key2:#383b46;--mint:#3ED6A6;--mint-d:#1f8a69;--done:#e3f7ef;
- --paper:#F4F2ED;--paper2:#E9E6DF;--rule-p:#d6d2c8;--ink-2:#44464d;--mute:#9a9da8;--mute-p:#6b6d74;--line:#2c2e35;--warn:#f6e7b8;
- --r-key:12px;--r:4px;--max:1120px;
- --sans:NSG,SG,system-ui,sans-serif;--latin:SG,NSG,system-ui,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{background:var(--ink);color:var(--paper);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit}
-img{display:block;max-width:100%}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
-section{position:relative;padding:88px 0}
-h1,h2{font-weight:900;line-height:1.16;letter-spacing:-.01em;text-wrap:balance}
-h1{font-size:clamp(32px,4.1vw,50px)}
-h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:16px}
-h3{font-size:19px;font-weight:700;line-height:1.35}
-.lead{color:#c9cbd2;font-size:clamp(17px,1.5vw,19px);max-width:640px}
-.small{font-size:14px;color:var(--mute)}
-kbd{font:700 .8em var(--latin);padding:.02em .32em .08em;border-radius:.22em;background:var(--key);color:var(--mint);box-shadow:0 .09em 0 var(--deep);white-space:nowrap}
-/* paper bands */
-.paper{background:var(--paper);color:var(--ink)}
-.paper .lead{color:var(--ink-2)}
-.paper .small{color:var(--mute-p)}
-.paper kbd{background:var(--ink);box-shadow:0 .09em 0 #000}
-/* keycap */
-.kc{display:inline-flex;align-items:flex-end;position:relative;border-radius:var(--r-key);background:linear-gradient(var(--key2),var(--key));box-shadow:0 8px 0 var(--deep);color:#fff;font:700 26px var(--latin);padding:0 0 12px 16px;transition:transform .08s,box-shadow .08s;user-select:none;-webkit-tap-highlight-color:transparent}
-.kc:after{content:"";position:absolute;right:14px;top:12px;width:16px;height:10px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cpath d='M4 20 L20 4 L36 20' stroke='%233ED6A6' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.kc:active,.kc.down{transform:translateY(6px);box-shadow:0 2px 0 var(--deep)}
-.kc.m{background:linear-gradient(#4be3b4,var(--mint));color:var(--deep);box-shadow:0 8px 0 var(--mint-d)}
-.kc.m:after{filter:brightness(0)}
-.kc.m:active,.kc.m.down{box-shadow:0 2px 0 var(--mint-d)}
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border-radius:var(--r-key);font:700 17px var(--sans);text-decoration:none;transition:transform .08s,box-shadow .08s,border-color .15s}
-.btn.p{background:var(--mint);color:var(--deep);box-shadow:0 4px 0 var(--mint-d)}
-.btn.p:active{transform:translateY(3px);box-shadow:0 1px 0 var(--mint-d)}
-.btn.g{border:1.5px solid #3a3d47;color:var(--paper)}
-.btn.g:hover{border-color:var(--mute)}
-.paper .btn.g{border-color:#c4c0b6;color:var(--ink)}
-.paper .btn.g:hover{border-color:var(--ink)}
-.tl{color:#c9cbd2;font-weight:700;text-decoration:underline;text-decoration-color:#4a4d57;text-underline-offset:5px}
-.tl:hover{text-decoration-color:var(--paper)}
-/* header */
-header{position:fixed;inset:0 0 auto 0;z-index:50;background:#15161af2;border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:700 20px var(--latin)}
-.logo i{width:36px;height:36px;border-radius:9px;background:var(--key);box-shadow:0 4px 0 var(--deep);display:grid;place-items:center}
-.logo small{font:400 15px var(--sans);color:var(--mute)}
-nav{display:flex;align-items:center;gap:26px;font-size:15px}
-nav a{text-decoration:none;color:#c9cbd2}
-nav a:hover{color:var(--paper)}
-nav .btn{min-height:44px;padding:0 18px;font-size:15px}
-.nav-l{display:flex;gap:22px}
-nav a{white-space:nowrap}
-@media(max-width:1060px){.nav-l{gap:16px;font-size:14px}}
-@media(max-width:960px){header .wrap{flex-wrap:wrap;height:auto;min-height:64px;row-gap:0}.nav-l{order:3;width:100%;overflow-x:auto;gap:20px;font-size:15px;padding:2px 0 12px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}.nav-l::-webkit-scrollbar{display:none}html{scroll-padding-top:112px}.hero{padding-top:150px}}
-@media(max-width:520px){header .logo small{display:none}nav .btn{padding:0 14px;font-size:14px}}
-/* hero */
-.hero{padding:132px 0 80px}
-.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;grid-template-areas:"h board" "p board" "c board";column-gap:56px;align-items:start}
-.hero h1{grid-area:h;align-self:end}
-.hero .lead{grid-area:p;margin:22px 0 30px}
-.hero .cta-row{grid-area:c}
-.hero .board{grid-area:board}
-@media(max-width:920px){.hero{padding:104px 0 64px}.hero .wrap{grid-template-columns:1fr;grid-template-areas:"h" "board" "p" "c"}.hero .board{margin-top:26px}}
-.cta-row{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
-/* mess board */
-.board{position:relative;height:480px;border-radius:var(--r);background:#1b1d22;border:1px solid var(--line);overflow:hidden}
-.board .hint{position:absolute;left:22px;top:24px;right:150px;line-height:1.35;font:700 15px var(--sans);color:var(--mute)}
-.board.ordered .hint{color:var(--mint)}
-.task{position:absolute;left:0;top:0;padding:9px 14px;border-radius:var(--r);background:var(--paper);color:var(--ink);font:700 14px var(--sans);white-space:nowrap;box-shadow:0 3px 0 #0006;transition:transform .7s cubic-bezier(.2,.9,.25,1.12),background .35s,color .35s;will-change:transform}
-.task b{font-family:var(--latin)}
-.board.ordered .task{background:#203a33;color:#d7f7ec;box-shadow:none}
-.lane-l{position:absolute;left:22px;font:700 13px var(--sans);letter-spacing:.02em;color:var(--mute);opacity:0;transition:opacity .4s .3s}
-.board.ordered .lane-l{opacity:1}
-.board .kc{position:absolute;right:20px;top:18px;width:108px;height:64px;font-size:23px;padding:0 0 10px 14px;z-index:3}
-.board .kc:after{right:12px;top:10px;width:15px;height:9px}
-.press-me{position:absolute;right:24px;top:92px;font:700 13px var(--sans);color:var(--mint)}
-.board.ordered .press-me{opacity:0}
-@media(max-width:520px){.task{font-size:13px;padding:8px 11px}}
-/* week sheet */
-.sheet-head{display:grid;grid-template-columns:1fr auto;gap:12px 40px;align-items:end;margin-bottom:30px}
-@media(max-width:820px){.sheet-head{grid-template-columns:1fr}}
-.xl{background:#fff;border:1px solid var(--rule-p);border-radius:var(--r);box-shadow:0 2px 0 var(--rule-p);overflow:hidden}
-.xl-top{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 16px;background:var(--paper2);border-bottom:1px solid var(--rule-p)}
-.xl-name{font:700 14px var(--sans);color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.xl-state{font:700 13px var(--sans);color:var(--mute-p);margin-left:auto;white-space:nowrap}
-.xl.done .xl-state{color:var(--mint-d)}
-.xl-top .kc{width:92px;height:52px;font-size:20px;padding:0 0 8px 12px;box-shadow:0 6px 0 var(--mint-d);margin-bottom:6px;flex:none}
-.xl-top .kc:after{right:10px;top:9px;width:13px;height:8px}
-.xl-top .kc:active,.xl-top .kc.down{transform:translateY(5px);box-shadow:0 1px 0 var(--mint-d)}
-.xl-fx{display:flex;gap:12px;align-items:center;padding:7px 16px;border-bottom:1px solid var(--rule-p);font:400 14px var(--sans);color:var(--ink-2);min-height:38px}
-.xl-fx i{font:italic 700 14px Georgia,serif;color:var(--mute-p);padding-right:12px;border-right:1px solid var(--rule-p)}
-.xl-scroll{overflow-x:auto}
-.grid{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4}
-.grid th,.grid td{border:1px solid #e3e0d8;padding:9px 12px;text-align:left;vertical-align:top}
-.grid thead th{background:var(--paper2);font:500 12px var(--latin);color:var(--mute-p);text-align:center;padding:4px}
-.grid .n{background:var(--paper2);font:500 12px var(--latin);color:var(--mute-p);text-align:center;width:34px;padding:9px 4px}
-.grid tr.h td{font:700 13px var(--sans);color:var(--mute-p);background:#fbfaf7}
-.grid td.c{color:var(--ink);transition:background .35s}
-.grid td.c.on{background:var(--done)}
-.grid td.b{transition:color .35s}
-.xl.done #weekT td.b{color:#a3a5ab;text-decoration:line-through;text-decoration-color:#c9cbd0}
-.grid td.d{font-size:13px;color:var(--mute-p);white-space:nowrap}
-.grid td.amt{text-align:right;font-family:var(--latin);font-variant-numeric:tabular-nums;white-space:nowrap}
-.grid tr.warn td:not(.n){background:var(--warn)}
-.grid tr.blank td:not(.n){height:38px}
-#weekT td:first-child+td{font-weight:700;white-space:nowrap}
-.short{display:none}
-@media(max-width:620px){.grid{font-size:13px}.grid th,.grid td{padding:8px 5px}.grid .n{width:20px;padding:8px 1px}.xl-fx{font-size:13px;padding:7px 12px}#weekT .d,#weekT .col-d{display:none}.long{display:none}.short{display:inline}}
-.report{display:none;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-top:1px solid var(--rule-p)}
-.xl.done .report{display:grid}
-.report div{background:var(--ink);color:var(--paper);padding:14px 16px;font-size:13px;min-width:0}
-.report b{display:block;font:700 24px/1.25 var(--latin);color:var(--mint);margin-top:4px}
-.report b.s{font-size:16px}
-@media(max-width:620px){.report{grid-template-columns:1fr 1fr}}
-.bars{display:flex;align-items:flex-end;gap:6px;height:46px;margin-top:8px}
-.bars i{flex:1;background:var(--mint);border-radius:2px 2px 0 0;transform-origin:bottom;animation:grow .6s cubic-bezier(.2,.9,.3,1) both}
-@keyframes grow{from{transform:scaleY(0)}}
-.xl-tabs{display:flex;gap:2px;padding:0 10px;background:var(--paper2);border-top:1px solid var(--rule-p);overflow-x:auto}
-.tab{font:700 13px var(--sans);color:var(--mute-p);padding:10px 14px;min-height:44px;border-bottom:3px solid transparent;white-space:nowrap}
-.tab[aria-selected=true]{background:#fff;color:var(--ink);border-bottom-color:var(--mint-d)}
-.demo-note{margin-top:12px;font-size:13px;color:var(--ink-2)}
-/* services as ruled rows */
-.give{margin-top:56px}
-.give h3{font-size:15px;color:var(--mute-p);margin-bottom:6px}
-.give-row{display:grid;grid-template-columns:200px 1fr 1.4fr;gap:8px 28px;padding:20px 0;border-top:1px solid var(--rule-p)}
-.give-row:last-child{border-bottom:1px solid var(--rule-p)}
-.give-row strong{font:900 20px var(--sans)}
-.give-row .in{color:var(--ink-2)}
-.give-row .in:after{content:" →";font-family:var(--latin);color:var(--mute-p)}
-@media(max-width:820px){.give-row{grid-template-columns:1fr}.give-row .in:after{content:" ↓"}}
-/* how: a real sequence of days */
-.days{margin-top:36px;border-top:1px solid var(--line)}
-.day{display:grid;grid-template-columns:150px 260px 1fr;gap:6px 28px;padding:22px 0;border-bottom:1px solid var(--line)}
-.day .t{font:700 15px var(--latin);color:var(--mute)}
-.day p{color:#c9cbd2;font-size:16px}
-@media(max-width:820px){.day{grid-template-columns:1fr}}
-/* plans */
-.plans{display:grid;grid-template-columns:repeat(3,1fr);margin-top:40px;border-top:1px solid var(--rule-p)}
-@media(max-width:920px){.plans{grid-template-columns:1fr}}
-.plan{display:flex;flex-direction:column;gap:14px;padding:28px 28px 30px;border-right:1px solid var(--rule-p)}
-.plan:first-child{padding-left:0}
-.plan:last-child{border-right:0;padding-right:0}
-.plan.hi{border-top:4px solid var(--mint-d);margin-top:-1px}
-@media(max-width:920px){.plan,.plan:first-child,.plan:last-child{padding:26px 0;border-right:0;border-bottom:1px solid var(--rule-p)}}
-.plan h3{font:900 24px var(--sans)}
-.plan .for{font-size:15px;color:var(--ink-2)}
-.price{font:700 40px/1 var(--latin);font-variant-numeric:tabular-nums}
-.price small{font:400 15px var(--sans);color:var(--mute-p)}
-.plan ul{list-style:none;display:grid;gap:8px;font-size:15px;color:var(--ink);flex:1}
-.plan li{padding-left:18px;position:relative}
-.plan li:before{content:"";position:absolute;left:0;top:.72em;width:8px;height:2px;background:var(--ink-2)}
-.plan .setup{font-size:14px;color:var(--ink-2);border-top:1px solid var(--rule-p);padding-top:12px;font-variant-numeric:tabular-nums}
-.price-note{margin-top:26px;font-size:15px;color:var(--ink-2);max-width:760px}
-/* who */
-.who{display:grid;grid-template-columns:1fr 1fr;gap:28px 64px}
-@media(max-width:920px){.who{grid-template-columns:1fr}}
-.who h2{margin:0}
-.who .lead{margin-top:4px}
-.prom{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;column-gap:64px;border-top:1px solid var(--line)}
-@media(max-width:820px){.prom{grid-template-columns:1fr}}
-.prom div{padding:20px 0;border-bottom:1px solid var(--line)}
-.prom p{font-size:15px;color:#c9cbd2;margin-top:4px}
-/* faq */
-.faq{margin-top:28px;max-width:860px;border-top:1px solid var(--line)}
-details{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;padding:20px 0;font:700 17px var(--sans);display:flex;justify-content:space-between;gap:20px}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"+";font:500 24px/1 var(--latin);color:var(--mute);transition:transform .2s}
-details[open] summary:after{transform:rotate(45deg)}
-details p{padding:0 0 22px;color:#c9cbd2;font-size:16px;max-width:720px}
-/* audit */
-.audit{background:var(--deep);border-top:1px solid var(--line)}
-.form{margin-top:34px;display:grid;gap:26px;max-width:860px}
-.q label,.q .lbl{display:block;font:700 16px var(--sans);margin-bottom:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 16px;border-radius:var(--r-key);border:1.5px solid #3a3d47;font:700 15px var(--sans);transition:background .12s,border-color .12s,transform .08s}
-.chip:hover{border-color:var(--mute)}
-.chip[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:var(--deep);box-shadow:inset 0 -3px 0 var(--mint-d)}
-textarea{width:100%;background:#121317;border:1.5px solid #3a3d47;border-radius:var(--r);color:var(--paper);font:400 16px var(--sans);padding:12px 14px;min-height:84px;resize:vertical}
-textarea:focus{outline:none;border-color:var(--mute)}
-.preview{background:#121317;border-left:3px solid var(--key2);padding:14px 16px;font-size:15px;color:#c9cbd2;white-space:pre-wrap}
-.copied{color:var(--mint);font-size:14px;opacity:0;transition:opacity .2s}
-.copied.on{opacity:1}
-/* services and demos */
-.svc{margin-top:34px;border-top:1px solid var(--line)}
-.svc-r{display:grid;grid-template-columns:60px 260px 1fr 30px;gap:6px 28px;padding:24px 0;border-bottom:1px solid var(--line);text-decoration:none;align-items:baseline;transition:background .15s}
-.svc-r .t{font:700 15px var(--latin);color:var(--mute)}
-.svc-r strong{font:900 24px var(--sans)}
-.svc-r span:not(.t){color:#c9cbd2;font-size:16px}
-.svc-r em{font:700 22px var(--latin);font-style:normal;color:var(--mute);transition:transform .15s,color .15s}
-.svc-r:hover em{color:var(--mint);transform:translateX(4px)}
-.svc-r:hover strong{text-decoration:underline;text-decoration-color:var(--mint);text-underline-offset:6px;text-decoration-thickness:2px}
-@media(max-width:820px){.svc-r{grid-template-columns:40px 1fr 24px}.svc-r span:not(.t){grid-column:2/4}}
-.dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule-p);border:1px solid var(--rule-p);border-radius:var(--r);overflow:hidden}
-@media(max-width:920px){.dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.dg{grid-template-columns:1fr}}
-.dg a{background:#fff;padding:18px 18px 20px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:6px;transition:background .15s}
-.dg a:hover{background:#fbfaf7}
-.dg b{font-size:17px;line-height:1.35}
-.dg span{font-size:14px;color:var(--ink-2)}
-.dg em{font-style:normal;font:700 13px var(--latin);color:var(--mint-d);margin-top:auto;padding-top:8px}
-.dg a.dk{background:var(--ink);color:var(--paper)}.dg a.dk span{color:#c9cbd2}.dg a.dk em{color:var(--mint)}
-footer nav{flex-wrap:wrap;gap:8px 20px;font-size:14px}
-footer{padding:40px 0 56px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);background:var(--deep)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center}
-@media(max-width:960px){.hero{padding-top:150px}}
-:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+/* / only. Everything else comes from assets/site.css. */
+
+/* 1 · hero: headline left, the key right, then the 12-column before/after sheet */
+.hero-cta .cta-row{margin-top:0}
+@media (min-width:960px){.hero-cta{align-self:end;padding-bottom:var(--s-1)}}
+/* Both sheets are one height. The dashboard crop sets it (one crop per width range, never scaled),
+   the 1C export fills the same box: its rows share the height, its columns follow the frame width. */
+.hero-frame .ba-pane{display:flex;flex-direction:column}
+.hero-frame picture{flex:1;display:block;overflow:hidden;background:var(--paper)}
+.shot>img,.hero-frame picture>img{max-width:none;margin-inline:auto}   /* a crop narrower than its frame sits in the middle */
+@media (max-width:359px){.frame-sheet>.shot>img,.hero-frame picture>img{max-width:100%;height:auto}}   /* below the narrowest crop (320) the 2x bitmap is scaled down, not cut */
+.h-xl{flex:1;display:flex;flex-direction:column;min-height:0}
+.h-xl-t{flex:1;min-height:0;overflow:hidden}
+.h-xl-t{container-type:inline-size}
+.h-xl .xl{height:100%;table-layout:fixed}
+/* Rows 1 and 2: the text runs over the empty cells to its right, as it does in a spreadsheet (no colspan, so hiding a column stays a plain nth-child rule) */
+.h-xl .r-t td{overflow:visible;border-inline-color:transparent}
+.h-xl .ov{display:block;position:relative;z-index:1;width:max-content;max-width:calc(100cqw - 48px);overflow:hidden;text-overflow:ellipsis}
+.x-n{width:32px}.x-a{width:128px}.x-b{width:256px}.x-c{width:104px}.x-e{width:60px}.x-f,.x-g{width:88px}.x-h{width:108px}
+.h-xl .r-b,.h-xl .r-c{display:none}
+@media (min-width:1081px) and (max-width:1184px){.h-xl .r-c{display:table-row}}
+@media (max-width:1080px){
+  .h-xl .r-a,.h-xl .x-h,.h-xl tr>:nth-child(9){display:none}
+}
+@media (max-width:959px){
+  .h-xl .x-c,.h-xl .x-e,.h-xl tr>:nth-child(4),.h-xl tr>:nth-child(6){display:none}
+  .x-b{width:auto}.x-d{width:160px}
+}
+@media (max-width:808px){
+  .h-xl .x-d,.h-xl tr>:nth-child(5){display:none}
+  .h-xl .r-a,.h-xl .r-b,.h-xl .r-c{display:table-row}
+}
+.hero-frame[data-state="after"] .cap-b,.hero-frame:not([data-state="after"]) .cap-a,.hero-frame .cap-m{display:none}
+@media (min-width:640px) and (max-width:959px){.hero--overlap .hero-frame.ba--swap>figcaption{margin-top:var(--s-7)}}
+@media (max-width:639px){
+  .hero-frame picture{background:var(--sheet)}
+  .hero-frame .cap-a,.hero-frame .cap-b{display:none!important}
+  .hero-frame .cap-m{display:inline}
+}
+
+/* 2 · the week sheet */
+#week .sec-h .lead{max-width:none}
+.wk-bar{min-height:48px;padding-block:var(--s-1)}
+.wk-act{display:flex;align-items:center;gap:var(--s-3);flex:none}
+.wk-state{color:var(--text-3)}
+.wk[data-state="after"] .wk-state{color:var(--mint-ink);font-weight:500}
+/* a small "ctrl" key: same key as the logo, one size up */
+.wk-key{display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:56px;padding:0 var(--s-3) 3px;border-radius:var(--r-1);background:var(--ink-line);color:var(--mint);font:600 var(--fs-14)/1 var(--sans);box-shadow:inset 0 -3px 0 var(--ink-edge);transition:transform 150ms var(--ease),box-shadow 150ms ease}
+.wk-key:hover{background:#30323A}
+.wk-key:active,.wk-key[aria-pressed="true"]{transform:translateY(1px);box-shadow:inset 0 -1px 0 var(--ink-edge)}
+.wk-body{min-height:272px}
+.wk-t{table-layout:fixed;font-size:var(--fs-14)}
+.wk-t tbody th,.wk-t td{height:40px}
+.wk-t td{padding:0 var(--s-3)}
+.wk-n{width:40px}.wk-a{width:38%}.wk-b{width:21%}
+.wk-t .a{font-weight:500}
+.wk-t .was{color:var(--text-2)}
+.wk-t .out b{font-weight:600}
+.wk-t .out svg{display:inline-block;vertical-align:-1px;margin-right:var(--s-2)}
+.wk-t .out>span{visibility:hidden}
+.wk[data-state="after"] .wk-t .out{background:var(--mint-wash);color:var(--mint-ink)}
+.wk[data-state="after"] .wk-t .out>span{visibility:visible}
+.wk[data-state="after"] .wk-t .was{color:var(--text-3);text-decoration:line-through}
+.wk-t .m-was{display:none}
+/* second sheet: a hand-kept sales file, before and after */
+.wk-s{table-layout:fixed}
+.wk-s tbody th,.wk-s td{height:26px}
+.wk-sn{width:40px}.wk-sa{width:18%}.wk-sb{width:30%}.wk-sc{width:30%}
+.wk-sum{display:flex;flex-wrap:wrap;gap:2px var(--s-4);padding:var(--s-3);border-top:1px solid var(--rule);background:var(--mint-wash);font-size:var(--fs-12);line-height:1.4;font-weight:500;color:var(--mint-ink)}
+.wk .s-after,.wk[data-state="after"] .s-before{display:none}
+.wk[data-state="after"] .s-after{display:block}
+.wk .xl-tabs button{font:inherit;line-height:1.4;cursor:pointer}
+.wk .xl-tabs button:focus-visible{outline-offset:-2px}
+@media (max-width:959px){
+  .wk-key{box-sizing:content-box;border:6px solid transparent;background-clip:padding-box;border-radius:var(--r-2)}
+  .wk .xl-tabs{height:auto}
+  .wk .xl-tabs button{min-height:44px}
+}
+@media (min-width:640px) and (max-width:959px){
+  .wk-a{width:40%}.wk-b{width:25%}
+  .wk-t td{padding-block:var(--s-2);white-space:normal;line-height:1.4}
+}
+@media (max-width:639px){
+  /* phones: one task per row, the second line turns from "now" into the Ctrl result */
+  .wk-body{min-height:0}
+  .wk-t,.wk-t tbody,.wk-t tr,.wk-t td{display:block}
+  .wk-t thead,.wk-t colgroup,.wk-t tbody th,.wk-t .wk-h,.wk-t .was,.wk-t .out{display:none}
+  .wk-t tr{padding:var(--s-3)}
+  .wk-t tr+tr{border-top:1px solid var(--rule-soft)}
+  .wk-t td{height:auto;padding:0;border:0;white-space:normal}
+  .wk-t .m-was,.wk[data-state="after"] .wk-t .out{display:flex;align-items:center;min-height:32px;margin-top:var(--s-1)}
+  .wk-t .m-was{color:var(--text-2)}
+  .wk[data-state="after"] .wk-t .out{margin-inline:calc(-1*var(--s-2));padding:var(--s-1) var(--s-2);border-radius:var(--r-1)}
+  .wk[data-state="after"] .wk-t .m-was{display:none}
+  .wk-s th,.wk-s td{padding:0 var(--s-1)}
+  .wk-sn{width:28px}.wk-sa{width:23%}.wk-sb{width:23%}.wk-sc{width:26%}
+  .wk-t .out svg{display:none}
+}
+
+/* 3 · three services: alternating rows between rules */
+.svc-row{padding-block:var(--s-6);border-top:1px solid var(--rule);row-gap:var(--s-5)}
+.svc-row h3+p{margin-top:var(--s-2);color:var(--text-2);max-width:44ch}
+.svc-row p+p{margin-top:var(--s-2)}
+.svc-art{min-width:0}
+/* a crop of one demo panel, flush in its sheet */
+.shot{display:block;overflow:hidden;background:var(--sheet)}
+/* automation: the 09:00 message and the file that comes with it, both cut by the rule under the row */
+.svc-row--cut{padding-bottom:0}
+/* 366px: the cut falls between two paragraphs of the second message, and row 10 of the sheet ends on it */
+.svc-duo{display:flex;align-items:flex-start;gap:var(--gap);height:366px;overflow:hidden}
+.svc-duo .phone{flex:none;--phone-h:480px}
+.svc-duo .tg-chat{justify-content:flex-start;padding-top:var(--s-1)}
+.svc-file{flex:1;min-width:0;margin-top:var(--s-7)}
+.svc-file .frame-sheet{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.svc-file .xl{table-layout:fixed}
+.f-n{width:32px}.f-b{width:84px}.f-c{width:68px}
+@media (min-width:960px) and (max-width:1184px){
+  .svc-file .f-c,.svc-file tr>:nth-child(4){display:none}
+}
+@media (min-width:960px) and (max-width:1080px){
+  .svc-file{display:none}
+  .svc-duo{justify-content:center}
+}
+/* 1C: the margin ledger */
+.mg{table-layout:fixed}
+.mg th,.mg td{vertical-align:middle}
+.mg tbody th{font-weight:400;color:var(--text-2)}
+.mg tbody tr:first-child th,.mg tbody tr:first-child td{color:var(--text);font-weight:600}
+.mg-v{width:104px}.mg-w{width:36%}
+.mg-bar{position:relative;display:block;height:12px;background:var(--paper-2)}
+.mg-bar>i{position:absolute;top:0;bottom:0;left:var(--l,0%);width:var(--w);background:var(--text)}
+.mg-bar>i.cut{background:var(--alert-ink)}
+.mg .total th,.mg .total td{background:var(--mint-wash);color:var(--mint-ink)}
+.mg .total .mg-bar{background:var(--sheet)}
+.mg .total .mg-bar>i{background:var(--mint-ink)}
+.mg-note{padding:var(--s-3);border-top:1px solid var(--rule);font-size:var(--fs-14);line-height:1.45;color:var(--alert-ink)}
+.mg-note b{font-weight:600}
+.svc-ad{margin-top:var(--s-4);white-space:nowrap}
+@media (max-width:959px){
+  .svc-row{padding-block:var(--s-6)}
+  .svc-row--cut{padding-bottom:0}
+  .svc-file{display:none}
+  .svc-duo{height:311px;order:2;justify-content:center}   /* the first message whole, the cut in the gap under it */
+}
+@media (max-width:639px){
+  .mg col.mg-w,.mg thead th:nth-child(2),.mg tbody td:nth-child(2){display:none}
+  .mg-v{width:96px}
+  .svc-ad{white-space:normal}
+}
+
+/* 4 · demos: three questions, one large frame */
+.dm-list a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s-4);align-items:baseline}
+.dm-list b{grid-column:1/-1;font-weight:500;color:var(--text)}
+.dm-list [aria-current="true"] b{font-weight:600}
+.dm-list a>span{font-size:var(--fs-14);line-height:1.45;font-weight:400;color:var(--text-3)}
+.dm-list em{font-size:var(--fs-14);line-height:1.45;font-weight:500;color:var(--text);white-space:nowrap}
+.dm-all{margin-top:var(--s-3);padding-left:var(--s-4)}
+.dm-view{display:grid;min-height:426px;overflow:hidden;background:var(--sheet)}   /* the tallest crop; a taller one grows the frame instead of being cut */
+.dm-view>.shot{grid-area:1/1}
+@media (max-width:1184px){.dm-view{min-height:448px}}
+@media (max-width:959px){
+  .dm-list{border-block:1px solid var(--rule)}
+  .dm-list a{padding-inline:0;box-shadow:none!important;font-weight:400!important}
+  .dm-list [aria-current="true"] b{font-weight:500}
+  .dm-all{padding-left:0}
+}
+
+/* 5 · process */
+@media (max-width:639px){#how .steps{row-gap:var(--s-5)}}
+
+/* 6 · pricing: one sheet, a label column and three plans; rows line up through subgrid */
+.plans{border-radius:var(--r-2);overflow:hidden;background:var(--sheet);box-shadow:0 0 0 1px rgba(21,22,26,.10);font-size:var(--fs-14);line-height:1.45}
+.plans-l{display:none}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-2) var(--s-4);align-items:baseline;padding:var(--s-5) var(--s-4)}
+.plan+.plan{border-top:1px solid var(--rule)}
+.plan>*{grid-column:1/-1}
+.plan h3{grid-column:1}
+.plan-price{grid-column:2;grid-row:1;white-space:nowrap;color:var(--text-3)}
+.plan-price b{font-size:var(--fs-h2);line-height:1.2;font-weight:600;color:var(--text)}
+.plan-for{color:var(--text-2)}
+.plan-ul{margin-top:var(--s-1)}
+.plan-ul li{position:relative;padding-left:var(--s-4)}
+.plan-ul li+li{margin-top:var(--s-1)}
+.plan-ul li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:1px;background:var(--text-3)}
+.plan-tr{display:flex;flex-wrap:wrap;gap:0 .3em;margin-top:var(--s-1);color:var(--text-2)}
+.plan .btn{margin-top:var(--s-2);width:100%}
+.plans-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-4) var(--s-6);margin-top:var(--s-5)}
+.plans-f p{max-width:62ch}
+@media (min-width:960px){
+  .plans{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,3.3333fr));grid-template-rows:repeat(7,auto)}
+  .plans-l,.plan{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:1/-1;gap:0;padding:0;align-items:stretch}
+  .plan,.plan+.plan{border-top:0;border-left:1px solid var(--rule)}
+  .plan-tr{display:contents}
+  .plans-l>*,.plan>:not(.plan-tr),.plan-tr>*{grid-column:1;grid-row:auto;margin:0;padding:var(--s-3) var(--s-4);border-top:1px solid var(--rule)}
+  .plans-l>:first-child,.plan>h3{border-top:0;background:var(--paper-2)}
+  .plans-l>*{color:var(--text-3);padding-top:14px}
+  .plan>h3{font-size:var(--fs-17);line-height:1.65}
+  .plan>.plan-price{white-space:normal;border-top-color:var(--rule-strong)}
+  .plans-l>:nth-child(4){border-top-color:var(--rule-strong);padding-top:22px}
+  .plan-k{display:none}
+  .plan-tr>*{color:var(--text)}
+  .plan>.plan-cta{padding-block:var(--s-4)}
+  .plan .btn{margin-top:0;width:auto}
+}
+
+/* 7 · founder note */
+.who p.lead{margin-top:var(--s-4)}
+.who-sig{margin-top:var(--s-4);font-weight:500}
+
+/* 9 · contact: chips on the left, the message they compose on the right */
+.q+.q{margin-top:var(--s-5)}
+.q-first{margin-top:var(--s-6)}
+.msg{padding:var(--s-5);border-radius:var(--r-2);background:var(--ink-raised);box-shadow:inset 0 0 0 1px var(--ink-line)}
+.msg-h{display:flex;justify-content:space-between;gap:var(--s-4);font-size:var(--fs-14);line-height:1.45;color:var(--on-ink-3)}
+.msg-b{width:fit-content;max-width:100%;margin:var(--s-4) 0 0 auto;padding:var(--s-3) var(--s-4);border-radius:var(--r-2);background:var(--paper);color:var(--text);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg-t{margin-top:var(--s-1);text-align:right;font-size:var(--fs-12);line-height:1.4;color:var(--on-ink-3)}
+.msg .cta-row{flex-direction:column;align-items:stretch;gap:var(--s-3);margin-top:var(--s-5)}
+.msg .fine{margin-top:var(--s-4)}
+.msg #copied{margin-top:var(--s-3);color:var(--on-ink)}
+.msg #copied:empty{margin-top:0}
+@media (min-width:960px){.msg-col{position:sticky;top:calc(var(--top-h) + var(--s-6))}}
+@media (max-width:639px){.msg{padding:var(--s-4)}}
+@media (max-width:959px){#audit .chip{min-width:44px;justify-content:center}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
- <a class="logo" href="#top" aria-label="Ctrl · კონტროლი"><i><svg width="19" height="12" viewBox="0 0 40 24"><path d="M4 20 L20 4 L36 20" stroke="#3ED6A6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ctrl <small>· კონტროლი</small></a>
- <nav class="nav-l" aria-label="გვერდები"><a href="dashboards/">დეშბორდები</a><a href="automation/">ავტომატიზაცია</a><a href="1c/">1C და მონაცემები</a><a href="demos/">დემოები</a><a href="reklama/">რეკლამა</a><a href="#plans">ფასები</a></nav>
- <nav><a class="btn p" href="#audit">უფასო აუდიტი</a></nav>
-</div></header>
+<a class="skip" href="#main">გადასვლა შინაარსზე</a>
 
-<main id="top">
-<section class="hero"><div class="wrap">
- <h1>რასაც ყოველ კვირას ხელით აკეთებთ, ერთ ღილაკამდე დავიყვან.</h1>
- <p class="lead">მაღაზიებს, დისტრიბუტორებს და კაფეებს ვუწყობ დეშბორდებს, ვაავტომატებ რეპორტებს და ვაქცევ 1C-ის და Excel-ის მონაცემებს პასუხებად. ერთი თვიური ფასით.</p>
- <div class="cta-row"><a class="btn p" href="#audit">უფასო აუდიტი, 20 წუთი</a><a class="tl" href="demos/">7 დემოს ნახვა</a></div>
- <div class="board" id="board">
-  <div class="hint" id="hint">ასე გამოიყურება ჩვეულებრივი კვირა</div>
-  <div class="lane-l" data-lane="0">დეშბორდები</div>
-  <div class="lane-l" data-lane="1">ავტომატიზაცია</div>
-  <div class="lane-l" data-lane="2">1C და მონაცემები</div>
-  <div class="press-me" aria-hidden="true">↑ დააჭირეთ</div>
-  <button class="kc m" id="ctrlKey" aria-label="Ctrl: კვირის დალაგება" aria-pressed="false">ctrl</button>
+<header class="top ink">
+ <div class="wrap top-in">
+  <a class="logo" href="./" aria-label="Ctrl, მთავარი გვერდი"><span class="logo-key">ctrl</span></a>
+  <nav class="top-nav" aria-label="გვერდები">
+   <a href="dashboards/">დეშბორდები</a>
+   <a href="automation/">ავტომატიზაცია</a>
+   <a href="1c/">1C და მონაცემები</a>
+   <a href="demos/">დემოები</a>
+   <a href="reklama/">რეკლამა</a>
+  </nav>
+  <div class="top-act">
+   <button class="top-menu" type="button" aria-expanded="false" aria-controls="menu">მენიუ</button>
+   <a class="btn btn-s btn-line" data-top-key href="#audit">უფასო აუდიტი</a>
+  </div>
  </div>
-</div></section>
+ <nav class="sheet" id="menu" aria-label="მენიუ" hidden>
+  <a href="dashboards/">დეშბორდები</a>
+  <a href="automation/">ავტომატიზაცია</a>
+  <a href="1c/">1C და მონაცემები</a>
+  <a href="demos/">დემოები</a>
+  <a class="sheet-2" href="reklama/">რეკლამა ონლაინ მაღაზიებისთვის</a>
+  <a class="sheet-2" href="https://m.me/61594882449936?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90!%20%E1%83%A1%E1%83%90%E1%83%98%E1%83%A2%E1%83%98%E1%83%93%E1%83%90%E1%83%9C%20%E1%83%92%E1%83%AC%E1%83%94%E1%83%A0%E1%83%97." target="_blank" rel="noopener">Messenger</a>
+ </nav>
+</header>
 
-<section id="week" class="paper"><div class="wrap">
- <div class="sheet-head">
-  <div><h2>ერთი ჩვეულებრივი კვირა</h2>
-  <p class="lead">ეს ცხრილი მცირე ბიზნესის ჩვეულებრივი კვირაა. დააჭირეთ <kbd>ctrl</kbd>-ს და C სვეტი შეივსება. მეორე ფურცელზე ნოემბრის გაყიდვებია, ისეთი, როგორიც ხშირად გვხვდება: სხვადასხვა ფორმატის თარიღები, გამეორებული სტრიქონი, ცარიელი უჯრა.</p></div>
- </div>
- <div class="xl" id="xl">
-  <div class="xl-top"><span class="xl-name" id="xlName">კვირა.xlsx</span><span class="xl-state" id="xlState">ხელით</span><button class="kc m" id="sheetKey" aria-label="Ctrl: ფურცლის დალაგება">ctrl</button></div>
-  <div class="xl-fx"><i>fx</i><span id="fx"></span></div>
-  <div class="xl-scroll" id="pWeek" role="tabpanel"><table class="grid" id="weekT"></table></div>
-  <div class="xl-scroll" id="pSales" role="tabpanel" hidden><table class="grid" id="sales"></table></div>
-  <div class="report" id="report"></div>
-  <div class="xl-tabs" role="tablist"><button class="tab" role="tab" aria-selected="true" data-tab="week">კვირა</button><button class="tab" role="tab" aria-selected="false" data-tab="sales">გაყიდვები_ნოემბერი</button></div>
- </div>
- <p class="demo-note">სადემონსტრაციო მონაცემები.</p>
+<main id="main">
 
- <div class="give">
-  <h3>რას მიგზავნით და რას იღებთ</h3>
-  <div class="give-row"><strong>საიტი</strong><span class="in">ფასები, საათები, ფოტოები</span><span>საიტი, სადაც ფასი, მისამართი და საათები წერია, და შეკვეთა ან ჯავშანი WhatsApp-ში. მაკეტს უფასოდ ნახავთ, სანამ რამეს გადაიხდით.</span></div>
-  <div class="give-row"><strong>ავტომატიზაცია</strong><span class="in">Excel, Google Sheets ან 1C-ის ექსპორტი</span><span>რეპორტი, რომელიც თავისით ახლდება: გაყიდვები, მარაგი, შეკვეთები, ხელფასები.</span></div>
-  <div class="give-row"><strong>AI ბუღალტერი</strong><span class="in">ჩეკები, ინვოისები, ზედნადებები, ამონაწერები</span><span>ყველაფერი კატეგორიებად და თვის ცხრილი თქვენი ბუღალტრისთვის. დეკლარაციას ისევ ის აბარებს.</span></div>
- </div>
-</div></section>
+<!-- 1 · Hero: the raw 1C export turns into the dashboard -->
+<section class="hero hero--overlap ink">
+ <div class="wrap">
+  <div class="grid grid--tight">
+   <div class="c-7">
+    <h1>რასაც ყოველ კვირას ხელით აკეთებთ, ერთ ღილაკამდე დავიყვან.</h1>
+    <p class="lead">დეშბორდები, ავტომატური რეპორტები და <span class="nb">1C-ის</span> მონაცემები მცირე და საშუალო ბიზნესისთვის. ყველაფერს მე ვაწყობ, ფიქსირებული თვიური ფასით.</p>
+   </div>
+   <div class="c-5 hero-cta">
+    <div class="cta-row">
+     <a class="btn btn-key" href="#audit">უფასო აუდიტი · 20 წუთი</a>
+     <a class="link-go" href="demos/">ნახეთ დემოები&nbsp;→</a>
+    </div>
+    <p class="cta-note"><span class="nb">20-წუთიანი</span> ზარი: მაჩვენებთ თქვენს <span class="nb">Excel-ს</span> ან <span class="nb">1C-ის</span> ანგარიშს, გეტყვით, რა ავტომატდება და რა ეღირება.</p>
+   </div>
+  </div>
 
-<section id="services"><div class="wrap">
- <h2>ოთხი რამ, რასაც ვაკეთებ</h2>
- <p class="lead">ყველა ერთი მიზნისთვის: ნაკლები ხელით სამუშაო და ციფრები, რომლებსაც ენდობით.</p>
- <div class="svc">
-  <a class="svc-r" href="dashboards/"><span class="t">01</span><strong>დეშბორდები</strong><span>გაყიდვები, მარჟა, მარაგი, ვალები და პერსონალი ერთ ეკრანზე. თავისით ახლდება და თავად გეუბნებათ, რა შეიცვალა.</span><em>→</em></a>
-  <a class="svc-r" href="automation/"><span class="t">02</span><strong>ავტომატიზაცია</strong><span>რეპორტი, რომელიც თავისით კეთდება: დილის წერილი, მომწოდებლის ფაილები, ბონუსები, ფასები, ჩეკები ბუღალტრისთვის.</span><em>→</em></a>
-  <a class="svc-r" href="1c/"><span class="t">03</span><strong>1C და მონაცემები</strong><span>1C-ს ვუკავშირდები მხოლოდ კითხვის უფლებით, ვასუფთავებ მონაცემებს და ვაწყობ ანგარიშებს, რომლებსაც 1C ვერ აკეთებს.</span><em>→</em></a>
-  <a class="svc-r" href="reklama/"><span class="t">04</span><strong>რეკლამა</strong><span>Facebook და Instagram რეკლამები ონლაინ მაღაზიებისთვის: ტესტი თქვენი ახლანდელი რეკლამის გვერდით.</span><em>→</em></a>
+  <figure class="ba ba--swap hero-frame" data-ba data-mobile="after">
+   <div class="ba-stage">
+    <div class="frame-sheet ba-pane ba-before">
+     <div class="frame-bar"><span>Продажи_01-13.12.2026.xlsx · <span class="nb">1C-ის</span> ექსპორტი</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+     <div class="h-xl">
+      <div class="xl-fx"><b>A1</b><i>fx</i><span>Продажи за период: 01.12.2026 – 13.12.2026</span></div>
+      <div class="h-xl-t">
+       <table class="xl">
+        <colgroup><col class="x-n"><col class="x-a"><col class="x-b"><col class="x-c"><col class="x-d"><col class="x-e"><col class="x-f"><col class="x-g"><col class="x-h"></colgroup>
+        <thead><tr><th><span class="vh">სტრიქონი</span></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr></thead>
+        <tbody>
+         <tr class="r-t"><th>1</th><td class="b"><span class="ov">Продажи за период: 01.12.2026 – 13.12.2026</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+         <tr class="r-t"><th>2</th><td class="dim"><span class="ov">Организация: შპს ElektroDemo · Отбор: Склад В списке (8) · Сформирован: 14.12.2026 8:41:07</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+         <tr><th>3</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+         <tr><th>4</th><td class="b">Дата</td><td class="b">Документ</td><td class="b">Склад</td><td class="b">Номенклатура</td><td class="b">Кол-во</td><td class="b">Сумма</td><td class="b">Себест.</td><td class="b">შენიშვნა</td></tr>
+         <tr><th>5</th><td>01.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00412</td><td>საბურთალო</td><td>Aurion 55" 4K</td><td class="n">2</td><td class="n">3&nbsp;698,00</td><td class="n">2&nbsp;958,40</td><td></td></tr>
+         <tr><th>6</th><td>01.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00413</td><td>Vake</td><td>Sonra Buds 2</td><td class="n">1</td><td class="n">249</td><td class="n mark">0</td><td class="mark">თვითღირ. 0?</td></tr>
+         <tr><th>7</th><td>1.12.26</td><td>Реализация товаров и услуг РТУ-00414</td><td>ვაკე</td><td>Orvik S 128GB</td><td class="n">1</td><td class="n">899,00</td><td class="n">764,15</td><td></td></tr>
+         <tr><th>8</th><td>02.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00419</td><td>მაღ. გლდანი</td><td>Washly 8 Inverter</td><td class="n">1</td><td class="n">1&nbsp;390,00</td><td class="n">1&nbsp;195,40</td><td></td></tr>
+         <tr><th>9</th><td>02.12.2026 0:00:00</td><td>Возврат товаров от клиента ВТ-00031</td><td>საბურთალო</td><td>Aurion 55" 4K</td><td class="n">-1</td><td class="n">-1&nbsp;849,00</td><td></td><td class="mark">დაბრუნება</td></tr>
+         <tr><th>10</th><td>02.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00419</td><td>მაღ. გლდანი</td><td>Washly 8 Inverter</td><td class="n">1</td><td class="n">1&nbsp;390,00</td><td class="n">1&nbsp;195,40</td><td class="mark">დუბლი?</td></tr>
+         <tr><th>11</th><td>2/12</td><td>РТУ-00421</td><td>Batumi</td><td>Kordo HDMI 2m</td><td class="n">3</td><td>105 ლ</td><td class="n">0</td><td></td></tr>
+         <tr><th>12</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+         <tr><th>13</th><td class="b">Итого 01.12–02.12</td><td></td><td></td><td></td><td class="n b">8</td><td class="n b">5&nbsp;882,00</td><td></td><td></td></tr>
+         <tr><th>14</th><td>03.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00425</td><td>ქუთაისი</td><td>Vantor Book 14</td><td class="n">1</td><td class="n">1&nbsp;899,00</td><td class="n">1&nbsp;652,13</td><td></td></tr>
+         <tr><th>15</th><td>03.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00426</td><td>ონლაინი</td><td>Lorvo X2 256GB</td><td class="n">2</td><td class="n">4&nbsp;598,00</td><td class="n">4&nbsp;184,18</td><td></td></tr>
+         <tr><th>16</th><td>03.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00426</td><td>ონლაინი</td><td>Shelta Case</td><td class="n">2</td><td class="n">90,00</td><td class="n mark">0</td><td></td></tr>
+         <tr><th>17</th><td>3 დეკ</td><td>РТУ-00428</td><td>ისანი</td><td>Brewa Espresso</td><td class="n">1</td><td>640</td><td>550.4</td><td></td></tr>
+         <tr><th>18</th><td>03.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00431</td><td>დიდუბე</td><td>Frostline NF 360</td><td class="n">1</td><td class="n">2&nbsp;190,00</td><td class="n">1&nbsp;795,80</td><td></td></tr>
+         <tr class="r-a"><th>19</th><td>04.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00433</td><td>საბ.</td><td>Dustra V8</td><td class="n">1</td><td class="n">520,00</td><td class="n">390,00</td><td></td></tr>
+         <tr class="r-a"><th>20</th><td>04.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00434</td><td>ვაკე</td><td>Vistrel 43" FHD</td><td class="n">1</td><td class="n">799,00</td><td class="n">719,10</td><td></td></tr>
+         <tr class="r-c"><th>21</th><td>04.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00436</td><td>ბათუმი</td><td>Sonra Buds 2</td><td class="n">2</td><td class="n">498,00</td><td class="n">398,40</td><td></td></tr>
+         <tr class="r-c"><th>22</th><td>4.12.26</td><td>РТУ-00437</td><td>გლდ.</td><td>Kordo HDMI 2m</td><td class="n">1</td><td>35</td><td class="n mark">0</td><td></td></tr>
+         <tr class="r-b"><th>23</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+         <tr class="r-b"><th>24</th><td class="b">Итого 03.12–04.12</td><td></td><td></td><td></td><td class="n b">12</td><td class="n b">11&nbsp;269,00</td><td></td><td></td></tr>
+         <tr class="r-b"><th>25</th><td>05.12.2026 0:00:00</td><td>Реализация товаров и услуг РТУ-00440</td><td>საბურთალო</td><td>Orvik S 128GB</td><td class="n">1</td><td class="n">899,00</td><td class="n">764,15</td><td></td></tr>
+        </tbody>
+       </table>
+      </div>
+      <div class="xl-tabs"><span class="on">TDSheet</span></div>
+     </div>
+    </div>
+    <div class="frame-sheet ba-pane ba-after">
+     <div class="frame-bar"><span>ElektroDemo · გაყიდვები, 1–13 დეკ</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+     <picture>
+      <source media="(max-width:389px)" srcset="assets/shots/retail-home-hero-s@2x.webp" width="320" height="393">
+      <source media="(max-width:579px)" srcset="assets/shots/retail-home-hero-m@2x.webp" width="350" height="393">
+      <source media="(max-width:639px)" srcset="assets/shots/retail-home-hero-p@2x.webp" width="522" height="352">
+      <source media="(max-width:808px)" srcset="assets/shots/retail-home-hero-t1@2x.webp" width="584" height="750">
+      <source media="(max-width:959px)" srcset="assets/shots/retail-home-hero-t2@2x.webp" width="752" height="583">
+      <source media="(max-width:1080px)" srcset="assets/shots/retail-home-hero-l1@2x.webp" width="895" height="585">
+      <source media="(max-width:1184px)" srcset="assets/shots/retail-home-hero-l2@2x.webp" width="1016" height="648">
+      <img src="assets/shots/retail-home-hero@2x.webp" width="1120" height="627" alt="ElektroDemo-ს დეშბორდი, 1–13 დეკემბერი: ბრუნვა დღეების მიხედვით წელს და შარშან. ონლაინმა ზრდის 43% მოიტანა; ყველაზე სუსტია გლდანი, ▼ −18,1%." decoding="async">
+     </picture>
+    </div>
+    <button class="ba-key key-xl" type="button" aria-label="ctrl: აჩვენე, რა გამოდის ამ ექსპორტიდან">ctrl</button>
+   </div>
+   <figcaption>
+    <span class="cap-b">ასე გამოიყურება <span class="nb">1C-ის</span> გაყიდვების ექსპორტი ორშაბათ დილით. დააჭირეთ <kbd>ctrl</kbd>-ს, ეკრანზე ან კლავიატურაზე.</span>
+    <span class="cap-a">იგივე გაყიდვები დეშბორდად: ბრუნვა, მთლიანი მოგება და მარჟა ერთ ეკრანზე, შარშანდელთან შედარებით. <a class="link-go" href="demos/retail/">გახსენით დემო&nbsp;→</a></span>
+    <span class="cap-m"><span class="nb">1C-ის</span> გაყიდვების ექსპორტი დეშბორდად: ბრუნვა დღეების მიხედვით, წელს და შარშან. <a class="link-go" href="demos/retail/">გახსენით დემო&nbsp;→</a></span>
+   </figcaption>
+  </figure>
  </div>
-</div></section>
+</section>
 
-<section id="demos" class="paper"><div class="wrap">
- <div class="sheet-head"><div><h2>შვიდი დემო, რომელსაც ახლავე გამოცდით</h2><p class="lead">ყველა მუშაობს: დააჭირეთ, გაფილტრეთ, შეცვალეთ პერიოდი. ექვსი სხვადასხვა სტილი, გამოგონილი კომპანიები და ციფრები.</p></div><a class="btn g" href="demos/">ყველა დემო</a></div>
- <div class="dg"><a href="demos/retail/"><b>საცალო ქსელი: გაყიდვები და მარაგი</b><span>ElektroDemo · ელექტრონიკის 6 მაღაზია</span><em>ღია სტილი →</em></a><a href="demos/live/"><b>ცოცხალი ეკრანი ოფისის ტელევიზორისთვის</b><span>MarketDemo · სუპერმარკეტების ქსელი</span><em>ბნელი სტილი →</em></a><a href="demos/distribution/"><b>დებიტორები და აგენტები</b><span>DistriDemo · საბითუმო დისტრიბუცია</span><em>ფინანსური სტილი →</em></a><a href="demos/cafe/"><b>კაფე: საათები, მენიუ, პერსონალი</b><span>KafeDemo · 3 კაფე</span><em>თბილი სტილი →</em></a><a href="demos/stock/"><b>რა და რამდენი შევუკვეთოთ</b><span>BuildDemo · სამშენებლო მასალები</span><em>სამუშაო სტილი →</em></a><a href="demos/explorer/"><b>ანგარიშის კონსტრუქტორი 1C-დან</b><span>PharmaDemo · აფთიაქების ქსელი</span><em>BI სტილი →</em></a><a href="demos/your-file/"><b>თქვენი ფაილი, დეშბორდად</b><span>თქვენი Excel ან CSV</span><em>Ctrl სტილი →</em></a><a href="demos/your-file/" class="dk"><b>თქვენი ფაილით</b><span>ჩასვით ცხრილი Excel-იდან. ფაილი თქვენს ბრაუზერში რჩება.</span><em>სცადეთ →</em></a></div>
-</div></section>
+<!-- 2 · The week sheet -->
+<section class="sec" id="week">
+ <div class="wrap">
+  <header class="sec-h">
+   <h2>ერთი ჩვეულებრივი კვირა</h2>
+   <p class="lead lead--wide">ხუთი სამუშაო, რომელიც ოფისებში ხელით კეთდება. დააჭირეთ <kbd>ctrl</kbd>-ს.</p>
+  </header>
+  <figure class="frame wk" data-ba id="wk">
+   <div class="frame-sheet">
+    <div class="frame-bar wk-bar">
+     <span id="wk-name">კვირა.xlsx</span>
+     <span class="wk-act"><span class="wk-state" data-ba-label data-before="ხელით" data-after="Ctrl-ით">ხელით</span><button class="ba-key wk-key" type="button" aria-label="ctrl: შეავსე ფურცელი">ctrl</button></span>
+    </div>
+    <div class="xl-fx"><b id="wk-cell">B2</b><i>fx</i><span id="wk-fx">ხელით, 3 სთ</span></div>
+    <div class="frame-body frame-body--crop wk-body">
+     <div role="tabpanel" id="wk-p-week" aria-labelledby="wk-t-week">
+      <table class="xl wk-t">
+       <colgroup><col class="wk-n"><col class="wk-a"><col class="wk-b"><col></colgroup>
+       <thead><tr><th><span class="vh">სტრიქონი</span></th><th>A</th><th>B</th><th>C</th></tr></thead>
+       <tbody>
+        <tr class="wk-h"><th>1</th><td class="b">სამუშაო</td><td class="b">ახლა</td><td class="b">Ctrl-ით</td></tr>
+        <tr><th>2</th><td class="a">ორშაბათის გაყიდვების რეპორტი <span class="nb">1C-დან</span><span class="m-was">ხელით, 3&nbsp;სთ</span></td><td class="was">ხელით, 3&nbsp;სთ</td><td class="out"><span><b>Telegram, ორშ 09:00</b> · <span class="nb">287&nbsp;460&nbsp;₾</span> <span class="nb">▲&nbsp;+6,2%</span></span></td></tr>
+        <tr><th>3</th><td class="a">მარაგის ნაშთები ფილიალებში<span class="m-was">Excel, ყოველ დღე</span></td><td class="was">Excel, ყოველ დღე</td><td class="out"><span><svg width="40" height="12" viewBox="0 0 40 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3l5 1 5 2 5-1 5 3 5-1 5 3 4 1 4 0"/></svg><b>დეშბორდი</b> · 4 პოზიცია ამოიწურება</span></td></tr>
+        <tr><th>4</th><td class="a">დებიტორები 60+ დღე<span class="m-was">ბუღალტერს ეკითხებით</span></td><td class="was">ბუღალტერს ეკითხებით</td><td class="out"><span><b>დასარეკი სია</b> · 4 კლიენტი, <span class="nb">36&nbsp;735&nbsp;₾</span></span></td></tr>
+        <tr><th>5</th><td class="a">მომწოდებლის ფასების ფაილი<span class="m-was">ხელით გადატანა</span></td><td class="was">ხელით გადატანა</td><td class="out"><span><b>ფასების სია</b> · 6 პოზიცია, 4 ფასი შეიცვალა</span></td></tr>
+        <tr><th>6</th><td class="a">დღის სალარო ფილიალებიდან<span class="m-was">WhatsApp-ით</span></td><td class="was"><span class="nb">WhatsApp-ით</span></td><td class="out"><span><b>დილის ფურცელი</b> · 3 ფილიალი, <span class="nb">33&nbsp;437,90&nbsp;₾</span></span></td></tr>
+       </tbody>
+      </table>
+     </div>
+     <div role="tabpanel" id="wk-p-sales" aria-labelledby="wk-t-sales" hidden>
+      <div class="s-before">
+       <table class="xl wk-s">
+        <colgroup><col class="wk-sn"><col class="wk-sa"><col class="wk-sb"><col class="wk-sc"><col></colgroup>
+        <thead><tr><th><span class="vh">სტრიქონი</span></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+        <tbody>
+         <tr><th>1</th><td class="b">თარიღი</td><td class="b">პროდუქტი</td><td class="b">ფილიალი</td><td class="b n">თანხა</td></tr>
+         <tr><th>2</th><td>3/11</td><td>ხაჭაპური</td><td>ვაკე</td><td class="n">420 ლ</td></tr>
+         <tr><th>3</th><td>03.11.26</td><td>ყავა</td><td>საბ.</td><td class="n">185</td></tr>
+         <tr><th>4</th><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+         <tr><th>5</th><td>4 ნოე</td><td>ხაჭაპური</td><td>საბურთალო</td><td class="n">390₾</td></tr>
+         <tr><th>6</th><td class="mark">3/11</td><td class="mark">ხაჭაპური</td><td class="mark">ვაკე</td><td class="n mark">420 ლ</td></tr>
+         <tr><th>7</th><td>05.11</td><td>ლობიანი</td><td>ვაკე</td><td class="n">160</td></tr>
+         <tr><th>8</th><td>5/11</td><td>ყავა</td><td>Vake</td><td class="n">210 ლარი</td></tr>
+         <tr><th>9</th><td>6.11.26</td><td>ხაჭაპური</td><td>ვაკე</td><td class="n">450</td></tr>
+        </tbody>
+       </table>
+      </div>
+      <div class="s-after">
+       <table class="xl wk-s">
+        <colgroup><col class="wk-sn"><col class="wk-sa"><col class="wk-sb"><col class="wk-sc"><col></colgroup>
+        <thead><tr><th><span class="vh">სტრიქონი</span></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+        <tbody>
+         <tr><th>1</th><td class="b">თარიღი</td><td class="b">პროდუქტი</td><td class="b">ფილიალი</td><td class="b n">თანხა, ₾</td></tr>
+         <tr><th>2</th><td class="done">03.11.2026</td><td>ხაჭაპური</td><td>ვაკე</td><td class="n done">420</td></tr>
+         <tr><th>3</th><td class="done">03.11.2026</td><td>ყავა</td><td class="done">საბურთალო</td><td class="n">185</td></tr>
+         <tr><th>4</th><td class="done">04.11.2026</td><td>ხაჭაპური</td><td>საბურთალო</td><td class="n done">390</td></tr>
+         <tr><th>5</th><td class="done">05.11.2026</td><td>ლობიანი</td><td>ვაკე</td><td class="n">160</td></tr>
+         <tr><th>6</th><td class="done">05.11.2026</td><td>ყავა</td><td class="done">ვაკე</td><td class="n done">210</td></tr>
+         <tr><th>7</th><td class="done">06.11.2026</td><td>ხაჭაპური</td><td>ვაკე</td><td class="n">450</td></tr>
+         <tr><th>8</th><td class="b">სულ</td><td></td><td></td><td class="n b">1&nbsp;815</td></tr>
+        </tbody>
+       </table>
+       <p class="wk-sum"><span>6 სტრიქონი დარჩა</span><span>წაიშალა 1 დუბლიკატი და 1 ცარიელი სტრიქონი</span><span>ხაჭაპური <span class="nb">1&nbsp;260&nbsp;₾</span></span><span>ვაკე <span class="nb">1&nbsp;240&nbsp;₾</span></span><span>საბურთალო <span class="nb">575&nbsp;₾</span></span></p>
+      </div>
+     </div>
+    </div>
+    <div class="xl-tabs" role="tablist" aria-label="ფურცლები"><button type="button" role="tab" id="wk-t-week" aria-selected="true" aria-controls="wk-p-week">კვირა</button><button type="button" role="tab" id="wk-t-sales" aria-selected="false" aria-controls="wk-p-sales" tabindex="-1">გაყიდვები_ნოემბერი</button></div>
+   </div>
+   <figcaption>სადემონსტრაციო მონაცემები. მეორე ფურცელზე ხელით ნაწარმოები გაყიდვების ფაილია: <kbd>ctrl</kbd> იმასაც ალაგებს.</figcaption>
+  </figure>
+ </div>
+</section>
 
-<section id="how"><div class="wrap">
- <h2>აუდიტიდან პირველ შედეგამდე 10 დღე</h2>
- <div class="days">
-  <div class="day"><span class="t">დღე 0</span><h3>უფასო აუდიტი</h3><p>20 წუთი, ზარით ან შეხვედრით. მიყვებით ერთ სამუშაო კვირაზე: რა კეთდება ხელით, ვინ აკეთებს და რამდენად ხშირად.</p></div>
-  <div class="day"><span class="t">დღე 1</span><h3>წერილობითი გეგმა</h3><p>რას ავიღებ თქვენგან, რომელი გეგმა გერგებათ, ფასი და ვადა. ვალდებულების გარეშე.</p></div>
-  <div class="day"><span class="t">დღე 7–10</span><h3>პირველი შედეგი</h3><p>პირველი ავტომატიზაცია ან საიტი მუშაობს. გაშვების ნახევარს დასაწყისში იხდით, მეორე ნახევარს ახლა.</p></div>
-  <div class="day"><span class="t">ყოველ თვე</span><h3>მოვლა</h3><p>ვამოწმებ, ვასწორებ და ვამატებ. თვის ბოლოს მოკლე ანგარიშს მიიღებთ: რა გაკეთდა და რამდენი საათი დაიხარჯა.</p></div>
- </div>
-</div></section>
+<!-- 3 · Three services -->
+<section class="sec" id="services">
+ <div class="wrap">
+  <header class="sec-h">
+   <h2>სამი რამ, რასაც ვაკეთებ: დეშბორდი, ავტომატური რეპორტი და <span class="nb">1C-ის</span> ანგარიშები</h2>
+  </header>
+  <div class="svc">
+   <div class="grid grid--center svc-row">
+    <div class="c-5">
+     <h3>დეშბორდები</h3>
+     <p>ყველა ფილიალის გაყიდვა, მარჟა და მარაგი ერთ ეკრანზეა, და დეშბორდი თავად გეუბნებათ, რა შეიცვალა: დემოში ზრდის 43% ონლაინმა მოიტანა.</p>
+     <p><a class="link-go" href="dashboards/">ვრცლად დეშბორდებზე&nbsp;→</a></p>
+    </div>
+    <figure class="frame c-7 svc-art">
+     <div class="frame-sheet">
+      <div class="frame-bar"><span>ElektroDemo · მთავარი, 1–13 დეკ</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+      <picture class="shot">
+       <source media="(max-width:389px)" srcset="assets/shots/retail-home-findings-s@2x.webp" width="320" height="362">
+       <source media="(max-width:579px)" srcset="assets/shots/retail-home-findings-m@2x.webp" width="350" height="362">
+       <source media="(max-width:700px)" srcset="assets/shots/retail-home-findings-t@2x.webp" width="512" height="301">
+       <source media="(max-width:959px)" srcset="assets/shots/retail-home-findings@2x.webp" width="643" height="288">
+       <source media="(max-width:1184px)" srcset="assets/shots/retail-home-findings-t@2x.webp" width="512" height="301">
+       <img src="assets/shots/retail-home-findings@2x.webp" width="643" height="288" alt="ElektroDemo, მთავარი დასკვნები: ონლაინის წილი ზრდაში 43%, +104 411 ₾; გლდანი ყველაზე სუსტია, ▼ −18,1%; 4 პოზიცია ამოიწურება მიწოდებამდე." loading="lazy" decoding="async">
+      </picture>
+     </div>
+    </figure>
+   </div>
 
-<section id="plans" class="paper"><div class="wrap">
- <h2>რა ღირს</h2>
- <p class="lead">ფიქსირებული თვიური ფასი და საათების ლიმიტი. რომელი გერგებათ, აუდიტზე ვნახავთ.</p>
- <div class="plans">
-  <div class="plan"><h3>სტარტი</h3><div class="for">1–5 თანამშრომელი: სალონი, კაფე, Instagram მაღაზია</div>
-   <div class="price">350 ₾<small> თვეში</small></div>
-   <ul><li>საიტი და მისი მოვლა</li><li>შეკვეთა ან ჯავშანი WhatsApp-ით</li><li>პატარა ცვლილებები ყოველ თვე</li><li>გაყიდვების და 1%-იანი გადასახადის ჟურნალი</li></ul>
-   <div class="setup">გაშვება 500 ₾ · თვეში 4 საათამდე</div><a class="btn g" href="#audit" data-plan="სტარტი">აუდიტი</a></div>
-  <div class="plan hi"><h3>ზრდა</h3><div class="for">5–20 თანამშრომელი: მაღაზია, დისტრიბუცია, კლინიკა</div>
-   <div class="price">1 200 ₾<small> თვეში</small></div>
-   <ul><li>რაც სტარტშია</li><li>2 რეპორტი, რომელიც თავისით ახლდება</li><li>თვის გაყიდვები და ხარჯები ერთ გვერდზე</li><li>ჩეკების და ინვოისების დალაგება ბუღალტრისთვის</li></ul>
-   <div class="setup">გაშვება 800 ₾ · თვეში 12 საათამდე</div><a class="btn p" href="#audit" data-plan="ზრდა">აუდიტი</a></div>
-  <div class="plan"><h3>მთელი ოფისი</h3><div class="for">10–50 თანამშრომელი, დღგ-ს გადამხდელი, Excel ან 1C</div>
-   <div class="price">2 000 ₾<small> თვეში</small></div>
-   <ul><li>რაც ზრდაშია</li><li>კვირის რეპორტი ყოველ ორშაბათს</li><li>თვეში 2 ახალი ავტომატიზაცია</li><li>ბუღალტრისთვის სრული მომზადება: დოკუმენტები, კატეგორიები, თვის მოგება-ზარალი</li><li>პასუხი იმავე დღეს</li></ul>
-   <div class="setup">გაშვება 1 500 ₾ · თვეში 20 საათამდე</div><a class="btn g" href="#audit" data-plan="მთელი ოფისი">აუდიტი</a></div>
- </div>
- <p class="price-note">ფასები დღგ-ს გარეშეა. მინიმუმ 3 თვე, მერე თვიდან თვემდე. გაშვების ნახევარს დასაწყისში იხდით, ნახევარს ჩაბარებისას.</p>
-</div></section>
+   <div class="grid grid--center svc-row svc-row--cut">
+    <figure class="c-7 svc-art svc-duo" aria-label="დილის რეპორტი Telegram-ში და თანდართული Excel-ის ფაილი, სადემონსტრაციო მონაცემებით">
+     <div class="phone">
+      <div class="phone-screen">
+       <div class="phone-status"><span>09:00</span></div>
+       <div class="tg-top"><span class="logo-key" aria-hidden="true">ctrl</span><div><b>Ctrl რეპორტი</b><small>ბოტი · ყოველ დილით, 09:00</small></div></div>
+       <div class="tg-chat">
+        <div class="tg-date">14 დეკემბერი</div>
+        <div class="tg-msg"><p>დილა მშვიდობისა! გასული კვირა, 7–13 დეკ:</p><p>ბრუნვა <b class="nb">287&nbsp;460&nbsp;₾</b> <span class="up">▲ +6,2%</span> წინა კვირასთან.</p><div class="tg-bars" aria-hidden="true"><i style="height:65%"></i><i style="height:67%"></i><i style="height:69%"></i><i style="height:82%"></i><i style="height:85%"></i><i class="on" style="height:100%"></i><i style="height:77%"></i></div><span class="tg-time">09:00</span></div>
+        <div class="tg-msg"><p>საუკეთესო: <b>ვაკე</b> <span class="up">▲ +18%</span><br>ჩამორჩა: <b>გლდანი</b> <span class="dn">▼ −9%</span></p><p>ყურადღება: 2 მოდელი 5 დღეში ამოიწურება. სია ფაილშია.</p><span class="tg-time">09:00</span></div>
+       </div>
+      </div>
+     </div>
+     <div class="svc-file">
+      <div class="frame-sheet">
+       <div class="frame-bar"><span>გაყიდვები_7–13_დეკ.xlsx</span></div>
+       <table class="xl">
+        <colgroup><col class="f-n"><col><col class="f-b"><col class="f-c"></colgroup>
+        <thead><tr><th><span class="vh">სტრიქონი</span></th><th>A</th><th>B</th><th>C</th></tr></thead>
+        <tbody>
+         <tr><th>1</th><td class="b">მაღაზია</td><td class="b n">ბრუნვა, ₾</td><td class="b n">ცვლ.</td></tr>
+         <tr><th>2</th><td>ვაკე</td><td class="n">68&nbsp;940</td><td class="n">+18%</td></tr>
+         <tr><th>3</th><td>საბურთალო</td><td class="n">61&nbsp;215</td><td class="n">+7%</td></tr>
+         <tr><th>4</th><td>ბათუმი</td><td class="n">52&nbsp;380</td><td class="n">+9%</td></tr>
+         <tr><th>5</th><td>ქუთაისი</td><td class="n">41&nbsp;870</td><td class="n">+4%</td></tr>
+         <tr><th>6</th><td>გლდანი</td><td class="n">33&nbsp;905</td><td class="n alert">−9%</td></tr>
+         <tr><th>7</th><td>ონლაინი</td><td class="n">29&nbsp;150</td><td class="n">+3%</td></tr>
+         <tr><th>8</th><td class="b">სულ</td><td class="n b">287&nbsp;460</td><td class="n b">+6,2%</td></tr>
+         <tr><th>9</th><td></td><td></td><td></td></tr>
+         <tr><th>10</th><td></td><td></td><td></td></tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </figure>
+    <div class="c-5">
+     <h3>ავტომატიზაცია</h3>
+     <p>ორშაბათის რეპორტი <span class="nb">09:00-ზე</span> თავისით მოდის <span class="nb">Telegram-ში</span>, <span class="nb">Excel-ის</span> ფაილთან ერთად: დემოში ეს გასული კვირის ბრუნვაა, <span class="nb">287&nbsp;460&nbsp;₾</span>.</p>
+     <p><a class="link-go" href="automation/">ვრცლად ავტომატიზაციაზე&nbsp;→</a></p>
+    </div>
+   </div>
 
-<section id="who"><div class="wrap">
- <div class="who">
-  <h2>მე თედო ვარ. აუდიტსაც მე ვატარებ და ცხრილებსაც მე ვაწყობ.</h2>
-  <p class="lead">Ctrl სააგენტო არ არის. მენეჯერი და შუამავალი არ გყავთ: ერთ ადამიანს წერთ და ის აკეთებს. რუტინულ ნაწილს AI ასრულებს, შედეგს კი მე ვამოწმებ, სანამ თქვენამდე მოვა.</p>
+   <div class="grid grid--center svc-row">
+    <div class="c-5">
+     <h3>1C და მონაცემები</h3>
+     <p><span class="nb">1C-ს</span> მხოლოდ წაკითხვის უფლებით ვუკავშირდები და ციფრებს ვასწორებ, სანამ ანგარიშში მოხვდება: დემოში <span class="nb">31,4%-იანი</span> მარჟა სინამდვილეში 25,9% გამოდის.</p>
+     <p><a class="link-go" href="1c/">ვრცლად <span class="nb">1C-სა</span> და მონაცემებზე&nbsp;→</a></p>
+    </div>
+    <figure class="frame c-7 svc-art">
+     <div class="frame-sheet">
+      <div class="frame-bar"><span>მარჟა, ნოემბერი · ექსპორტი და გასწორებული</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+      <table class="tbl tbl--compact mg">
+       <colgroup><col><col class="mg-w"><col class="mg-v"></colgroup>
+       <thead><tr><th>რა ამახინჯებს მარჟას</th><th><span class="vh">გრაფიკი</span></th><th class="n">მარჟა</th></tr></thead>
+       <tbody>
+        <tr><th><span class="nb">1C-ის</span> ექსპორტი, როგორც არის</th><td><span class="mg-bar"><i style="--w:100%"></i></span></td><td class="n">31,4%</td></tr>
+        <tr><th>ნულოვანი თვითღირებულება</th><td><span class="mg-bar"><i style="--w:93.95%"></i><i class="cut" style="--l:93.95%;--w:6.05%"></i></span></td><td class="n">−1,9&nbsp;პ.პ.</td></tr>
+        <tr><th>დაბრუნებები არ არის გამოკლებული</th><td><span class="mg-bar"><i style="--w:92.04%"></i><i class="cut" style="--l:92.04%;--w:1.91%"></i></span></td><td class="n">−0,6&nbsp;პ.პ.</td></tr>
+        <tr><th>აქსესუარები ძირითად ჯგუფში</th><td><span class="mg-bar"><i style="--w:89.17%"></i><i class="cut" style="--l:89.17%;--w:2.87%"></i></span></td><td class="n">−0,9&nbsp;პ.პ.</td></tr>
+        <tr><th>ბანკის და განვადების ხარჯი</th><td><span class="mg-bar"><i style="--w:82.48%"></i><i class="cut" style="--l:82.48%;--w:6.69%"></i></span></td><td class="n">−2,1&nbsp;პ.პ.</td></tr>
+        <tr class="total"><th>მარჟა გასწორების შემდეგ</th><td><span class="mg-bar"><i style="--w:82.48%"></i></span></td><td class="n">25,9%</td></tr>
+       </tbody>
+      </table>
+      <p class="mg-note">▼ ბრუნვის ყოველ 1 მილიონ ლარზე ეს <b class="nb">55&nbsp;000&nbsp;₾</b> მოგებაა, რომელიც არ არსებობს.</p>
+     </div>
+    </figure>
+   </div>
+  </div>
+  <p class="meta svc-ad">ონლაინ მაღაზიის რეკლამაზე ცალკე გვერდი მაქვს: <a href="reklama/">რეკლამა&nbsp;→</a></p>
  </div>
- <div class="prom">
-  <div><h3>თქვენს სახელზე</h3><p>დომენი, ანგარიშები და ფაილები თქვენია. თუ წახვალთ, ყველაფერი თქვენთან რჩება.</p></div>
-  <div><h3>პაროლების გარეშე</h3><p>rs.ge-ს და ბანკის პაროლებს არ ვითხოვ. ვმუშაობ ექსპორტზე და წაკითხვის წვდომაზე.</p></div>
-  <div><h3>ბუღალტერი რჩება</h3><p>თქვენი ბუღალტერი დალაგებულ მასალას იღებს. დეკლარაციებს ის აბარებს.</p></div>
-  <div><h3>ფასი წინასწარ</h3><p>თვიური ფასი და საათები ფიქსირებულია. ზედმეტ სამუშაოს მხოლოდ თქვენი თანხმობით ვიწყებ.</p></div>
- </div>
-</div></section>
+</section>
 
-<section id="faq" style="padding-top:8px"><div class="wrap">
- <h2>კითხვები</h2>
- <div class="faq">
-  <details><summary>რა ხდება აუდიტზე?</summary><p>20 წუთი, ზარით ან შეხვედრით. მიყვებით ერთ სამუშაო კვირაზე და მაჩვენებთ ერთ ცხრილს (სქრინშოტიც საკმარისია). მეორე დღეს მიიღებთ წერილობით გეგმას ფასით. ყიდვა არ გევალებათ.</p></details>
-  <details><summary>AI ბუღალტერი ჩემს ბუღალტერს ცვლის?</summary><p>არა. AI აგროვებს და ახარისხებს ჩეკებს, ინვოისებს და ამონაწერებს, მე ვამოწმებ, თქვენი ბუღალტერი კი დალაგებულ მასალას იღებს. დეკლარაციებს და ოფიციალურ ანგარიშგებას ის აბარებს.</p></details>
-  <details><summary>ერთი ადამიანი ხართ. ავად თუ გახდით ან წახვედით?</summary><p>ყველაფერი თქვენს სახელზეა: დომენი, ანგარიშები, ფაილები. ყოველ ავტომატიზაციას ვუწერ მოკლე ინსტრუქციას, ასე რომ, სხვა სპეციალისტიც გააგრძელებს. თუ ვამთავრებთ, ყველაფერს წერილობით გადმოგცემთ.</p></details>
-  <details><summary>შეწყვეტა თუ მომინდა?</summary><p>პირველი 3 თვის მერე ნებისმიერ თვეს. ფაილები და ანგარიშები თქვენთან რჩება.</p></details>
-  <details><summary>რა პროგრამებთან მუშაობთ?</summary><p>Excel, Google Sheets, 1C-ის ექსპორტი, Facebook, Instagram, WhatsApp და ელფოსტა. სხვა პროგრამას აუდიტზე ვნახავთ.</p></details>
+<!-- 4 · Demos -->
+<section class="sec" id="demos">
+ <div class="wrap">
+  <header class="sec-h">
+   <h2>შვიდი დემო, რომელსაც ახლავე გამოცდით</h2>
+   <p class="lead lead--wide">ყველა ბრაუზერში მუშაობს: გაფილტრეთ, შეცვალეთ პერიოდი. კომპანიები და ციფრები გამოგონილია.</p>
+  </header>
+  <div class="grid grid--tight">
+   <div class="c-4">
+    <ul class="pick dm-list" id="dm-list">
+     <li><a href="demos/retail/" aria-current="true" data-bar="ElektroDemo · მაღაზიები, 1–13 დეკ"><b>რომელი მაღაზია ზრდის გაყიდვებს და რომელი ჩამორჩება?</b><span>ელექტრონიკა · ElektroDemo</span><em>გახსნა&nbsp;→</em></a></li>
+     <li><a href="demos/distribution/" data-bar="DistriDemo · დებიტორები, 14 დეკ"><b>ვის აქვს 60 დღეზე ძველი ვალი და ვის დაურეკოთ დღეს?</b><span>დისტრიბუცია · DistriDemo</span><em>გახსნა&nbsp;→</em></a></li>
+     <li><a href="demos/explorer/" data-bar="PharmaDemo · ანგარიშის კონსტრუქტორი"><b>რა გაიყიდა, სად და ვისგან: ანგარიშს <span class="nb">1C-დან</span> თავად აწყობთ</b><span>აფთიაქები · PharmaDemo</span><em>გახსნა&nbsp;→</em></a></li>
+    </ul>
+    <p class="dm-all"><a class="link-go" href="demos/">ყველა 7 დემო&nbsp;→</a></p>
+   </div>
+   <figure class="frame c-8 d-only" id="dm-frame">
+    <div class="frame-sheet">
+     <div class="frame-bar"><span id="dm-bar">ElektroDemo · მაღაზიები, 1–13 დეკ</span><span class="label">სადემონსტრაციო მონაცემები</span></div>
+     <div class="dm-view">
+      <picture class="shot">
+       <source media="(max-width:1184px)" srcset="assets/shots/retail-home-stores-l@2x.webp" width="592" height="409">
+       <img src="assets/shots/retail-home-stores@2x.webp" width="739" height="387" alt="ElektroDemo: 8 მაღაზიიდან 7 იზრდება; ყველაზე სწრაფად ონლაინი, ▲ +40,6%; გლდანი ▼ −18,1%. მაღაზიების ბრუნვა და ცვლილება შარშანთან." loading="lazy" decoding="async">
+      </picture>
+      <picture class="shot" hidden>
+       <source media="(max-width:1184px)" srcset="assets/shots/distribution-home-l@2x.webp" width="592" height="445">
+       <img src="assets/shots/distribution-home@2x.webp" width="739" height="426" alt="DistriDemo: ვალის 21% ვადაგადაცილებულია, 277 942 ₾; 60 დღეზე მეტი 36,7 ათ. ₾, 4 კლიენტი. დავალიანება ვადისა და სეგმენტის მიხედვით." loading="lazy" decoding="async">
+      </picture>
+      <picture class="shot" hidden>
+       <source media="(max-width:1184px)" srcset="assets/shots/explorer-home-l@2x.webp" width="592" height="447">
+       <img src="assets/shots/explorer-home@2x.webp" width="739" height="425" alt="PharmaDemo, ანგარიშის კონსტრუქტორი: ბრუნვა ფილიალების მიხედვით; ლიდერია საბურთალო, ბრუნვის 15,6%; შემდეგ ვაკე, ბათუმი, გლდანი, ქუთაისი და დიდუბე." loading="lazy" decoding="async">
+      </picture>
+     </div>
+    </div>
+   </figure>
+  </div>
  </div>
-</div></section>
+</section>
 
-<section id="audit" class="audit"><div class="wrap">
- <h2>მომწერეთ, სად კარგავთ დროს</h2>
- <p class="lead">აირჩიეთ პასუხები და წერილს მე შევადგენ. ღილაკი Messenger-ს გახსნის, თქვენ მხოლოდ გაგზავნით.</p>
- <div class="form" id="form">
-  <div class="q"><span class="lbl" id="l-biz">რას აკეთებს თქვენი ბიზნესი?</span><div class="chips" data-q="biz" data-single role="group" aria-labelledby="l-biz">
-   <button class="chip">მაღაზია</button><button class="chip">დისტრიბუცია / საბითუმო</button><button class="chip">სალონი / კლინიკა</button><button class="chip">კაფე / რესტორანი</button><button class="chip">მომსახურება</button><button class="chip">წარმოება</button><button class="chip">სხვა</button></div></div>
-  <div class="q"><span class="lbl" id="l-staff">რამდენი თანამშრომელი გყავთ?</span><div class="chips" data-q="staff" data-single role="group" aria-labelledby="l-staff">
-   <button class="chip">1–4</button><button class="chip">5–20</button><button class="chip">20–50</button><button class="chip">50+</button></div></div>
-  <div class="q"><span class="lbl" id="l-tools">რას იყენებთ ახლა?</span><div class="chips" data-q="tools" role="group" aria-labelledby="l-tools">
-   <button class="chip">Excel</button><button class="chip">Google Sheets</button><button class="chip">1C</button><button class="chip">რვეული</button><button class="chip">არაფერს</button></div></div>
-  <div class="q"><span class="lbl" id="l-want">რა გაინტერესებთ?</span><div class="chips" data-q="want" role="group" aria-labelledby="l-want">
-   <button class="chip">დეშბორდი</button><button class="chip">ავტომატიზაცია</button><button class="chip">1C და მონაცემები</button><button class="chip">რეკლამა</button><button class="chip">AI ბუღალტერი</button><button class="chip">საიტი</button><button class="chip">ყველაფერი ერთად</button></div></div>
-  <div class="q"><label for="pain">რა გართმევთ ყველაზე მეტ დროს? <span class="small">(არასავალდებულო)</span></label><textarea id="pain" placeholder="მაგ.: ყოველ პარასკევს 3 საათს ვაწყობ გაყიდვების რეპორტს"></textarea></div>
-  <div><div class="small" style="margin-bottom:8px">თქვენი წერილი:</div><div class="preview" id="preview"></div></div>
-  <div class="cta-row"><a class="btn p" id="sendBtn" href="https://m.me/61594882449936" target="_blank" rel="noopener">გაგზავნა Messenger-ით</a><button class="btn g" id="copyBtn" type="button">ტექსტის კოპირება</button><span class="copied" id="copied" role="status"></span></div>
-  <p class="small">ვპასუხობ 24 საათში. თუ Messenger ცარიელი გაიხსნა, ტექსტი უკვე დაკოპირებულია: ჩასვით და გაგზავნეთ.</p>
+<!-- 5 · Process -->
+<section class="sec" id="how">
+ <div class="wrap">
+  <header class="sec-h">
+   <h2>აუდიტიდან პირველ შედეგამდე 10 დღე</h2>
+  </header>
+  <ol class="steps">
+   <li><span class="step-n">1 · დღე 0</span><h3>უფასო აუდიტი</h3><p>20 წუთი, ზარით ან შეხვედრით. მიყვებით ერთ სამუშაო კვირაზე: რა კეთდება ხელით, ვინ აკეთებს და რამდენად ხშირად.</p></li>
+   <li><span class="step-n">2 · დღე 1</span><h3>წერილობითი გეგმა</h3><p>რას ავიღებ თქვენგან, რომელი გეგმა გერგებათ, ფასი და ვადა. ვალდებულების გარეშე.</p></li>
+   <li><span class="step-n">3 · დღე 7–10</span><h3>პირველი შედეგი</h3><p>პირველი ავტომატიზაცია ან საიტი მუშაობს. გაშვების ნახევარს დასაწყისში იხდით, მეორე ნახევარს ახლა.</p></li>
+   <li><span class="step-n">4 · ყოველ თვე</span><h3>მოვლა</h3><p>ვამოწმებ, ვასწორებ და ვამატებ. თვის ბოლოს მოკლე ანგარიშს მიიღებთ: რა გაკეთდა და რამდენი საათი დაიხარჯა.</p></li>
+  </ol>
  </div>
-</div></section>
+</section>
+
+<!-- 6 · Pricing (plan contents are the owner's approved offer, verbatim) -->
+<section class="sec" id="plans">
+ <div class="wrap">
+  <header class="sec-h">
+   <h2>ფიქსირებული ფასი თვეში, საათების ლიმიტით</h2>
+  </header>
+  <div class="plans">
+   <div class="plans-l" aria-hidden="true"><span></span><span class="label">ვისთვის</span><span class="label">რას მოიცავს</span><span class="label">ფასი</span><span class="label">გაშვება</span><span class="label">საათები</span><span></span></div>
+   <section class="plan" aria-labelledby="plan-1">
+    <h3 id="plan-1">სტარტი</h3>
+    <p class="plan-for">1–5 თანამშრომელი: სალონი, კაფე, Instagram მაღაზია</p>
+    <ul class="plan-ul"><li>საიტი და მისი მოვლა</li><li>შეკვეთა ან ჯავშანი <span class="nb">WhatsApp-ით</span></li><li>პატარა ცვლილებები ყოველ თვე</li><li>გაყიდვების და <span class="nb">1%-იანი</span> გადასახადის ჟურნალი</li></ul>
+    <p class="plan-price"><b class="num">350&nbsp;₾</b> თვეში</p>
+    <div class="plan-tr"><p class="num"><span class="plan-k">გაშვება </span>500&nbsp;₾</p><p><span class="plan-k">· </span>თვეში 4 საათამდე</p></div>
+    <p class="plan-cta"><a class="btn btn-line" href="#audit" data-plan="სტარტი">აუდიტი ამ გეგმაზე</a></p>
+   </section>
+   <section class="plan" aria-labelledby="plan-2">
+    <h3 id="plan-2">ზრდა</h3>
+    <p class="plan-for">5–20 თანამშრომელი: მაღაზია, დისტრიბუცია, კლინიკა</p>
+    <ul class="plan-ul"><li>რაც სტარტშია</li><li>2 რეპორტი, რომელიც თავისით ახლდება</li><li>თვის გაყიდვები და ხარჯები ერთ გვერდზე</li><li>ჩეკების და ინვოისების დალაგება ბუღალტრისთვის</li></ul>
+    <p class="plan-price"><b class="num">1&nbsp;200&nbsp;₾</b> თვეში</p>
+    <div class="plan-tr"><p class="num"><span class="plan-k">გაშვება </span>800&nbsp;₾</p><p><span class="plan-k">· </span>თვეში 12 საათამდე</p></div>
+    <p class="plan-cta"><a class="btn btn-line" href="#audit" data-plan="ზრდა">აუდიტი ამ გეგმაზე</a></p>
+   </section>
+   <section class="plan" aria-labelledby="plan-3">
+    <h3 id="plan-3">მთელი ოფისი</h3>
+    <p class="plan-for">10–50 თანამშრომელი, <span class="nb">დღგ-ს</span> გადამხდელი, Excel <span class="nb">ან 1C</span></p>
+    <ul class="plan-ul"><li>რაც ზრდაშია</li><li>კვირის რეპორტი ყოველ ორშაბათს</li><li>თვეში 2 ახალი ავტომატიზაცია</li><li>ბუღალტრისთვის სრული მომზადება: დოკუმენტები, კატეგორიები, თვის <span class="nb">მოგება-ზარალი</span></li><li>პასუხი იმავე დღეს</li></ul>
+    <p class="plan-price"><b class="num">2&nbsp;000&nbsp;₾</b> თვეში</p>
+    <div class="plan-tr"><p class="num"><span class="plan-k">გაშვება </span>1&nbsp;500&nbsp;₾</p><p><span class="plan-k">· </span>თვეში 20 საათამდე</p></div>
+    <p class="plan-cta"><a class="btn btn-line" href="#audit" data-plan="მთელი ოფისი">აუდიტი ამ გეგმაზე</a></p>
+   </section>
+  </div>
+  <div class="plans-f">
+   <p class="meta">ფასები <span class="nb">დღგ-ს</span> გარეშეა. მინიმუმ <span class="nb">3 თვე</span>, მერე თვიდან თვემდე. გაშვების ნახევარს დასაწყისში იხდით, ნახევარს ჩაბარებისას.</p>
+   <a class="btn btn-key" href="#audit">უფასო აუდიტი · 20 წუთი</a>
+  </div>
+ </div>
+</section>
+
+<!-- 7 · Founder note -->
+<section class="sec" id="who">
+ <div class="wrap">
+  <div class="grid">
+   <div class="c-5 who">
+    <h2>მე თედო ვარ: აუდიტსაც მე ვატარებ და ცხრილებსაც მე ვაწყობ</h2>
+    <p class="lead">Ctrl სააგენტო არ არის. მენეჯერი და შუამავალი არ გყავთ: ერთ ადამიანს წერთ და ის აკეთებს. რუტინულ ნაწილს AI ასრულებს, შედეგს კი მე ვამოწმებ, სანამ თქვენამდე მოვა.</p>
+    <p class="who-sig">თედო, Ctrl · თბილისი</p>
+   </div>
+   <dl class="ruled c-7">
+    <div><dt>თქვენს სახელზე</dt><dd>დომენი, ანგარიშები და ფაილები თქვენია. თუ წახვალთ, ყველაფერი თქვენთან რჩება.</dd></div>
+    <div><dt>პაროლების გარეშე</dt><dd><span class="nb">rs.ge-ს</span> და ბანკის პაროლებს არ ვითხოვ. ვმუშაობ ექსპორტზე და წაკითხვის წვდომაზე.</dd></div>
+    <div><dt>ბუღალტერი რჩება</dt><dd>თქვენი ბუღალტერი დალაგებულ მასალას იღებს. დეკლარაციებს ის აბარებს.</dd></div>
+    <div><dt>ფასი წინასწარ</dt><dd>თვიური ფასი და საათები ფიქსირებულია. ზედმეტ სამუშაოს მხოლოდ თქვენი თანხმობით ვიწყებ.</dd></div>
+   </dl>
+  </div>
+ </div>
+</section>
+
+<!-- 8 · FAQ -->
+<section class="sec" id="faq">
+ <div class="wrap">
+  <div class="grid faq">
+   <h2 class="c-4 faq-h">რას მეკითხებიან პირველ ზარზე</h2>
+   <div class="c-8 faq-list">
+    <details><summary>რა ხდება აუდიტზე?</summary><p>20 წუთი, ზარით ან შეხვედრით. მიყვებით ერთ სამუშაო კვირაზე და მაჩვენებთ ერთ ცხრილს (სქრინშოტიც საკმარისია). მეორე დღეს მიიღებთ წერილობით გეგმას ფასით. ყიდვა არ გევალებათ.</p></details>
+    <details><summary>AI ბუღალტერი ჩემს ბუღალტერს ცვლის?</summary><p>არა. AI აგროვებს და ახარისხებს ჩეკებს, ინვოისებს და ამონაწერებს, მე ვამოწმებ, თქვენი ბუღალტერი კი დალაგებულ მასალას იღებს. დეკლარაციებს და ოფიციალურ ანგარიშგებას ის აბარებს.</p></details>
+    <details><summary>ერთი ადამიანი ხართ. ავად თუ გახდით ან წახვედით?</summary><p>ყველაფერი თქვენს სახელზეა: დომენი, ანგარიშები, ფაილები. ყოველ ავტომატიზაციას ვუწერ მოკლე ინსტრუქციას, ასე რომ, სხვა სპეციალისტიც გააგრძელებს. თუ ვამთავრებთ, ყველაფერს წერილობით გადმოგცემთ.</p></details>
+    <details><summary>შეწყვეტა თუ მომინდა?</summary><p>პირველი 3 თვის მერე ნებისმიერ თვეს. ფაილები და ანგარიშები თქვენთან რჩება.</p></details>
+    <details><summary>რა პროგრამებთან მუშაობთ?</summary><p>Excel, Google Sheets, <span class="nb">1C-ის</span> ექსპორტი, Facebook, Instagram, WhatsApp და ელფოსტა. სხვა პროგრამას აუდიტზე ვნახავთ.</p></details>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 · Contact: compose the Messenger message -->
+<section class="band ink" id="audit" aria-labelledby="audit-h">
+ <div class="wrap">
+  <div class="grid">
+   <div class="c-7">
+    <h2 id="audit-h">მომწერეთ, სად კარგავთ დროს</h2>
+    <p class="lead">აირჩიეთ პასუხები და წერილს მე შევადგენ. ღილაკი <span class="nb">Messenger-ს</span> გახსნის, თქვენ მხოლოდ გაგზავნით.</p>
+    <div class="q q-first">
+     <span class="field-l" id="l-biz">რას აკეთებს თქვენი ბიზნესი?</span>
+     <div class="chips" data-q="biz" data-single role="group" aria-labelledby="l-biz">
+      <button class="chip" type="button" aria-pressed="false">მაღაზია</button><button class="chip" type="button" aria-pressed="false">დისტრიბუცია / საბითუმო</button><button class="chip" type="button" aria-pressed="false">სალონი / კლინიკა</button><button class="chip" type="button" aria-pressed="false">კაფე / რესტორანი</button><button class="chip" type="button" aria-pressed="false">მომსახურება</button><button class="chip" type="button" aria-pressed="false">წარმოება</button><button class="chip" type="button" aria-pressed="false">სხვა</button>
+     </div>
+    </div>
+    <div class="q">
+     <span class="field-l" id="l-staff">რამდენი თანამშრომელი გყავთ?</span>
+     <div class="chips" data-q="staff" data-single role="group" aria-labelledby="l-staff">
+      <button class="chip num" type="button" aria-pressed="false">1–4</button><button class="chip num" type="button" aria-pressed="false">5–20</button><button class="chip num" type="button" aria-pressed="false">20–50</button><button class="chip num" type="button" aria-pressed="false">50+</button>
+     </div>
+    </div>
+    <div class="q">
+     <span class="field-l" id="l-tools">რას იყენებთ ახლა?</span>
+     <div class="chips" data-q="tools" role="group" aria-labelledby="l-tools">
+      <button class="chip" type="button" aria-pressed="false">Excel</button><button class="chip" type="button" aria-pressed="false">Google Sheets</button><button class="chip" type="button" aria-pressed="false">1C</button><button class="chip" type="button" aria-pressed="false">რვეული</button><button class="chip" type="button" aria-pressed="false">არაფერს</button>
+     </div>
+    </div>
+    <div class="q" id="q-plan" hidden>
+     <span class="field-l" id="l-plan">გეგმა, რომელიც აირჩიეთ</span>
+     <div class="chips" role="group" aria-labelledby="l-plan">
+      <button class="chip" type="button" aria-pressed="true" id="plan-chip"></button>
+     </div>
+    </div>
+    <div class="q">
+     <label class="field-l" for="pain">რა გართმევთ ყველაზე მეტ დროს? (არასავალდებულო)</label>
+     <textarea class="field" id="pain" placeholder="მაგ.: ყოველ პარასკევს 3 საათს ვაწყობ გაყიდვების რეპორტს"></textarea>
+    </div>
+   </div>
+   <div class="c-5 msg-col">
+    <div class="msg">
+     <p class="msg-h"><span>თქვენი წერილი</span><span>Messenger</span></p>
+     <p class="msg-b" id="preview">გამარჯობა! უფასო აუდიტი მაინტერესებს.</p>
+     <p class="msg-t">ჯერ არ გაგზავნილა</p>
+     <div class="cta-row">
+      <a class="btn btn-key" id="send" href="https://m.me/61594882449936?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90!%20%E1%83%A3%E1%83%A4%E1%83%90%E1%83%A1%E1%83%9D%20%E1%83%90%E1%83%A3%E1%83%93%E1%83%98%E1%83%A2%E1%83%98%20%E1%83%9B%E1%83%90%E1%83%98%E1%83%9C%E1%83%A2%E1%83%94%E1%83%A0%E1%83%94%E1%83%A1%E1%83%94%E1%83%91%E1%83%A1." target="_blank" rel="noopener">გაგზავნა Messenger-ში</a>
+      <button class="btn btn-line" id="copy" type="button">ტექსტის კოპირება</button>
+     </div>
+     <p class="fine" id="copied" role="status"></p>
+     <p class="fine">ვპასუხობ 24 საათში. თუ Messenger ცარიელი გაიხსნა, ტექსტი უკვე დაკოპირებულია: ჩასვით და გაგზავნეთ.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
 </main>
 
-<footer><div class="wrap">
- <a class="logo" href="#top"><i><svg width="19" height="12" viewBox="0 0 40 24"><path d="M4 20 L20 4 L36 20" stroke="#3ED6A6" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ctrl <small>· კონტროლი</small></a>
- <nav aria-label="ქვედა მენიუ"><a href="dashboards/">დეშბორდები</a><a href="automation/">ავტომატიზაცია</a><a href="1c/">1C და მონაცემები</a><a href="demos/">დემოები</a><a href="reklama/">რეკლამა</a></nav>
- <span>ყველაფერი კონტროლზეა. · თბილისი · 2026</span>
-</div></footer>
+<footer class="foot ink">
+ <div class="wrap">
+  <p class="foot-1"><a class="logo" href="./" aria-label="Ctrl, მთავარი გვერდი"><span class="logo-key">ctrl</span></a><span>Ctrl — დეშბორდები, ავტომატიზაცია და <span class="nb">1C-ის</span> მონაცემები. თბილისი.</span></p>
+  <nav class="foot-2" aria-label="ქვედა მენიუ">
+   <a href="dashboards/">დეშბორდები</a>
+   <a href="automation/">ავტომატიზაცია</a>
+   <a href="1c/">1C და მონაცემები</a>
+   <a href="demos/">დემოები</a>
+   <a href="reklama/">რეკლამა ონლაინ მაღაზიებისთვის</a>
+   <a href="https://m.me/61594882449936?text=%E1%83%92%E1%83%90%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%91%E1%83%90!%20%E1%83%A1%E1%83%90%E1%83%98%E1%83%A2%E1%83%98%E1%83%93%E1%83%90%E1%83%9C%20%E1%83%92%E1%83%AC%E1%83%94%E1%83%A0%E1%83%97." target="_blank" rel="noopener">Messenger</a>
+   <span>© 2026 Ctrl</span>
+  </nav>
+ </div>
+</footer>
 
+<script src="assets/site.js"></script>
 <script>
-(()=>{
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
 
-/* ---------- hero: a messy week, then the same week with Ctrl ---------- */
-const board=document.getElementById('board'),hint=document.getElementById('hint'),key=document.getElementById('ctrlKey');
-const tasks=[
- ['„რამდენი გავყიდეთ?“','პასუხი 5 წამში',0],['ციფრები 5 ფაილში','ყველაფერი ერთ ეკრანზე',0],['საღამოს ზარი მაღაზიებს','ცოცხალი ეკრანი',0],
- ['<b>Excel</b> ხელით','<b>Excel</b> თავისით ივსება',1],['პარასკევის რეპორტი','რეპორტი ორშ. 9:00-ზე',1],['ჩეკების ყუთი','ჩეკები კატეგორიებად',1],
- ['<b>1C</b> ექსპორტი','<b>1C</b> → დეშბორდი',2],['მარჟა არ ემთხვევა','ციფრები ემთხვევა',2],['„პროგრამისტს ვთხოვოთ“','ანგარიშს თავად აწყობთ',2]];
-const els=tasks.map(([t])=>{const d=document.createElement('div');d.className='task';d.innerHTML=t;board.appendChild(d);return d});
-let ordered=false;
-function rnd(i,n){const x=Math.sin(i*99.7+n*13.1)*43758.5;return x-Math.floor(x)}
-function lanePos(W){const out=[],labels=[];let y=100;
- [0,1,2].forEach(lane=>{labels[lane]=y;y+=26;let x=22;
-  tasks.forEach((t,i)=>{if(t[2]!==lane)return;const w=els[i].offsetWidth;
-   if(x+w>W-22&&x>22){x=22;y+=42}
-   out[i]=[x,y];x+=w+8});
-  y+=42+12});
- return {out,labels,h:y+8}}
-function layout(){
- const W=board.clientWidth,L=lanePos(W);
- const H=Math.max(W<520?520:480,L.h);board.style.height=H+'px';
- board.querySelectorAll('.lane-l').forEach(l=>l.style.top=L.labels[l.dataset.lane]+'px');
- const cols=W>=440?2:1,rows=Math.ceil(tasks.length/cols),top=124,rh=(H-top-44)/rows;
- els.forEach((d,i)=>{const w=d.offsetWidth;
-  if(!ordered){const k=[4,0,7,2,8,5,1,6,3][i],row=Math.floor(k/cols),col=k%cols;
-   const room=cols===1?W-w-32:Math.max(0,W/2-w-12);const j=rnd(i,1)*room;
-   const x=cols===1?16+j:(col===0?16+j:W-w-16-j),y=top+row*rh+rnd(i,2)*Math.max(0,rh-38),r=(rnd(i,3)-.5)*16;
-   d.style.transform=`translate(${x}px,${y}px) rotate(${r}deg)`}
-  else{d.style.transform=`translate(${L.out[i][0]}px,${L.out[i][1]}px) rotate(0)`}
- });
-}
-function setOrdered(v){ordered=v;board.classList.toggle('ordered',v);key.setAttribute('aria-pressed',v);
- hint.textContent=v?'იგივე კვირა, Ctrl-ით':'ასე გამოიყურება ჩვეულებრივი კვირა';
- els.forEach((d,i)=>d.innerHTML=tasks[i][v?1:0]);layout()}
-let touched=false;
-key.addEventListener('click',()=>{touched=true;setOrdered(!ordered)});
-addEventListener('resize',layout);document.fonts.ready.then(layout);
-els.forEach(d=>d.style.transition='none');layout();requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(d=>d.style.transition='')));
-if(!reduce&&'IntersectionObserver' in window){
- const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();setTimeout(()=>{if(touched||ordered)return;key.classList.add('down');setTimeout(()=>{key.classList.remove('down');setOrdered(true)},140)},1100)}},{threshold:.6});
- io.observe(board)}
+  /* ---- The week sheet: two sheet tabs, one state. site.js toggles data-state on the figure
+     (its "ctrl" key, or the real Control key); this part only swaps the sheet and the formula bar. ---- */
+  var wk = $('wk'), tabs = $$('[role="tab"]', wk), tab = 'week';
+  var FILE = { week: 'კვირა.xlsx', sales: 'გაყიდვები_ნოემბერი.xlsx' };
+  var FX = {
+    week: { before: ['B2', 'ხელით, 3 სთ'], after: ['C2', 'C2:C6 თავისით ივსება'] },
+    sales: { before: ['D2', '„420 ლ“ ტექსტია, რიცხვი არ არის'], after: ['D8', '=SUM(D2:D7) → 1 815'] }
+  };
+  function paintSheet() {
+    var st = wk.getAttribute('data-state') === 'after' ? 'after' : 'before';
+    $('wk-name').textContent = FILE[tab];
+    $('wk-cell').textContent = FX[tab][st][0];
+    $('wk-fx').textContent = FX[tab][st][1];
+    tabs.forEach(function (t) {
+      var on = t.id === 'wk-t-' + tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { tab = t.id.replace('wk-t-', ''); paintSheet(); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+      e.preventDefault();
+      var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click();
+    });
+  });
+  wk.addEventListener('ba:change', paintSheet);
+  paintSheet();
 
-/* ---------- the spreadsheet: two tabs, one ctrl key ---------- */
-const xl=document.getElementById('xl'),fx=document.getElementById('fx'),stEl=document.getElementById('xlState'),nameEl=document.getElementById('xlName'),report=document.getElementById('report');
-const weekT=document.getElementById('weekT'),salesT=document.getElementById('sales');
-const week=[
- ['ორშაბათი','ორშ','1C-დან ექსპორტი და Excel-ში გადატანა, 2 საათი','რეპორტი 9:00-ზე უკვე ფოსტაშია','ავტომატიზაცია'],
- ['სამშაბათი','სამ','Instagram-ზე „ფასი?“ 47-ჯერ','ფასი და მარაგი საიტზეა, პასუხად ბმულს აგზავნით','საიტი'],
- ['ოთხშაბათი','ოთხ','ჩეკები ყუთში, ინვოისები ფოსტაში','ჩეკის ფოტოს აგზავნით, კატეგორიაში თავისით ხვდება','AI ბუღალტერი'],
- ['ხუთშაბათი','ხუთ','ჯავშნები ტელეფონით და რვეულში','ჯავშანი საიტიდან, ერთ კალენდარში','საიტი'],
- ['პარასკევი','პარ','კვირის გაყიდვები კალკულატორით','ჯამი, საუკეთესო პროდუქტი და გრაფიკი ერთ გვერდზე','ავტომატიზაცია'],
- ['თვის ბოლო','თვე','ბუღალტერი ითხოვს „ყველა ჩეკს“','დალაგებული საქაღალდე და თვის ცხრილი მზადაა','AI ბუღალტერი']];
-const L=s=>`<span class="long">${s}</span>`;
-weekT.innerHTML='<thead><tr><th></th><th>A</th><th>B</th><th>C</th><th class="col-d">D</th></tr></thead><tbody>'+
- '<tr class="h"><td class="n">1</td><td>დღე</td><td>ახლა</td><td>Ctrl-ით</td><td class="d">რა არის</td></tr>'+
- week.map((r,i)=>`<tr><td class="n">${i+2}</td><td>${L(r[0])}<span class="short">${r[1]}</span></td><td class="b">${r[2]}</td><td class="c" data-v="${r[3]}"></td><td class="d">${r[4]}</td></tr>`).join('')+'</tbody>';
-/* sales: [date as typed, product, branch as typed, amount as typed, clean date, clean branch, clean amount] */
-const sales=[
- ['3/11','ხაჭაპური','ვაკე','420 ლ','03.11','ვაკე',420],
- ['03.11.26','ყავა','საბ.','185','03.11','საბურთალო',185],
- null,
- ['4 ნოე','ხაჭაპური','საბურთალო','390₾','04.11','საბურთალო',390],
- ['3/11','ხაჭაპური','ვაკე','420 ლ','dup'],
- ['05.11','ლობიანი','ვაკე ','160','05.11','ვაკე',160],
- ['5/11','ყავა','Vake','210 ლარი','05.11','ვაკე',210],
- ['6.11.26','ხაჭაპური','ვაკე','450','06.11','ვაკე',450],
- ['7 ნოე','ნამცხვარი','საბ.','140','07.11','საბურთალო',140],
- ['07.11','ყავა','საბურთალო','230','07.11','საბურთალო',230]];
-const clean=sales.filter(r=>r&&r[4]!=='dup');
-const fmt=n=>n.toLocaleString('en-US').replace(/,/g,' ');
-const salesHead='<thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody><tr class="h"><td class="n">1</td><td>თარიღი</td><td>პროდუქტი</td><td>ფილიალი</td><td style="text-align:right">თანხა</td></tr>';
-function drawSales(done){
- if(!done){salesT.innerHTML=salesHead+sales.map((r,i)=>r?`<tr${r[4]==='dup'?' class="warn"':''}><td class="n">${i+2}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="amt">${r[3]}</td></tr>`:`<tr class="blank warn"><td class="n">${i+2}</td><td></td><td></td><td></td><td></td></tr>`).join('')+'</tbody>'}
- else{salesT.innerHTML=salesHead+clean.map((r,i)=>`<tr><td class="n">${i+2}</td><td>${r[4]}</td><td>${r[1]}</td><td>${r[5]}</td><td class="amt">${fmt(r[6])} ₾</td></tr>`).join('')+'</tbody>'}
-}
-function drawReport(){
- const tot=clean.reduce((s,r)=>s+r[6],0),by={},br={};clean.forEach(r=>{by[r[1]]=(by[r[1]]||0)+r[6];br[r[5]]=(br[r[5]]||0)+r[6]});
- const best=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
- const days=['03.11','04.11','05.11','06.11','07.11'].map(d=>clean.filter(r=>r[4]===d).reduce((s,r)=>s+r[6],0));const mx=Math.max(...days);
- report.innerHTML=`<div>ჯამი, 3–7 ნოემბერი<b>${fmt(tot)} ₾</b></div><div>საუკეთესო<b class="s">${best[0]} · ${fmt(best[1])} ₾</b></div><div>ფილიალები<b class="s">ვაკე ${fmt(br['ვაკე'])} · საბ. ${fmt(br['საბურთალო'])}</b></div><div>დღეების მიხედვით<span class="bars">${days.map((d,i)=>`<i style="height:${Math.max(10,d/mx*100)}%;animation-delay:${i*.07}s"></i>`).join('')}</span></div>`}
-const state={week:false,sales:false};let tab='week';
-const FX={week:['B2: ყოველ ორშაბათს, ხელით','C2:C7 ივსება თავისით'],sales:['D2: „420 ლ“ ტექსტია, რიცხვი არ არის','=SUM(D2:D9) → '+fmt(clean.reduce((s,r)=>s+r[6],0))+' ₾']};
-function paint(){const d=state[tab];xl.classList.toggle('done',d);
- nameEl.textContent=tab==='week'?'კვირა.xlsx':'გაყიდვები_ნოემბერი.xlsx';
- stEl.textContent=d?'Ctrl ✓':'ხელით';fx.textContent=FX[tab][d?1:0];
- report.style.display=(tab==='sales'&&d)?'':'none';
- document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===tab));
- document.getElementById('pWeek').hidden=tab!=='week';document.getElementById('pSales').hidden=tab!=='sales'}
-function fillWeek(d){const cs=[...weekT.querySelectorAll('td.c')];
- cs.forEach((c,i)=>{if(d){setTimeout(()=>{if(!state.week)return;c.textContent=c.dataset.v;c.classList.add('on')},reduce?0:i*130)}else{c.textContent='';c.classList.remove('on')}})}
-document.getElementById('sheetKey').addEventListener('click',()=>{state[tab]=!state[tab];
- if(tab==='week')fillWeek(state.week);else{drawSales(state.sales);if(state.sales)drawReport()}
- paint()});
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{tab=t.dataset.tab;paint()}));
-drawSales(false);paint();
+  /* ---- Demos: pointing at (or focusing) a question shows its frame; a click opens the demo ---- */
+  var links = $$('#dm-list a'), shots = $$('#dm-frame .shot'), warmed = false;
+  function warm() {              /* fetch the two hidden crops before the first hover, so the swap does not flash */
+    if (warmed || $('dm-frame').offsetParent === null) return;   /* the frame is not shown under 960px */
+    warmed = true;
+    $$('#dm-frame img').forEach(function (img) { img.loading = 'eager'; });
+  }
+  function showDemo(i) {
+    warm();
+    links.forEach(function (a, k) { if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    shots.forEach(function (s, k) { s.hidden = k !== i; });
+    $('dm-bar').textContent = links[i].getAttribute('data-bar');
+  }
+  if ('IntersectionObserver' in window) {
+    var dmIO = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { warm(); dmIO.disconnect(); } }, { rootMargin: '400px 0px' });
+    dmIO.observe($('dm-list'));
+  }
+  links.forEach(function (a, i) {
+    a.addEventListener('mouseenter', function () { showDemo(i); });
+    a.addEventListener('focus', function () { showDemo(i); });
+  });
 
-/* ---------- audit message builder ---------- */
-const ans={biz:[],staff:[],tools:[],want:[]};
-const pain=document.getElementById('pain'),pv=document.getElementById('preview'),send=document.getElementById('sendBtn'),cp=document.getElementById('copied');
-function msg(){const l=['გამარჯობა! უფასო აუდიტი მაინტერესებს.'];
- if(ans.biz.length)l.push('ბიზნესი: '+ans.biz.join(', '));
- if(ans.staff.length)l.push('თანამშრომლები: '+ans.staff.join(', '));
- if(ans.tools.length)l.push('ვიყენებ: '+ans.tools.join(', '));
- if(ans.want.length)l.push('მაინტერესებს: '+ans.want.join(', '));
- if(pain.value.trim())l.push('დროს მართმევს: '+pain.value.trim());
- return l.join('\n')}
-function upd(){const m=msg();pv.textContent=m;send.href='https://m.me/61594882449936?text='+encodeURIComponent(m)}
-document.querySelectorAll('.chips').forEach(g=>{const q=g.dataset.q,single=g.hasAttribute('data-single');
- g.querySelectorAll('.chip').forEach(c=>{c.type='button';c.setAttribute('aria-pressed','false');c.addEventListener('click',()=>{
-  if(single)g.querySelectorAll('.chip').forEach(o=>{if(o!==c)o.setAttribute('aria-pressed','false')});
-  c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');
-  ans[q]=[...g.querySelectorAll('.chip[aria-pressed=true]')].map(x=>x.textContent);upd()})})});
-pain.addEventListener('input',upd);
-document.querySelectorAll('[data-plan]').forEach(a=>a.addEventListener('click',()=>{const w=document.querySelector('[data-q=want]');const map={'სტარტი':'საიტი','ზრდა':'ავტომატიზაცია','მთელი ოფისი':'ყველაფერი ერთად'};w.querySelectorAll('.chip').forEach(c=>{if(c.textContent===map[a.dataset.plan]&&c.getAttribute('aria-pressed')!=='true')c.click()})}));
-function copy(note){const t=msg();const ok=()=>{cp.textContent=note;cp.classList.add('on');setTimeout(()=>cp.classList.remove('on'),2600)};
- try{navigator.clipboard.writeText(t).then(ok,()=>{})}catch(e){}}
-document.getElementById('copyBtn').addEventListener('click',()=>copy('დაკოპირდა ✓'));
-send.addEventListener('click',()=>copy('ტექსტი დაკოპირდა ✓'));
-upd();
+  /* ---- Contact: the chips and the text field compose one Messenger message ---- */
+  var ans = { biz: [], staff: [], tools: [] }, plan = '';
+  var pain = $('pain'), preview = $('preview'), send = $('send'), copied = $('copied'), timer;
+  function message() {
+    var l = ['გამარჯობა! უფასო აუდიტი მაინტერესებს.'];
+    if (ans.biz.length) l.push('ბიზნესი: ' + ans.biz.join(', '));
+    if (ans.staff.length) l.push('თანამშრომლები: ' + ans.staff.join(', '));
+    if (ans.tools.length) l.push('ვიყენებ: ' + ans.tools.join(', '));
+    if (plan) l.push('გეგმა: ' + plan);
+    if (pain.value.trim()) l.push('დროს მართმევს: ' + pain.value.trim());
+    return l.join('\n');
+  }
+  function update() {
+    var m = message();
+    preview.textContent = m;
+    send.href = 'https://m.me/61594882449936?text=' + encodeURIComponent(m);
+  }
+  $$('.chips[data-q]').forEach(function (g) {
+    var q = g.getAttribute('data-q'), single = g.hasAttribute('data-single'), chips = $$('.chip', g);
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var on = c.getAttribute('aria-pressed') !== 'true';
+        if (single) chips.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+        c.setAttribute('aria-pressed', String(on));
+        ans[q] = chips.filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; }).map(function (x) { return x.textContent; });
+        update();
+      });
+    });
+  });
+  pain.addEventListener('input', update);
+  /* a plan button puts its plan into the message; pressing the plan chip takes it out again */
+  function setPlan(p) {
+    plan = p;
+    $('q-plan').hidden = !p;
+    $('plan-chip').textContent = p;
+    update();
+  }
+  $$('[data-plan]').forEach(function (a) { a.addEventListener('click', function () { setPlan(a.getAttribute('data-plan')); }); });
+  $('plan-chip').addEventListener('click', function () { setPlan(''); pain.focus(); });
+  function copy(note) {
+    var done = function () {
+      copied.textContent = note;
+      clearTimeout(timer); timer = setTimeout(function () { copied.textContent = ''; }, 4000);
+    };
+    try { navigator.clipboard.writeText(message()).then(done, function () {}); } catch (e) { /* no clipboard: the link still carries the text */ }
+  }
+  $('copy').addEventListener('click', function () { copy('ტექსტი დაკოპირდა.'); });
+  send.addEventListener('click', function () { copy('ტექსტი დაკოპირდა: თუ Messenger ცარიელი გაიხსნა, ჩასვით.'); });
+  update();
 })();
 </script>
 </body>

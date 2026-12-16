@@ -4,159 +4,862 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ElektroDemo: გაყიდვები და მარაგი · Ctrl დემო</title>
-<meta name="claude:search" content="A sales and stock dashboard for an invented electronics retailer, built on made-up demo data. Switch period, store and language (Georgian or English) to see revenue, gross profit, store ranking, category mix, stock cover and an automatic written summary. It looks like a business intelligence or Power BI style report.">
-<meta name="description" content="ინტერაქტიული დემო: ელექტრონიკის ქსელის გაყიდვები, მარჟა, მაღაზიები და მარაგი. გამოგონილი მონაცემები.">
+<meta name="description" content="ინტერაქტიული დემო: ელექტრონიკის ქსელის გაყიდვები, მარჟა, მაღაზიები და მარაგი ერთ გვერდზე. გამოგონილი მონაცემები.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/ctrlgo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/demo-kit.css">
 <style>
-@font-face{font-family:"Noto Sans Georgian";font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format("truetype")}
-@font-face{font-family:"Noto Sans Georgian";font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format("truetype")}
-:root{color-scheme:light;--bg:#F4F5F7;--card:#fff;--card2:#F0F1F4;--ink:#14161A;--ink2:#3E4550;--mute:#6B7280;--line:#E2E5EA;--line2:#CDD2D9;--red:#ED1B35;--redd:#C8102E;--mint:#2a78d6;--ly:#eb6834;--mintd:#006300;--dn:#d03b3b;--grid:#e1e0d9}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0F1115;--card:#171A1F;--card2:#1E2228;--ink:#E9EBEE;--ink2:#B8BFC9;--mute:#8A93A0;--line:#2A2F37;--line2:#3A404A;--red:#F0405A;--redd:#FF6B7F;--mint:#3987e5;--ly:#d95926;--mintd:#0ca30c;--dn:#e66767;--grid:#2c2c2a}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0F1115;--card:#171A1F;--card2:#1E2228;--ink:#E9EBEE;--ink2:#B8BFC9;--mute:#8A93A0;--line:#2A2F37;--line2:#3A404A;--red:#F0405A;--redd:#FF6B7F;--mint:#3987e5;--ly:#d95926;--mintd:#0ca30c;--dn:#e66767;--grid:#2c2c2a}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI Variable Text","Segoe UI","Noto Sans Georgian",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:0 16px;min-height:60px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-.logo{display:flex;align-items:center;gap:10px}
-.key{width:28px;height:28px;border-radius:7px;background:var(--red);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
-.co{font-weight:700;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.co small{font-size:13px;color:var(--mute);font-weight:500;padding-left:10px;border-left:1px solid var(--line)}
-.ctl{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-select{font:inherit;font-size:14px;min-height:36px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);padding:0 10px}
-button{font:inherit;font-size:13px;min-height:32px;border:1px solid var(--line);background:var(--card);color:var(--ink2);padding:0 12px;cursor:pointer}
-#lka{border-radius:999px 0 0 999px;margin-right:-8px}#len{border-radius:0 999px 999px 0}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(237,27,53,.28);border-radius:8px}
-.demo{background:var(--card2);border-bottom:1px solid var(--line);color:var(--ink2);font-size:12px;padding:5px 16px}
-nav{display:flex;gap:2px;padding:10px 16px 0;max-width:1600px;margin:auto;overflow-x:auto}
-nav a{flex:none;padding:7px 14px;border-radius:8px;color:var(--ink2);text-decoration:none;font-weight:500}
-nav a:hover{background:var(--card2)}nav a.on{background:var(--card);color:var(--ink);font-weight:650;box-shadow:inset 0 -2px 0 var(--red);border-radius:8px 8px 0 0}
-main{padding:16px;max-width:1600px;margin:auto}
-h1{font-size:22px;line-height:1.2;margin:4px 0 14px;font-weight:650}
-h2{font-size:15px;margin:0 0 10px;font-weight:650}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:16px}
-.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.k span{color:var(--mute);font-size:12px}.k>span:first-child{text-transform:uppercase;letter-spacing:.04em}
-.k b{display:block;font-size:30px;font-weight:650;line-height:1.15;margin:4px 0 6px;font-variant-numeric:tabular-nums}
-.up{color:var(--mintd)!important;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}.dn{color:var(--dn)!important;font-weight:600;font-size:13px}
-.g{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
-@media(max-width:900px){.g{grid-template-columns:minmax(0,1fr)!important}}
-.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-svg{display:block;width:100%}
-.lg{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin-top:6px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:6px}
-.row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:0}
-.row[data-st]{cursor:pointer;border-radius:6px}.row[data-st]:hover{background:var(--card2)}
-.bar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint);border-radius:4px}
-.bar.m i{background:var(--mint)}
-.row em{font-style:normal;font-size:12px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.ai{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:12px;padding:14px 16px}
-.ai ul{margin:0;padding-left:18px}.ai li{margin:8px 0;color:var(--ink2)}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;border-bottom:1px solid var(--line2);padding:8px 6px;background:var(--card2)}
-td{padding:8px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-.t-low{background:#FDEAEA;color:#B91C1C}.t-dead{background:#FDF3E3;color:#B45309}.t-ok{background:#E8F5EC;color:#15803D}
-.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mute);margin-top:18px}
-.pipe b{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--ink2);font-weight:500}
-details{margin-top:14px;font-size:13px;color:var(--mute)}
-[hidden]{display:none!important}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.ctl{margin-left:0}}
+/* ElektroDemo personality: light office BI. The client red touches the wordmark and the active tab only. */
+:root{--client:#ED1B35;--client-text:#D9122C}   /* the wordmark needs 4.5:1 on paper; the underline keeps the brand red */
+[data-theme=dark]{--client:#FF5C70;--client-text:#FF5C70}
+.only-sheet{display:none}
+.sheet .only-sheet{display:flex}
+/* store × category matrix */
+.mx th:first-child,.mx td:first-child{position:sticky;left:0;z-index:1;background:var(--d-panel);padding-right:var(--s-3)}
+.mx{table-layout:fixed;min-width:780px}
+.mx col.c-s{width:128px}.mx col.c-t{width:84px}
+.mx th{white-space:normal;vertical-align:bottom;padding-bottom:var(--s-2)}
+.mx th.n,.mx tfoot td.n{padding-right:var(--s-2)}
+.mx th.n:last-child,.mx tfoot td.n:last-child{padding-right:0}
+.mx th.is-on{color:var(--d-text);font-weight:600}
+.mx td.heat > button{cursor:pointer}
+.mx td.heat > button:focus-visible{outline-offset:-2px}
+.mx td.heat > button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--d-text)}
+.mx td.tot{color:var(--d-text)}
+.mx-tools{display:flex;align-items:center;gap:var(--s-3) var(--s-5);flex-wrap:wrap;margin-bottom:var(--s-3)}
+@media (hover:none){.mx td.heat > button{height:44px}button.sm-h{min-height:44px;margin:-12px 0;align-items:center}}   /* 44px target, 20px visible line: the tile keeps its rhythm and matches the non-button total tile */
+@media (max-width:1023px){.mx{min-width:940px}}
+/* category small multiples: one panel divided by rules */
+.sm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 calc(var(--panel-pad) * -1) calc(var(--panel-pad) * -1);border-top:1px solid var(--d-rule)}
+.sm-c{padding:var(--s-3) var(--panel-pad) var(--s-4);border-left:1px solid var(--d-rule);border-bottom:1px solid var(--d-rule)}
+.sm-c:nth-child(4n+1){border-left:0}
+.sm-c:nth-last-child(-n+4){border-bottom:0}
+.sm-c.is-context .sm-h,.sm-c.is-context .sm-v,.sm-c.is-context .sm-v span{color:var(--d-tick)}   /* dimmed by colour, never by opacity (contrast) */
+.sm-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-2);width:100%;padding:0;border:0;background:none;text-align:left;font:500 var(--d-14)/1.4 var(--sans);color:var(--d-text)}
+button.sm-h:hover .sm-n{text-decoration:underline 1px;text-underline-offset:3px}
+.sm-v{display:flex;align-items:baseline;gap:var(--s-2);margin-bottom:var(--s-1);font:600 var(--d-17)/1.4 var(--sans)}
+.sm-v span{font:500 var(--d-sm)/1.4 var(--sans)}
+@media (max-width:1023px){.sm{grid-template-columns:repeat(2,minmax(0,1fr))}.sm-c:nth-child(4n+1){border-left:1px solid var(--d-rule)}.sm-c:nth-child(2n+1){border-left:0}.sm-c:nth-last-child(-n+4){border-bottom:1px solid var(--d-rule)}.sm-c:nth-last-child(-n+2){border-bottom:0}}
+@media (max-width:639px){.sm{margin:0 calc(var(--s-3) * -1) calc(var(--s-4) * -1)}.sm-c{padding:var(--s-3)}}
+/* stock tab */
+.st-tools{display:flex;align-items:center;gap:var(--s-2) var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-3)}
+.st-tools .inp{flex:1 1 220px;max-width:320px}
+.cover{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--s-2)}
+.cover span{min-width:2.4em;text-align:right}
+.st-tools kbd{flex:none}
+#c-stock .tbl th:last-child,#c-stock .tbl td:last-child{padding-left:var(--s-4)}
+@media (hover:none){.st-tools kbd{display:none}}
+@media (max-width:639px){.cover i{display:none}.cover span{min-width:0}.st-tools .inp{flex-basis:100%;max-width:none}#c-stock .tbl th:last-child,#c-stock .tbl td:last-child{padding-left:var(--s-1)}
+  #c-cats .cellbar i{display:none}#c-cats .cellbar{justify-content:flex-end}}
+.cover i{position:relative;width:56px;height:6px;background:color-mix(in srgb,var(--d-text) 10%,transparent)}
+.cover i::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--d-tick)}
+.cover i::after{content:"";position:absolute;left:var(--lead);top:-3px;bottom:-3px;width:1px;background:var(--d-text)}
+.cover i.bad::before{background:var(--d-bad)}.cover i.warn::before{background:var(--d-warn)}
+/* 1024–1099: the Georgian title, three tabs and the data line need 1032px, so the tabs take their own row (as they do below 1024) */
+@media (min-width:1024px) and (max-width:1099px){.chead-in{flex-wrap:wrap;padding-top:var(--s-3)}.tabs{order:3;flex-basis:100%;height:44px}}
+.advice{margin-top:var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-1);background:var(--d-sunken);color:var(--d-text-2)}
+.advice b{color:var(--d-text)}
+.dr-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);margin:var(--s-5) 0 var(--s-2)}
+.dr-h h3{margin:0}
+.dr-h .link-go{color:var(--d-text-2)}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<script src="../../assets/demo-bar.js" data-name="ElektroDemo · საცალო ქსელი"></script>
-<header>
- <div class="logo"><span class="key">E</span><span class="co" id="co">ElektroDemo<small>გაყიდვები და მარაგი</small></span></div>
- <div class="ctl">
-  <select id="per" aria-label="Period"></select>
-  <select id="st" aria-label="Store"></select>
-  <button id="lka" aria-pressed="true">ქარ</button><button id="len" aria-pressed="false">ENG</button>
- </div>
+<script src="../../assets/demo-bar.js"
+  data-name="ElektroDemo" data-name-en="ElektroDemo"
+  data-msg-ka="გამარჯობა! ვნახე ElektroDemo-ს დემო (გაყიდვები და მარაგი). მინდა ასეთი დეშბორდი ჩემს მონაცემებზე."
+  data-msg-en="Hello! I saw the ElektroDemo demo (sales and stock). I want a dashboard like this on my own data."></script>
+
+<header class="chead">
+  <div class="wrap chead-in">
+    <div class="chead-id"><span class="chead-w">ElektroDemo</span><h1 class="chead-t" id="h-title"></h1></div>
+    <nav class="tabs" id="tabs" aria-label="Views"></nav>
+    <p class="chead-m" id="h-meta"></p>
+  </div>
 </header>
-<div class="demo" id="demo">სადემონსტრაციო მონაცემები: კომპანია, ბრენდები და ციფრები გამოგონილია.</div>
-<nav id="nav"></nav>
-<main id="m"></main>
+
+<section class="fbar" id="fbar">
+  <div class="wrap fbar-in">
+    <div id="f-period"></div>
+    <button type="button" class="btn btn-s btn-line fbar-open" id="f-open"></button>
+    <div class="fbar-more" id="f-more">
+      <label class="sel"><span id="l-cmp"></span><select id="f-cmp" data-fk="f-cmp"></select></label>
+      <label class="sel"><span id="l-store"></span><select id="f-store" data-fk="f-store"></select></label>
+      <label class="sel only-sheet"><span id="l-cat"></span><select id="f-cat" data-fk="f-cat"></select></label>
+    </div>
+    <div class="chips" id="f-chips"></div>
+    <div class="fbar-act" id="f-act">
+      <button type="button" class="btn btn-s btn-line" id="f-theme" data-fk="f-theme"></button>
+      <button type="button" class="btn btn-s btn-line" id="f-csv" data-fk="f-csv"></button>
+      <button type="button" class="btn btn-s btn-line" id="f-link" data-fk="f-link"></button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="main"></main>
+
+<script src="../../assets/demo-kit.js"></script>
 <script>
-{
-const T={ka:{sub:'გაყიდვები და მარაგი',demo:'სადემონსტრაციო მონაცემები: კომპანია, ბრენდები და ციფრები გამოგონილია.',tabs:['მიმოხილვა','მაღაზიები','კატეგორიები','მარაგი','AI ანგარიში'],per:['დეკემბერი (1–14)','ბოლო 30 დღე','IV კვარტალი','2026 წლის დასაწყისიდან'],all:'ყველა მაღაზია',rev:'ბრუნვა',gp:'მთლიანი მოგება',mg:'მარჟა',rc:'ჩეკები',at:'საშუალო ჩეკი',yoy:'შარშან',ty:'წელს',ly:'შარშან',daily:'ბრუნვა დღეების მიხედვით',weekly:'ბრუნვა კვირების მიხედვით',bycat:'კატეგორიები: ბრუნვის წილი და მარჟა',bystore:'მაღაზიები: ბრუნვა და ზრდა',stock:'მარაგი: რა იწურება და რა გაჩერდა',sku:'მოდელი',cat:'კატეგორია',qty:'მარაგი, ც',s30:'30 დღეში გაიყიდა',cov:'დღეები',val:'ღირებულება',stt:'სტატუსი',low:'შეუკვეთე',dead:'გაჩერდა',ok:'ნორმა',ai:'AI ანგარიში: რა უნდა იცოდეთ დღეს',upd:'განახლდა 14.12.2026, 09:15',src:'წყარო',pl:['1C (SQL Server)','მხოლოდ კითხვის უფლება','დაშიფრული არხი','Ctrl ბაზა','დეშბორდი + AI'],paste:'როგორ გამოიყურება თქვენი მონაცემებით?',pastet:'უფასო აუდიტზე მაჩვენეთ ერთი თქვენი ანგარიში (Excel ან 1C) და გეტყვით, როგორ გამოიყურება ეს დეშბორდი თქვენს ციფრებზე და რა დასჭირდება მის აწყობას.',st:'მაღაზია',share:'წილი',deadv:'გაჩერებული მარაგი',lowc:'მალე ამოიწურება',ofrev:'ბრუნვიდან',models:'მოდელი',head:(r,c)=>`ბრუნვა ${c>=0?'გაიზარდა':'შემცირდა'} ${fmtp(Math.abs(c))}-ით, ${r}`,stores:['თბილისი, ცენტრი','თბილისი, საბურთალო','თბილისი, გლდანი','ბათუმი','ქუთაისი','ონლაინ'],cats:['ტელევიზორები','სმარტფონები','ლეპტოპები','დიდი ტექნიკა','მცირე ტექნიკა','აუდიო','აქსესუარები']},
-en:{sub:'Sales and stock',demo:'Demo data: the company, brands and figures are invented.',tabs:['Overview','Stores','Categories','Stock','AI report'],per:['December (1–14)','Last 30 days','Q4','2026 year to date'],all:'All stores',rev:'Revenue',gp:'Gross profit',mg:'Margin',rc:'Receipts',at:'Avg. receipt',yoy:'last year',ty:'This year',ly:'Last year',daily:'Revenue by day',weekly:'Revenue by week',bycat:'Categories: revenue share and margin',bystore:'Stores: revenue and growth',stock:'Stock: what runs out and what sits',sku:'Model',cat:'Category',qty:'Stock, pcs',s30:'Sold in 30 days',cov:'Days',val:'Value',stt:'Status',low:'Reorder',dead:'Not moving',ok:'OK',ai:'AI report: what to know today',upd:'Updated 14.12.2026, 09:15',src:'Source',pl:['1C (SQL Server)','read-only access','encrypted link','Ctrl warehouse','dashboard + AI'],paste:'What would it look like with your data?',pastet:'In a free audit, show me one of your reports (Excel or 1C) and I will tell you how this dashboard would look on your numbers and what it takes to build.',st:'Store',share:'share',deadv:'Stock not moving',lowc:'Running out soon',ofrev:'of revenue',models:'models',head:(r,c)=>`Revenue ${c>=0?'up':'down'} ${fmtp(Math.abs(c))} year on year, ${r}`,stores:['Tbilisi, Centre','Tbilisi, Saburtalo','Tbilisi, Gldani','Batumi','Kutaisi','Online'],cats:['TVs','Smartphones','Laptops','Large appliances','Small appliances','Audio','Accessories']}};
-T.ka.bystore='მაღაზიები: ბრუნვა და ზრდა';
-let L='ka';try{L=localStorage.getItem('ctrl-demo-l')||'ka'}catch(e){}
-const fmtp=x=>(x*100).toFixed(1).replace('.',L==='ka'?',':'.')+'%';
-const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
-const fk=x=>x>=1e6?(x/1e6).toFixed(2)+'M':x>=1e4?Math.round(x/1e3)+'K':fm(x);
-let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
-const SW=[1.25,1.05,.8,.9,.7,.55],CS=[.27,.22,.14,.17,.09,.05,.06],CM=[.13,.09,.11,.19,.24,.27,.41];
-const D0=Date.UTC(2025,0,1),END=Date.UTC(2026,11,14),DAY=864e5,ND=Math.round((END-D0)/DAY)+1;
-const BASE=30000;
-const data=[];// data[d][st][c]=rev
-for(let d=0;d<ND;d++){const t=new Date(D0+d*DAY),m=t.getUTCMonth(),dd=t.getUTCDate(),wd=t.getUTCDay(),y=t.getUTCFullYear();
- let se=[.85,.8,.9,.92,.95,1.0,1.05,1.0,1.02,1.0,1.1,1.45][m];if(m===10&&dd>=20)se*=2.3;if(m===11&&dd>=15)se*=1.3;
- const wk=[1.25,.85,.88,.9,.95,1.15,1.35][wd],gr=y===2026?1.11:1;const a=[];
- for(let i=0;i<6;i++){const r=[];let sw=SW[i];if(y===2026&&i===5)sw*=1.3;if(y===2026&&i===2)sw*=.9;if(i===3&&y===2026&&m>=9)sw*=1.12;
-  for(let c=0;c<7;c++){let x=CS[c];if(c===3&&(m>=5&&m<=7))x*=1.5;if(c===0&&m===10&&dd>=20)x*=1.35;r.push(BASE*se*wk*gr*sw*x*(.7+R()*.6))}a.push(r)}data.push(a)}
-const di=t=>Math.round((t-D0)/DAY);
-const PER=[[Date.UTC(2026,11,1),END],[END-29*DAY,END],[Date.UTC(2026,9,1),END],[Date.UTC(2026,0,1),END]];
-const ATK=[1180,980,1050,1120,1240,890];
-const SK=[['Aurion 55" QLED',0,1850,22,31],['Aurion 65" QLED',0,2690,6,18],['Kestrel 43" FHD',0,790,140,9],['Nordvik 75" MiniLED',0,4890,11,3],['Lyra X2 256GB',1,2290,9,46],['Orbis S 128GB',1,899,64,58],['Lyra Mini 128GB',1,1499,88,4],['Vantor Book 14',2,1899,17,21],['Vantor Pro 16',2,3490,25,2],['Frostline NF 360L',3,2190,12,19],['Washly 8kg Inverter',3,1390,7,24],['Aerix 12000 BTU',3,1690,96,1],['Brewa Espresso',4,640,31,12],['Sonra Buds',5,249,210,15],['Sonra Bar 3.1',5,990,48,2],['Charge+ 65W',6,89,320,140]];
-const ST=document.getElementById('st'),PE=document.getElementById('per'),M=document.getElementById('m'),NV=document.getElementById('nav');
-let tab=0,per=0,sto=-1;
-const sum=(a,b,st,c)=>{let r=0;for(let d=a;d<=b;d++){const x=data[d];if(!x)continue;for(let i=0;i<6;i++){if(st>=0&&i!==st)continue;for(let k=0;k<7;k++){if(c>=0&&k!==c)continue;r+=x[i][k]}}}return r};
-const ly=t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear()-1,d.getUTCMonth(),d.getUTCDate())};
-function calc(){const[a,b]=PER[per],ia=di(a),ib=di(b),la=di(ly(a)),lb=di(ly(b));
- const cats=CS.map((_,c)=>({c,r:sum(ia,ib,sto,c),l:sum(la,lb,sto,c)}));
- const stores=SW.map((_,i)=>({i,r:sum(ia,ib,i,-1),l:sum(la,lb,i,-1)}));
- const r=cats.reduce((x,y)=>x+y.r,0),l=cats.reduce((x,y)=>x+y.l,0);
- const gp=cats.reduce((x,y)=>x+y.r*CM[y.c],0),gpl=cats.reduce((x,y)=>x+y.l*CM[y.c]*.97,0);
- const at=sto>=0?ATK[sto]:1080;const rc=r/at,rcl=l/(at*.95);
- const ser=[],w=ib-ia>45?7:1;for(let d=ia;d<=ib;d+=w){const e=Math.min(d+w-1,ib);ser.push([sum(d,e,sto,-1),sum(la+(d-ia),la+(e-ia),sto,-1),d])}
- return{r,l,gp,gpl,rc,rcl,at,cats,stores,ser,w}}
-const ch=(a,b)=>{const x=a/b-1;return`<span class="${x>=0?'up':'dn'}">${x>=0?'▲':'▼'} ${fmtp(Math.abs(x))} ${T[L].yoy}</span>`};
-function line(ser,w){const t=T[L];return`<div class="c"><h2>${w>1?t.weekly:t.daily}</h2><svg id="ln" height="300" role="img" aria-label="${w>1?t.weekly:t.daily}"></svg><div class="lg"><span><i style="background:var(--mint)"></i>${t.ty}</span><span><i style="background:var(--ly)"></i>${t.ly}</span></div></div>`}
-function draw(){const sv=document.getElementById('ln');if(!sv||!window._ser)return;const W=sv.clientWidth,H=300,p=[10,10,26,46],ser=window._ser;const mx=Math.max(...ser.flatMap(x=>[x[0],x[1]]))*1.08;
- const X=i=>p[3]+i*(W-p[3]-p[1])/Math.max(1,ser.length-1),Y=v=>p[0]+(H-p[0]-p[2])*(1-v/mx);
- const pth=k=>ser.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)).join('');
- let g='';for(let j=0;j<=3;j++){const v=mx*j/3;g+=`<line x1="${p[3]}" x2="${W-p[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${p[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fk(v)}</text>`}
- const n=Math.min(6,ser.length);for(let j=0;j<n;j++){const i=Math.round(j*(ser.length-1)/Math.max(1,n-1)),d=new Date(D0+ser[i][2]*DAY);g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${j===n-1?'end':j===0?'start':'middle'}" font-size="11" fill="var(--mute)">${d.getUTCDate()}.${String(d.getUTCMonth()+1).padStart(2,'0')}</text>`}
- sv.innerHTML=g+`<path d="${pth(1)}" fill="none" stroke="var(--ly)" stroke-width="2"/><path d="${pth(0)}" fill="none" stroke="var(--mint)" stroke-width="3"/>`}
-const ro=new ResizeObserver(draw);
-function bars(rows,mxv,cls){return rows.map(x=>`<div class="row"${x.st!=null?` data-st="${x.st}" role="button" tabindex="0" title="${x.n}"`:''}><span>${x.n}</span><div class="bar ${cls||''}"><i style="width:${(x.v/mxv*100).toFixed(1)}%"></i></div><em>${x.t}</em></div>`).join('')}
-function stock(){const t=T[L];return SK.map(k=>{const day=k[4]/30,cov=day?k[3]/day:999,st=cov>120?'dead':cov<10?'low':'ok';return{n:k[0],c:t.cats[k[1]],q:k[3],s:k[4],cov,v:k[3]*k[2]*.82,st}}).sort((a,b)=>({low:0,dead:1,ok:2}[a.st]-{low:0,dead:1,ok:2}[b.st])||a.cov-b.cov)}
-function stockTable(rows){const t=T[L];return`<div class="c"><h2>${t.stock}</h2><div class="scroll"><table class="stack"><thead><tr><th>${t.sku}</th><th>${t.cat}</th><th class="n">${t.qty}</th><th class="n">${t.s30}</th><th class="n">${t.cov}</th><th class="n">${t.val}, ₾</th><th>${t.stt}</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.n}</td><td>${x.c}</td><td class="n">${x.q}</td><td class="n">${x.s}</td><td class="n">${x.cov>500?'500+':Math.round(x.cov)}</td><td class="n">${fm(x.v)}</td><td><span class="tag t-${x.st}">${t[x.st]}</span></td></tr>`).join('')}</tbody></table></div></div>`}
-function aiNotes(o){const t=T[L],st=[...o.stores].sort((a,b)=>(b.r/b.l)-(a.r/a.l)),best=st[0],worst=st[st.length-1];
- const cm=[...o.cats].sort((a,b)=>(b.r/b.l)-(a.r/a.l));const sk=stock(),low=sk.filter(x=>x.st==='low'),dead=sk.filter(x=>x.st==='dead'),dv=dead.reduce((a,b)=>a+b.v,0);
- const g=x=>fmtp(Math.abs(x.r/x.l-1));
- return L==='ka'?[`ყველაზე სწრაფად იზრდება „${t.stores[best.i]}“ (+${g(best)} შარშანდელთან). ყველაზე სუსტია „${t.stores[worst.i]}“ (${worst.r<worst.l?'−':'+'}${g(worst)}): ღირს ნახვა, რა შეიცვალა იქ.`,`კატეგორიებიდან ყველაზე მეტად გაიზარდა „${t.cats[cm[0].c]}“, ყველაზე ნაკლებად „${t.cats[cm[cm.length-1].c]}“.`,`${low.length} მოდელი 10 დღეში ამოიწურება: ${low.map(x=>x.n).join(', ')}. შეკვეთა ახლა უნდა გავიდეს.`,`${dead.length} მოდელი 4 თვეზე მეტის მარაგია და ${fm(dv)} ₾ ფულს აჩერებს: ${dead.map(x=>x.n).join(', ')}. შესაძლო ფასდაკლების ან გადატანის კანდიდატები.`,`მარჟა ${fmtp(o.gp/o.r)}-ია; ${o.gp/o.r>=o.gpl/o.l?'შარშანდელზე მაღალი':'შარშანდელზე დაბალი'} (${fmtp(o.gpl/o.l)}).`]
- :[`Fastest growth: ${t.stores[best.i]} (+${g(best)} on last year). Weakest: ${t.stores[worst.i]} (${worst.r<worst.l?'−':'+'}${g(worst)}), worth a look at what changed there.`,`Category growing most: ${t.cats[cm[0].c]}; least: ${t.cats[cm[cm.length-1].c]}.`,`${low.length} models run out within 10 days: ${low.map(x=>x.n).join(', ')}. The order should go out now.`,`${dead.length} models hold over 4 months of stock and tie up ${fm(dv)} ₾: ${dead.map(x=>x.n).join(', ')}. Candidates for a markdown or a transfer.`,`Margin is ${fmtp(o.gp/o.r)}, ${o.gp/o.r>=o.gpl/o.l?'above':'below'} last year (${fmtp(o.gpl/o.l)}).`]}
-function render(){const t=T[L],o=calc();document.documentElement.lang=L;
- document.getElementById('co').innerHTML=`ElektroDemo<small>${t.sub} · ${t.upd}</small>`;document.getElementById('demo').textContent=t.demo;
- PE.innerHTML=t.per.map((x,i)=>`<option value="${i}"${i===per?' selected':''}>${x}</option>`).join('');
- ST.innerHTML=`<option value="-1">${t.all}</option>`+t.stores.map((x,i)=>`<option value="${i}"${i===sto?' selected':''}>${x}</option>`).join('');
- NV.innerHTML=t.tabs.map((x,i)=>`<a href="#${['overview','stores','categories','stock','ai'][i]}" class="${i===tab?'on':''}">${x}</a>`).join('');
- document.getElementById('lka').setAttribute('aria-pressed',L==='ka');document.getElementById('len').setAttribute('aria-pressed',L==='en');
- const c=o.r/o.l-1,where=sto>=0?t.stores[sto]:t.per[per].toLowerCase();
- const kp=`<div class="kp"><div class="k"><span>${t.rev}, ₾</span><b>${fm(o.r)}</b>${ch(o.r,o.l)}</div><div class="k"><span>${t.gp}, ₾</span><b>${fm(o.gp)}</b>${ch(o.gp,o.gpl)}</div><div class="k"><span>${t.mg}</span><b>${fmtp(o.gp/o.r)}</b><span class="${o.gp/o.r>=o.gpl/o.l?'up':'dn'}">${T[L].yoy}: ${fmtp(o.gpl/o.l)}</span></div><div class="k"><span>${t.rc}</span><b>${fm(o.rc)}</b>${ch(o.rc,o.rcl)}</div><div class="k"><span>${t.at}, ₾</span><b>${fm(o.at)}</b></div></div>`;
- const smx=Math.max(...o.stores.map(x=>x.r));const sb=`<div class="c"><h2>${t.bystore}</h2>${bars([...o.stores].sort((a,b)=>b.r-a.r).map(x=>({st:x.i,n:t.stores[x.i],v:x.r,t:fk(x.r)+' · '+(x.r>=x.l?'+':'−')+fmtp(Math.abs(x.r/x.l-1))})),smx)}</div>`;
- const cmx=Math.max(...o.cats.map(x=>x.r));const cb=`<div class="c"><h2>${t.bycat}</h2>${bars([...o.cats].sort((a,b)=>b.r-a.r).map(x=>({n:t.cats[x.c],v:x.r,t:fmtp(x.r/o.r)+' · '+t.mg.toLowerCase()+' '+Math.round(CM[x.c]*100)+'%'})),cmx,'m')}</div>`;
- const ai=`<div class="ai"><h2>${t.ai}</h2><ul>${aiNotes(o).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
- const sk=stock();
- const h1=`<h1>${t.head(where,c)}</h1>`;
- let body='';
- if(tab===0)body=h1+kp+`<div class="g">${line(o.ser,o.w)}${ai}</div><div class="g" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">${sb}${cb}</div>`;
- if(tab===1)body=h1+kp+sb+`<div style="height:16px"></div>`+line(o.ser,o.w);
- if(tab===2)body=h1+cb;
- if(tab===3){const low=sk.filter(x=>x.st==='low'),dead=sk.filter(x=>x.st==='dead');body=`<h1>${t.lowc}: ${low.length} ${t.models} · ${t.deadv}: ${fm(dead.reduce((a,b)=>a+b.v,0))} ₾</h1>`+stockTable(sk)}
- if(tab===4)body=h1+ai+kp;
- body+=`<div class="pipe"><span>${t.src}:</span>${t.pl.map(x=>`<b>${x}</b>`).join('<span>→</span>')}</div><details><summary>${t.paste}</summary><p>${t.pastet}</p></details>`;
- M.innerHTML=body;M.querySelectorAll('[data-st]').forEach(e=>{const f=()=>{sto=sto===+e.dataset.st?-1:+e.dataset.st;render()};e.addEventListener('click',f);e.addEventListener('keydown',k=>{if(k.key==='Enter')f()})});window._ser=o.ser;const sv=document.getElementById('ln');ro.disconnect();if(sv){ro.observe(sv);draw()}}
-const go=()=>{const h=location.hash.slice(1),i=['overview','stores','categories','stock','ai'].indexOf(h);tab=i<0?0:i;render()};
-PE.addEventListener('change',e=>{per=+e.target.value;render()});ST.addEventListener('change',e=>{sto=+e.target.value;render()});
-const setL=l=>{L=l;try{localStorage.setItem('ctrl-demo-l',l)}catch(e){}render()};
-document.getElementById('lka').addEventListener('click',()=>setL('ka'));document.getElementById('len').addEventListener('click',()=>setL('en'));
-addEventListener('hashchange',go);go();
+(function () {
+'use strict';
+var F = Kit.fmt, t = Kit.t, esc = Kit.esc;
+var DAY = 864e5, U = Date.UTC;
+
+/* =====================================================================================
+   1. Dictionary
+   ===================================================================================== */
+Kit.dict({
+ka: {
+  title: 'გაყიდვები და მარაგი',
+  meta: function (d) { return 'მონაცემები: ' + d + ', 09:00 · წყარო: 1C:Enterprise 8.3'; },
+  'tab.overview': 'მიმოხილვა', 'tab.cats': 'კატეგორიები', 'tab.stock': 'მარაგი',
+  'p.d30': '30 დღე', 'p.q4': 'IV კვ.', 'p.ytd': '2026', period: 'პერიოდი',
+  cmp: 'შედარება', 'cmp.ly': 'შარშან', 'cmp.prev': 'წინა პერიოდი',
+  store: 'მაღაზია', cat: 'კატეგორია', all: 'ყველა', status: 'სტატუსი', search: 'ძებნა',
+  dark: 'მუქი', light: 'ღია',
+  'k.rev': 'ბრუნვა', 'k.gp': 'მთლიანი მოგება', 'k.mg': 'მარჟა', 'k.at': 'საშუალო ჩეკი',
+  receipts: function (n) { return n + ' ჩეკი'; },
+  'ser.ty': 'წელს', 'ser.ly': 'შარშან', 'ser.cur': 'ეს პერიოდი', 'ser.prev': 'წინა პერიოდი',
+  'g.day': 'დღეების მიხედვით', 'g.week': 'კვირების მიხედვით', 'g.month': 'თვეების მიხედვით',
+  views: 'ხედები',
+  bf: 'შავი პარასკევი', closed: 'გლდანი დაკეტილი იყო 8–10 დეკ (რემონტი)', closedS: 'გლდანი დაკეტილი იყო 8–10 დეკ', closedShort: 'დაკეტილი იყო 8–10 დეკ',
+  'h.contrib': function (st, share, weak, wd) { return st + ' ზრდის ' + share + ' მოიტანა; ყველაზე სუსტია ' + weak + ': ' + wd; },
+  'h.fastest': function (name, d, weak, wd) { return 'ყველაზე სწრაფად იზრდება ' + name + ': ' + d + '; ყველაზე სუსტია ' + weak + ': ' + wd; },
+  'h.down': function (d, cmp, name, dd) { return 'ბრუნვა ' + d + ' ' + cmp + '; ყველაზე მეტად შემცირდა ' + name + ': ' + dd; },
+  'h.one': function (st, d, cmp, cat, cd) { return st + ' ' + d + ' ' + cmp + '; მთავარი კატეგორია: ' + cat + ' ' + cd; },
+  'vs.ly': 'შარშანთან', 'vs.prev': 'წინა პერიოდთან',
+  'sub.trend': function (g, r) { return 'ბრუნვა · ₾ · ' + g + ' · ' + r; },
+  'h.stores': function (n, up, best) { return (up === n ? 'ყველა მაღაზია იზრდება' : n + ' მაღაზიიდან ' + up + ' იზრდება') + '; ყველაზე სწრაფად: ' + best; },
+  'h.stores0': function (best) { return 'ყველა მაღაზიის ბრუნვა შემცირდა; ყველაზე ნაკლებად: ' + best; },
+  'h.storesCat': function (cat, best, share) { return cat + ': ბრუნვის ' + share + ' ' + t('on')[best] + ' მოდის'; },
+  'sub.stores': function (cmp) { return cmp + ' შედარებით · დააჭირეთ ფილტრისთვის'; },
+  'col.store': 'მაღაზია', 'col.rev': 'ბრუნვა', 'col.chg': 'ცვლილება', 'col.share': 'წილი', 'col.mg': 'მარჟა', 'col.gp': 'მოგება', 'col.cat': 'კატეგორია',
+  'h.cats': function (cat, rs, ps) { return cat + ': ბრუნვის ' + rs + ', მთლიანი მოგების ' + ps; },
+  'sub.cats': function (r) { return 'ბრუნვა, წილი და მარჟა კატეგორიების მიხედვით · ' + r; },
+  'f.contrib': function (k, abs) { return t('gen')[k] + ' წილი ზრდაში: ' + abs; },
+  'f.most': function (k, d) { return 'ყველაზე მეტი დაამატა: ' + nm(k) + ' ' + d; },
+  'f.down': function (k, abs) { return 'ბრუნვა შემცირდა; ყველაზე მეტი დააკლო: ' + nm(k) + ' (' + abs + ')'; },
+  'f.weak': function (name, cur, base, why) { return name + ' ყველაზე სუსტია: ' + cur + ', იყო ' + base + (why ? ' (' + why + ')' : ''); },
+  'f.low': function (count, name, n) { return 'პოზიცია ამოიწურება მიწოდებამდე; ყველაზე ადრე: ' + name + (n < 1 ? ', უკვე ამოიწურა' : ', ' + n + ' დღეში'); },
+  'f.dead': function (n) { return 'დევს ' + n + ' უმოძრაო პოზიციაში: 120 დღეზე მეტის მარაგი'; },
+  'f.ok': 'ამ ფილტრით ყველა პოზიციის მარაგი ნორმაშია',
+  days: function (n) { return n + ' დღე'; }, pcs: 'ც',
+  'h.mx': function (as, ac, ad, bs, bc, bd) { return 'ზრდის ლიდერი: ' + nm(ac) + ' ' + t('loc')[as] + ' ' + ad + '; ყველაზე სუსტი: ' + nm(bc) + ' ' + t('loc')[bs] + ' ' + bd; },
+  'sub.mx.rev': function (r) { return 'ბრუნვა, ათასი ₾ · ' + r + ' · უჯრაზე დაჭერა ფილტრავს მაღაზიასა და კატეგორიას'; },
+  'sub.mx.growth': function (cmp, r) { return 'ბრუნვის ცვლილება ' + cmp + ' · ' + r + ' · უჯრაზე დაჭერა ფილტრავს'; },
+  'mx.rev': 'ბრუნვა', 'mx.growth': 'ცვლილება', measure: 'მაჩვენებელი', total: 'სულ',
+  'h.sm': function (a, ad, b, bd, av, bv) { return av <= 0 ? 'ყველა კატეგორია შემცირდა; ყველაზე მეტად: ' + b + ' ' + bd
+    : 'ყველაზე სწრაფად: ' + a + ' ' + ad + '; ყველაზე სუსტი: ' + b + ' ' + bd; },
+  'sub.sm': function (g, r) { return 'ბრუნვა ' + g + ' · ' + r + ' · თითო გრაფიკს თავისი სკალა აქვს'; },
+  'h.stock': function (low, dead, v) { return (low ? low + ' პოზიცია ამოიწურება მიწოდებამდე' : 'მიწოდებამდე არაფერი ამოიწურება') + '; ' +
+    (dead ? dead + ' უმოძრაო პოზიციაში ' + v + ' დევს' : 'უმოძრაო მარაგი არ არის'); },
+  'sub.stock': function (r, st) { return 'მარაგი 14 დეკ, 09:00 · გაყიდვის ტემპი: ' + r + ' · მაღაზია: ' + st; },
+  'sk.value': 'მარაგის ღირებულება', 'sk.low': 'ამოწურვის რისკი', 'sk.dead': 'უმოძრაო მარაგი', 'sk.cover': 'მარაგი დღეებში',
+  'sk.valueB': function (n, u) { return n + ' პოზიცია · ' + u + ' ც'; },
+  'sk.lowB': 'მიწოდებას 10 დღე სჭირდება', 'sk.deadB': function (n, p) { return n + ' პოზიცია · მარაგის ' + p; },
+  'sk.coverB': function (r) { return 'გაყიდვის ტემპით: ' + r; }, positions: 'პოზიცია',
+  'st.low': 'შესაკვეთი', 'st.dead': 'უმოძრაო', 'st.ok': 'ნორმა',
+  'col.sku': 'პოზიცია', 'col.onhand': 'მარაგი, ც', 'col.sold': 'გაიყიდა, ც', 'col.cover': 'ეყოფა, დღე', 'col.val': 'ღირებულება', 'col.status': 'სტატუსი', 'col.price': 'ფასი',
+  'cover.t': 'მარაგი ÷ დღიური გაყიდვა არჩეულ პერიოდში. ხაზი: მიწოდების 10 დღე',
+  searchPh: 'პოზიცია ან კოდი', 'empty.stock': 'ამ ფილტრით პოზიცია არ მოიძებნა',
+  'dr.weeks': 'გაყიდვა ბოლო 12 კვირაში, ც', 'dr.stores': 'მარაგი მაღაზიების მიხედვით', 'dr.sold': function (r) { return 'გაიყიდა, ' + r; },
+  'dr.aria': function (n, u) { return n + ': ბოლო 12 კვირაში გაიყიდა ' + u + ' ცალი'; },
+  'adv.low': function (d, q) { return '<b>შეკვეთა ახლა უნდა გავიდეს.</b> მარაგი ' + d + ' ეყოფა, მიწოდებას 10 დღე სჭირდება. 30 დღის მარაგისთვის საჭიროა დაახლოებით ' + q + ' ც.'; },
+  'adv.dead': function (v) { return '<b>ახალი მიწოდება შეაჩერეთ.</b> ' + v + ' დევს 120 დღეზე მეტის მარაგში: ფასდაკლების ან სხვა მაღაზიაში გადატანის კანდიდატია.'; },
+  'adv.ok': function (d) { return '<b>მარაგი ნორმაშია.</b> ამ ტემპით ' + d + ' ეყოფა.'; },
+  'csv.date': 'თარიღი', 'csv.period': 'პერიოდი', week: 'კვირა', units: 'ც',
+  'aria.trend': function (h, a, b) { return h + '. ბრუნვა ' + a + ', შესადარებელი ' + b + '.'; },
+  erg: { saburtalo: 'საბურთალომ', vake: 'ვაკემ', batumi: 'ბათუმმა', gldani: 'გლდანმა', isani: 'ისანმა', kutaisi: 'ქუთაისმა', didube: 'დიდუბემ', online: 'ონლაინმა',
+    tv: 'ტელევიზორებმა', phone: 'სმარტფონებმა', laptop: 'ლეპტოპებმა', large: 'დიდმა ტექნიკამ', small: 'მცირე ტექნიკამ', audio: 'აუდიომ', acc: 'აქსესუარებმა' },
+  n: { saburtalo: 'საბურთალო', vake: 'ვაკე', batumi: 'ბათუმი', gldani: 'გლდანი', isani: 'ისანი', kutaisi: 'ქუთაისი', didube: 'დიდუბე', online: 'ონლაინი',
+    tv: 'ტელევიზორები', phone: 'სმარტფონები', laptop: 'ლეპტოპები', large: 'დიდი ტექნიკა', small: 'მცირე ტექნიკა', audio: 'აუდიო', acc: 'აქსესუარები' },
+  /* case forms: Georgian sentences are never built from a bare nominative name */
+  gen: { saburtalo: 'საბურთალოს', vake: 'ვაკის', batumi: 'ბათუმის', gldani: 'გლდანის', isani: 'ისნის', kutaisi: 'ქუთაისის', didube: 'დიდუბის', online: 'ონლაინის',
+    tv: 'ტელევიზორების', phone: 'სმარტფონების', laptop: 'ლეპტოპების', large: 'დიდი ტექნიკის', small: 'მცირე ტექნიკის', audio: 'აუდიოს', acc: 'აქსესუარების' },
+  loc: { saburtalo: 'საბურთალოზე', vake: 'ვაკეში', batumi: 'ბათუმში', gldani: 'გლდანში', isani: 'ისანში', kutaisi: 'ქუთაისში', didube: 'დიდუბეში', online: 'ონლაინში' },
+  on: { saburtalo: 'საბურთალოზე', vake: 'ვაკეზე', batumi: 'ბათუმზე', gldani: 'გლდანზე', isani: 'ისანზე', kutaisi: 'ქუთაისზე', didube: 'დიდუბეზე', online: 'ონლაინზე' },
+  built: ['1C: РегистрНакопления.Продажи', '1C: РегистрНакопления.ТоварыНаСкладах', 'ფასები_2026.xlsx', 'ონლაინ შეკვეთები.csv']
+},
+en: {
+  title: 'Sales and stock',
+  meta: function (d) { return 'Data as of ' + d + ', 09:00 · Source: 1C:Enterprise 8.3'; },
+  'tab.overview': 'Overview', 'tab.cats': 'Categories', 'tab.stock': 'Stock',
+  'p.d30': '30 days', 'p.q4': 'Q4', 'p.ytd': '2026', period: 'Period',
+  cmp: 'Compare', 'cmp.ly': 'Last year', 'cmp.prev': 'Previous period',
+  store: 'Store', cat: 'Category', all: 'All', status: 'Status', search: 'Search',
+  dark: 'Dark', light: 'Light',
+  'k.rev': 'Revenue', 'k.gp': 'Gross profit', 'k.mg': 'Margin', 'k.at': 'Avg. receipt',
+  receipts: function (n) { return n + ' receipts'; },
+  'ser.ty': 'This year', 'ser.ly': 'Last year', 'ser.cur': 'This period', 'ser.prev': 'Previous',
+  'g.day': 'by day', 'g.week': 'by week', 'g.month': 'by month',
+  views: 'Views',
+  bf: 'Black Friday', closed: 'Gldani closed 8–10 Dec (refit)', closedS: 'Gldani closed 8–10 Dec', closedShort: 'closed 8–10 Dec',
+  'h.contrib': function (st, share, weak, wd) { return st + ' brought ' + share + ' of the growth; weakest: ' + weak + ' ' + wd; },
+  'h.fastest': function (name, d, weak, wd) { return name + ' is growing fastest: ' + d + '; weakest: ' + weak + ' ' + wd; },
+  'h.down': function (d, cmp, name, dd) { return 'Revenue ' + d + ' ' + cmp + '; steepest drop: ' + name + ' ' + dd; },
+  'h.one': function (st, d, cmp, cat, cd) { return st + ' ' + d + ' ' + cmp + '; biggest category: ' + cat + ' ' + cd; },
+  'vs.ly': 'vs last year', 'vs.prev': 'vs the previous period',
+  'sub.trend': function (g, r) { return 'Revenue · ₾ · ' + g + ' · ' + r; },
+  'h.stores': function (n, up, best) { return (up === n ? 'All ' + n + ' stores are growing' : up + ' of ' + n + ' stores are growing') + '; fastest: ' + best; },
+  'h.stores0': function (best) { return 'Every store is down; smallest drop: ' + best; },
+  'h.storesCat': function (cat, best, share) { return cat + ': ' + nm(best) + ' sells ' + share + ' of the revenue'; },
+  'sub.stores': function (cmp) { return 'Change ' + cmp + ' · click to filter'; },
+  'col.store': 'Store', 'col.rev': 'Revenue', 'col.chg': 'Change', 'col.share': 'Share', 'col.mg': 'Margin', 'col.gp': 'Profit', 'col.cat': 'Category',
+  'h.cats': function (cat, rs, ps) { return cat + ': ' + rs + ' of revenue, ' + ps + ' of gross profit'; },
+  'sub.cats': function (r) { return 'Revenue, share and margin by category · ' + r; },
+  'f.contrib': function (k, abs) { return 'of the growth came from ' + nm(k) + ': ' + abs; },
+  'f.most': function (k, d) { return 'the biggest gain: ' + nm(k) + ' ' + d; },
+  'f.down': function (k, abs) { return 'Revenue is down; biggest drop: ' + nm(k) + ' (' + abs + ')'; },
+  'f.weak': function (name, cur, base, why) { return name + ' is the weakest: ' + cur + ', was ' + base + (why ? ' (' + why + ')' : ''); },
+  'f.low': function (count, name, n) { return (count === 1 ? 'item runs out' : 'items run out') + ' before the next delivery; first: ' + name + (n < 1 ? ', already out' : ', in ' + n + (n === 1 ? ' day' : ' days')); },
+  'f.dead': function (n) { return 'sits in ' + n + (n === 1 ? ' item that is not moving' : ' items that are not moving') + ': over 120 days of stock'; },
+  'f.ok': 'Every item has healthy stock under this filter',
+  days: function (n) { return n + (n === '1' ? ' day' : ' days'); }, pcs: 'pcs',
+  'h.mx': function (as, ac, ad, bs, bc, bd) { return 'Growing fastest: ' + nm(as) + '\u00a0·\u00a0' + nm(ac) + ' ' + ad + '; weakest: ' + nm(bs) + '\u00a0·\u00a0' + nm(bc) + ' ' + bd; },
+  'sub.mx.rev': function (r) { return 'Revenue, ₾ thousand · ' + r + ' · click a cell to filter store and category'; },
+  'sub.mx.growth': function (cmp, r) { return 'Revenue change ' + cmp + ' · ' + r + ' · click a cell to filter'; },
+  'mx.rev': 'Revenue', 'mx.growth': 'Change', measure: 'Measure', total: 'Total',
+  'h.sm': function (a, ad, b, bd, av, bv) { return av <= 0 ? 'Every category is down; most: ' + b + ' ' + bd
+    : 'Fastest: ' + a + ' ' + ad + '; weakest: ' + b + ' ' + bd; },
+  'sub.sm': function (g, r) { return 'Revenue ' + g + ' · ' + r + ' · each chart has its own scale'; },
+  'h.stock': function (low, dead, v) { return (low ? low + (low === 1 ? ' item runs out' : ' items run out') + ' before delivery' : 'Nothing runs out before delivery') + '; ' +
+    (dead ? v + ' sits in ' + dead + (dead === 1 ? ' item that is not moving' : ' items that are not moving') : 'no dead stock'); },
+  'sub.stock': function (r, st) { return 'Stock on 14 Dec, 09:00 · sales rate: ' + r + ' · store: ' + st; },
+  'sk.value': 'Stock value', 'sk.low': 'Stock-out risk', 'sk.dead': 'Dead stock', 'sk.cover': 'Days of cover',
+  'sk.valueB': function (n, u) { return n + ' items · ' + u + ' pcs'; },
+  'sk.lowB': 'A delivery takes 10 days', 'sk.deadB': function (n, p) { return n + ' items · ' + p + ' of stock'; },
+  'sk.coverB': function (r) { return 'At the sales rate of ' + r; }, positions: 'items',
+  'st.low': 'Reorder', 'st.dead': 'Not moving', 'st.ok': 'OK',
+  'col.sku': 'Item', 'col.onhand': 'On hand, pcs', 'col.sold': 'Sold, pcs', 'col.cover': 'Cover, days', 'col.val': 'Value', 'col.status': 'Status', 'col.price': 'Price',
+  'cover.t': 'Stock ÷ daily sales in the selected period. Line: the 10-day delivery time',
+  searchPh: 'Item or code', 'empty.stock': 'No item matches this filter',
+  'dr.weeks': 'Sales in the last 12 weeks, pcs', 'dr.stores': 'Stock by store', 'dr.sold': function (r) { return 'Sold, ' + r; },
+  'dr.aria': function (n, u) { return n + ': ' + u + ' pcs sold in the last 12 weeks'; },
+  'adv.low': function (d, q) { return '<b>The order should go out now.</b> Stock lasts ' + d + ' and a delivery takes 10 days. About ' + q + ' pcs are needed for 30 days of stock.'; },
+  'adv.dead': function (v) { return '<b>Pause new deliveries.</b> ' + v + ' sits in over 120 days of stock: a candidate for a markdown or a transfer to another store.'; },
+  'adv.ok': function (d) { return '<b>Stock is healthy.</b> At this rate it lasts ' + d + '.'; },
+  'csv.date': 'Date', 'csv.period': 'Period', week: 'Week', units: 'pcs',
+  'aria.trend': function (h, a, b) { return h + '. Revenue ' + a + ', comparison ' + b + '.'; },
+  erg: null, gen: null, loc: null, on: null,
+  n: { saburtalo: 'Saburtalo', vake: 'Vake', batumi: 'Batumi', gldani: 'Gldani', isani: 'Isani', kutaisi: 'Kutaisi', didube: 'Didube', online: 'Online',
+    tv: 'TVs', phone: 'Smartphones', laptop: 'Laptops', large: 'Large appliances', small: 'Small appliances', audio: 'Audio', acc: 'Accessories' },
+  built: ['1C: РегистрНакопления.Продажи', '1C: РегистрНакопления.ТоварыНаСкладах', 'prices_2026.xlsx', 'online orders.csv']
+}});
+var nm = function (k) { return t('n')[k]; };
+var erg = function (k) { var e = t('erg'); return e ? e[k] : nm(k); };
+
+/* =====================================================================================
+   2. Data model: seeded, day × store × category, with calendar effects (spec §7.7)
+   ===================================================================================== */
+var STORES = ['saburtalo', 'vake', 'batumi', 'gldani', 'isani', 'kutaisi', 'didube', 'online'];
+var CATS = ['tv', 'phone', 'laptop', 'large', 'small', 'audio', 'acc'];
+var NS = STORES.length, NC = CATS.length;
+var D0 = U(2024, 11, 2), END = U(2026, 11, 13), ASOF = U(2026, 11, 14);   // last closed day: Sunday 13 Dec 2026
+var ND = (END - D0) / DAY + 1;
+var di = function (ms) { return Math.round((ms - D0) / DAY); }, dt = function (i) { return D0 + i * DAY; };
+
+var BASE = [31000, 27000, 22000, 20000, 18000, 17000, 16000, 14000];           // ₾ per day per store, 2025 level
+var GROW = [.09, .06, .14, .04, .05, .11, .07, .34];                           // 2026 growth at mid-year
+var SLOPE = [.02, -.01, .03, 0, -.12, .04, .01, .16];                          // drift across 2026 (Isani fades, online accelerates)
+var MIX = [.27, .22, .14, .17, .09, .05, .06];
+var MIXMOD = { vake: { laptop: 1.25, audio: 1.3 }, batumi: { large: 1.25 }, gldani: { small: 1.2, tv: 1.1 }, kutaisi: { large: 1.15 }, online: { phone: 1.35, acc: 1.5, large: .45, tv: .8 } };
+var MARGIN = { 2024: [.142, .094, .112, .192, .243, .275, .405], 2025: [.142, .094, .112, .192, .243, .275, .405], 2026: [.128, .091, .116, .197, .251, .281, .418] };
+var TICKET = [1650, 1250, 1900, 1450, 380, 340, 140];
+var TICKMOD = [1.05, 1.14, 1, .9, .93, .95, .97, .86];
+var MONTH = [.86, .80, .90, .96, .95, 1, 1.03, .99, 1.04, 1, 1.10, 1.55];      // anchored mid-month, interpolated daily
+var WD = [1.18, .84, .88, .90, .95, 1.08, 1.36], WD_ONLINE = [1.12, 1.02, .98, .97, .97, .96, 1];
+var EASTER = { 2025: U(2025, 3, 20), 2026: U(2026, 3, 12) }, BFRI = { 2024: U(2024, 10, 29), 2025: U(2025, 10, 28), 2026: U(2026, 10, 27) };
+var CLOSED = { store: 3, from: U(2026, 11, 8), to: U(2026, 11, 10) };           // Gldani refit: an annotated anomaly
+
+var REV = new Float64Array(ND * NS * NC), COST = new Float64Array(ND * NS * NC), RC = new Float64Array(ND * NS * NC);
+(function build() {
+  var rnd = Kit.seededRandom(20261214), noiseM = {};
+  var monthNoise = function (s, y, m) { var k = s + '-' + y + '-' + m; return noiseM[k] || (noiseM[k] = 1 + rnd.range(-.03, .03)); };
+  for (var d = 0; d < ND; d++) {
+    var ms = dt(d), D = new Date(ms), y = D.getUTCFullYear(), m = D.getUTCMonth(), dd = D.getUTCDate(), wd = D.getUTCDay();
+    var mid = dd >= 15 ? m : (m + 11) % 12, frac = dd >= 15 ? (dd - 15) / 30 : (dd + 15) / 30;
+    var season = MONTH[mid] + (MONTH[(mid + 1) % 12] - MONTH[mid]) * frac;
+    if (m === 11 && dd > 15) season = 1.55 + .032 * (dd - 15);                 // the run-up to New Year
+    if (m === 11 && dd === 31) season = 1.2;
+    if (m === 0 && dd < 15) season = .80 + .004 * dd;
+    var ev = 1, bf = BFRI[y], bfDay = bf ? Math.round((ms - bf) / DAY) : 99, es = EASTER[y] ? Math.round((ms - EASTER[y]) / DAY) : 99;
+    if (m === 0 && dd === 1) ev = .15; else if (m === 0 && dd === 2) ev = .45; else if (m === 0 && dd === 7) ev = .6;
+    if (es === 0) ev = .3; else if (es < 0 && es >= -6) ev = 1.12;
+    if (m === 7 && dd === 28) ev = .7;
+    if (m === 10 && dd === 23) ev = .78;
+    var bfBoost = bfDay === 0 ? (y === 2026 ? 2.75 : 2.5) : bfDay === 1 ? 1.6 : bfDay === 2 ? 1.3 : bfDay === -1 ? 1.15 : bfDay > 2 && bfDay <= 7 ? .92 : 1;
+    for (var s = 0; s < NS; s++) {
+      var online = s === 7, g = 1;
+      if (y === 2026) g = 1 + GROW[s] + SLOPE[s] * ((ms - U(2026, 0, 1)) / (365 * DAY) - .5);
+      var level = BASE[s] * season * (online ? WD_ONLINE[wd] : WD[wd]) * g * monthNoise(s, y, m) * bfBoost;
+      level *= online ? (ev < 1 ? 1 - (1 - ev) * .4 : ev) : ev;
+      if (s === 2 && (m === 6 || m === 7)) level *= 1.3;                       // Batumi summer season
+      if (s === CLOSED.store && ms >= CLOSED.from && ms <= CLOSED.to) level = 0;
+      level *= Math.exp(rnd.normal() * .08);                                   // daily store noise, σ ≈ 8%
+      var mod = MIXMOD[STORES[s]] || {}, w = [], wsum = 0;
+      for (var c = 0; c < NC; c++) {
+        var x = MIX[c] * (mod[CATS[c]] || 1);
+        if (c === 3 && m >= 5 && m <= 7) x *= [1.35, 1.5, 1.35][m - 5];         // air conditioners
+        if (c === 0 && bfDay >= 0 && bfDay <= 2) x *= 1.35;
+        if (c === 0 && y === 2026 && ((m === 5 && dd >= 11) || (m === 6 && dd <= 19))) x *= 1.22;   // football summer
+        if (c === 2 && m === 8 && dd <= 15) x *= 1.45;                          // back to school
+        if (c === 1 && m === 8 && dd <= 15) x *= 1.12;
+        if (c === 4 && (m === 11 || (m === 2 && dd <= 8))) x *= 1.25;           // gifts
+        if ((c === 5 || c === 6) && m === 11) x *= 1.2;
+        x *= Math.exp(rnd.normal() * .10);
+        w.push(x); wsum += x;
+      }
+      for (c = 0; c < NC; c++) {
+        var k = (d * NS + s) * NC + c, rev = Math.round(level * w[c] / wsum);
+        var mg = MARGIN[y][c] - (bfDay >= 0 && bfDay <= 2 && c < 4 ? .035 : 0) - (online ? .012 : 0) + rnd.range(-.006, .006);
+        var ticket = TICKET[c] * TICKMOD[s] * (y === 2026 ? 1.045 : 1) * (c === 0 && bfDay >= 0 && bfDay <= 2 ? 1.08 : 1) * (1 + rnd.range(-.05, .05));
+        var rc = rev > 0 ? Math.max(1, Math.round(rev / ticket)) : 0;
+        REV[k] = rev; COST[k] = Math.round(rev * (1 - mg)); RC[k] = rc;
+      }
+    }
+  }
+})();
+/* prefix sums per store × category, so any date range is O(cells) */
+function prefix(A) {
+  var P = new Float64Array((ND + 1) * NS * NC);
+  for (var d = 0; d < ND; d++) for (var k = 0; k < NS * NC; k++) P[(d + 1) * NS * NC + k] = P[d * NS * NC + k] + A[d * NS * NC + k];
+  return P;
 }
+var PR = prefix(REV), PC = prefix(COST), PN = prefix(RC);
+/* aggregate days a..b (indexes), store index or -1, category index or -1 */
+function agg(a, b, s, c) {
+  var o = { rev: 0, cost: 0, rc: 0 }; a = Math.max(0, a); b = Math.min(ND - 1, b);
+  if (b < a) return fin(o);
+  for (var i = (s < 0 ? 0 : s); i <= (s < 0 ? NS - 1 : s); i++) for (var j = (c < 0 ? 0 : c); j <= (c < 0 ? NC - 1 : c); j++) {
+    var k = i * NC + j, hi = (b + 1) * NS * NC + k, lo = a * NS * NC + k;
+    o.rev += PR[hi] - PR[lo]; o.cost += PC[hi] - PC[lo]; o.rc += PN[hi] - PN[lo];
+  }
+  return fin(o);
+}
+function fin(o) { o.gp = o.rev - o.cost; o.mg = o.rev ? o.gp / o.rev : 0; o.at = o.rc ? o.rev / o.rc : 0; return o; }
+
+/* ---- stock: SKU × store, on hand on the morning of 14 Dec ---- */
+/* [code, name, category, price ₾, share of category revenue, designed days of cover] */
+var SKU = [
+  ['ELK-TV-55U8', 'Aurion 55" 4K', 0, 1849, .20, 8], ['ELK-TV-65U8', 'Aurion 65" 4K', 0, 2699, .14, 34], ['ELK-TV-43F5', 'Vistrel 43" FHD', 0, 799, .10, 48], ['ELK-TV-75M9', 'Nordvik 75" MiniLED', 0, 4899, .02, 150],
+  ['ELK-PH-LX2', 'Lorvo X2 256GB', 1, 2299, .22, 6], ['ELK-PH-OS1', 'Orvik S 128GB', 1, 899, .16, 31], ['ELK-PH-OA6', 'Orvik A 64GB', 1, 549, .12, 22], ['ELK-PH-LM1', 'Lorvo Mini 128GB', 1, 1499, .012, 170],
+  ['ELK-NB-VB14', 'Vantor Book 14', 2, 1899, .22, 26], ['ELK-NB-VA15', 'Vantor Air 15', 2, 2390, .16, 7], ['ELK-NB-VP16', 'Vantor Pro 16', 2, 3490, .025, 140],
+  ['ELK-LA-FR36', 'Frostline NF 360', 3, 2190, .15, 20], ['ELK-LA-WS08', 'Washly 8 Inverter', 3, 1390, .14, 13], ['ELK-LA-DW60', 'Cleanra 60', 3, 1590, .08, 44], ['ELK-LA-AC12', 'Glacera 12000 BTU', 3, 1690, .10, 0],
+  ['ELK-SA-BRE1', 'Brewa Espresso', 4, 640, .14, 7], ['ELK-SA-DV08', 'Dustra V8', 4, 520, .12, 38], ['ELK-SA-CR05', 'Crispa 5L', 4, 289, .12, 18],
+  ['ELK-AU-SBD2', 'Sonra Buds 2', 5, 249, .28, 41], ['ELK-AU-SOV1', 'Sonra Over', 5, 449, .15, 25], ['ELK-AU-SB31', 'Sonra Bar 3.1', 5, 990, .04, 180],
+  ['ELK-AC-CH65', 'Charge+ 65W', 6, 89, .12, 60], ['ELK-AC-HD20', 'Kordo HDMI 2m', 6, 35, .08, 75], ['ELK-AC-SH01', 'Shelta Case', 6, 45, .10, 33]
+].map(function (r, i) { return { i: i, code: r[0], name: r[1], c: r[2], price: r[3], w: r[4], cov: r[5] }; });
+var AC_SEASON = [.12, .12, .3, .8, 1.6, 2.6, 3, 2.6, 1.2, .4, .15, .12];       // the air conditioner sells in summer only
+var UNITS = [];                                                                // UNITS[sku] = prefix sums per store, (ND+1) × NS
+SKU.forEach(function (k) {
+  var P = new Float64Array((ND + 1) * NS);
+  for (var d = 0; d < ND; d++) {
+    var m = new Date(dt(d)).getUTCMonth(), f = k.code === 'ELK-LA-AC12' ? AC_SEASON[m] : 1;
+    for (var s = 0; s < NS; s++) P[(d + 1) * NS + s] = P[d * NS + s] + REV[(d * NS + s) * NC + k.c] * k.w * f / k.price;
+  }
+  UNITS.push(P);
+});
+function sold(k, a, b, s) {
+  var P = UNITS[k.i], x = 0; a = Math.max(0, a); b = Math.min(ND - 1, b);
+  for (var i = (s < 0 ? 0 : s); i <= (s < 0 ? NS - 1 : s); i++) x += P[(b + 1) * NS + i] - P[a * NS + i];
+  return x;
+}
+var ONHAND = (function () {
+  var rnd = Kit.seededRandom(1410), out = [];
+  SKU.forEach(function (k) {
+    var row = [];
+    for (var s = 0; s < NS; s++) {
+      var rate = sold(k, ND - 30, ND - 1, s) / 30, q;
+      if (k.code === 'ELK-LA-AC12') q = Math.round(58 * BASE[s] / 165000 * rnd.range(.7, 1.3));       // summer leftovers
+      else q = Math.round(rate * k.cov * rnd.range(.55, 1.5));
+      if (k.cov < 60 && rnd() < .07) q = 0;                                    // the odd empty shelf
+      row.push(q);
+    }
+    out.push(row);
+  });
+  return out;
+})();
+var LEAD = 10, DEAD = 120;
+function stockRows(a, b, s, c) {
+  var days = b - a + 1;
+  return SKU.filter(function (k) { return c < 0 || k.c === c; }).map(function (k) {
+    var on = 0; for (var i = (s < 0 ? 0 : s); i <= (s < 0 ? NS - 1 : s); i++) on += ONHAND[k.i][i];
+    var u = sold(k, a, b, s), rate = u / days, cover = rate > 0 ? on / rate : (on ? 9999 : 0);
+    var st = cover < LEAD ? 'low' : cover > DEAD ? 'dead' : 'ok';
+    return { k: k, code: k.code, name: k.name, c: k.c, on: on, sold: Math.round(u), rate: rate, cover: cover, value: Math.round(on * k.price * (1 - MARGIN[2026][k.c])), st: st };
+  });
+}
+
+/* =====================================================================================
+   3. State, periods, comparisons
+   ===================================================================================== */
+var DEF = { tab: 'overview', p: 'mtd', cmp: 'ly', s: 'all', c: 'all', st: 'all', q: '', sort: 'cover:asc', csort: 'rev:desc', mx: 'rev', sku: '', theme: 'light' };
+var S = Kit.state.init(DEF);
+var PERIODS = ['mtd', 'd30', 'q4', 'ytd'];
+function clean() {                                           // coerce anything typed into the URL
+  if (PERIODS.indexOf(S.p) < 0) S.p = 'mtd';
+  if (['overview', 'cats', 'stock'].indexOf(S.tab) < 0) S.tab = 'overview';
+  if (S.s !== 'all' && STORES.indexOf(S.s) < 0) S.s = 'all';
+  if (S.c !== 'all' && CATS.indexOf(S.c) < 0) S.c = 'all';
+  if (S.cmp !== 'prev' || S.p === 'ytd') S.cmp = 'ly';       // a year to date has no "previous period" other than last year
+  if (['all', 'low', 'dead', 'ok'].indexOf(S.st) < 0) S.st = 'all';
+}
+function periodDef(p) {
+  if (p === 'd30') return { a: di(END) - 29, b: di(END), grain: 'day', prev: 35 };
+  if (p === 'q4') return { a: di(U(2026, 9, 1)), b: di(END), grain: 'week', prev: 77 };
+  if (p === 'ytd') return { a: di(U(2026, 0, 1)), b: di(END), grain: 'month', prev: 364 };
+  return { a: di(U(2026, 11, 1)), b: di(END), grain: 'day', prev: 14 };
+}
+/* Comparison is always weekday-aligned: last year = −364 days; previous period = period length rounded up to whole weeks. */
+function buckets(P) {
+  var out = [], d = P.a;
+  if (P.grain === 'day') { for (; d <= P.b; d++) out.push({ a: d, b: d, partial: false }); return out; }
+  while (d <= P.b) {
+    var D = new Date(dt(d)), e, full;
+    if (P.grain === 'week') { var toSun = (7 - D.getUTCDay()) % 7; e = d + toSun; full = D.getUTCDay() === 1; }
+    else { e = di(U(D.getUTCFullYear(), D.getUTCMonth() + 1, 0)); full = D.getUTCDate() === 1; }
+    out.push({ a: d, b: Math.min(e, P.b), partial: !full || e > P.b });
+    d = e + 1;
+  }
+  return out;
+}
+function rangeText(a, b, y) { return F.range(dt(a), dt(b), y); }
+function bucketText(bk, grain, withYear) {
+  if (grain === 'day') return F.date(dt(bk.a), withYear ? 'wdy' : 'wd');
+  if (grain === 'month' && !bk.partial) return F.date(dt(bk.a), 'my');
+  return rangeText(bk.a, bk.b, true);
+}
+
+/* everything the three tabs need, computed once per render from the current filters */
+function compute() {
+  var P = periodDef(S.p), sh = S.cmp === 'prev' ? P.prev : 364;
+  var s = S.s === 'all' ? -1 : STORES.indexOf(S.s), c = S.c === 'all' ? -1 : CATS.indexOf(S.c);
+  var o = { P: P, sh: sh, s: s, c: c, a: P.a, b: P.b };
+  o.cur = agg(P.a, P.b, s, c); o.base = agg(P.a - sh, P.b - sh, s, c);
+  o.bk = buckets(P).map(function (bk) {
+    bk.cur = agg(bk.a, bk.b, s, c); bk.base = agg(bk.a - sh, bk.b - sh, s, c); return bk;
+  });
+  o.stores = STORES.map(function (key, i) { return { key: key, i: i, cur: agg(P.a, P.b, i, c), base: agg(P.a - sh, P.b - sh, i, c) }; });
+  o.cats = CATS.map(function (key, j) { return { key: key, j: j, cur: agg(P.a, P.b, s, j), base: agg(P.a - sh, P.b - sh, s, j) }; });
+  o.all = s < 0 && c < 0 ? o.cur : agg(P.a, P.b, s, -1);                        // store total across categories (for shares)
+  o.stock = stockRows(P.a, P.b, s, c);
+  o.cmpName = t(S.cmp === 'prev' ? 'ser.prev' : 'ser.ly'); o.curName = t(S.cmp === 'prev' ? 'ser.cur' : 'ser.ty');
+  o.vs = t(S.cmp === 'prev' ? 'vs.prev' : 'vs.ly');
+  o.range = rangeText(P.a, P.b, true); o.baseRange = rangeText(P.a - sh, P.b - sh, S.cmp === 'ly');
+  /* reconciliation (spec §7.7): these must hold for every filter combination */
+  var sumStores = o.stores.reduce(function (x, r) { return x + r.cur.rev; }, 0), tot = agg(P.a, P.b, -1, c);
+  Kit.assert(Math.abs(sumStores - tot.rev) < 1, 'store rows must sum to the chain total');
+  var sumCats = o.cats.reduce(function (x, r) { return x + r.cur.rev; }, 0);
+  Kit.assert(Math.abs(sumCats - o.all.rev) < 1, 'category rows must sum to the store total');
+  Kit.assert(Math.abs(o.bk.reduce(function (x, r) { return x + r.cur.rev; }, 0) - o.cur.rev) < 1, 'buckets must sum to the KPI');
+  Kit.assert(o.cur.gp < o.cur.rev && o.cur.gp > 0, 'gross profit must be positive and below revenue');
+  Kit.assert(!o.cur.rc || Math.abs(o.cur.rev / o.cur.rc - o.cur.at) < .01, 'average receipt = revenue ÷ receipts');
+  Kit.assert(s >= 0 || c >= 0 || (o.cur.mg > .12 && o.cur.mg < .22), 'chain margin must stay in the electronics range');
+  return o;
+}
+var dl = function (cur, base) { return base ? cur / base - 1 : NaN; };
+var setS = function (patch) { Kit.state.set(patch); };
+
+/* =====================================================================================
+   4. Chrome: header, tabs, filter bar
+   ===================================================================================== */
+var $ = function (id) { return document.getElementById(id); };
+var main = $('main');
+function periodLabel(p) { return p === 'mtd' ? rangeText(periodDef('mtd').a, periodDef('mtd').b) : t('p.' + p); }
+function chrome(o) {
+  document.title = 'ElektroDemo: ' + t('title') + (Kit.lang() === 'ka' ? ' · Ctrl დემო' : ' · Ctrl demo');
+  Kit.theme(S.theme === 'dark' ? 'dark' : 'light');
+  $('h-title').textContent = t('title'); $('tabs').setAttribute('aria-label', t('views')); $('fbar').setAttribute('aria-label', t('kit.filters'));
+  $('h-meta').textContent = t('meta', F.date(ASOF, 'dmy'));
+  $('tabs').innerHTML = ['overview', 'cats', 'stock'].map(function (k) {
+    return '<a href="#tab=' + k + '" data-tab="' + k + '" data-fk="tab-' + k + '"' + (S.tab === k ? ' aria-current="page"' : '') + '>' + esc(t('tab.' + k)) + '</a>';
+  }).join('');
+  Kit.seg($('f-period'), { label: t('period'), value: S.p, onChange: function (v) { setS({ p: v }); },
+    options: PERIODS.map(function (p) { return { value: p, label: periodLabel(p) }; }) });
+  $('l-cmp').textContent = t('cmp'); $('l-store').textContent = t('store'); $('l-cat').textContent = t('cat');
+  $('f-cmp').innerHTML = '<option value="ly">' + esc(t('cmp.ly')) + '</option><option value="prev"' + (S.p === 'ytd' ? ' disabled' : '') + '>' + esc(t('cmp.prev')) + '</option>';
+  $('f-cmp').value = S.cmp;
+  $('f-store').innerHTML = '<option value="all">' + esc(t('all')) + '</option>' + STORES.map(function (k) { return '<option value="' + k + '">' + esc(nm(k)) + '</option>'; }).join('');
+  $('f-store').value = S.s;
+  $('f-cat').innerHTML = '<option value="all">' + esc(t('all')) + '</option>' + CATS.map(function (k) { return '<option value="' + k + '">' + esc(nm(k)) + '</option>'; }).join('');
+  $('f-cat').value = S.c;
+  [$('f-cmp'), $('f-store'), $('f-cat')].forEach(Kit.fitSelect);
+  var chips = [];
+  if (S.s !== 'all') chips.push({ label: t('store'), value: nm(S.s), onRemove: function () { setS({ s: 'all' }); } });
+  if (S.c !== 'all') chips.push({ label: t('cat'), value: nm(S.c), onRemove: function () { setS({ c: 'all' }); } });
+  if (S.tab === 'stock' && S.st !== 'all') chips.push({ label: t('status'), value: t('st.' + S.st), onRemove: function () { setS({ st: 'all' }); } });
+  if (S.tab === 'stock' && S.q) chips.push({ label: t('search'), value: S.q, onRemove: function () { setS({ q: '' }); } });
+  Kit.chips($('f-chips'), chips, clearFilters);
+  $('f-open').textContent = t('kit.filters') + (chips.length ? ' · ' + chips.length : '');
+  $('f-theme').textContent = t('dark'); $('f-theme').setAttribute('aria-pressed', String(S.theme === 'dark'));
+  $('f-csv').textContent = t('kit.csv');
+  if (!$('f-link').__t) $('f-link').textContent = t('kit.link');
+  $('f-link').dataset.label = t('kit.link');
+}
+function clearFilters() { setS({ s: 'all', c: 'all', st: 'all', q: '' }); }
+$('tabs').addEventListener('click', function (e) { var a = e.target.closest('a[data-tab]'); if (a) { e.preventDefault(); setS({ tab: a.dataset.tab }); scrollTo(0, 0); } });
+$('f-cmp').addEventListener('change', function (e) { setS({ cmp: e.target.value }); });
+$('f-store').addEventListener('change', function (e) { setS({ s: e.target.value }); });
+$('f-cat').addEventListener('change', function (e) { setS({ c: e.target.value }); });
+$('f-theme').addEventListener('click', function () { setS({ theme: S.theme === 'dark' ? 'light' : 'dark' }); });
+$('f-link').addEventListener('click', function () { Kit.copyLink($('f-link')); });
+$('f-csv').addEventListener('click', exportCSV);
+Kit.filterSheet($('f-open'), { nodes: [$('f-more'), $('f-act')] });
+Kit.keys({
+  Escape: function () { if (S.s === 'all' && S.c === 'all' && S.st === 'all' && !S.q) return false; clearFilters(); },
+  ArrowLeft: function () { setS({ p: PERIODS[Math.max(0, PERIODS.indexOf(S.p) - 1)] }); },
+  ArrowRight: function () { setS({ p: PERIODS[Math.min(PERIODS.length - 1, PERIODS.indexOf(S.p) + 1)] }); },
+  'ctrl+k': function () { if (S.tab !== 'stock') setS({ tab: 'stock' }); var q = $('st-q'); if (q) q.focus(); }
+});
+
+/* =====================================================================================
+   5. Shared pieces: KPI strip, panel shell
+   ===================================================================================== */
+function panel(id, cls, title, sub, body) {
+  return '<section class="panel ' + cls + '" id="' + id + '"><header class="panel-h"><div class="panel-hd"><h2 class="panel-t">' + esc(title) + '</h2><p class="panel-s">' + esc(sub).replace(/ · /g, '\u00a0· ') + '</p></div><div class="panel-a"></div></header>' + (body || '') + '</section>';
+}
+function salesKpis(el, o) {
+  var c = o.cur, b = o.base, base = o.cmpName + ', ' + o.baseRange + ': ';
+  /* sparklines plot per-day averages, so a partial week or month never reads as a cliff */
+  var ser = function (f, perDay) { var n = function (x) { return perDay ? x.b - x.a + 1 : 1; };
+    return { values: o.bk.map(function (x) { return f(x.cur) / n(x); }), compare: o.bk.map(function (x) { return f(x.base) / n(x); }) }; };
+  Kit.kpis(el, [
+    { key: 'rev', label: t('k.rev'), raw: c.rev, value: Kit.kpiValue(c.rev, 'gel'), delta: F.delta(dl(c.rev, b.rev)), abs: F.gelSigned(c.rev - b.rev),
+      base: base + F.gelShort(b.rev), spark: ser(function (x) { return x.rev; }, true) },
+    { key: 'gp', label: t('k.gp'), raw: c.gp, value: Kit.kpiValue(c.gp, 'gel'), delta: F.delta(dl(c.gp, b.gp)), abs: F.gelSigned(c.gp - b.gp),
+      base: base + F.gelShort(b.gp), spark: ser(function (x) { return x.gp; }, true) },
+    { key: 'mg', label: t('k.mg'), raw: c.mg, value: Kit.kpiValue(c.mg, 'pct'), delta: F.deltaPP(c.mg - b.mg),
+      base: base + F.pct(b.mg), spark: ser(function (x) { return x.rev ? x.mg : NaN; }) },
+    { key: 'at', label: t('k.at'), raw: c.at, value: Kit.kpiValue(Math.round(c.at), 'gel'), delta: F.delta(dl(c.at, b.at)), abs: t('receipts', F.num(c.rc)),
+      base: base + F.gel(b.at), spark: ser(function (x) { return x.rc ? x.at : NaN; }) }
+  ]);
+  el.querySelector('[data-kpi=at]').dataset.receipts = c.rc;
+  el.querySelector('[data-kpi=rev]').dataset.base = b.rev;
+}
+
+/* =====================================================================================
+   6. Overview
+   ===================================================================================== */
+function trendHeadline(o) {
+  var pool = o.s < 0 ? o.stores : o.cats, total = o.cur.rev - o.base.rev, dTot = F.delta(dl(o.cur.rev, o.base.rev)).text;
+  var rows = pool.filter(function (r) { return r.base.rev > 0; }).map(function (r) { return { key: r.key, d: r.cur.rev - r.base.rev, g: dl(r.cur.rev, r.base.rev) }; });
+  var top = rows.slice().sort(function (a, b) { return b.d - a.d; })[0], weak = rows.slice().sort(function (a, b) { return a.g - b.g; })[0];
+  if (o.s >= 0) { var lead = o.cats.slice().sort(function (a, b) { return b.cur.rev - a.cur.rev; })[0];
+    return o.c >= 0 ? nm(S.s) + ' · ' + nm(S.c) + ': ' + t('k.rev').toLowerCase() + ' ' + dTot + ' ' + o.vs
+      : t('h.one', nm(S.s), dTot, o.vs, nm(lead.key), F.delta(dl(lead.cur.rev, lead.base.rev)).text); }
+  var pre = o.c >= 0 ? nm(S.c) + ': ' : '', lc = function (x) { return pre && Kit.lang() === 'en' ? x.charAt(0).toLowerCase() + x.slice(1) : x; };
+  if (total <= 0) return pre + lc(t('h.down', dTot, o.vs, nm(weak.key), F.delta(weak.g).text));
+  var share = top.d / total;
+  if (share > .95) return pre + t('h.fastest', nm(top.key), F.delta(top.g).text, nm(weak.key), F.delta(weak.g).text);
+  return pre + t('h.contrib', erg(top.key), F.pct(share, 0), nm(weak.key), F.delta(weak.g).text);
+}
+function annotations(o) {
+  var out = [], bf = di(BFRI[2026]);
+  o.bk.forEach(function (bk, i) {
+    if (bf >= bk.a && bf <= bk.b && o.P.grain !== 'month') { var bd = F.delta(dl(bk.cur.rev, bk.base.rev)).text;
+      out.push({ i: i, label: t('bf') + ' · ' + (o.P.grain === 'day' ? F.date(dt(bf), 'd') : rangeText(bk.a, bk.b)) + ' ' + bd, short: t('bf') + ' ' + bd }); }
+  });
+  if (o.P.grain === 'day' && (o.s < 0 || o.s === CLOSED.store)) {
+    var a = di(CLOSED.from) - o.a, b = di(CLOSED.to) - o.a;
+    if (a >= 0 && b < o.bk.length) out[o.s === CLOSED.store ? 'unshift' : 'push']({ from: a, to: b, label: t('closed'), short: t('closedS') });   // phones keep the first one only
+  }
+  return out;
+}
+function trendChart(el, o) {
+  var g = o.P.grain, bk = o.bk, xs = bk.map(function (b) { return dt(b.a); });
+  var cur = bk.map(function (b) { return b.cur.rev; }), base = bk.map(function (b) { return b.base.rev; });
+  var partial = []; bk.forEach(function (b, i) { if (b.partial) partial.push(i); });
+  var opts = {
+    x: xs, grain: g, yKind: 'gel', height: innerWidth >= 1024 ? 320 : 0, partial: partial, annotations: annotations(o), empty: { onReset: clearFilters },
+    /* desktop: the chart ends where the store board next to it ends, so the two panels close on one line */
+    fill: function (box) { var nb = $('c-stores'); return innerWidth >= 1024 && nb ? Math.max(300, nb.getBoundingClientRect().bottom - box.getBoundingClientRect().top) : 0; },
+    ariaLabel: t('aria.trend', trendHeadline(o), F.gel(o.cur.rev), F.gel(o.base.rev)),
+    tooltip: function (i) {
+      var b = bk[i], d = F.delta(dl(b.cur.rev, b.base.rev)), sb = { a: b.a - o.sh, b: b.b - o.sh, partial: b.partial };
+      return { title: bucketText(b, g, true) + (b.partial && g !== 'day' ? ' ' + t('kit.partial') : ''),
+        rows: [{ name: o.curName, value: F.gel(b.cur.rev), color: g === 'month' ? 'var(--d-primary-fill)' : 'var(--d-primary)' },
+          g === 'month' ? { name: o.cmpName, value: F.gel(b.base.rev), color: 'var(--d-text)' } : { name: o.cmpName, value: F.gel(b.base.rev), color: 'var(--d-compare)', cls: 'is-compare' }],
+        note: o.cmpName + ' (' + (g === 'day' ? F.date(dt(sb.a), 'wdy') : rangeText(sb.a, sb.b, true)) + ') · ' + d.text,
+        short: F.gel(b.cur.rev) + ' · ' + o.cmpName + ' ' + F.gel(b.base.rev) + ' · ' + d.text };
+    }
+  };
+  if (g === 'month') {
+    opts.series = [{ name: o.curName, values: cur, type: 'bar', role: 'primary' }, { name: o.cmpName, values: base, type: 'tick', role: 'compare' }];
+    opts.barLabels = true;
+    Kit.chart.bars(el, opts);
+  } else {
+    opts.series = [{ name: o.cmpName, values: base, role: 'compare' }, { name: o.curName, values: cur, type: 'area', role: 'primary' }];
+    Kit.chart.line(el, opts);
+  }
+}
+function storeBoard(el, o) {
+  var rows = o.stores.slice().sort(function (a, b) { return b.cur.rev - a.cur.rev; }).map(function (r) {
+    return { key: r.key, label: nm(r.key), value: r.cur.rev, delta: dl(r.cur.rev, r.base.rev), valueText: F.short(r.cur.rev, true), r: r };
+  });
+  Kit.chart.hbars(el, {
+    rows: rows, head: [t('col.store'), t('col.rev') + ', ₾', t('col.chg')], selected: S.s === 'all' ? null : S.s,
+    ariaLabel: storesHeadline(o), onClick: function (k) { setS({ s: S.s === k ? 'all' : k }); },
+    tooltip: function (r) {
+      return { title: r.label, rows: [{ name: o.curName, value: F.gel(r.r.cur.rev), color: 'var(--d-primary)' }, { name: o.cmpName, value: F.gel(r.r.base.rev), color: 'var(--d-compare)', cls: 'is-compare' },
+        { name: t('k.mg'), value: F.pct(r.r.cur.mg) }, { name: t('k.at'), value: F.gel(r.r.cur.at) }], hint: t('kit.clickFilter') };
+    }
+  });
+}
+function storesHeadline(o) {
+  var rows = o.stores.filter(function (r) { return r.base.rev > 0; });
+  if (o.c >= 0) { var top = o.stores.slice().sort(function (a, b) { return b.cur.rev - a.cur.rev; })[0], tot = o.stores.reduce(function (x, r) { return x + r.cur.rev; }, 0);
+    return t('h.storesCat', nm(S.c), top.key, F.pct(top.cur.rev / tot, 0)); }
+  var up = rows.filter(function (r) { return r.cur.rev > r.base.rev; }).length, best = rows.slice().sort(function (a, b) { return dl(b.cur.rev, b.base.rev) - dl(a.cur.rev, a.base.rev); })[0];
+  var bestText = nm(best.key) + ' ' + F.delta(dl(best.cur.rev, best.base.rev)).text;
+  return up ? t('h.stores', rows.length, up, bestText) : t('h.stores0', bestText);
+}
+function catsHeadline(o) {
+  var tr = o.all.rev, tg = o.all.gp, best = o.cats.slice().sort(function (a, b) { return (b.cur.gp / tg - b.cur.rev / tr) - (a.cur.gp / tg - a.cur.rev / tr); })[0];
+  return t('h.cats', nm(best.key), F.pct(best.cur.rev / tr, 0), F.pct(best.cur.gp / tg, 0));
+}
+function catsTable(el, o) {
+  var tr = o.all.rev, max = Math.max.apply(null, o.cats.map(function (r) { return r.cur.rev; })), so = S.csort.split(':');
+  var shares = o.cats.reduce(function (x, r) { return x + r.cur.rev / tr; }, 0);
+  Kit.assert(Math.abs(shares - 1) < .001, 'category shares must sum to 100%');
+  Kit.table(el, {
+    rows: o.cats, rowKey: function (r) { return r.key; }, sort: { key: so[0], dir: so[1] }, onSort: function (k, d) { setS({ csort: k + ':' + d }); },
+    onRow: function (r) { setS({ c: S.c === r.key ? 'all' : r.key }); },
+    rowClass: function (r) { return S.c === 'all' ? '' : S.c === r.key ? 'is-on' : 'is-context'; },
+    columns: [
+      { key: 'name', label: t('col.cat'), value: function (r) { return nm(r.key); }, html: function (r) { return esc(nm(r.key)); } },
+      { key: 'rev', label: t('col.rev') + ', ₾', num: true, value: function (r) { return r.cur.rev; }, html: function (r) {
+          return '<span class="cellbar"><i style="--f:' + (r.cur.rev / max).toFixed(3) + '"></i><span class="num">' + F.num(r.cur.rev) + '</span></span>'; } },
+      { key: 'share', label: t('col.share'), num: true, hide: 'm', value: function (r) { return r.cur.rev; }, html: function (r) { return F.pct(r.cur.rev / tr, 1, false, true); } },
+      { key: 'gp', label: t('col.gp') + ', ₾', num: true, hide: 'm', value: function (r) { return r.cur.gp; }, html: function (r) { return F.num(r.cur.gp); } },
+      { key: 'mg', label: t('col.mg'), num: true, value: function (r) { return r.cur.mg; }, html: function (r) { return F.pct(r.cur.mg, 1, false, true); } },
+      { key: 'chg', label: t('col.chg'), num: true, value: function (r) { return dl(r.cur.rev, r.base.rev); }, html: function (r) { var d = F.delta(dl(r.cur.rev, r.base.rev), false, true); return '<span class="' + d.cls + '">' + d.text + '</span>'; } }
+    ],
+    total: { name: esc(t('total')), rev: F.num(tr), share: F.pct(1, 1, false, true), gp: F.num(o.all.gp), mg: F.pct(o.all.mg, 1, false, true),
+      chg: (function () { var b = agg(o.a - o.sh, o.b - o.sh, o.s, -1), d = F.delta(dl(tr, b.rev), false, true); return '<span class="' + d.cls + '">' + d.text + '</span>'; })() }
+  });
+}
+function findings(el, o) {
+  var rows = [], pool = o.s < 0 ? o.stores : o.cats, key = o.s < 0 ? 's' : 'c', total = o.cur.rev - o.base.rev;
+  var list = pool.filter(function (r) { return r.base.rev > 0; }).map(function (r) { return { r: r, d: r.cur.rev - r.base.rev, g: dl(r.cur.rev, r.base.rev) }; });
+  var top = list.slice().sort(function (a, b) { return b.d - a.d; })[0], weak = list.slice().sort(function (a, b) { return a.g - b.g; })[0];
+  var drop = list.slice().sort(function (a, b) { return a.d - b.d; })[0];                 // biggest loss in ₾ (not always the weakest in %)
+  var show = function (k) { return function () { var p = {}; p[key] = k; setS(p); }; };
+  if (o.c < 0 || o.s < 0) {
+    var first;
+    if (total > 0 && top.d <= total) { first = top; rows.push({ status: 'good', num: F.pct(top.d / total, 0), text: t('f.contrib', top.r.key, F.gelSigned(top.d)), onShow: show(top.r.key) }); }
+    /* the top gain is larger than the total growth (others fell): a "share of growth" would read as 140% */
+    else if (total > 0) { first = top; rows.push({ status: 'good', num: F.gelSigned(top.d), text: t('f.most', top.r.key, F.delta(top.g).text), onShow: show(top.r.key) }); }
+    else { first = drop; rows.push({ status: 'bad', num: F.delta(dl(o.cur.rev, o.base.rev)).text, text: t('f.down', drop.r.key, F.gelSigned(drop.d)), onShow: show(drop.r.key) }); }
+    if (weak.r.key !== first.r.key) {
+      var why = key === 's' && weak.r.key === 'gldani' && di(CLOSED.from) >= o.a ? t('closedShort') : '';
+      rows.push({ status: weak.g < 0 ? 'bad' : 'warn', num: F.delta(weak.g).text, text: t('f.weak', nm(weak.r.key), F.gelShort(weak.r.cur.rev), F.gelShort(weak.r.base.rev), why), onShow: show(weak.r.key) });
+    }
+  }
+  var low = o.stock.filter(function (r) { return r.st === 'low'; }).sort(function (a, b) { return a.cover - b.cover; });
+  var dead = o.stock.filter(function (r) { return r.st === 'dead'; });
+  if (low.length) rows.push({ status: 'bad', num: String(low.length), text: t('f.low', low.length, low[0].name, Math.floor(low[0].cover)), onShow: function () { setS({ tab: 'stock', st: 'low' }); scrollTo(0, 0); } });
+  else if (dead.length) rows.push({ status: 'warn', num: F.gel(dead.reduce(function (x, r) { return x + r.value; }, 0)), text: t('f.dead', dead.length), onShow: function () { setS({ tab: 'stock', st: 'dead' }); scrollTo(0, 0); } });
+  else rows.push({ status: 'good', num: String(o.stock.length), text: t('f.ok') });
+  if (rows.length < 3 && low.length && dead.length) rows.push({ status: 'warn', num: F.gel(dead.reduce(function (x, r) { return x + r.value; }, 0)), text: t('f.dead', dead.length), onShow: function () { setS({ tab: 'stock', st: 'dead' }); scrollTo(0, 0); } });
+  Kit.findings(el, rows);
+}
+function viewOverview(o) {
+  main.innerHTML = '<div id="kpis"></div><div class="grid">' +
+    panel('p-trend', 'col-8', trendHeadline(o), t('sub.trend', t('g.' + o.P.grain), o.range), '<div data-view="chart" id="c-trend"></div>') +
+    panel('p-stores', 'col-4', storesHeadline(o), t('sub.stores', o.vs), '<div id="c-stores"></div>') + '</div><div class="grid">' +
+    panel('p-cats', 'col-8', catsHeadline(o), t('sub.cats', o.range), '<div id="c-cats"></div>') +
+    panel('p-find', 'col-4', t('kit.main'), o.range + (S.s !== 'all' ? ' · ' + nm(S.s) : '') + (S.c !== 'all' ? ' · ' + nm(S.c) : ''), '<div id="c-find"></div>') +
+    '</div><div id="built"></div>';
+  salesKpis($('kpis'), o); storeBoard($('c-stores'), o); trendChart($('c-trend'), o); catsTable($('c-cats'), o); findings($('c-find'), o);
+  Kit.asTable($('p-trend'), { id: 'trend', columns: [{ label: t(o.P.grain === 'day' ? 'csv.date' : 'csv.period') }, { label: o.curName + ', ₾', num: true }, { label: o.cmpName + ', ₾', num: true }, { label: t('col.chg'), num: true }],
+    rows: o.bk.map(function (b) { return [bucketText(b, o.P.grain, true), F.num(b.cur.rev), F.num(b.base.rev), F.delta(dl(b.cur.rev, b.base.rev), false, true).text]; }) });
+  Kit.builtFrom($('built'), t('built'));
+}
+
+/* =====================================================================================
+   7. Categories: store × category matrix and small multiples
+   ===================================================================================== */
+function matrix(o) {
+  var cells = [], P = o.P, sh = o.sh;
+  STORES.forEach(function (sk, i) { CATS.forEach(function (ck, j) { var c = agg(P.a, P.b, i, j), b = agg(P.a - sh, P.b - sh, i, j); cells.push({ s: sk, c: ck, i: i, j: j, cur: c, base: b, g: dl(c.rev, b.rev) }); }); });
+  return cells;
+}
+function viewCats(o) {
+  var cells = matrix(o), growth = S.mx === 'growth', tot = agg(o.a, o.b, -1, -1), totB = agg(o.a - o.sh, o.b - o.sh, -1, -1);
+  var big = cells.filter(function (x) { return x.base.rev > 0; }).sort(function (a, b) { return b.g - a.g; });   // every cell on screen: the headline names the true extremes of the matrix
+  var hi = big[0], lo = big[big.length - 1], max = Math.max.apply(null, cells.map(function (x) { return x.cur.rev; }));
+  var order = STORES.map(function (k, i) { return { k: k, i: i, cur: agg(o.a, o.b, i, -1), base: agg(o.a - o.sh, o.b - o.sh, i, -1) }; }).sort(function (a, b) { return b.cur.rev - a.cur.rev; });
+  var cell = function (x) {
+    var cls = growth ? Kit.scale.div(x.g, .3) : Kit.scale.seq(x.cur.rev, 0, max), on = S.s === x.s && S.c === x.c;
+    return '<td class="heat"><button type="button" class="' + cls + '" data-s="' + x.s + '" data-c="' + x.c + '" data-fk="mx-' + x.s + '-' + x.c + '" aria-pressed="' + on + '">' +
+      (growth ? F.pct(x.g, 0, true) : F.num(x.cur.rev / 1000)) + '</button></td>';
+  };
+  var val = function (a, b) { return growth ? F.pct(dl(a.rev, b.rev), 1, true, true) : F.num(a.rev / 1000); };
+  var h = '<div class="mx-tools"><div id="mx-seg"></div>' + (growth ? Kit.scale.legend('div', F.pct(-.3, 0), F.pct(.3, 0, true)) : Kit.scale.legend('seq', '0', F.short(max) + (Kit.lang() === 'ka' ? ' ₾' : ''))) + '</div>' +
+    '<div class="tbl-wrap"><table class="tbl mx"><colgroup><col class="c-s">' + CATS.map(function () { return '<col>'; }).join('') + '<col class="c-t"></colgroup><thead><tr><th scope="col">' + esc(t('col.store')) + '</th>' + CATS.map(function (k) { return '<th scope="col" class="n' + (S.c === k ? ' is-on' : '') + '">' + esc(nm(k)) + '</th>'; }).join('') + '<th scope="col" class="n">' + esc(t('total')) + '</th></tr></thead><tbody>';
+  order.forEach(function (r) {
+    h += '<tr class="' + (S.s !== 'all' && S.s !== r.k ? 'is-context' : S.s === r.k ? 'is-on' : '') + '"><td>' + esc(nm(r.k)) + '</td>' + cells.filter(function (x) { return x.s === r.k; }).map(cell).join('') + '<td class="n tot">' + val(r.cur, r.base) + '</td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td>' + esc(t('total')) + '</td>' + CATS.map(function (k, j) { return '<td class="n">' + val(agg(o.a, o.b, -1, j), agg(o.a - o.sh, o.b - o.sh, -1, j)) + '</td>'; }).join('') + '<td class="n tot">' + val(tot, totB) + '</td></tr></tfoot></table></div>';
+  var mxTitle = t('h.mx', hi.s, hi.c, F.delta(hi.g).text, lo.s, lo.c, F.delta(lo.g).text);
+
+  var bySeries = o.cats.map(function (r) { return { key: r.key, cur: r.cur, base: r.base, bk: buckets(o.P).map(function (b) { return { b: b, cur: agg(b.a, b.b, o.s, r.j).rev, base: agg(b.a - o.sh, b.b - o.sh, o.s, r.j).rev }; }) }; });
+  bySeries.push({ key: 'total', cur: o.all, base: agg(o.a - o.sh, o.b - o.sh, o.s, -1), bk: buckets(o.P).map(function (b) { return { b: b, cur: agg(b.a, b.b, o.s, -1).rev, base: agg(b.a - o.sh, b.b - o.sh, o.s, -1).rev }; }) });
+  var ranked = bySeries.slice(0, NC).sort(function (a, b) { return dl(b.cur.rev, b.base.rev) - dl(a.cur.rev, a.base.rev); });
+  var gA = dl(ranked[0].cur.rev, ranked[0].base.rev), gB = dl(ranked[NC - 1].cur.rev, ranked[NC - 1].base.rev);
+  var smTitle = t('h.sm', nm(ranked[0].key), F.delta(gA).text, nm(ranked[NC - 1].key), F.delta(gB).text, gA, gB);
+  var sm = '<div class="sm" data-view="chart">' + bySeries.map(function (r) {
+    var d = F.delta(dl(r.cur.rev, r.base.rev)), isTot = r.key === 'total', name = isTot ? t('total') : nm(r.key);
+    return '<div class="sm-c' + (S.c !== 'all' && !isTot && S.c !== r.key ? ' is-context' : '') + '">' +
+      (isTot ? '<div class="sm-h"><span class="sm-n">' + esc(name) + '</span></div>' : '<button type="button" class="sm-h" data-c="' + r.key + '" data-fk="sm-' + r.key + '" aria-pressed="' + (S.c === r.key) + '"><span class="sm-n">' + esc(name) + '</span></button>') +
+      '<div class="sm-v num">' + F.gelShort(r.cur.rev) + '<span class="' + d.cls + '">' + d.text + '</span></div><div id="sm-' + r.key + '"></div></div>';
+  }).join('') + '</div>';
+
+  main.innerHTML = '<div id="kpis"></div>' +
+    panel('p-mx', '', mxTitle, growth ? t('sub.mx.growth', o.vs, o.range) : t('sub.mx.rev', o.range), h) +
+    panel('p-sm', '', smTitle, t('sub.sm', t('g.' + o.P.grain), o.range + (S.s !== 'all' ? ' · ' + nm(S.s) : '')), sm) + '<div id="built"></div>';
+  salesKpis($('kpis'), o);
+  Kit.seg($('mx-seg'), { label: t('measure'), value: S.mx, options: [{ value: 'rev', label: t('mx.rev') }, { value: 'growth', label: t('mx.growth') }], onChange: function (v) { setS({ mx: v }); } });
+  var mx = main.querySelector('.mx');
+  mx.addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; var on = S.s === b.dataset.s && S.c === b.dataset.c; setS(on ? { s: 'all', c: 'all' } : { s: b.dataset.s, c: b.dataset.c }); });
+  Kit.tooltip.bind(mx, 'button[data-s]', function (b) {
+    var x = cells.filter(function (q) { return q.s === b.dataset.s && q.c === b.dataset.c; })[0];
+    return { title: nm(x.s) + ' · ' + nm(x.c), rows: [{ name: o.curName, value: F.gel(x.cur.rev), color: 'var(--d-primary)' }, { name: o.cmpName, value: F.gel(x.base.rev), color: 'var(--d-compare)', cls: 'is-compare' },
+      { name: t('col.chg'), value: F.delta(x.g).text }, { name: t('col.share'), value: F.pct(x.cur.rev / tot.rev) }, { name: t('k.mg'), value: F.pct(x.cur.mg) }], hint: t('kit.clickFilter') };
+  });
+  var part = []; buckets(o.P).forEach(function (b, i) { if (b.partial) part.push(i); });
+  bySeries.forEach(function (r) {
+    Kit.chart.line($('sm-' + r.key), { compact: true, height: 104, x: r.bk.map(function (x) { return dt(x.b.a); }), grain: o.P.grain, yKind: 'gel', partial: part,
+      ariaLabel: (r.key === 'total' ? t('total') : nm(r.key)) + ': ' + F.gel(r.cur.rev) + ', ' + F.delta(dl(r.cur.rev, r.base.rev)).text + ' ' + o.vs,
+      series: [{ name: o.cmpName, values: r.bk.map(function (x) { return x.base; }), role: 'compare' },
+        { name: o.curName, values: r.bk.map(function (x) { return x.cur; }), role: S.c !== 'all' && r.key !== 'total' && S.c !== r.key ? 'context' : 'primary' }],
+      tooltip: function (i) { var x = r.bk[i]; return { title: bucketText(x.b, o.P.grain, true), rows: [{ name: o.curName, value: F.gel(x.cur), color: 'var(--d-primary)' }, { name: o.cmpName, value: F.gel(x.base), color: 'var(--d-compare)', cls: 'is-compare' }], note: F.delta(dl(x.cur, x.base)).text + ' ' + o.vs }; }
+    });
+  });
+  main.querySelectorAll('button.sm-h').forEach(function (b) { b.addEventListener('click', function () { setS({ c: S.c === b.dataset.c ? 'all' : b.dataset.c }); }); });
+  Kit.asTable($('p-sm'), { id: 'sm', columns: [{ label: t(o.P.grain === 'day' ? 'csv.date' : 'csv.period') }].concat(bySeries.map(function (r) { return { label: r.key === 'total' ? t('total') : nm(r.key), num: true }; })),
+    rows: bySeries[0].bk.map(function (x, i) { return [bucketText(x.b, o.P.grain, true)].concat(bySeries.map(function (r) { return F.num(r.bk[i].cur); })); }) });
+  Kit.builtFrom($('built'), t('built'));
+}
+
+/* =====================================================================================
+   8. Stock: KPI strip, status filter, search, table, SKU drawer
+   ===================================================================================== */
+var ST_ORDER = { low: 0, ok: 1, dead: 2 }, ST_CLS = { low: 'bad', dead: 'warn', ok: 'good' };
+function coverText(r) { return r.cover > 365 ? '365+' : F.num(Math.floor(r.cover)); }
+function viewStock(o) {
+  var all = o.stock, q = S.q.trim().toLowerCase();
+  var n = { low: 0, dead: 0, ok: 0 }; all.forEach(function (r) { n[r.st]++; });
+  Kit.assert(n.low + n.dead + n.ok === all.length, 'status counts must add up to the item count');
+  var rows = all.filter(function (r) { return (S.st === 'all' || r.st === S.st) && (!q || r.name.toLowerCase().indexOf(q) >= 0 || r.code.toLowerCase().indexOf(q) >= 0); });
+  var sum = function (a, f) { return a.reduce(function (x, r) { return x + f(r); }, 0); };
+  var value = sum(all, function (r) { return r.value; }), deadV = sum(all.filter(function (r) { return r.st === 'dead'; }), function (r) { return r.value; });
+  var cogsDay = sum(all, function (r) { return r.rate * r.k.price * (1 - MARGIN[2026][r.c]); }), coverAll = cogsDay ? value / cogsDay : 0;
+  var storeName = S.s === 'all' ? t('all').toLowerCase() : nm(S.s), so = S.sort.split(':');
+  main.innerHTML = '<div id="kpis"></div>' + panel('p-stock', '', t('h.stock', n.low, n.dead, F.gel(deadV)), t('sub.stock', o.range, storeName),
+    '<div class="st-tools"><div id="st-seg"></div><label class="inp"><span class="sr">' + esc(t('search')) + '</span><input id="st-q" type="search" data-fk="st-q" placeholder="' + esc(t('searchPh')) + '" value="' + esc(S.q) + '" autocomplete="off"><kbd>Ctrl K</kbd></label></div><div id="c-stock"></div>') + '<div id="built"></div>';
+  var pick = function (st) { return function () { setS({ st: S.st === st ? 'all' : st }); }; };
+  Kit.kpis($('kpis'), [
+    { key: 'value', label: t('sk.value'), raw: value, value: Kit.kpiValue(value, 'gel'), base: t('sk.valueB', all.length, F.num(sum(all, function (r) { return r.on; }))) },
+    { key: 'low', label: t('sk.low'), raw: n.low, value: { html: n.low + '<small> ' + esc(t('positions')) + '</small>', title: '' }, base: t('sk.lowB'), onClick: pick('low') },
+    { key: 'dead', label: t('sk.dead'), raw: deadV, value: Kit.kpiValue(deadV, 'gel'), base: t('sk.deadB', n.dead, F.pct(value ? deadV / value : 0, 0)), onClick: pick('dead') },
+    { key: 'cover', label: t('sk.cover'), raw: coverAll, value: { html: esc(F.num(Math.round(coverAll))) + '<small> ' + esc(t('days', '').trim()) + '</small>', title: '' }, base: t('sk.coverB', o.range) }
+  ]);
+  $('kpis').querySelector('[data-kpi=dead]').dataset.count = n.dead;
+  var wide = innerWidth >= 640;
+  Kit.seg($('st-seg'), { label: t('status'), value: S.st, onChange: function (v) { setS({ st: v }); },
+    /* phones: the counts are already in the KPI tiles above; without them the control fits one line */
+    options: [{ value: 'all', label: t('all') + (wide ? ' · ' + all.length : '') }].concat(['low', 'dead', 'ok'].map(function (k) { return { value: k, label: t('st.' + k) + (wide ? ' · ' + n[k] : '') }; })) });
+  $('st-seg').dataset.counts = JSON.stringify(n);
+  var input = $('st-q'), timer;
+  input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { setS({ q: input.value }); }, 180); });
+  var tableEl = $('c-stock');
+  if (!rows.length) Kit.empty(tableEl, { height: 240, text: t('empty.stock'), onReset: clearFilters });
+  else Kit.table(tableEl, {
+    rows: rows, rowKey: function (r) { return r.code; }, sort: { key: so[0], dir: so[1] }, onSort: function (k, d) { setS({ sort: k + ':' + d }); },
+    onRow: function (r) { setS({ sku: r.code }); },
+    columns: [
+      { key: 'name', label: t('col.sku'), html: function (r) { return esc(r.name) + '<span class="t-2"><span class="code">' + r.code + '</span><span data-hide="m"> · ' + esc(nm(CATS[r.c])) + '</span></span>'; } },
+      { key: 'on', label: t('col.onhand'), num: true, hide: 'm', html: function (r) { return F.num(r.on); } },   // phones: name, cover, status; the rest is in the drawer
+      { key: 'sold', label: t('col.sold'), num: true, hide: 'm', html: function (r) { return F.num(r.sold); } },
+      { key: 'cover', label: t('col.cover'), num: true, title: t('cover.t'), html: function (r) {
+          return '<span class="cover"><i class="' + (r.st === 'low' ? 'bad' : r.st === 'dead' ? 'warn' : '') + '" style="--w:' + Math.min(100, r.cover / 150 * 100).toFixed(0) + '%;--lead:' + (LEAD / 150 * 100).toFixed(1) + '%" aria-hidden="true"></i><span>' + coverText(r) + '</span></span>'; } },
+      { key: 'value', label: t('col.val') + ', ₾', num: true, hide: 'm', html: function (r) { return F.num(r.value); } },
+      { key: 'st', label: t('col.status'), value: function (r) { return ST_ORDER[r.st]; }, html: function (r) { return '<span class="pill ' + ST_CLS[r.st] + '" data-st="' + r.st + '">' + esc(t('st.' + r.st)) + '</span>'; } }
+    ],
+    total: { name: esc(t('total')) + ' · ' + rows.length, on: F.num(sum(rows, function (r) { return r.on; })), sold: F.num(sum(rows, function (r) { return r.sold; })), value: F.num(sum(rows, function (r) { return r.value; })) }
+  });
+  Kit.builtFrom($('built'), t('built'));
+}
+function openSku(o) {
+  var r = o.stock.filter(function (x) { return x.code === S.sku; })[0] || stockRows(o.a, o.b, o.s, -1).filter(function (x) { return x.code === S.sku; })[0];
+  if (!r) { Kit.state.set({ sku: '' }, { silent: true }); S.sku = ''; return; }
+  var weeks = [], end = di(END);
+  for (var w = 11; w >= 0; w--) { var b = end - w * 7, a = b - 6; weeks.push({ a: a, b: b, u: Math.round(sold(r.k, a, b, o.s)) }); }
+  var total = weeks.reduce(function (x, y) { return x + y.u; }, 0);
+  var adv = r.st === 'low' ? t('adv.low', t('days', coverText(r)), F.num(Math.max(1, Math.ceil(r.rate * 30 - r.on)))) : r.st === 'dead' ? t('adv.dead', F.gel(r.value)) : t('adv.ok', t('days', coverText(r)));
+  var d = Kit.drawer.open({
+    title: r.name, sub: r.code + ' · ' + nm(CATS[r.c]) + ' · ' + (S.s === 'all' ? t('store') + ': ' + t('all').toLowerCase() : nm(S.s)),
+    onClose: function () { if (S.sku) { S.sku = ''; Kit.state.set({ sku: '' }, { silent: true }); } },
+    html: '<dl class="dl"><dt>' + esc(t('col.status')) + '</dt><dd><span class="pill ' + ST_CLS[r.st] + '">' + esc(t('st.' + r.st)) + '</span></dd>' +
+      '<dt>' + esc(t('col.price')) + '</dt><dd>' + F.gel(r.k.price) + '</dd>' +
+      '<dt>' + esc(t('col.onhand')) + '</dt><dd>' + F.num(r.on) + '</dd>' +
+      '<dt>' + esc(t('dr.sold', o.range)) + '</dt><dd>' + F.num(r.sold) + ' ' + esc(t('pcs')) + '</dd>' +
+      '<dt>' + esc(t('col.cover')) + '</dt><dd>' + coverText(r) + '</dd>' +
+      '<dt>' + esc(t('col.val')) + '</dt><dd>' + F.gel(r.value) + '</dd></dl>' +
+      '<p class="advice">' + adv + '</p>' +
+      '<div id="dr-chart"><div class="dr-h"><h3>' + esc(t('dr.weeks')) + '</h3><span class="panel-a"></span></div><div data-view="chart" id="dr-weeks"></div></div>' +
+      (o.s < 0 ? '<h3>' + esc(t('dr.stores')) + '</h3><div id="dr-stores"></div>' : '')
+  });
+  Kit.chart.bars(d.body.querySelector('#dr-weeks'), { x: weeks.map(function (w) { return dt(w.a); }), grain: 'week', height: 150, yKind: 'num', ticks: 3,
+    series: [{ name: t('dr.weeks'), values: weeks.map(function (w) { return w.u; }) }], ariaLabel: t('dr.aria', r.name, F.num(total)),
+    tooltip: function (i) { return { title: rangeText(weeks[i].a, weeks[i].b, true), rows: [{ name: t('col.sold'), value: F.num(weeks[i].u), color: 'var(--d-primary-fill)' }] }; } });
+  Kit.asTable(d.body.querySelector('#dr-chart'), { id: 'sku-weeks', actions: d.body.querySelector('#dr-chart .panel-a'), columns: [{ label: t('week') }, { label: t('col.sold'), num: true }],
+    rows: weeks.map(function (w) { return [rangeText(w.a, w.b, true), F.num(w.u)]; }) });
+  if (o.s < 0) Kit.table(d.body.querySelector('#dr-stores'), {
+    rows: STORES.map(function (k, i) { var u = sold(r.k, o.a, o.b, i) / (o.b - o.a + 1), on = ONHAND[r.k.i][i]; return { key: k, on: on, cover: u > 0 ? on / u : (on ? 9999 : 0) }; }),
+    sort: { key: 'on', dir: 'desc' },
+    columns: [{ key: 'key', label: t('col.store'), html: function (x) { return esc(nm(x.key)); } }, { key: 'on', label: t('col.onhand'), num: true, html: function (x) { return F.num(x.on); } },
+      { key: 'cover', label: t('col.cover'), num: true, html: function (x) { return coverText(x); } }]
+  });
+}
+
+/* =====================================================================================
+   9. CSV, render cycle
+   ===================================================================================== */
+function exportCSV() {
+  var o = compute(), rows;
+  if (S.tab === 'stock') {
+    rows = [[t('col.sku'), 'SKU', t('col.cat'), t('col.onhand'), t('col.sold'), t('col.cover'), t('col.val') + ', ₾', t('col.status')]]
+      .concat(o.stock.map(function (r) { return [r.name, r.code, nm(CATS[r.c]), r.on, r.sold, Math.min(999, Math.floor(r.cover)), r.value, t('st.' + r.st)]; }));
+  } else if (S.tab === 'cats') {
+    rows = [[t('col.store')].concat(CATS.map(nm), [t('total')])].concat(STORES.map(function (k, i) { return [nm(k)].concat(CATS.map(function (_, j) { return agg(o.a, o.b, i, j).rev; }), [agg(o.a, o.b, i, -1).rev]); }));
+  } else {
+    rows = [[t(o.P.grain === 'day' ? 'csv.date' : 'csv.period'), o.curName + ', ₾', o.cmpName + ', ₾']].concat(o.bk.map(function (b) { return [bucketText(b, o.P.grain, true), b.cur.rev, b.base.rev]; }));
+  }
+  Kit.exportCSV(rows, 'elektrodemo-' + S.tab + '-' + S.p);
+}
+function render() {
+  S = Kit.state.get(); clean();
+  var o = compute();
+  Kit.rerender(document.body, function () {
+    chrome(o);
+    if (S.tab === 'cats') viewCats(o); else if (S.tab === 'stock') viewStock(o); else viewOverview(o);
+  });
+  if (S.sku && !Kit.drawer.isOpen()) openSku(o);
+  window.__retail = { state: S, data: o, agg: agg, stockRows: stockRows };
+}
+var VISUAL_ONLY = ['theme', 'sort', 'csort', 'sku', 'q'];
+Kit.state.onChange(function (s, changed) {
+  if (changed.length === 1 && changed[0] === 'sku' && !s.sku) { Kit.drawer.close(); return; }
+  render();
+  if (changed.some(function (k) { return VISUAL_ONLY.indexOf(k) < 0; })) Kit.flash(main);
+});
+['(min-width:1024px)', '(min-width:640px)'].forEach(function (q) { matchMedia(q).addEventListener('change', function () { render(); }); });
+Kit.onLang(function () { if (Kit.drawer.isOpen()) { var k = S.sku; Kit.drawer.close(); Kit.state.set({ sku: k }, { silent: true }); } render(); });
+render();
+Kit.endBand();
+})();
 </script>
 </body>
 </html>

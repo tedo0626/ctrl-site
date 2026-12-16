@@ -1,0 +1,262 @@
+{
+  "defaults": {
+    "viewport": { "width": 1280, "height": 800 },
+    "dsf": 2,
+    "quality": 82,
+    "hide": ["#ctrl-bar"]
+  },
+  "shots": [
+    {
+      "name": "retail-home-hero",
+      "url": "demos/retail/",
+      "viewport": { "width": 1144, "height": 800 },
+      "selector": ["#kpis", "#p-trend", "#p-stores"],
+      "pad": [10, 12, 12, 12]
+    },
+    {
+      "name": "retail-home-hero-l2",
+      "url": "demos/retail/",
+      "viewport": { "width": 1040, "height": 800 },
+      "selector": ["#kpis", "#p-trend", "#p-stores"],
+      "pad": [10, 12, 12, 12]
+    },
+    {
+      "name": "retail-home-hero-l1",
+      "url": "demos/retail/",
+      "viewport": { "width": 919, "height": 800 },
+      "selector": ["#kpis", "#p-trend"],
+      "pad": [10, 12, 12, 12]
+    },
+    {
+      "name": "retail-home-hero-t2",
+      "url": "demos/retail/",
+      "viewport": { "width": 776, "height": 800 },
+      "selector": ["#kpis", "#p-trend"],
+      "pad": [10, 12, 12, 12]
+    },
+    {
+      "name": "retail-home-hero-t1",
+      "url": "demos/retail/",
+      "viewport": { "width": 592, "height": 800 },
+      "selector": ["#kpis", "#p-trend"],
+      "pad": [10, 12, 12, 12]
+    },
+    {
+      "name": "retail-home-hero-p",
+      "url": "demos/retail/",
+      "viewport": { "width": 554, "height": 844 },
+      "selector": "#p-trend",
+      "pad": 0,
+      "css": "#p-trend{border-radius:0!important}"
+    },
+    {
+      "name": "retail-home-hero-m",
+      "url": "demos/retail/",
+      "viewport": { "width": 382, "height": 844 },
+      "selector": "#p-trend",
+      "pad": 0,
+      "css": "#p-trend{border-radius:0!important}"
+    },
+    {
+      "name": "retail-home-findings",
+      "url": "demos/retail/",
+      "viewport": { "width": 691, "height": 800 },
+      "selector": "#p-find",
+      "pad": 0,
+      "css": "#p-find{border-radius:0!important}"
+    },
+    {
+      "name": "retail-home-findings-t",
+      "url": "demos/retail/",
+      "viewport": { "width": 544, "height": 800 },
+      "selector": "#p-find",
+      "pad": 0,
+      "css": "#p-find{border-radius:0!important}"
+    },
+    {
+      "name": "retail-home-stores",
+      "url": "demos/retail/",
+      "viewport": { "width": 787, "height": 800 },
+      "selector": "#p-stores",
+      "pad": 0,
+      "css": "#p-stores{border-radius:0!important}"
+    },
+    {
+      "name": "retail-home-stores-l",
+      "url": "demos/retail/",
+      "viewport": { "width": 640, "height": 800 },
+      "selector": "#p-stores",
+      "pad": 0,
+      "css": "#p-stores{border-radius:0!important}"
+    },
+    {
+      "name": "distribution-home",
+      "url": "demos/distribution/",
+      "viewport": { "width": 787, "height": 800 },
+      "selector": "#p-aging",
+      "pad": 0,
+      "size": { "width": 739, "height": 426 },
+      "css": "#p-aging{border-radius:0!important}"
+    },
+    {
+      "name": "distribution-home-l",
+      "url": "demos/distribution/",
+      "viewport": { "width": 640, "height": 800 },
+      "selector": "#p-aging",
+      "pad": 0,
+      "size": { "width": 592, "height": 445 },
+      "css": "#p-aging{border-radius:0!important}"
+    },
+    {
+      "name": "explorer-home",
+      "url": "demos/explorer/",
+      "viewport": { "width": 787, "height": 800 },
+      "selector": "#p-viz",
+      "pad": 0,
+      "css": "#p-viz{border-radius:0!important}#c-viz .hb>:nth-child(n+8){display:none!important}"
+    },
+    {
+      "name": "explorer-home-l",
+      "url": "demos/explorer/",
+      "viewport": { "width": 640, "height": 800 },
+      "selector": "#p-viz",
+      "pad": 0,
+      "css": "#p-viz{border-radius:0!important}#c-viz .hb>:nth-child(n+8){display:none!important}"
+    },
+    {
+      "name": "explorer-1c-bars",
+      "url": "demos/explorer/",
+      "viewport": { "width": 1174, "height": 900 },
+      "selector": "#p-viz",
+      "pad": -3
+    },
+    {
+      "name": "explorer-1c-bars-w",
+      "url": "demos/explorer/",
+      "viewport": { "width": 1030, "height": 900 },
+      "selector": "#p-viz",
+      "pad": -3
+    },
+    {
+      "name": "explorer-1c-bars-l",
+      "url": "demos/explorer/",
+      "viewport": { "width": 966, "height": 900 },
+      "selector": "#p-viz",
+      "pad": -3
+    },
+    {
+      "name": "explorer-1c-bars-p",
+      "url": "demos/explorer/",
+      "viewport": { "width": 774, "height": 900 },
+      "selector": "#p-viz",
+      "pad": -3
+    },
+    {
+      "name": "explorer-1c-bars-t",
+      "url": "demos/explorer/",
+      "viewport": { "width": 646, "height": 900 },
+      "selector": "#p-viz",
+      "pad": -3
+    },
+    {
+      "name": "explorer-1c-bars-m",
+      "url": "demos/explorer/",
+      "viewport": { "width": 388, "height": 844 },
+      "selector": "#p-viz",
+      "pad": -3
+    },
+    {
+      "name": "explorer-1c-bars-s",
+      "url": "demos/explorer/",
+      "viewport": { "width": 358, "height": 780 },
+      "selector": "#p-viz",
+      "pad": -3
+    },
+    {
+      "name": "retail-home-findings-m",
+      "url": "demos/retail/",
+      "viewport": { "width": 382, "height": 844 },
+      "selector": "#p-find",
+      "pad": 0,
+      "css": "#p-find{border-radius:0!important}"
+    },
+    {
+      "name": "retail-home-hero-s",
+      "url": "demos/retail/",
+      "viewport": { "width": 352, "height": 780 },
+      "selector": "#p-trend",
+      "pad": 0,
+      "css": "#p-trend{border-radius:0!important}"
+    },
+    {
+      "name": "retail-home-findings-s",
+      "url": "demos/retail/",
+      "viewport": { "width": 352, "height": 780 },
+      "selector": "#p-find",
+      "pad": 0,
+      "css": "#p-find{border-radius:0!important}"
+    },
+    {"name": "dash-hero-m", "url": "demos/retail/", "viewport": {"width": 382, "height": 844}, "selector": "#kpis", "pad": 0, "css": "#kpis{border-radius:0!important}"},
+    {"name": "dash-hero-s", "url": "demos/retail/", "viewport": {"width": 352, "height": 780}, "selector": "#kpis", "pad": 0, "css": "#kpis{border-radius:0!important}"},
+    {"name": "dash-q-cats", "url": "demos/retail/#tab=cats&mx=growth", "viewport": {"width": 691, "height": 800}, "selector": "#p-mx", "pad": 0, "css": "#p-mx{border-radius:0!important}.mx{min-width:0!important;width:100%!important}.mx col:nth-child(n+5):not(:nth-child(8)),.mx th:nth-child(n+5):not(:nth-child(8)),.mx td:nth-child(n+5):not(:nth-child(8)){display:none!important}"},
+    {"name": "dash-q-cats-m", "url": "demos/retail/#tab=cats&mx=growth", "viewport": {"width": 382, "height": 844}, "selector": "#p-mx", "pad": 0, "css": "#p-mx{border-radius:0!important}.mx{min-width:0!important;width:100%!important}.mx col.c-s{width:100px!important}.mx col:nth-child(n+2):not(:nth-child(3)):not(:nth-child(8)),.mx th:nth-child(n+2):not(:nth-child(3)):not(:nth-child(8)),.mx td:nth-child(n+2):not(:nth-child(3)):not(:nth-child(8)){display:none!important}"},
+    {"name": "dash-q-cats-s", "url": "demos/retail/#tab=cats&mx=growth", "viewport": {"width": 352, "height": 780}, "selector": "#p-mx", "pad": 0, "css": "#p-mx{border-radius:0!important}.mx{min-width:0!important;width:100%!important}.mx col.c-s{width:92px!important}.mx col:nth-child(n+2):not(:nth-child(3)):not(:nth-child(8)),.mx th:nth-child(n+2):not(:nth-child(3)):not(:nth-child(8)),.mx td:nth-child(n+2):not(:nth-child(3)):not(:nth-child(8)){display:none!important}"},
+    {"name": "dash-q-dead", "url": "demos/retail/#tab=stock&st=dead", "viewport": {"width": 691, "height": 800}, "selector": "#p-stock", "pad": 0, "css": "#p-stock{border-radius:0!important}#p-stock th:last-child,#p-stock td:last-child{display:none!important}"},
+    {"name": "dash-q-dead-m", "url": "demos/retail/#tab=stock&st=dead", "viewport": {"width": 382, "height": 844}, "selector": "#p-stock", "pad": 0, "css": "#p-stock{border-radius:0!important}"},
+    {"name": "dash-q-dead-s", "url": "demos/retail/#tab=stock&st=dead", "viewport": {"width": 352, "height": 780}, "selector": "#p-stock", "pad": 0, "css": "#p-stock{border-radius:0!important}#st-seg button:nth-child(n+4){display:none!important}"},
+    {"name": "dash-q-debt", "url": "demos/distribution/#aging=60", "viewport": {"width": 691, "height": 800}, "selector": "#p-ledger", "pad": 0, "css": "#p-ledger{border-radius:0!important}#p-ledger .ld-tools{display:none!important}"},
+    {"name": "dash-q-debt-m", "url": "demos/distribution/#aging=60", "viewport": {"width": 382, "height": 844}, "selector": "#p-ledger", "pad": 0, "css": "#p-ledger{border-radius:0!important}#p-ledger .ld-tools,#p-ledger .ld-call-m{display:none!important}"},
+    {"name": "dash-q-debt-s", "url": "demos/distribution/#aging=60", "viewport": {"width": 352, "height": 780}, "selector": "#p-ledger", "pad": 0, "css": "#p-ledger{border-radius:0!important}#p-ledger .ld-tools,#p-ledger .ld-call-m{display:none!important}"},
+    {"name": "dash-q-plan", "url": "demos/live/#run=0", "viewport": {"width": 691, "height": 800}, "selector": "#p-stores", "pad": 0, "css": "#p-stores{border-radius:0!important}"},
+    {"name": "dash-q-plan-m", "url": "demos/live/#run=0", "viewport": {"width": 382, "height": 844}, "selector": "#p-stores", "pad": 0, "css": "#p-stores{border-radius:0!important}#c-stores .sb-row:nth-child(n+6){display:none!important}"},
+    {"name": "dash-q-plan-s", "url": "demos/live/#run=0", "viewport": {"width": 352, "height": 780}, "selector": "#p-stores", "pad": 0, "css": "#p-stores{border-radius:0!important}#c-stores .sb-row:nth-child(n+6){display:none!important}"},
+    {"name": "dash-q-staff", "url": "demos/cafe/#m=staff", "viewport": {"width": 691, "height": 800}, "selector": "#p-heat", "pad": 0, "css": "#p-heat{border-radius:0!important}"},
+    {"name": "dash-q-staff-m", "url": "demos/cafe/#m=staff", "viewport": {"width": 382, "height": 844}, "selector": "#p-heat", "pad": 0, "css": "#p-heat{border-radius:0!important}#hm-wrap{clip-path:inset(0 22.5px 0 0)}", "actions": [{"eval": "document.querySelector('#hm-wrap').scrollLeft=0"}, {"wait": 150}]},
+    {"name": "dash-q-staff-s", "url": "demos/cafe/#m=staff", "viewport": {"width": 352, "height": 780}, "selector": "#p-heat", "pad": 0, "css": "#p-heat{border-radius:0!important}.scale-n i{width:27px!important}#hm-wrap{clip-path:inset(0 38.7px 0 0)}", "actions": [{"eval": "document.querySelector('#hm-wrap').scrollLeft=0"}, {"wait": 150}]},
+    {"name": "dash-q-order", "url": "demos/stock/", "viewport": {"width": 691, "height": 800}, "selector": "#p-lines", "pad": 0, "css": "#p-lines{border-radius:0!important}#c-lines .oc:nth-child(n+9){display:none!important}"},
+    {"name": "dash-q-order-m", "url": "demos/stock/", "viewport": {"width": 382, "height": 844}, "selector": "#p-lines", "pad": 0, "css": "#p-lines{border-radius:0!important}#c-lines .oc:nth-child(n+5),#st-seg button:nth-child(n+4){display:none!important}"},
+    {"name": "dash-q-order-s", "url": "demos/stock/", "viewport": {"width": 352, "height": 780}, "selector": "#p-lines", "pad": 0, "css": "#p-lines{border-radius:0!important}#c-lines .oc:nth-child(n+5),#st-seg button:nth-child(n+4){display:none!important}"},
+    {"name": "dash-q-report", "url": "demos/explorer/#c=cat", "viewport": {"width": 691, "height": 800}, "selector": "#p-viz", "pad": 0, "css": "#p-viz{border-radius:0!important}"},
+    {"name": "dash-q-report-m", "url": "demos/explorer/#c=cat", "viewport": {"width": 382, "height": 844}, "selector": "#p-viz", "pad": 0, "css": "#p-viz{border-radius:0!important}"},
+    {"name": "dash-q-report-s", "url": "demos/explorer/#c=cat", "viewport": {"width": 352, "height": 780}, "selector": "#p-viz", "pad": 0, "css": "#p-viz{border-radius:0!important}"},
+    {"name": "dash-c-sales", "url": "demos/retail/", "viewport": {"width": 389, "height": 844}, "selector": "#p-cats", "pad": 0, "css": "#p-cats{border-radius:0!important;min-height:480px!important}"},
+    {"name": "dash-c-sales-s", "url": "demos/retail/", "viewport": {"width": 352, "height": 844}, "selector": "#p-cats", "pad": 0, "css": "#p-cats{border-radius:0!important}#p-cats th:last-child,#p-cats td:last-child{display:none!important}"},
+    {"name": "dash-c-stock", "url": "demos/stock/", "viewport": {"width": 389, "height": 844}, "selector": "#p-chart", "pad": 0, "css": "#p-chart{border-radius:0!important;min-height:480px!important}#why,#p-chart .panel-a{display:none!important}"},
+    {"name": "dash-c-stock-s", "url": "demos/stock/", "viewport": {"width": 352, "height": 844}, "selector": "#p-chart", "pad": 0, "css": "#p-chart{border-radius:0!important}#why,#p-chart .panel-a{display:none!important}"},
+    {"name": "dash-c-cash", "url": "demos/distribution/", "viewport": {"width": 389, "height": 844}, "selector": "#p-fc", "pad": 0, "css": "#p-fc{border-radius:0!important;min-height:480px!important}"},
+    {"name": "dash-c-cash-s", "url": "demos/distribution/", "viewport": {"width": 352, "height": 844}, "selector": "#p-fc", "pad": 0, "css": "#p-fc{border-radius:0!important}"},
+    {"name": "dash-tv", "url": "demos/live/#run=0&tv=1", "viewport": {"width": 1209, "height": 680}, "selector": [".chead", "#p-hours", "#p-stores"], "pad": 16, "hide": ["#ctrl-bar", "#tv-exit"]},
+    {"name": "dash-tv-l", "url": "demos/live/#run=0&tv=1", "viewport": {"width": 978, "height": 550}, "selector": [".chead", "#p-hours", "#p-stores"], "pad": 16, "hide": ["#ctrl-bar", "#tv-exit"]},
+    {"name": "dash-tv-m", "url": "demos/live/#run=0&tv=1", "viewport": {"width": 1209, "height": 680}, "selector": "#kpis", "pad": 8, "size": {"width": 350, "height": 178}, "hide": ["#ctrl-bar", "#tv-exit"]},
+    {"name": "dash-office", "url": "demos/live/#run=0", "viewport": {"width": 771, "height": 800}, "selector": ["#fbar", "#kpis", "#p-alerts"], "pad": [0, -16, 8, -16]},
+    {"name": "dash-office-m", "url": "demos/live/#run=0", "viewport": {"width": 771, "height": 800}, "selector": ["#fbar", "#kpis"], "pad": [0, -16, 12, -16], "size": {"width": 350, "height": 283}, "css": "#kpis{width:688px!important}"},
+    {"name": "dash-office-s", "url": "demos/live/#run=0", "viewport": {"width": 771, "height": 800}, "selector": ["#fbar", "#kpis"], "pad": [0, -16, 12, -16], "size": {"width": 320, "height": 283}, "css": "#kpis{width:628px!important}"},
+    {"name": "dash-phone", "url": "demos/live/#run=0", "viewport": {"width": 373, "height": 844}, "selector": "#kpis", "pad": [14, 8, 10, 8]},
+    {"name": "dash-phone-s", "url": "demos/live/#run=0", "viewport": {"width": 336, "height": 780}, "selector": "#kpis", "pad": [14, 8, 10, 8]},
+    { "name": "retail-card", "url": "demos/retail/", "viewport": { "width": 384, "height": 844 }, "selector": "#c-trend svg.ch", "pad": [8, 12, 8, 12], "size": { "width": 352, "height": 236 } },
+    { "name": "retail-thumb", "url": "demos/retail/", "viewport": { "width": 384, "height": 844 }, "selector": "#c-trend", "pad": [8, 12, 0, 12], "size": { "width": 96, "height": 60 }, "fit": "scale" },
+    { "name": "live-card", "url": "demos/live/#run=0", "viewport": { "width": 384, "height": 844 }, "selector": "#c-stores", "pad": [26, 12, 0, 12], "size": { "width": 352, "height": 236 }, "css": "#p-stores .panel-h,#c-stores .sb-row:nth-child(n+3){visibility:hidden}#c-stores .sb-row:nth-child(2){border-bottom-color:transparent}" },
+    { "name": "live-thumb", "url": "demos/live/#run=0", "viewport": { "width": 384, "height": 844 }, "selector": "#c-stores", "pad": [8, 12, 0, 12], "size": { "width": 96, "height": 60 }, "fit": "scale" },
+    { "name": "distribution-card", "url": "demos/distribution/", "viewport": { "width": 384, "height": 844 }, "selector": "#c-aging", "pad": [10, 12, 0, 12], "size": { "width": 352, "height": 236 } },
+    { "name": "distribution-thumb", "url": "demos/distribution/", "viewport": { "width": 384, "height": 844 }, "selector": "#c-aging", "pad": [8, 12, 0, 12], "size": { "width": 96, "height": 60 }, "fit": "scale" },
+    { "name": "cafe-card", "url": "demos/cafe/", "viewport": { "width": 384, "height": 844 }, "selector": "#hm-wrap", "pad": [13, 0, 0, 14], "size": { "width": 352, "height": 236 }, "css": "html,body{background:#fff!important}.panel{box-shadow:none!important}#hm thead th:nth-child(4),#hm tbody td:nth-child(4){visibility:hidden}#hm-wrap{clip-path:inset(0 24px 140px 0)}" },
+    { "name": "cafe-thumb", "url": "demos/cafe/", "viewport": { "width": 384, "height": 844 }, "selector": "#hm-wrap", "pad": [8, -8, 0, 12], "size": { "width": 96, "height": 60 }, "fit": "scale", "css": "#hm thead th:nth-child(4),#hm tbody td:nth-child(4){visibility:hidden}" },
+    { "name": "stock-card", "url": "demos/stock/", "viewport": { "width": 384, "height": 844 }, "selector": "#c-proj", "pad": [8, 12, 0, 12], "size": { "width": 352, "height": 236 } },
+    { "name": "stock-thumb", "url": "demos/stock/", "viewport": { "width": 384, "height": 844 }, "selector": "#c-proj", "pad": [8, 12, 0, 12], "size": { "width": 96, "height": 60 }, "fit": "scale" },
+    { "name": "explorer-card", "url": "demos/explorer/", "viewport": { "width": 384, "height": 844 }, "selector": "#c-viz", "pad": [10, 12, 0, 12], "size": { "width": 352, "height": 236 } },
+    { "name": "explorer-thumb", "url": "demos/explorer/", "viewport": { "width": 384, "height": 844 }, "selector": "#c-viz", "pad": [8, 12, 0, 12], "size": { "width": 96, "height": 60 }, "fit": "scale" },
+    { "name": "your-file-card", "url": "demos/your-file/#src=cafe&tab=clean", "viewport": { "width": 384, "height": 844 }, "selector": "#c-log", "pad": [24, 12, 0, 12], "size": { "width": 352, "height": 236 }, "css": "#p-log .panel-h,#c-log .lg-r:nth-of-type(n+4),#c-log .lg-h~.lg-h{visibility:hidden}" },
+    { "name": "your-file-thumb", "url": "demos/your-file/#src=cafe&tab=clean", "viewport": { "width": 384, "height": 844 }, "selector": "#c-log", "pad": [8, 12, 0, 12], "size": { "width": 96, "height": 60 }, "fit": "scale" },
+    { "name": "your-file-after", "url": "demos/your-file/#src=cafe", "viewport": { "width": 657, "height": 900 }, "selector": ["#note", "#kpis"], "pad": 8 },
+    { "name": "your-file-after-l", "url": "demos/your-file/#src=cafe", "viewport": { "width": 520, "height": 900 }, "selector": ["#note", "#kpis"], "pad": 8 },
+    { "name": "your-file-after-m", "url": "demos/your-file/#src=cafe", "viewport": { "width": 366, "height": 844 }, "selector": ["#note", "#kpis"], "pad": 8 },
+    { "name": "your-file-after-s", "url": "demos/your-file/#src=cafe", "viewport": { "width": 336, "height": 780 }, "selector": ["#note", "#kpis"], "pad": 8 },
+    { "name": "retail-card-s", "url": "demos/retail/", "viewport": { "width": 352, "height": 780 }, "selector": "#c-trend svg.ch", "pad": [8, 12, 8, 12], "size": { "width": 320, "height": 236 } },
+    { "name": "live-card-s", "url": "demos/live/#run=0", "viewport": { "width": 352, "height": 780 }, "selector": "#c-stores", "pad": [26, 12, 0, 12], "size": { "width": 320, "height": 236 }, "css": "#p-stores .panel-h,#c-stores .sb-row:nth-child(n+3){visibility:hidden}#c-stores .sb-row:nth-child(2){border-bottom-color:transparent}" },
+    { "name": "distribution-card-s", "url": "demos/distribution/", "viewport": { "width": 352, "height": 780 }, "selector": "#c-aging", "pad": [10, 12, 0, 12], "size": { "width": 320, "height": 236 } },
+    { "name": "cafe-card-s", "url": "demos/cafe/", "viewport": { "width": 352, "height": 780 }, "selector": "#hm-wrap", "pad": [13, 0, 0, 21], "size": { "width": 320, "height": 236 }, "css": "html,body{background:#fff!important}.panel{box-shadow:none!important}#hm thead th:nth-child(4),#hm tbody td:nth-child(4){visibility:hidden}#hm-wrap{clip-path:inset(0 39px 140px 0)}" },
+    { "name": "stock-card-s", "url": "demos/stock/", "viewport": { "width": 352, "height": 780 }, "selector": "#c-proj", "pad": [8, 12, 0, 12], "size": { "width": 320, "height": 236 } },
+    { "name": "explorer-card-s", "url": "demos/explorer/", "viewport": { "width": 352, "height": 780 }, "selector": "#c-viz", "pad": [10, 12, 0, 12], "size": { "width": 320, "height": 236 } },
+    { "name": "your-file-card-s", "url": "demos/your-file/#src=cafe&tab=clean", "viewport": { "width": 352, "height": 780 }, "selector": "#c-log", "pad": [40, 12, 0, 12], "size": { "width": 320, "height": 236 }, "css": "#p-log .panel-h,#c-log .lg-r:nth-of-type(n+3),#c-log .lg-h~.lg-h{visibility:hidden}" }
+  ]
+}

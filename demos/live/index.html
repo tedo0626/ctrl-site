@@ -1,223 +1,1317 @@
-<!doctype html>
-<html lang="ka">
+<!DOCTYPE html>
+<html lang="ka" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MarketDemo: დღის გაყიდვები ცოცხლად · Ctrl დემო</title>
-<meta name="description" content="ინტერაქტიული დემო: სუპერმარკეტების ქსელის დღევანდელი გაყიდვები ცოცხლად, ოფისის ტელევიზორისთვის. გამოგონილი მონაცემები.">
+<title>MarketDemo: დღის გაყიდვები რეალურ დროში · Ctrl დემო</title>
+<meta name="description" content="ინტერაქტიული დემო: სუპერმარკეტების ქსელის დღევანდელი გაყიდვები რეალურ დროში, ოფისის ტელევიზორისთვის. გამოგონილი მონაცემები.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/ctrlgo-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/demo-kit.css">
 <style>
-@font-face{font-family:NSG;font-weight:400;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-400.ttf) format('truetype')}
-@font-face{font-family:NSG;font-weight:700;font-display:swap;src:url(../../assets/fonts/NotoSansGeorgian-700.ttf) format('truetype')}
-@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:SG;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
-/* Wallboard: built to be read from across the room on an office TV. Near-black, one bright green for "ahead", amber for "behind". */
-:root{color-scheme:dark;--bg:#07090d;--p:#0f141b;--p2:#151c25;--ln:#1f2832;--tx:#e8eef5;--mu:#7d8a99;--go:#35e08e;--go2:#1b7a4d;--warn:#ffb020;--bad:#ff5d5d;--ly:#3b4756;--num:SG,NSG,system-ui,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-body{background:var(--bg);color:var(--tx);font:15px/1.4 NSG,SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 20px;border-bottom:1px solid var(--ln)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
-.brand i{width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--go) 0 70%,#1e2a35 0);display:grid;place-items:center}
-.brand i:after{content:"";width:18px;height:18px;border-radius:50%;background:var(--bg)}
-.brand small{display:block;font-size:12px;font-weight:400;color:var(--mu)}
-.live{display:inline-flex;align-items:center;gap:7px;font:700 12px var(--num);letter-spacing:.12em;color:var(--go);padding:4px 10px;border:1px solid var(--go2);border-radius:99px}
-.live:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--go);animation:pulse 1.4s infinite}
-.paused .live{color:var(--mu);border-color:var(--ln)}.paused .live:before{background:var(--mu);animation:none}
-@keyframes pulse{50%{opacity:.25}}
-.clock{font:700 34px/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.ctl{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.seg{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
-.seg button{padding:7px 11px;font:700 13px var(--num);color:var(--mu)}
-.seg button[aria-pressed=true]{background:var(--p2);color:var(--tx)}
-.ib{border:1px solid var(--ln);border-radius:10px;padding:7px 12px;font-size:13px;color:var(--mu)}
-.ib:hover{color:var(--tx)}
-:focus-visible{outline:2px solid var(--go);outline-offset:2px}
-main{padding:16px 20px 24px;display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
-.p{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:16px 18px}
-.p h2{font-size:13px;font-weight:700;color:var(--mu);margin-bottom:12px;display:flex;justify-content:space-between;gap:10px}
-.p h2 span{font-weight:400}
-.kpi{grid-column:span 3}
-.kpi .v{font:700 clamp(30px,3.4vw,52px)/1.05 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.kpi .v small{font-size:.45em;color:var(--mu);font-weight:500;margin-left:4px}
-.kpi .d{margin-top:8px;font:700 14px var(--num)}
-.up{color:var(--go)}.dn{color:var(--bad)}.wa{color:var(--warn)}
-.prog{height:10px;border-radius:6px;background:var(--p2);margin-top:12px;position:relative;overflow:hidden}
-.prog i{position:absolute;inset:0 auto 0 0;background:var(--go);border-radius:6px;transition:width .6s}
-.prog b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx);opacity:.8}
-.hours{grid-column:span 8}
-.feed{grid-column:span 4;grid-row:span 2;display:flex;flex-direction:column}
-.stores{grid-column:span 8}
-.prod{grid-column:span 5}
-.alerts{grid-column:span 7}
-@media(max-width:1100px){.kpi{grid-column:span 6}.hours,.stores,.feed,.prod,.alerts{grid-column:span 12}.feed{grid-row:auto}}
-@media(max-width:560px){main{padding:12px;gap:10px}.kpi{grid-column:span 12}.clock{font-size:26px}.top{padding:12px}}
-svg{display:block;width:100%}
-.lg{display:flex;gap:16px;font-size:12px;color:var(--mu);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tile{background:var(--p2);border-radius:12px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;border:1px solid transparent;transition:border-color .4s}
-.tile.flash{border-color:var(--go2)}
-.ring{grid-row:span 3;width:58px;height:58px}
-.tile .n{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .r{font:700 20px var(--num);font-variant-numeric:tabular-nums}
-.tile .s{font:500 12px var(--num)}
-.ticker{flex:1;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-height:260px}
-.rc{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:var(--p2);font-size:13px;animation:in .45s cubic-bezier(.2,.9,.3,1)}
-.rc.big{box-shadow:inset 3px 0 0 var(--warn)}
-.rc time{font:500 12px var(--num);color:var(--mu)}
-.rc em{font-style:normal;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rc b{font:700 15px var(--num);font-variant-numeric:tabular-nums}
-.rc.old{animation:none}
-@keyframes in{from{opacity:0;transform:translateY(-12px)}}
-.row{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
-.bar{height:12px;border-radius:6px;background:var(--p2);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--go2),var(--go));border-radius:6px;transition:width .6s}
-.row b{font:700 14px var(--num);font-variant-numeric:tabular-nums;min-width:5.5em;text-align:right}
-.al{display:grid;gap:8px}
-.al div{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:baseline;padding:9px 12px;border-radius:10px;background:var(--p2);font-size:14px;animation:in .45s}
-.al time{font:500 12px var(--num);color:var(--mu)}
-.al i{font-style:normal;font:700 11px var(--num);padding:2px 7px;border-radius:6px;letter-spacing:.04em}
-.al .w i{background:#3a2a0a;color:var(--warn)}.al .g i{background:#0f3323;color:var(--go)}.al .b i{background:#3a1414;color:var(--bad)}
-.empty{color:var(--mu);font-size:13px;padding:6px 0}
-.foot{grid-column:span 12;color:var(--mu);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* MarketDemo personality: a dark wallboard. Mint is the client colour and the primary series (spec §3.2, dark). */
+:root{--client:#3ED6A6}
+
+/* header status: live dot, clock, date */
+.lv{display:flex;align-items:baseline;justify-content:flex-end;gap:var(--s-1) var(--s-3)}
+.lv-st{display:inline-flex;align-items:center;gap:6px;font:500 var(--d-14)/1.2 var(--sans);color:var(--d-text);white-space:nowrap}
+.lv-st .dot{background:var(--d-primary)}
+.lv-st.is-off .dot{background:none;box-shadow:inset 0 0 0 1.5px var(--d-tick)}
+.lv-st,.lv-clock{flex:none}
+.lv-clock{font:600 var(--d-20)/1.2 var(--sans);color:var(--d-text)}
+@media (max-width:1023px){.lv{justify-content:flex-start}}
+@media (max-width:639px){.lv{flex-wrap:wrap}.lv-date{flex-basis:100%}}
+.tv-pg{display:none}
+
+/* filter bar: run button and the clock slider */
+#f-run{min-width:5.8em}
+.rng{flex:none;display:inline-flex;align-items:center;gap:var(--s-2);height:32px;padding:0 var(--s-3);border-radius:var(--r-1);background:var(--d-panel);box-shadow:0 0 0 1px var(--d-rule);white-space:nowrap;transition:box-shadow 150ms ease}
+.rng:hover{box-shadow:0 0 0 1px var(--d-zero)}
+.rng:focus-within{outline:2px solid var(--d-focus);outline-offset:2px}
+.rng > span:first-child{color:var(--d-tick)}
+.rng-t{position:relative;display:block;width:148px;height:100%}
+.rng-t::before,.rng-t i{content:"";position:absolute;left:0;top:50%;height:4px;margin-top:-2px}
+.rng-t::before{right:0;background:color-mix(in srgb,var(--d-text) 16%,transparent)}
+.rng-t i{width:calc(8px + var(--p,0) * (100% - 16px));background:var(--d-text)}
+.rng input{position:relative;display:block;width:100%;height:100%;margin:0;padding:0;appearance:none;-webkit-appearance:none;background:none;outline:none;cursor:pointer}
+.rng input::-webkit-slider-runnable-track{height:4px;background:none}
+.rng input::-moz-range-track{height:4px;background:none}
+.rng input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--d-panel);box-shadow:inset 0 0 0 1.5px var(--d-text)}
+.rng input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--d-panel);box-shadow:inset 0 0 0 1.5px var(--d-text)}
+.rng output{min-width:2.9em;text-align:right;font-weight:500}
+.sheet .rng{display:flex;height:48px}.sheet .rng-t{flex:1;width:auto}
+@media (hover:none){.rng{height:44px}}
+@media (max-width:1279px){.rng-t{width:96px}}
+@media (max-width:1215px){.fbar #f-chips{display:none}}   /* the store select already names the filter */
+@media (max-width:899px){#f-tv{display:none}}
+@media (max-width:379px){.fbar #f-run{min-width:44px;padding:0 var(--s-2)}}
+
+/* alert strip: at most two alerts; vermillion only for real exceptions */
+.al{display:flex;align-items:center;gap:var(--s-2) var(--s-5);padding-block:var(--s-3)}
+.al-h{flex:none;font:500 var(--d-sm)/1.4 var(--sans);color:var(--d-tick)}
+.al-l{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2) var(--s-5);margin:0;padding:0;list-style:none}
+.al-l.is-one{grid-template-columns:minmax(0,1fr)}
+.al-i{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:var(--s-2);align-items:baseline}
+.al-i + .al-i{padding-left:var(--s-5);border-left:1px solid var(--d-rule)}
+.al-g{display:inline-grid;place-items:center;align-self:center;width:18px;height:18px;border-radius:var(--r-1);font:600 var(--d-sm)/1 var(--sans);color:var(--d-flat)}
+.al-g.bad{background:var(--d-bad);color:var(--d-panel)}
+.al-g.good{color:var(--d-good)}
+.al-g.good::before,.al-g.flat::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.al-i time{color:var(--d-tick)}
+.al-i.is-bad p{color:var(--d-bad);font-weight:500}
+.al-e{color:var(--d-text-2)}
+.al > .link-go{flex:none;white-space:nowrap;color:var(--d-text-2)}
+@media (max-width:899px){
+  .al{flex-wrap:wrap}.al-h{flex:1}.al-l{order:3;flex-basis:100%;grid-template-columns:minmax(0,1fr)}
+  .al-i + .al-i{padding:var(--s-2) 0 0;border-left:0;border-top:1px solid var(--d-rule)}
+}
+.dr-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);margin:var(--s-5) 0 var(--s-2)}
+.dr-h h3{margin:0}
+.dr-h .link-go{color:var(--d-text-2)}
+.dr-note{margin-top:var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-1);background:var(--d-sunken);color:var(--d-text-2)}
+.dr-note b{color:var(--d-bad);font-weight:500}
+#dr-stores-h{margin:var(--s-5) 0 var(--s-2)}
+.log{margin:0;padding:0;list-style:none}
+.log .al-i{padding:var(--s-3) 0;border-top:1px solid var(--d-rule)}
+.log .al-i:first-child{border-top:0;padding-top:0}
+.log .al-i + .al-i{padding-left:0;border-left:0}
+
+/* day summary (closed state) */
+.sum-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 calc(var(--panel-pad) * -1) calc(var(--panel-pad) * -1);border-top:1px solid var(--d-rule)}
+.sum-c{padding:var(--s-3) var(--panel-pad) var(--s-4)}
+.sum-c + .sum-c{border-left:1px solid var(--d-rule)}
+.sum-l{color:var(--d-tick)}
+.sum-v{font:600 var(--d-kpi)/1.2 var(--sans);letter-spacing:-.01em;white-space:nowrap}
+.sum-v small{font-size:max(.6em,var(--d-sm));font-weight:500;color:var(--d-tick);letter-spacing:0}
+.sum-b{font-size:var(--d-sm);color:var(--d-tick)}
+@media (max-width:639px){
+  .sum-g{grid-template-columns:minmax(0,1fr);margin:0 calc(var(--s-3) * -1) calc(var(--s-4) * -1)}
+  .sum-c{padding:var(--s-3)}.sum-c + .sum-c{border-left:0;border-top:1px solid var(--d-rule)}
+  .sum-v{font-size:var(--d-20)}
+}
+
+/* hourly chart (custom SVG on the kit's chart classes) */
+.hc{font-size:var(--d-sm)}
+.hc-lw{fill:none;stroke:var(--d-compare);stroke-width:1.5}
+.hc-fc{fill:none;stroke:var(--d-primary);stroke-width:1.5;stroke-dasharray:4 3;stroke-opacity:.4}
+.hc-lw.is-dim,.hc-fc.is-dim{opacity:.45}
+.ch text.hc-x.is-now{fill:var(--d-text);font-weight:500}
+.ch-key i.k-lw{width:8px;height:8px;background:none;box-shadow:inset 0 0 0 1.5px var(--d-compare)}
+.ch-key i.k-fc{width:8px;height:8px;background:none;border:1.5px dashed color-mix(in srgb,var(--d-primary) 45%,transparent)}
+
+/* store board: bullet per store (actual, tick = plan to this minute, scale = day plan); rows filter the page */
+.sb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--s-4)}
+.sb-row{display:grid;grid-template-columns:subgrid;grid-column:1 / -1;align-items:center;min-height:51px;padding:var(--s-2) 2px;border:0;border-bottom:1px solid var(--d-rule);background:none;text-align:left;font:400 var(--d-14)/1.3 var(--sans);color:var(--d-text);transition:background-color 150ms ease}
+.sb-row:last-child{border-bottom:0}
+.sb-row:hover{background:var(--d-sunken)}
+.sb-row:focus-visible{outline-offset:-2px}
+.sb-n{display:flex;align-items:center;gap:var(--s-2);font:500 var(--d-20)/1.3 var(--sans);white-space:nowrap}
+.sb-d{min-width:4.3em;font:600 var(--d-20)/1.3 var(--sans);text-align:right;white-space:nowrap}
+.sb-p{display:none}
+.sb-row.is-on .sb-n{font-weight:600}
+.sb-row.is-context .sb-n,.sb-row.is-context .sb-d{color:var(--d-tick)}
+.sb-n .al-g{flex:none}
+.sb-row.is-context .bullet-t .bv{background:var(--d-compare)}
+@media (max-width:639px){
+  .sb{grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-3)}
+  .sb-row{row-gap:6px;padding-block:var(--s-3)}
+  .sb-m{grid-row:2;grid-column:1 / -1}
+}
+
+/* best sellers: flat bars, value in ₾, change against last week; rows open the product drawer */
+.bs{display:grid;grid-template-columns:minmax(0,auto) minmax(72px,1fr) auto;column-gap:var(--s-3)}
+.bs-head,.bs-row{display:grid;grid-template-columns:subgrid;grid-column:1 / -1;align-items:center}
+.bs-head{height:36px;font:500 var(--d-sm)/1.3 var(--sans);color:var(--d-tick);border-bottom:1px solid var(--d-zero)}
+.bs-head span:last-child{text-align:right}
+.bs-row{height:var(--row-h);padding:0;border:0;border-bottom:1px solid var(--d-rule);background:none;text-align:left;font:400 var(--d-14)/1.3 var(--sans);color:var(--d-text);transition:background-color 150ms ease}
+.bs-row:last-child{border-bottom:0}
+.bs-row:hover{background:var(--d-sunken)}
+.bs-row:focus-visible{outline-offset:-2px}
+.bs-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
+.bs-t{display:flex;align-items:center;gap:var(--s-2)}
+.bs-t i{flex:none;width:calc((100% - 4.4em) * var(--f,0));min-width:2px;height:10px;background:var(--d-primary-fill);clip-path:inset(0 round 0 2px 2px 0)}
+.bs-t span{color:var(--d-text-2);white-space:nowrap}
+.bs-d{font-weight:500;text-align:right;white-space:nowrap;min-width:5.4em}
+@media (hover:none){.bs-row{height:max(var(--row-h),44px)}}
+@media (max-width:479px){.bs{grid-template-columns:minmax(0,1fr) auto auto;column-gap:var(--s-2)}.bs-d{min-width:4.6em}.bs-t i{display:none}.bs-t,.bs-head span:nth-child(2){justify-content:flex-end;text-align:right}}
+@media (max-width:379px){.bs{column-gap:6px}}
+
+/* receipt feed */
+.fd td:first-child{color:var(--d-tick);white-space:nowrap}
+.fd tr.is-new td{color:var(--d-text);font-weight:500}
+.fd tr.is-new td:first-child{color:var(--d-text-2)}
+.fd .tag{margin-left:var(--s-2);font-size:var(--d-sm);color:var(--d-bad);font-weight:400}
+.fd td.bad{color:var(--d-bad)}
+
+/* second row: three panels on wide screens, two plus a full-width one between 1024 and 1199 */
+@media (min-width:1024px) and (max-width:1199px){#row-b > .panel{grid-column:span 6}#row-b > #p-find{grid-column:span 12}}
+@media (max-width:1023px){#row-b > #p-find{grid-column:span 12}}
+#p-best,#p-feed{display:flex;flex-direction:column}
+@media (min-width:1024px){                                  /* equal-height panels: rows share the spare height instead of leaving a hole */
+  html:not(.tv) #c-best,html:not(.tv) #c-feed{flex:1;display:flex;flex-direction:column}
+  html:not(.tv) #c-best > .bs{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(var(--row-h),1fr)}html:not(.tv) #c-best .bs-row{height:auto}
+  html:not(.tv) #c-feed > .tbl-wrap{flex:1}html:not(.tv) #c-feed .fd{height:100%}
+}
+
+/* ---------- wallboard (TV) mode: spec §2.4 sizes at 1080p, scaled with the screen; 5% safe area ---------- */
+#tv-exit{display:none}
+html.tv{--u:min(1vh,.5625vw);overflow:hidden;
+  --d-12:calc(var(--u) * 2.22);--d-13:calc(var(--u) * 2.22);--d-sm:calc(var(--u) * 2.22);--d-14:calc(var(--u) * 2.6);
+  --d-17:calc(var(--u) * 3.7);--d-20:calc(var(--u) * 3.7);--d-kpi:calc(var(--u) * 8.9);
+  --panel-pad:calc(var(--u) * 2.4);--row-h:calc(var(--u) * 5.2);--wrap:none}
+html.tv:lang(en){--d-sm:calc(var(--u) * 2.22)}
+html.tv #ctrl-bar,html.tv .fbar,html.tv .endband,html.tv #built,html.tv .panel-a,html.tv .panel-s,html.tv #p-find,html.tv .kpi-s,html.tv .kpi .bullet,html.tv .bullet-l,html.tv .lv-sim,html.tv .ch-readout{display:none}
+html.tv body{position:fixed;inset:0;display:flex;flex-direction:column;gap:calc(var(--u) * 2);padding:5vh 5vw;transform:translate(var(--sx,0px),var(--sy,0px))}
+html.tv .wrap{max-width:none;width:100%;margin-inline:0;padding-inline:0}
+html.tv .chead{border-bottom:0}
+html.tv .chead-in{min-height:0;padding:0;flex-wrap:nowrap}
+html.tv .chead-id{flex:0 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap;gap:calc(var(--u) * 1.4)}
+html.tv .chead-t{min-width:0;overflow:hidden;text-overflow:ellipsis;padding-left:calc(var(--u) * 1.4);border-left:1px solid var(--d-zero);font-size:var(--d-20)}
+html.tv .chead-m{flex:none;margin-left:auto;padding-left:calc(var(--u) * 2.4);order:0;white-space:nowrap}
+html.tv .lv{gap:calc(var(--u) * 2.4);align-items:center}
+html.tv .lv-st{font-size:var(--d-14);gap:calc(var(--u) * .8)}
+html.tv .lv-st .dot,html.tv .al-g.good::before,html.tv .al-g.flat::before{width:calc(var(--u) * 1.4);height:calc(var(--u) * 1.4)}
+html.tv .lv-date{font-size:var(--d-14)}
+html.tv .tv-pg{display:inline-flex;align-items:center;gap:calc(var(--u) * .6);font-size:var(--d-sm);color:var(--d-tick)}
+html.tv .tv-pg i{width:calc(var(--u) * 3.2);height:calc(var(--u) * .5);background:var(--d-zero)}
+html.tv .tv-pg i.is-on{background:var(--d-text)}
+html.tv .tv-pg span{margin-left:calc(var(--u) * .8)}
+html.tv main.wrap{flex:1;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:calc(var(--u) * 2);padding:0;pointer-events:none}
+html.tv main > *{margin-top:0!important}
+html.tv[data-page="1"] #row-b,html.tv[data-page="2"] #row-a{display:none}
+html.tv .grid{min-height:0;gap:calc(var(--u) * 2)}
+html.tv .grid > .col-7{grid-column:span 7}html.tv .grid > .col-5{grid-column:span 5}html.tv #row-b > .panel{grid-column:span 6}
+html.tv .panel{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:calc(var(--u) * 1.6) var(--panel-pad) calc(var(--u) * 2)}
+html.tv .panel-h{margin-bottom:calc(var(--u) * 1.2)}
+html.tv .panel-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+html.tv .panel > [data-view=chart],html.tv #c-best,html.tv #c-feed{flex:1;min-height:0}
+html.tv .kpis{grid-template-columns:1.45fr 1fr 1.05fr 1.1fr}
+html.tv .kpi{padding:calc(var(--u) * 1.6) var(--panel-pad) calc(var(--u) * 1.4)}
+html.tv .kpi-v{line-height:1.12}
+html.tv .al{flex-direction:row;padding-block:calc(var(--u) * 1.4);gap:calc(var(--u) * 2.4)}
+html.tv .al-h{display:none}
+html.tv .al-i{gap:calc(var(--u) * 1.2)}
+html.tv .al-i p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.tv .al-g{width:calc(var(--u) * 3.2);height:calc(var(--u) * 3.2)}
+html.tv .al > .link-go{display:none}
+html.tv #p-alerts.sum{padding-block:calc(var(--u) * 1.4)}
+html.tv #p-alerts.sum .panel-h,html.tv .sum-b{display:none}
+html.tv .sum-g{margin:0;border-top:0}
+html.tv .sum-c{display:flex;align-items:baseline;gap:calc(var(--u) * 1.4);padding:0 var(--panel-pad);white-space:nowrap}
+html.tv .sum-c:first-child{padding-left:0}
+html.tv .sum-l{font-size:var(--d-14)}
+html.tv .sum-v{font-size:var(--d-20);line-height:1.25}
+html.tv .sb{height:100%;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:repeat(8,minmax(0,1fr));column-gap:calc(var(--u) * 2.4)}
+html.tv .sb-row{min-height:0;padding:0}
+html.tv .sb-n{font:500 var(--d-14)/1.2 var(--sans)}
+html.tv .sb-d,html.tv .sb-p{display:block;font:600 var(--d-14)/1.2 var(--sans);text-align:right}
+html.tv .sb-p{color:var(--d-text-2);font-weight:400}
+html.tv .bullet-t{height:calc(var(--u) * 2.4)}
+html.tv .bullet-t .bv{top:25%;height:50%}
+html.tv .bullet-t .bt{width:calc(var(--u) * .3)}
+html.tv .bs{height:100%;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);column-gap:calc(var(--u) * 2.4)}
+html.tv .bs-head{height:calc(var(--u) * 4)}
+html.tv .bs-row{height:auto}
+html.tv .bs-t i{height:calc(var(--u) * 1.8)}
+html.tv .tbl-wrap{margin-inline:0;padding-inline:0;height:100%}
+html.tv .fd{height:100%}
+html.tv .tbl th{height:calc(var(--u) * 4)}
+html.tv .tbl td{height:auto;padding-block:0}
+html.tv .tbl td,html.tv .tbl th{padding-right:calc(var(--u) * 2.4)}
+html.tv .ch-key{gap:calc(var(--u) * .6) calc(var(--u) * 3);margin-bottom:calc(var(--u) * 1)}
+html.tv .ch-key i{width:calc(var(--u) * 1.6);height:calc(var(--u) * 1.6)}
+html.tv .hc-lw,html.tv .hc-fc{stroke-width:calc(var(--u) * .28)}
+html.tv .empty{min-height:0!important;height:100%}
+html.tv.tv-ui #tv-exit{display:inline-flex;position:fixed;top:calc(var(--u) * 1.2);right:calc(var(--u) * 1.6);z-index:90;height:calc(var(--u) * 4.2);padding:0 calc(var(--u) * 1.4);background:var(--d-bg)}
 </style>
 </head>
 <body>
-<script src="../../assets/demo-bar.js" data-name="MarketDemo · ცოცხალი ეკრანი"></script>
-<div class="top" id="top">
- <div class="brand"><i></i><div>MarketDemo<small id="sub"></small></div></div>
- <span class="live" id="live">LIVE</span>
- <span class="clock" id="clock">--:--</span>
- <div class="ctl">
-  <div class="seg" role="group" aria-label="speed" id="speed"><button data-s="1">×1</button><button data-s="60" aria-pressed="true">×60</button><button data-s="300">×300</button></div>
-  <button class="ib" id="pause"></button>
-  <div class="seg" role="group" aria-label="language"><button id="lka" aria-pressed="true">ქარ</button><button id="len">ENG</button></div>
-  <button class="ib" id="fs"></button>
- </div>
-</div>
-<main id="m">
- <div class="p kpi"><h2 id="k1t"></h2><div class="v" id="k1"></div><div class="d" id="k1d"></div></div>
- <div class="p kpi"><h2 id="k2t"></h2><div class="v" id="k2"></div><div class="d" id="k2d"></div></div>
- <div class="p kpi"><h2 id="k3t"></h2><div class="v" id="k3"></div><div class="d" id="k3d"></div></div>
- <div class="p kpi"><h2 id="k4t"></h2><div class="v" id="k4"></div><div class="prog"><i id="k4b"></i><b id="k4m"></b></div><div class="d" id="k4d"></div></div>
- <div class="p hours"><h2><b id="ht"></b><span id="hs"></span></h2><svg id="hc" height="230" role="img"></svg><div class="lg"><span><i style="background:var(--go)"></i><span id="lg1"></span></span><span><i style="background:var(--ly)"></i><span id="lg2"></span></span></div></div>
- <div class="p feed"><h2><b id="ft"></b><span id="fs2"></span></h2><div class="ticker" id="tk"></div></div>
- <div class="p stores"><h2><b id="stt"></b><span id="sts"></span></h2><div class="tiles" id="tiles"></div></div>
- <div class="p prod"><h2><b id="pt"></b></h2><div id="pr"></div></div>
- <div class="p alerts"><h2><b id="at"></b><span id="as"></span></h2><div class="al" id="al"></div></div>
- <div class="foot"><span id="f1"></span><span id="f2"></span></div>
-</main>
+<script src="../../assets/demo-bar.js"
+  data-name="MarketDemo" data-name-en="MarketDemo"
+  data-msg-ka="გამარჯობა! ვნახე MarketDemo-ს დემო (დღის გაყიდვები რეალურ დროში, ოფისის ეკრანისთვის). მინდა ასეთი დეშბორდი ჩემს მონაცემებზე."
+  data-msg-en="Hello! I saw the MarketDemo demo (live daily sales for the office screen). I want a dashboard like this on my own data."></script>
+
+<header class="chead">
+  <div class="wrap chead-in">
+    <div class="chead-id"><span class="chead-w">MarketDemo</span><h1 class="chead-t" id="h-title"></h1></div>
+    <div class="chead-m lv" id="h-meta">
+      <span class="tv-pg" id="tv-pg"></span>
+      <span class="lv-st" id="lv-st"><i class="dot" aria-hidden="true"></i><span id="lv-l"></span></span>
+      <span class="lv-clock num" id="lv-clock" role="timer"></span>
+      <span class="lv-date" id="lv-date"></span>
+    </div>
+  </div>
+</header>
+
+<section class="fbar" id="fbar">
+  <div class="wrap fbar-in">
+    <div id="f-speed"></div>
+    <button type="button" class="btn btn-s btn-line" id="f-run" data-fk="f-run"></button>
+    <button type="button" class="btn btn-s btn-line fbar-open" id="f-open"></button>
+    <div class="fbar-more" id="f-more">
+      <label class="rng"><span id="l-time"></span><span class="rng-t"><i id="f-time-f"></i><input type="range" id="f-time" data-fk="f-time" min="480" max="1380" step="1"></span><output id="f-time-o" class="num" for="f-time"></output></label>
+      <label class="sel"><span id="l-store"></span><select id="f-store" data-fk="f-store"></select></label>
+    </div>
+    <div class="chips" id="f-chips"></div>
+    <div class="fbar-act" id="f-act">
+      <button type="button" class="btn btn-s btn-line" id="f-tv" data-fk="f-tv"></button>
+      <button type="button" class="btn btn-s btn-line" id="f-csv" data-fk="f-csv"></button>
+      <button type="button" class="btn btn-s btn-line" id="f-link" data-fk="f-link"></button>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="main"></main>
+<button type="button" class="btn btn-s btn-line" id="tv-exit"></button>
+
+<script src="../../assets/demo-kit.js"></script>
 <script>
-(()=>{
-const T={
-ka:{sub:'სუპერმარკეტების ქსელი · დღეს',k1:'ბრუნვა დღეს, ₾',k2:'ჩეკები',k3:'საშუალო ჩეკი, ₾',k4:'დღის გეგმა',vs:'გასულ კვირასთან ამ დროს',pace:p=>`გეგმის ტემპით: ${p}`,ht:'საათების მიხედვით',hs:'დღეს და გასულ კვირას',lg1:'დღეს',lg2:'იგივე დღე, გასულ კვირას',ft:'ბოლო ჩეკები',fs:'ყველა მაღაზია',stt:'მაღაზიები',sts:'რგოლი = გეგმა ამ საათისთვის',pt:'ყველაზე გაყიდვადი დღეს',at:'რას უნდა მიაქციოთ ყურადღება',as:'ავტომატური შეტყობინებები',pause:'პაუზა',play:'გაგრძელება',fs1:'სრულ ეკრანზე',items:n=>`${n} პროდუქტი`,none:'ჯერ ყველაფერი რიგზეა.',f1:'სადემონსტრაციო მონაცემები: კომპანია, მაღაზიები და ციფრები გამოგონილია. ×60 = ერთი წუთი წამში.',f2:'წყარო: სალაროები → 1C → Ctrl, განახლება ყოველ წუთში',
- stores:['ვაკე','საბურთალო','დიდუბე','ისანი','გლდანი','ვარკეთილი','რუსთავი','მცხეთა'],
- prods:['პური, თეთრი','რძე 3,2%','კვერცხი, 10 ც','ყველი, იმერული','ქათმის ფილე','წყალი 1,5 ლ','ყავა, დაფქვილი','ბანანი, 1 კგ'],
- a:{behind:(s,p)=>`${s} ამ საათის გეგმას ${p}-ით ჩამორჩება.`,ahead:(s,p)=>`${s} გეგმას ${p}-ით უსწრებს. დღეს საუკეთესო ტემპია.`,quiet:(s,m)=>`${s}: ${m} წუთია ჩეკი არ გატარებულა. სალარო ხომ მუშაობს?`,stock:(s,p)=>`${s}: „${p}“ საღამომდე ამოიწურება მიმდინარე ტემპით.`,big:(s,v)=>`${s}: დიდი ჩეკი, ${v} ₾. სავარაუდოდ, კორპორატიული კლიენტი.`,plan:p=>`ქსელმა დღის გეგმის ${p} შეასრულა.`},tag:{w:'ყურადღება',g:'კარგი',b:'პრობლემა'},days:['კვირა','ორშაბათი','სამშაბათი','ოთხშაბათი','ხუთშაბათი','პარასკევი','შაბათი']},
-en:{sub:'Supermarket chain · today',k1:'Revenue today, ₾',k2:'Receipts',k3:'Avg. basket, ₾',k4:'Daily target',vs:'vs last week at this time',pace:p=>`On-pace target: ${p}`,ht:'By hour',hs:'today and last week',lg1:'Today',lg2:'Same day last week',ft:'Latest receipts',fs:'all stores',stt:'Stores',sts:'ring = target for this hour',pt:'Best sellers today',at:'What needs attention',as:'automatic alerts',pause:'Pause',play:'Resume',fs1:'Full screen',items:n=>`${n} items`,none:'All quiet so far.',f1:'Demo data: the company, stores and figures are invented. ×60 = one minute per second.',f2:'Source: tills → 1C → Ctrl, refreshed every minute',
- stores:['Vake','Saburtalo','Didube','Isani','Gldani','Varketili','Rustavi','Mtskheta'],
- prods:['White bread','Milk 3.2%','Eggs, 10 pcs','Imeretian cheese','Chicken fillet','Water 1.5 l','Ground coffee','Bananas, 1 kg'],
- a:{behind:(s,p)=>`${s} is ${p} behind the target for this hour.`,ahead:(s,p)=>`${s} is ${p} ahead of target, the best pace today.`,quiet:(s,m)=>`${s}: no receipt for ${m} minutes. Is the till working?`,stock:(s,p)=>`${s}: "${p}" runs out before evening at the current pace.`,big:(s,v)=>`${s}: large receipt, ${v} ₾. Probably a business customer.`,plan:p=>`The chain has reached ${p} of today's target.`},tag:{w:'WATCH',g:'GOOD',b:'ISSUE'},days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']}};
-let L='ka';try{L=localStorage.getItem('ctrl-live-l')||'ka'}catch(e){}
-const $=id=>document.getElementById(id);
-const ts=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-const fm=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,' ');
-const fp=x=>(x*100).toFixed(1).replace('.',L==='ka'?',':'.')+'%';
-let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const HW={8:.45,9:.65,10:.8,11:.9,12:1.1,13:1.2,14:1,15:.9,16:1,17:1.3,18:1.65,19:1.75,20:1.45,21:1,22:.6};
-const OPEN=8*60,CLOSE=23*60;
-const SZ=[1.25,1.15,.9,.85,1.05,.8,.95,.55];/* store size */
-const SL=[1,1.02,.97,1.01,.93,1.04,1.06,.99];/* today vs last week tendency */
-const BASKET=27.5,RPM=1.05,BM=BASKET*1.072*1.03;/* receipts per minute per size unit at weight 1 */
-const hw=m=>HW[Math.floor(m/60)]||0;
-const totW=Object.values(HW).reduce((a,b)=>a+b,0)*60;
-const target=SZ.map(z=>z*RPM*totW*BM*1.03);
-const lwMin=(i,m)=>SZ[i]*RPM*hw(m)*BM/SL[i];/* expected last week ₾ per minute */
-const S={fid:0,min:OPEN,rev:SZ.map(()=>0),rc:SZ.map(()=>0),lw:SZ.map(()=>0),hr:{},lwh:{},last:SZ.map(()=>OPEN),pr:T.ka.prods.map(()=>0),feed:[],alerts:[],said:{}};
-const PW=[.16,.15,.1,.08,.07,.14,.05,.12],PP=[1.6,3.9,5.8,14,13.5,1.3,9.9,4.6];
-function stepMinute(silent){const m=S.min,w=hw(m);
- for(let i=0;i<SZ.length;i++){
-  S.lw[i]+=lwMin(i,m);const h=Math.floor(m/60);S.lwh[h]=(S.lwh[h]||0)+lwMin(i,m);
-  let lam=SZ[i]*RPM*w*(SL[i]*(.96+.08*Math.sin(m/37+i)));
-  if(i===4&&m>14*60&&m<14*60+26)lam=0;/* a quiet till in Gldani for the demo alert */
-  let n=0;const p0=Math.exp(-lam);let p=1;do{n++;p*=R()}while(p>p0);n--;
-  for(let k=0;k<n;k++){let v=BASKET*Math.exp((R()-.5)*1.3)*(.8+R()*.4);if(R()<.0015)v*=16;
-   S.rev[i]+=v;S.rc[i]++;S.hr[h]=(S.hr[h]||0)+v;S.last[i]=m;
-   const it=Math.max(1,Math.round(v/PP[Math.floor(R()*PP.length)]/1.8));
-   for(let j=0;j<PW.length;j++)if(R()<PW[j]*1.6)S.pr[j]+=1+Math.floor(R()*2);
-   if(!silent){S.feed.unshift({id:++S.fid,m,i,v,it});if(S.feed.length>14)S.feed.pop()}
-   if(v>380)note('big'+i+m,'w',(s,x)=>T[L].a.big(s,x),i,fm(v))}
- }
- checkAlerts();
- S.min++}
-function note(key,kind,fn,i,arg){if(S.said[key])return;S.said[key]=1;S.alerts.unshift({m:S.min,kind,fn,i,arg});if(S.alerts.length>5)S.alerts.pop();renderAlerts()}
-function checkAlerts(){const m=S.min;
- SZ.forEach((_,i)=>{const pace=S.rev[i]/paceTarget(i)-1;
-  if(m%30===0&&pace<-.07&&m>10*60)note('beh'+i+Math.floor(m/120),'b',(s,p)=>T[L].a.behind(s,p),i,()=>fp(-pace));
-  if(m%45===0&&pace>.06&&m>11*60)note('ah'+i+Math.floor(m/180),'g',(s,p)=>T[L].a.ahead(s,p),i,()=>fp(pace));
-  const q=m-S.last[i];if(q>=18&&m<CLOSE-30)note('q'+i+S.last[i],'b',(s,x)=>T[L].a.quiet(s,x),i,q)});
- if(m===15*60+10)note('st1','w',(s,p)=>T[L].a.stock(s,T[L].prods[1]),2);
- const tp=sum(S.rev)/sum(target);[.25,.5,.75,1].forEach(x=>{if(tp>=x)note('pl'+x,'g',(s,p)=>T[L].a.plan(fp(x)),-1)})}
-const sum=a=>a.reduce((x,y)=>x+y,0);
-const cumW=m=>{let s=0;for(let t=OPEN;t<m;t++)s+=hw(t);return s};
-const paceTarget=i=>target[i]*cumW(S.min)/totW+1;
-/* start: open the board mid-day, the morning already played */
-const now=new Date();const tb=(now.getUTCHours()+4)%24*60+now.getUTCMinutes();
-const START=Math.min(Math.max(tb,11*60+40),20*60+30);
-while(S.min<START)stepMinute(true);
-for(let k=0;k<8;k++){/* seed the feed */const i=Math.floor(R()*SZ.length);S.feed.push({id:-k,m:S.min-k*1-Math.floor(R()*2),i,v:BASKET*Math.exp((R()-.5)*1.2),it:2+Math.floor(R()*9)})}
-/* drawing */
-const shown={rev:0,rc:0},drawn={ids:new Set()};
-function ring(p,pt){const r=24,c=2*Math.PI*r,a=Math.min(1,p),b=Math.min(1,pt);const col=p>=pt?'var(--go)':p>=pt*.95?'var(--warn)':'var(--bad)';
- return`<svg class="ring" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" fill="none" stroke="#1e2833" stroke-width="7"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c*a).toFixed(1)} ${c}" transform="rotate(-90 29 29)"/><line x1="29" y1="1" x2="29" y2="11" stroke="#e8eef5" stroke-width="2" transform="rotate(${b*360} 29 29)"/><text x="29" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#e8eef5" font-family="SG,system-ui">${Math.round(p*100)}%</text></svg>`}
-function draw(){const t=T[L],m=S.min,R1=sum(S.rev),RC=sum(S.rc),LW=sum(S.lw),TG=sum(target);
- $('clock').textContent=ts(m);
- shown.rev+=(R1-shown.rev)*.35;shown.rc+=(RC-shown.rc)*.35;
- $('k1').textContent=fm(shown.rev);$('k2').textContent=fm(shown.rc);$('k3').textContent=(R1/RC).toFixed(2).replace('.',L==='ka'?',':'.');
- const d=R1/LW-1;$('k1d').innerHTML=`<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${fp(Math.abs(d))}</span> <span style="color:var(--mu);font-weight:500">${t.vs}</span>`;
- const lwrc=LW/(BM*.99),d2=RC/lwrc-1;$('k2d').innerHTML=`<span class="${d2>=0?'up':'dn'}">${d2>=0?'▲':'▼'} ${fp(Math.abs(d2))}</span>`;
- const d3=(R1/RC)/(BM*1.01)-1;$('k3d').innerHTML=`<span class="${d3>=0?'up':'dn'}">${d3>=0?'▲':'▼'} ${fp(Math.abs(d3))}</span>`;
- const tp=R1/TG,pp=cumW(m)/totW;$('k4').innerHTML=`${Math.round(tp*100)}<small>%</small>`;$('k4b').style.width=Math.min(100,tp*100)+'%';$('k4m').style.left=Math.min(99.5,pp*100)+'%';
- $('k4d').innerHTML=`<span class="${tp>=pp?'up':'wa'}">${t.pace(Math.round(pp*100)+'%')}</span> · ${fm(TG)} ₾`;
- /* hours chart */
- const sv=$('hc'),W=sv.clientWidth||600,H=230,pd=[8,6,24,40],hs=[];for(let h=8;h<23;h++)hs.push(h);
- const mx=Math.max(...hs.map(h=>Math.max(S.hr[h]||0,(S.lwh[h]||0)*1.0,sum(SZ)*RPM*HW[h]*BM*60*1.12)));
- const bw=(W-pd[3]-pd[1])/hs.length,Y=v=>pd[0]+(H-pd[0]-pd[2])*(1-v/mx);
- let g='';for(let j=0;j<=3;j++){const v=mx*j/3;g+=`<line x1="${pd[3]}" x2="${W-pd[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1a222c"/><text x="${pd[3]-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#7d8a99" font-family="SG">${v>=1000?Math.round(v/1000)+'K':0}</text>`}
- const lwFull=h=>SZ.reduce((s,z,i)=>s+z*RPM*HW[h]*BM*60/SL[i],0);
- hs.forEach((h,k)=>{const x=pd[3]+k*bw,cur=h===Math.floor(m/60);
-  g+=`<rect x="${x+bw*.12}" y="${Y(lwFull(h))}" width="${bw*.76}" height="${H-pd[2]-Y(lwFull(h))}" fill="none" stroke="#3b4756" stroke-width="1.5" rx="3"/>`;
-  const v=S.hr[h]||0;if(v)g+=`<rect x="${x+bw*.22}" y="${Y(v)}" width="${bw*.56}" height="${H-pd[2]-Y(v)}" fill="${cur?'#35e08e':'#1fa866'}" rx="3"/>`;
-  if(k%2===0||W>700)g+=`<text x="${x+bw/2}" y="${H-7}" text-anchor="middle" font-size="11" fill="${cur?'#e8eef5':'#7d8a99'}" font-family="SG">${h}</text>`});
- sv.innerHTML=g;
- /* stores */
- $('tiles').innerHTML=SZ.map((_,i)=>{const p=S.rev[i]/target[i],pt=cumW(m)/totW,dd=S.rev[i]/S.lw[i]-1;
-  return`<div class="tile" data-i="${i}">${ring(p,pt)}<span class="n">${t.stores[i]}</span><span class="r">${fm(S.rev[i])}</span><span class="s ${dd>=0?'up':'dn'}">${dd>=0?'▲':'▼'} ${fp(Math.abs(dd))}</span></div>`}).join('');
- /* products */
- const pm=Math.max(...S.pr);$('pr').innerHTML=S.pr.map((v,j)=>({v,j})).sort((a,b)=>b.v-a.v).slice(0,6).map(x=>`<div class="row"><span>${t.prods[x.j]}</span><div class="bar"><i style="width:${(x.v/pm*100).toFixed(1)}%"></i></div><b>${fm(x.v)}</b></div>`).join('');
- /* feed: only new receipts animate */
- const top=S.feed[0]&&S.feed[0].id;if(top!==drawn.top||L!==drawn.L){const seen=drawn.ids;drawn.ids=new Set();
-  $('tk').innerHTML=S.feed.slice(0,9).map(f=>{drawn.ids.add(f.id);return`<div class="rc${f.v>150?' big':''}${seen.has(f.id)||drawn.top===undefined?' old':''}"><time>${ts(f.m)}</time><em>${t.stores[f.i]} · ${t.items(f.it)}</em><b>${f.v.toFixed(2).replace('.',L==='ka'?',':'.')} ₾</b></div>`}).join('');drawn.top=top;drawn.L=L}
+(function () {
+'use strict';
+var F = Kit.fmt, t = Kit.t, esc = Kit.esc, U = Date.UTC, NB = ' ', NBH = '‑';
+var root = document.documentElement;
+
+/* =====================================================================================
+   1. Dictionary. ‑ is a non-breaking hyphen: „13:40‑მდე“ never splits at a line end.
+   ===================================================================================== */
+Kit.dict({
+ka: {
+  title: 'დღის გაყიდვები რეალურ დროში', titleTV: 'დღის გაყიდვები', doc: ' · Ctrl დემო',
+  live: 'LIVE', paused: 'პაუზაზეა', closed: 'დღე დაიხურა', again: 'თავიდან',
+  'sim.1': 'სიმულაცია რეალური სიჩქარით', 'sim.60': 'სიმულაცია: 1 წამში 1 წუთი', 'sim.300': 'სიმულაცია: 1 წამში 5 წუთი', 'sim.closed': 'დღის მონაცემები სრულია',
+  speed: 'სიჩქარე', pause: 'პაუზა', play: 'გაშვება', time: 'დრო', 'time.hint': 'დაფის საათი · ← → 15 წუთით', store: 'მაღაზია', all: 'ყველა', allStores: 'ყველა მაღაზია',
+  tv: 'სრული ეკრანი', 'tv.exit': 'გასვლა · Esc', 'tv.p1': 'მაღაზიები', 'tv.p2': 'პროდუქტები',
+  today: 'დღეს', lwDat: 'გასულ ორშაბათს', lwVs: 'გასულ ორშაბათთან', fc: 'პროგნოზი', fcKey: 'პროგნოზი ამ ტემპით',
+  'k.rev': 'ბრუნვა დღეს', 'k.rc': 'ჩეკები', 'k.bk': 'საშუალო ჩეკი', 'k.plan': 'დღის გეგმა',
+  'k.base': function (time, v) { return 'გასულ ორშაბათს, ' + time + NBH + 'მდე: ' + v; },
+  'k.baseEnd': function (v) { return 'გასულ ორშაბათს, მთელი დღე: ' + v; },
+  'k.baseTV': function (v) { return 'გასულ ორშ.: ' + v; },
+  'k.pace': function (time, v, p) { return 'გეგმა ' + time + NBH + 'სთვის: ' + v + ' (' + p + ')'; },
+  'k.paceTV': function (v) { return 'ამ დროის გეგმა: ' + v; },
+  'k.planL': function (v) { return 'დღის გეგმა: ' + v; },
+  'al.h': 'შეტყობინებები', 'al.all': function (n) { return 'ყველა · ' + n; }, 'al.none': 'დღეს ჯერ შეტყობინება არ ყოფილა',
+  'al.noneS': function (s) { return s + ': დღეს ჯერ შეტყობინება არ ყოფილა'; },
+  'al.log': 'დღის შეტყობინებები', 'al.sub': function (time, who) { return time + NBH + 'მდე · ' + who; },
+  'a.open': 'ყველა მაღაზია გაიხსნა: 8' + NB + 'მაღაზია, 34' + NB + 'სალარო კავშირზეა',
+  'a.quiet': function (s, m) { return s + ': ' + m + NB + 'წუთია ჩეკი არ გატარებულა, სალაროები კავშირზე არ არის'; },
+  'a.back': function (s, m, r) { return s + ': სალაროები ისევ მუშაობს. დენი არ იყო ' + m + NB + 'წუთი (' + r + ')'; },
+  'a.behind': function (s, p) { return s + ' ამ დროის გეგმას ' + p + NBH + 'ით ჩამორჩება'; },
+  'a.recover': function (s, p) { return s + ': ჩამორჩენა ' + p + NBH + 'მდე შემცირდა'; }, 'a.recoverTV': function (s, p) { return s + ': ჩამორჩენა ' + p + NBH + 'მდე შემცირდა'; },
+  'a.openTV': 'ყველა მაღაზია გაიხსნა', 'a.quietTV': function (s) { return s + ': სალაროები კავშირზე არ არის'; }, 'a.backTV': function (s) { return s + ': სალაროები ისევ მუშაობს'; },
+  'a.behindTV': function (s, p) { return s + ' გეგმას ' + p + NBH + 'ით ჩამორჩება'; }, 'a.restockTV': 'ვაკე: 3 პოზიცია ისევ თაროზეა', 'a.bigTV': function (s, v) { return s + ': დიდი ჩეკი, ' + v; },
+  'a.stock': 'ვაკეში 3 პოზიცია ამოიწურა: მანდარინი, კარაქი 82%, მაწონი', 'a.stockTV': 'ვაკეში 3 პოზიცია ამოიწურა',
+  'a.restock': 'ვაკე: მიწოდება მიღებულია, სამივე პოზიცია ისევ თაროზეა',
+  'a.mile': function (p, m) { return 'გეგმის ' + p + ' შესრულდა: ' + (m === 0 ? 'ზუსტად გასული ორშაბათის დროს' : 'გასულ ორშაბათზე ' + Math.abs(m) + NB + 'წუთით ' + (m > 0 ? 'ადრე' : 'გვიან')); },
+  'a.mileTV': function (p) { return 'დღის გეგმის ' + p + ' შესრულდა'; },
+  'a.mileNo': function (p) { return 'გეგმის ' + p + ' შესრულდა: გასულ ორშაბათს ბრუნვა ამ თანხამდე ვერ ავიდა'; },
+  'a.big': function (s, v, n) { return s + ': დიდი ჩეკი, ' + v + NB + '· ' + n + NB + 'ერთეული'; },
+  'h.hours': function (time, rev, d, fc) { return time + NBH + 'მდე ' + rev + ': ' + d + ' გასულ ორშაბათთან; დღის ბოლოს მოსალოდნელია ' + fc; },
+  'h.hoursEnd': function (rev, d, peak) { return 'დღე დაიხურა ' + rev + NBH + 'ით: ' + d + ' გასულ ორშაბათთან; პიკი ' + peak; },
+  'h.hoursPre': function (plan, lw) { return 'მაღაზიები 08:00' + NBH + 'ზე იხსნება: დღის გეგმა ' + plan + ', გასულ ორშაბათს ' + lw; },
+  'h.hoursTV': function (time, d, fc) { return time + NBH + 'მდე ' + d + ' · პროგნოზი ' + fc; }, 'h.hoursTVPre': function (plan) { return 'გახსნა 08:00' + NBH + 'ზე · დღის გეგმა ' + plan; },
+  'h.hoursTVEnd': function (rev, d) { return 'დღე დაიხურა: ' + rev + ' · ' + d; },
+  'sub.hours': function (a, b, who) { return 'ბრუნვა საათების მიხედვით, 08–23 · ₾ · ' + a + ' · შედარება: ' + b + ' · ' + who; },
+  'note.now': function (time) { return 'ახლა · ' + time; }, 'note.out': 'გლდანი: დენი არ იყო 11:28–12:02', 'note.outS': 'დენი არ იყო 11:28–12:02',
+  'tip.part': function (time) { return ' · ' + time + NBH + 'მდე'; }, 'tip.jump': 'დააჭირეთ ამ საათზე გადასასვლელად',
+  'tip.to': function (time) { return 'დღეს, ' + time + NBH + 'მდე'; }, 'tip.fcH': 'საათის პროგნოზი',
+  'tip.same': function (time, v, d) { return d + ' გასულ ორშაბათთან, ' + time + NBH + 'მდე: ' + v; },
+  'tip.vs': function (d, n) { return d + ' გასულ ორშაბათთან · ' + n + ' ჩეკი'; },
+  'tip.fut': 'პროგნოზი: საათის გეგმა × ბოლო 90 წუთის ტემპი',
+  'col.hour': 'საათი', 'col.today': 'დღეს, ₾', 'col.lw': 'გასულ ორშ., ₾', 'col.fc': 'პროგნოზი, ₾', 'col.chg': 'ცვლილება', 'col.rc': 'ჩეკები', 'col.plan': 'გეგმა, ₾',
+  'h.stores': function (n, ok, worst, d) { return n + ' მაღაზიიდან ' + ok + ' გეგმაშია; ყველაზე მეტად ჩამორჩება ' + worst + ': ' + d; },
+  'h.storesOk': function (best, d) { return 'ყველა მაღაზია გეგმაშია; ყველაზე წინ არის ' + best + ': ' + d; },
+  'h.storesEarly': 'დილის მონაცემები ჯერ ცოტაა: გეგმასთან შედარება 10:00' + NBH + 'დან',
+  'h.storesEnd': function (n, done, best, p) { return (done === n ? 'ყველა მაღაზიამ შეასრულა დღის გეგმა' : done ? n + ' მაღაზიიდან ' + done + NBH + 'მა შეასრულა დღის გეგმა' : 'დღის გეგმა ვერც ერთმა მაღაზიამ ვერ შეასრულა') + '; საუკეთესოა ' + best + ': ' + p; },
+  'h.storeOne': function (s, p, d) { return s + ': დღის გეგმის ' + p + ' შესრულებულია; ამ დროის გეგმასთან ' + d; },
+  'h.storeOneEnd': function (s, p, d) { return s + ': დღის გეგმის ' + p + ' შესრულდა, გეგმასთან ' + d; },
+  'h.storesTVEarly': 'შეფასება 10:00' + NBH + 'დან', 'h.storeOneTV': function (p, d) { return 'დღის გეგმის ' + p + ' · ' + d; },
+  'h.storesTV': function (n, ok) { return n + NBH + 'დან ' + ok + ' მაღაზია გეგმაშია'; }, 'h.storesTVEnd': function (n, done) { return n + NBH + 'დან ' + done + NBH + 'მა შეასრულა გეგმა'; },
+  'sub.stores': function (act) { return 'ზოლი: ბრუნვა · ხაზი: გეგმა ამ დროისთვის · სკალა: დღის გეგმა · ' + act; },
+  'sub.storesEnd': function (act) { return 'ზოლი: ბრუნვა · ხაზი და სკალა: დღის გეგმა · ' + act; },
+  'act.filter': 'დააჭირეთ ფილტრისთვის', 'act.filterT': 'შეეხეთ ფილტრისთვის', 'act.detail': 'დააჭირეთ დეტალებისთვის', 'act.detailT': 'შეეხეთ დეტალებისთვის',
+  'is.out': 'სალაროები კავშირზე არ არის', 'is.stock': '3 პოზიცია თაროზე არ არის',
+  'st.ok': 'გეგმაშია', 'st.warn': 'ოდნავ ჩამორჩება', 'st.bad': 'ჩამორჩება', 'st.early': 'შეფასება 10:00' + NBH + 'დან',
+  'col.store': 'მაღაზია', 'col.rev': 'ბრუნვა, ₾', 'col.pace': 'გეგმა ამ დროს, ₾', 'col.dplan': 'დღის გეგმა, ₾', 'col.d': 'გეგმასთან', 'col.bk': 'საშ. ჩეკი, ₾',
+  'r.rev': 'ბრუნვა', 'r.pace': 'გეგმა ამ დროს', 'r.plan': 'დღის გეგმა', 'r.rc': 'ჩეკები', 'r.bk': 'საშუალო ჩეკი', 'r.lw': 'გასულ ორშ. ამ დროს', 'r.fc': 'დღის პროგნოზი',
+  'h.best': function (mover, d, top) { return 'ყველაზე სწრაფად იზრდება ' + mover + ': ' + d + '; ბრუნვით პირველია ' + top; },
+  'h.bestSame': function (top, rev, d) { return 'ბრუნვითაც და ზრდითაც პირველია ' + top + ': ' + d; },
+  'h.bestTV': function (mover, d) { return 'ზრდის ლიდერი: ' + mover + ' ' + d; }, 'h.bestNone': 'ყველაზე გაყიდვადი პროდუქტები',
+  'sub.best': function (time, who, act) { return 'ბრუნვა პროდუქტების მიხედვით · ' + time + NBH + 'მდე · ' + who + ' · ' + act; },
+  'col.prod': 'პროდუქტი', 'col.vsLw': 'გასულ ორშ.', 'tip.detail': 'დააჭირეთ დეტალებისთვის', pcs: 'ც',
+  'h.feed': function (n, rev) { return 'ბოლო 15 წუთში ' + n + ' ჩეკი: ' + rev; },
+  'h.feedNone': function (time) { return time + NBH + 'დან ჩეკი არ გატარებულა'; },
+  'h.feedEnd': function (n) { return 'დღეს სულ ' + n + ' ჩეკი გატარდა'; }, 'h.feedTV': 'ბოლო ჩეკები',
+  'sub.feed': function (who) { return 'უახლესი ზემოთ · ' + who; },
+  'col.time': 'დრო', 'col.items': 'ერთეული', 'col.amt': 'თანხა, ₾', ret: 'დაბრუნება', items: function (n) { return n + NB + 'ერთეული'; },
+  'f.worst': function (s, why) { return s + ' ამ დროის გეგმას ყველაზე მეტად ჩამორჩება' + (why ? ': ' + why : ''); },
+  'f.weak': function (s) { return 'ყველა მაღაზია გეგმაშია; ყველაზე სუსტია ' + s; },
+  'f.why': function (v) { return '11:28–12:02 დენი არ იყო, დაახლოებით ' + v; },
+  'f.best': function (s, bk) { return s + ' გეგმას ყველაზე მეტად უსწრებს; საშუალო ჩეკი ' + bk; },
+  'f.fc': function (p) { return 'მოსალოდნელია დღის ბოლოს ამ ტემპით: დღის გეგმის ' + p; },
+  'f.one': function (rev, pace, why) { return 'ამ დროის გეგმასთან: ' + rev + ' / ' + pace + (why ? '; ' + why : ''); },
+  'f.hour': function (rev, d) { return 'დღის საუკეთესო საათი: ' + rev + ', ' + d + ' გასულ ორშაბათთან'; },
+  'f.endWorst': function (s, v) { return s + ' დღის გეგმას ყველაზე მეტად ჩამორჩა: ' + v; },
+  'f.endBest': function (s, v) { return s + ' დღის გეგმას ყველაზე მეტად გადააჭარბა: ' + v; },
+  'f.endLw': function (v) { return 'გასულ ორშაბათთან შედარებით: ' + v; },
+  'f.endOne': function (rev, plan) { return 'დღის გეგმასთან: ' + rev + ' / ' + plan; },
+  'f.pre': 'დღის გეგმა; მაღაზიები 08:00' + NBH + 'ზე იხსნება',
+  'f.early': function (time) { return time + NBH + 'მდე გაყიდულია; გეგმასთან შედარება 10:00' + NBH + 'დან იწყება'; }, 'f.lw': function (v) { return 'გასულ ორშაბათთან ამ დროისთვის: ' + v; },
+  'sum.h': function (p) { return 'დღე დაიხურა: დღის გეგმის ' + p + ' შესრულდა'; }, 'sum.s': function (d, who) { return d + ' · ' + who + ' · 08:00–23:00'; },
+  'sum.plan': 'დღის გეგმა', 'sum.best': 'საუკეთესო მაღაზია', 'sum.hour': 'საუკეთესო საათი', 'sum.rank': 'ადგილი ქსელში',
+  'sum.rankB': 'დღის გეგმის შესრულებით, 8 მაღაზიიდან', 'sum.ofPlan': function (p) { return 'დღის გეგმის ' + p; }, 'sum.rc': function (n) { return n + ' ჩეკი'; },
+  'sum.again': 'თავიდან · 08:00',
+  'empty.pre': 'ჯერ ჩეკი არ გატარებულა: მაღაზიები 08:00' + NBH + 'ზე იხსნება', 'empty.reset': 'დაბრუნება 13:40' + NBH + 'ზე',
+  'dr.price': 'ფასი', 'dr.sold': 'გაიყიდა დღეს', 'dr.rev': 'ბრუნვა', 'dr.lw': 'გასულ ორშაბათს ამ დროისთვის', 'dr.chg': 'ცვლილება', 'dr.share': 'წილი ბრუნვაში',
+  'dr.asof': function (time, who) { return time + NBH + 'ის მდგომარეობით · ' + who; },
+  'dr.hours': 'გაყიდვა საათების მიხედვით, ც', 'dr.stores': 'მაღაზიების მიხედვით', 'dr.units': 'გაიყიდა, ც',
+  'dr.out': 'ვაკეში 13:22' + NBH + 'დან თაროზე არ არის; მიწოდებას 15:00' + NBH + 'სთვის ელოდებიან.', 'dr.outEnd': 'ვაკეში 13:22–15:08 თაროზე არ იყო.',
+  'dr.aria': function (n, u) { return n + ': დღეს გაიყიდა ' + u + ' ც'; },
+  'aria.hours': function (h, a, b) { return h + '. დღეს ' + a + ', გასულ ორშაბათს ამ დროისთვის ' + b + '.'; },
+  n: { saburtalo: 'საბურთალო', gldani: 'გლდანი', vake: 'ვაკე', didube: 'დიდუბე', isani: 'ისანი', rustavi: 'რუსთავი', varketili: 'ვარკეთილი', kutaisi: 'ქუთაისი' },
+  built: ['1C: Документ.ЧекККМ', '1C: РегистрНакопления.ТоварыНаСкладах', 'გეგმა_დეკემბერი_2026.xlsx', 'სალაროების სტატუსი (API)']
+},
+en: {
+  title: 'Live daily sales', titleTV: 'Daily sales', doc: ' · Ctrl demo',
+  live: 'LIVE', paused: 'Paused', closed: 'Day closed', again: 'Run again',
+  'sim.1': 'Simulation at real speed', 'sim.60': 'Simulation: 1 minute per second', 'sim.300': 'Simulation: 5 minutes per second', 'sim.closed': 'The day is complete',
+  speed: 'Speed', pause: 'Pause', play: 'Play', time: 'Time', 'time.hint': 'Board clock · ← → by 15 minutes', store: 'Store', all: 'All', allStores: 'all stores',
+  tv: 'Full screen', 'tv.exit': 'Exit · Esc', 'tv.p1': 'Stores', 'tv.p2': 'Products',
+  today: 'Today', lwDat: 'Last Monday', lwVs: 'vs last Monday', fc: 'Forecast', fcKey: 'Forecast at this pace',
+  'k.rev': 'Revenue today', 'k.rc': 'Receipts', 'k.bk': 'Avg. basket', 'k.plan': 'Day plan',
+  'k.base': function (time, v) { return 'Last Monday by ' + time + ': ' + v; },
+  'k.baseEnd': function (v) { return 'Last Monday, full day: ' + v; },
+  'k.baseTV': function (v) { return 'Last Mon: ' + v; },
+  'k.pace': function (time, v, p) { return 'Plan by ' + time + ': ' + v + ' (' + p + ')'; },
+  'k.paceTV': function (v) { return 'Plan by now: ' + v; },
+  'k.planL': function (v) { return 'Day plan: ' + v; },
+  'al.h': 'Alerts', 'al.all': function (n) { return 'All · ' + n; }, 'al.none': 'No alerts so far today',
+  'al.noneS': function (s) { return s + ': no alerts so far today'; },
+  'al.log': 'Today’s alerts', 'al.sub': function (time, who) { return 'Up to ' + time + ' · ' + who; },
+  'a.open': 'All stores are open: 8 stores, 34 tills online',
+  'a.quiet': function (s, m) { return s + ': no receipt for ' + m + ' minutes, the tills are offline'; },
+  'a.back': function (s, m, r) { return s + ': tills are back. The power was out for ' + m + ' minutes (' + r + ')'; },
+  'a.behind': function (s, p) { return s + ' is ' + p + ' behind the plan for this time'; },
+  'a.recover': function (s, p) { return s + ' has narrowed the gap to plan to ' + p; }, 'a.recoverTV': function (s, p) { return s + ': gap to plan down to ' + p; },
+  'a.openTV': 'All stores are open', 'a.quietTV': function (s) { return s + ': the tills are offline'; }, 'a.backTV': function (s) { return s + ': tills are back'; },
+  'a.behindTV': function (s, p) { return s + ' is ' + p + ' behind plan'; }, 'a.restockTV': 'Vake: 3 SKUs back on the shelf', 'a.bigTV': function (s, v) { return s + ': large receipt, ' + v; },
+  'a.stock': 'Vake: 3 SKUs are out of stock: tangerines, butter 82%, matsoni', 'a.stockTV': 'Vake: 3 SKUs are out of stock',
+  'a.restock': 'Vake: delivery received, all 3 SKUs are back on the shelf',
+  'a.mile': function (p, m) { return p + ' of the plan reached: ' + (m === 0 ? 'at the same time as last Monday' : Math.abs(m) + (Math.abs(m) === 1 ? ' minute ' : ' minutes ') + (m > 0 ? 'earlier' : 'later') + ' than last Monday'); },
+  'a.mileTV': function (p) { return p + ' of the day plan reached'; },
+  'a.mileNo': function (p) { return p + ' of the plan reached: last Monday never got this far'; },
+  'a.big': function (s, v, n) { return s + ': large receipt, ' + v + NB + '· ' + n + NB + 'items'; },
+  'h.hours': function (time, rev, d, fc) { return rev + ' by ' + time + ': ' + d + ' vs last Monday; on course for ' + fc + ' by close'; },
+  'h.hoursEnd': function (rev, d, peak) { return 'The day closed at ' + rev + ': ' + d + ' vs last Monday; peak hour ' + peak; },
+  'h.hoursPre': function (plan, lw) { return 'Stores open at 08:00: day plan ' + plan + ', last Monday made ' + lw; },
+  'h.hoursTV': function (time, d, fc) { return d + ' by ' + time + ' · forecast ' + fc; }, 'h.hoursTVPre': function (plan) { return 'Opens at 08:00 · day plan ' + plan; },
+  'h.hoursTVEnd': function (rev, d) { return 'Day closed: ' + rev + ' · ' + d; },
+  'sub.hours': function (a, b, who) { return 'Revenue by hour, 08–23 · ₾ · ' + a + ' · compared with ' + b + ' · ' + who; },
+  'note.now': function (time) { return 'Now · ' + time; }, 'note.out': 'Gldani: power cut 11:28–12:02', 'note.outS': 'Power cut 11:28–12:02',
+  'tip.part': function (time) { return ' · up to ' + time; }, 'tip.jump': 'Click to jump to the end of this hour',
+  'tip.to': function (time) { return 'Today, up to ' + time; }, 'tip.fcH': 'Hour forecast',
+  'tip.same': function (time, v, d) { return d + ' vs last Monday by ' + time + ': ' + v; },
+  'tip.vs': function (d, n) { return d + ' vs last Monday · ' + n + ' receipts'; },
+  'tip.fut': 'Forecast: the hour’s plan × the pace of the last 90 minutes',
+  'col.hour': 'Hour', 'col.today': 'Today, ₾', 'col.lw': 'Last Mon, ₾', 'col.fc': 'Forecast, ₾', 'col.chg': 'Change', 'col.rc': 'Receipts', 'col.plan': 'Plan, ₾',
+  'h.stores': function (n, ok, worst, d) { return ok + ' of ' + n + ' stores are on plan; furthest behind: ' + worst + ' ' + d; },
+  'h.storesOk': function (best, d) { return 'Every store is on plan; ' + best + ' leads: ' + d; },
+  'h.storesEarly': 'Too few receipts yet: plan comparison starts at 10:00',
+  'h.storesEnd': function (n, done, best, p) { return (done === n ? 'Every store met its day plan' : done ? done + ' of ' + n + ' stores met the day plan' : 'No store met its day plan') + '; best: ' + best + ' ' + p; },
+  'h.storeOne': function (s, p, d) { return s + ': ' + p + ' of the day plan done; ' + d + ' vs the plan for this time'; },
+  'h.storeOneEnd': function (s, p, d) { return s + ': ' + p + ' of the day plan, ' + d + ' vs plan'; },
+  'h.storesTVEarly': 'Rated from 10:00', 'h.storeOneTV': function (p, d) { return p + ' of the day plan · ' + d; },
+  'h.storesTV': function (n, ok) { return ok + ' of ' + n + ' stores on plan'; }, 'h.storesTVEnd': function (n, done) { return done + ' of ' + n + ' stores met the plan'; },
+  'sub.stores': function (act) { return 'Bar: revenue · line: plan for this time · scale: day plan · ' + act; },
+  'sub.storesEnd': function (act) { return 'Bar: revenue · line and scale: day plan · ' + act; },
+  'act.filter': 'click to filter', 'act.filterT': 'tap to filter', 'act.detail': 'click for details', 'act.detailT': 'tap for details',
+  'is.out': 'Tills offline', 'is.stock': '3 SKUs off the shelf',
+  'st.ok': 'On plan', 'st.warn': 'Slightly behind', 'st.bad': 'Behind', 'st.early': 'Rated from 10:00',
+  'col.store': 'Store', 'col.rev': 'Revenue, ₾', 'col.pace': 'Plan by now, ₾', 'col.dplan': 'Day plan, ₾', 'col.d': 'Vs plan', 'col.bk': 'Avg. basket, ₾',
+  'r.rev': 'Revenue', 'r.pace': 'Plan for this time', 'r.plan': 'Day plan', 'r.rc': 'Receipts', 'r.bk': 'Avg. basket', 'r.lw': 'Last Mon by this time', 'r.fc': 'Forecast by close',
+  'h.best': function (mover, d, top) { return 'Growing fastest: ' + mover + ' ' + d + '; top by revenue: ' + top; },
+  'h.bestSame': function (top, rev, d) { return 'First by revenue and by growth: ' + top + ' ' + d; },
+  'h.bestTV': function (mover, d) { return 'Growing fastest: ' + mover + ' ' + d; }, 'h.bestNone': 'Best sellers',
+  'sub.best': function (time, who, act) { return 'Revenue by product · up to ' + time + ' · ' + who + ' · ' + act; },
+  'col.prod': 'Product', 'col.vsLw': 'Vs last Mon', 'tip.detail': 'Click for details', pcs: 'pcs',
+  'h.feed': function (n, rev) { return n + (n === 1 ? ' receipt' : ' receipts') + ' in the last 15 minutes: ' + rev; },
+  'h.feedNone': function (time) { return 'No receipt since ' + time; },
+  'h.feedEnd': function (n) { return n + ' receipts today in total'; }, 'h.feedTV': 'Latest receipts',
+  'sub.feed': function (who) { return 'Newest on top · ' + who; },
+  'col.time': 'Time', 'col.items': 'Items', 'col.amt': 'Amount, ₾', ret: 'Return', items: function (n) { return n + (n === 1 ? ' item' : ' items'); },
+  'f.worst': function (s, why) { return s + ' is furthest behind the plan for this time' + (why ? ': ' + why : ''); },
+  'f.weak': function (s) { return 'Every store is on plan; the weakest is ' + s; },
+  'f.why': function (v) { return 'the power was out 11:28–12:02, about ' + v; },
+  'f.best': function (s, bk) { return s + ' is furthest ahead of plan; average basket ' + bk; },
+  'f.fc': function (p) { return 'expected by close at this pace: ' + p + ' of the day plan'; },
+  'f.one': function (rev, pace, why) { return 'vs the plan for this time: ' + rev + ' / ' + pace + (why ? '; ' + why : ''); },
+  'f.hour': function (rev, d) { return 'the best hour today: ' + rev + ', ' + d + ' vs last Monday'; },
+  'f.endWorst': function (s, v) { return s + ' missed its day plan by the most: ' + v; },
+  'f.endBest': function (s, v) { return s + ' beat its day plan by the most: ' + v; },
+  'f.endLw': function (v) { return 'compared with last Monday: ' + v; },
+  'f.endOne': function (rev, plan) { return 'against the day plan: ' + rev + ' / ' + plan; },
+  'f.pre': 'the day plan; the stores open at 08:00',
+  'f.early': function (time) { return 'sold by ' + time + '; plan comparison starts at 10:00'; }, 'f.lw': function (v) { return 'vs last Monday by this time: ' + v; },
+  'sum.h': function (p) { return 'Day closed: ' + p + ' of the day plan done'; }, 'sum.s': function (d, who) { return d + ' · ' + who + ' · 08:00–23:00'; },
+  'sum.plan': 'Day plan', 'sum.best': 'Best store', 'sum.hour': 'Best hour', 'sum.rank': 'Rank in the chain',
+  'sum.rankB': 'by day plan completion, out of 8 stores', 'sum.ofPlan': function (p) { return p + ' of the day plan'; }, 'sum.rc': function (n) { return n + ' receipts'; },
+  'sum.again': 'Run again · 08:00',
+  'empty.pre': 'No receipts yet: the stores open at 08:00', 'empty.reset': 'Back to 13:40',
+  'dr.price': 'Price', 'dr.sold': 'Sold today', 'dr.rev': 'Revenue', 'dr.lw': 'Last Monday by this time', 'dr.chg': 'Change', 'dr.share': 'Share of revenue',
+  'dr.asof': function (time, who) { return 'As of ' + time + ' · ' + who; },
+  'dr.hours': 'Sales by hour, pcs', 'dr.stores': 'By store', 'dr.units': 'Sold, pcs',
+  'dr.out': 'Off the shelf in Vake since 13:22; a delivery is expected by 15:00.', 'dr.outEnd': 'Off the shelf in Vake 13:22–15:08.',
+  'dr.aria': function (n, u) { return n + ': ' + u + ' pcs sold today'; },
+  'aria.hours': function (h, a, b) { return h + '. Today ' + a + ', last Monday by this time ' + b + '.'; },
+  n: { saburtalo: 'Saburtalo', gldani: 'Gldani', vake: 'Vake', didube: 'Didube', isani: 'Isani', rustavi: 'Rustavi', varketili: 'Varketili', kutaisi: 'Kutaisi' },
+  built: ['1C: Документ.ЧекККМ', '1C: РегистрНакопления.ТоварыНаСкладах', 'plan_december_2026.xlsx', 'till status (API)']
+}});
+var nm = function (k) { return t('n')[k]; };
+/* alert text: the wall gets the short form */
+function at(key) { var a = Array.prototype.slice.call(arguments); if (isTV()) a[0] = key + 'TV'; return t.apply(null, a); }
+
+/* =====================================================================================
+   2. Data: one seeded trading day of receipts (Monday 14 Dec 2026) and the same weekday a week
+      earlier. Every number on the board is a sum over these receipts, so tiles, chart, store
+      rows and the feed agree by construction. Nothing reads the real clock.
+   ===================================================================================== */
+var OPEN = 8 * 3600, CLOSE = 23 * 3600, START = 13 * 3600 + 40 * 60, NH = 15, NM = 900;
+var TODAY = U(2026, 11, 14), LWDAY = U(2026, 11, 7);
+var clockT = function (sec, withSec) { return F.time(TODAY + Math.floor(sec) * 1000, withSec); };
+/* [key, day plan ₾, average basket ₾, hourly profile, receipts level today, basket level today, receipts level last week] */
+var STORES = [
+  ['saburtalo', 58000, 31.5, 'office', .983, 1.016, 1.009],
+  ['gldani', 52000, 24.5, 'home', .981, 1.010, .944],
+  ['vake', 49000, 37.0, 'home', .976, 1.030, .950],
+  ['didube', 41000, 27.0, 'transit', 1.034, 1.012, .966],
+  ['isani', 38000, 25.5, 'transit', .898, 1.006, .914],
+  ['rustavi', 36000, 26.0, 'home', 1.031, 1.012, .976],
+  ['varketili', 34000, 23.5, 'home', .930, 1.008, .979],
+  ['kutaisi', 30000, 28.5, 'office', 1.002, 1.018, .947]
+].map(function (r, i) { return { i: i, key: r[0], plan: r[1], basket: r[2], prof: r[3], lvl: r[4], bk: r[5], lw: r[6] }; });
+var NS = STORES.length, PLAN = STORES.reduce(function (x, s) { return x + s.plan; }, 0);
+var SI = {}; STORES.forEach(function (s) { SI[s.key] = s.i; });
+var HW = [.45, .65, .8, .9, 1.1, 1.2, 1, .9, 1, 1.3, 1.65, 1.75, 1.45, 1, .6];              // the chain's weekday shape, 08…22
+var PROF = { office: [1, 1, 1.05, 1.05, 1.15, 1.2, 1.05, 1, 1, 1, .95, .9, .85, .8, .8], home: [.9, .9, .95, 1, 1, 1, 1, 1, 1, 1.05, 1.1, 1.12, 1.1, 1.05, 1], transit: [1.3, 1.2, 1.05, 1, 1, 1, 1, 1, 1, 1.05, 1.05, 1, .95, .9, .85] };
+var OUT = { store: 'gldani', a: 208, b: 242 };                                           // power cut in Gldani, 11:28–12:02: the annotated anomaly
+var SOUT = { store: 'vake', a: 322, b: 428, codes: ['MK-20417', 'MK-12733', 'MK-12118'] };  // three SKUs off the shelf in Vake, 13:22–15:08
+function wAt(prof, m) { var x = m / 60 - .5, a = Math.max(0, Math.min(NH - 1, Math.floor(x))), b = Math.min(NH - 1, a + 1), f = Math.max(0, Math.min(1, x - a)), p = PROF[prof]; return HW[a] * p[a] * (1 - f) + HW[b] * p[b] * f; }
+function bt(m) { return m < 120 ? .9 : m < 180 ? .9 + .1 * (m - 120) / 60 : m < 540 ? 1 : m < 600 ? 1 + .08 * (m - 540) / 60 : 1.08; }   // baskets grow towards the evening
+var byNum = function (a, b) { return a - b; };
+function gen(seed, today) {
+  return STORES.map(function (st) {
+    var rnd = Kit.seededRandom(seed + st.i * 7919), rA = Kit.seededRandom(seed * 3 + st.i * 104729);   // separate streams per store, and for the amounts: the n-th receipt is the same receipt whatever the traffic
+    var kn = [], k, m, W = 0, rows = [], lam = 0, done = 0, P = new Float64Array(NM + 1);
+    for (k = 0; k <= 30; k++) kn.push(1 + (today ? .04 : .05) * rnd.normal());            // slow drift, one knot per half hour
+    for (m = 0; m < NM; m++) W += wAt(st.prof, m) * bt(m);
+    for (m = 0; m < NM; m++) P[m + 1] = P[m] + st.plan * wAt(st.prof, m) * bt(m) / W;
+    for (m = 0; m < NM - 3; m++) {
+      var x = m / 30, ka = Math.floor(x), f = (today ? st.lvl : st.lw) * (kn[ka] * (1 - (x - ka)) + kn[ka + 1] * (x - ka));
+      if (today && m >= 240 && m < 360) f *= 1.02;                                         // a busier lunch today
+      if (today && m >= 560) f *= 1.075;                                                   // and a stronger evening: New Year shopping has started
+      if (!today && m >= 600 && m < 720) f *= .98;                                        // last Monday it rained through the evening peak
+      if (today && st.key === OUT.store) { if (m >= OUT.a && m < OUT.b) f = 0; else if (m >= OUT.b && m < OUT.b + 45) f *= 1.06; }
+      lam += st.plan * wAt(st.prof, m) / (W * st.basket) * f;
+      var n = Math.floor(lam) - done, secs = []; done += n;
+      for (k = 0; k < n; k++) secs.push(rnd.int(0, 59));
+      secs.sort(byNum);
+      for (k = 0; k < n; k++) {
+        var u = rA(), z = rA.normal(), v = rA(), ret = u < .007, a = ret ? -(3 + 42 * v) : Math.max(1.2, st.basket * bt(m) * (today ? st.bk : .988) * Math.exp(.6 * z - .18));
+        a = Math.round(a * 100) / 100;
+        rows.push({ t: OPEN + m * 60 + secs[k], a: a, n: ret ? 1 + Math.floor(v * 3) : Math.max(1, Math.round(a / (2.6 + 2.8 * v))) });   // an item costs 2–6 ₾ on average
+      }
+    }
+    return { rows: rows, P: P };
+  });
 }
-function renderAlerts(){const t=T[L];$('al').innerHTML=S.alerts.length?S.alerts.map(a=>`<div class="${a.kind}"><time>${ts(a.m)}</time><i>${t.tag[a.kind]}</i><span>${a.fn(a.i>=0?t.stores[a.i]:'',typeof a.arg==='function'?a.arg():a.arg)}</span></div>`).join(''):`<div class="empty" style="display:block;background:none;padding:0">${t.none}</div>`}
-function texts(){const t=T[L];document.documentElement.lang=L;
- const day=t.days[new Date(Date.now()+4*36e5).getUTCDay()];
- $('sub').textContent=t.sub+', '+day.toLowerCase();['k1','k2','k3','k4'].forEach(k=>$(k+'t').textContent=t[k]);
- $('ht').textContent=t.ht;$('hs').textContent=t.hs;$('lg1').textContent=t.lg1;$('lg2').textContent=t.lg2;$('ft').textContent=t.ft;$('fs2').textContent=t.fs;$('stt').textContent=t.stt;$('sts').textContent=t.sts;$('pt').textContent=t.pt;$('at').textContent=t.at;$('as').textContent=t.as;
- $('pause').textContent=run?t.pause:t.play;$('fs').textContent=t.fs1;$('f1').textContent=t.f1;$('f2').textContent=t.f2;
- $('hc').setAttribute('aria-label',t.ht);$('lka').setAttribute('aria-pressed',L==='ka');$('len').setAttribute('aria-pressed',L==='en');renderAlerts();draw()}
-let speed=60,run=true,acc=0;
-document.querySelectorAll('#speed button').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.s;document.querySelectorAll('#speed button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
-$('pause').addEventListener('click',()=>{run=!run;document.body.classList.toggle('paused',!run);texts()});
-$('lka').addEventListener('click',()=>{L='ka';try{localStorage.setItem('ctrl-live-l',L)}catch(e){}texts()});
-$('len').addEventListener('click',()=>{L='en';try{localStorage.setItem('ctrl-live-l',L)}catch(e){}texts()});
-$('fs').addEventListener('click',()=>{const d=document.documentElement;document.fullscreenElement?document.exitFullscreen():d.requestFullscreen&&d.requestFullscreen()});
-texts();
-/* draw at ~5 fps: enough for a wallboard, cheap for phones */
-let lt=performance.now();(function tick(now){const dt=Math.min(1000,now-lt);lt=now;if(run&&S.min<CLOSE){acc+=dt*speed/60000;let n=0;while(acc>=1&&n<60){stepMinute(false);acc--;n++}}requestAnimationFrame(tick)})(lt);
-setInterval(draw,250);
-addEventListener('resize',draw);
+function pack(g, bump) {
+  if (bump) {                                                                              // feed timestamps are strictly increasing across the chain
+    var all = []; g.forEach(function (d, s) { d.rows.sort(function (a, b) { return a.t - b.t; }); d.rows.forEach(function (r, i) { all.push([r.t, s, i]); }); });
+    all.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; });
+    for (var k = 1; k < all.length; k++) if (all[k][0] <= all[k - 1][0]) all[k][0] = all[k - 1][0] + 1;
+    all.forEach(function (e) { g[e[1]].rows[e[2]].t = e[0]; });
+    pack.all = all;
+  }
+  return g.map(function (d) {
+    var n = d.rows.length, o = { ts: new Int32Array(n), amt: new Float64Array(n), items: new Uint16Array(n), cr: new Float64Array(n + 1), cn: new Int32Array(n + 1), cnt: new Uint16Array(NM), P: d.P };
+    d.rows.forEach(function (r, i) { o.ts[i] = r.t; o.amt[i] = r.a; o.items[i] = r.n; o.cr[i + 1] = o.cr[i] + r.a; o.cn[i + 1] = o.cn[i] + (r.a > 0 ? 1 : 0); if (r.a > 0) o.cnt[Math.min(NM - 1, Math.floor((r.t - OPEN) / 60))]++; });
+    return o;
+  });
+}
+var G = gen(20261214, true);
+G[SI.saburtalo].rows.push({ t: 19 * 3600 + 14 * 60 + 22, a: 612.4, n: 151 });               // two business customers
+G[SI.didube].rows.push({ t: 10 * 3600 + 47 * 60 + 5, a: 388.9, n: 96 });
+var DAY = pack(G, true), LW = pack(gen(20261207, false), false);
+var ALL = pack.all, AT = new Int32Array(ALL.length), AS = new Uint8Array(ALL.length), AI = new Int32Array(ALL.length);
+ALL.forEach(function (e, i) { AT[i] = e[0]; AS[i] = e[1]; AI[i] = e[2]; });
+function upTo(ts, x) { var lo = 0, hi = ts.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (ts[mid] <= x) lo = mid + 1; else hi = mid; } return lo; }
+function revAt(D, i, x) { return D[i].cr[upTo(D[i].ts, x)]; }
+function rcAt(D, i, x) { return D[i].cn[upTo(D[i].ts, x)]; }
+function paceAt(i, x) { var P = DAY[i].P, m = Math.max(0, Math.min(NM, (x - OPEN) / 60)), a = Math.floor(m); return P[a] + (P[Math.min(NM, a + 1)] - P[a]) * (m - a); }
+
+/* products: [code, KA, EN, price ₾, share of receipts that contain it, day part, level today against last week] */
+var PRODUCTS = [
+  ['MK-20417', 'მანდარინი, 1 კგ', 'Tangerines, 1 kg', 3.40, .150, 'eve', 1.15],
+  ['MK-10012', 'თეთრი პური, 400 გ', 'White bread, 400 g', 1.40, .300, 'ends', 1.01],
+  ['MK-11230', 'რძე 3,2%, 1 ლ', 'Milk 3.2%, 1 l', 3.95, .150, 'flat', .965],
+  ['MK-11871', 'კვერცხი C1, 10 ც', 'Eggs C1, 10 pcs', 5.90, .090, 'flat', 1.06],
+  ['MK-31544', 'ქათმის ფილე, 600 გ', 'Chicken fillet, 600 g', 10.90, .058, 'eve', .96],
+  ['MK-12406', 'სულგუნი, 400 გ', 'Sulguni cheese, 400 g', 9.40, .052, 'eve', 1.03],
+  ['MK-40022', 'სასმელი წყალი, 1,5 ლ', 'Still water, 1.5 l', 1.30, .130, 'lunch', .90],
+  ['MK-20388', 'ბანანი, 1 კგ', 'Bananas, 1 kg', 4.70, .082, 'flat', 1.02],
+  ['MK-50731', 'დაფქვილი ყავა, 200 გ', 'Ground coffee, 200 g', 9.90, .034, 'am', 1.08],
+  ['MK-12118', 'მაწონი, 400 გ', 'Matsoni yoghurt, 400 g', 2.60, .070, 'am', .99],
+  ['MK-60215', 'შაქარი, 1 კგ', 'Sugar, 1 kg', 2.95, .048, 'flat', 1.09],
+  ['MK-12733', 'კარაქი 82%, 200 გ', 'Butter 82%, 200 g', 7.60, .044, 'eve', 1.07],
+  ['MK-70102', 'ლობიანი, 1 ც', 'Lobiani bean bread', 2.50, .062, 'lunch', 1.04],
+  ['MK-60348', 'მზესუმზირის ზეთი, 1 ლ', 'Sunflower oil, 1 l', 6.40, .040, 'flat', 1.00]
+].map(function (r, i) { return { i: i, code: r[0], ka: r[1], en: r[2], price: r[3], attach: r[4], part: r[5], trend: r[6] }; });
+var NP = PRODUCTS.length, PI = {}; PRODUCTS.forEach(function (p) { PI[p.code] = p.i; });
+var pname = function (p) { return Kit.lang() === 'en' ? p.en : p.ka; }, pshort = function (p) { return pname(p).split(', ')[0]; };   /* „რძე 3,2%“: the decimal comma stays */
+function part(kind, m) {
+  var a, b;
+  if (kind === 'am') return 1.5 - .8 * m / NM;
+  if (kind === 'eve') return .7 + .65 * m / NM;
+  if (kind === 'lunch') { a = (m - 300) / 80; return .8 + .9 * Math.exp(-a * a / 2); }
+  if (kind === 'ends') { a = (m - 60) / 70; b = (m - 630) / 110; return .8 + .55 * Math.exp(-a * a / 2) + .5 * Math.exp(-b * b / 2); }
+  return 1;
+}
+function units(D, seed, today) {                                                           // prefix sums of units per product × store × minute
+  var rnd = Kit.seededRandom(seed), mix = Kit.seededRandom(4107);                         // the store mix of a product is the same in both weeks
+  return PRODUCTS.map(function (p) {
+    return D.map(function (d, s) {
+      var P = new Float32Array(NM + 1), mod = (1 + .09 * mix.normal()) * (1 + .025 * rnd.normal()), acc = rnd(), so = today && STORES[s].key === SOUT.store && SOUT.codes.indexOf(p.code) >= 0;
+      for (var m = 0; m < NM; m++) {
+        var e = d.cnt[m] * p.attach * part(p.part, m) * mod * (today ? p.trend : 1) * 1.25;
+        if (so && m >= SOUT.a && m < SOUT.b) e = 0;
+        acc += e; P[m + 1] = Math.floor(acc);                                               // whole units, no rounding drift
+      }
+      return P;
+    });
+  });
+}
+var UN = units(DAY, 1412, true), UL = units(LW, 712, false);
+
+/* forecast: what is left of the plan × the pace of the last 90 minutes */
+function ratio(i, x) {
+  if (x - OPEN < 3600) return 1;
+  var a = Math.max(OPEN, x - 5400), act = revAt(DAY, i, x) - revAt(DAY, i, a), pc = paceAt(i, x) - paceAt(i, a);
+  return pc > 0 ? Math.max(.75, Math.min(1.25, act / pc)) : 1;
+}
+/* thresholds against the plan for this minute (spec §7.8): on plan ≥ −3%, slightly behind −3…−10%, behind < −10% */
+function statusOf(d) { return !isFinite(d) ? 'early' : d >= -.03 ? 'ok' : d >= -.10 ? 'warn' : 'bad'; }
+
+/* the model: everything the board shows at second `now` for one store (index) or the chain (-1) */
+function calc(now, sel) {
+  var fl = Math.floor(now), end = now >= CLOSE, early = !end && now < OPEN + 7200;              // two hours of receipts before a store is rated against its plan
+  var o = { now: now, fl: fl, sel: sel, phase: now <= OPEN ? 'pre' : end ? 'closed' : 'run', early: early };
+  var idx = sel < 0 ? STORES.map(function (s) { return s.i; }) : [sel], h, b, k;
+  var rt = STORES.map(function (s) { return end ? 1 : ratio(s.i, fl); });
+  o.all = STORES.map(function (st) {
+    var i = st.i, rev = revAt(DAY, i, fl), pace = end ? st.plan : paceAt(i, now), d = early || !(pace > 0) ? NaN : rev / pace - 1;
+    return { key: st.key, i: i, plan: st.plan, rev: rev, rc: rcAt(DAY, i, fl), lwRev: revAt(LW, i, fl), lwRc: rcAt(LW, i, fl), pace: pace, d: d, status: statusOf(d), fc: end ? rev : rev + (st.plan - pace) * rt[i] };
+  });
+  var sum = function (f) { return idx.reduce(function (x, i) { return x + f(o.all[i]); }, 0); };
+  o.rev = sum(function (r) { return r.rev; }); o.rc = sum(function (r) { return r.rc; }); o.lwRev = sum(function (r) { return r.lwRev; }); o.lwRc = sum(function (r) { return r.lwRc; });
+  o.plan = sum(function (r) { return r.plan; }); o.pace = sum(function (r) { return r.pace; }); o.fc = sum(function (r) { return r.fc; });
+  o.basket = o.rc ? o.rev / o.rc : NaN; o.lwBasket = o.lwRc ? o.lwRev / o.lwRc : NaN;
+  o.d = early || !(o.pace > 0) ? NaN : o.rev / o.pace - 1; o.status = statusOf(o.d);
+  o.chainRev = o.all.reduce(function (x, r) { return x + r.rev; }, 0);
+  o.hours = [];
+  for (h = 0; h < NH; h++) {
+    var a = OPEN + h * 3600, e = a + 3600, x = { h: h, a: a, b: e, cur: 0, rc: 0, lw: 0, lwSame: 0, plan: 0, fc: 0, state: now >= e ? 'past' : now >= a && now > OPEN ? 'now' : 'future' };
+    for (k = 0; k < idx.length; k++) {
+      var i = idx[k], hi = Math.min(fl, e - 1);
+      if (fl >= a) { x.cur += revAt(DAY, i, hi) - revAt(DAY, i, a - 1); x.rc += rcAt(DAY, i, hi) - rcAt(DAY, i, a - 1); x.lwSame += revAt(LW, i, hi) - revAt(LW, i, a - 1); }
+      x.lw += revAt(LW, i, e - 1) - revAt(LW, i, a - 1);
+      x.plan += paceAt(i, e) - paceAt(i, a);
+      if (now < e) x.fc += (paceAt(i, e) - paceAt(i, Math.max(a, now))) * rt[i];
+    }
+    x.fc += x.cur; o.hours.push(x);
+  }
+  o.hi = Math.max(0, Math.min(NH - 1, Math.floor((now - OPEN) / 3600)));
+  /* 30-minute series for the KPI sparklines; an open bucket is scaled to a full one once it has 10 minutes of data */
+  var sp = { rev: [], rc: [], bk: [], lwRev: [], lwRc: [], lwBk: [] };
+  for (b = 0; b < 30; b++) {
+    var s0 = OPEN + b * 1800, s1 = s0 + 1800, r = 0, n = 0, lr = 0, ln = 0, hi2 = Math.min(fl, s1 - 1), sc = fl >= s1 - 1 ? 1 : fl - s0 >= 600 ? 1800 / (fl - s0 + 1) : 0;
+    for (k = 0; k < idx.length; k++) {
+      var j = idx[k];
+      if (sc) { r += revAt(DAY, j, hi2) - revAt(DAY, j, s0 - 1); n += rcAt(DAY, j, hi2) - rcAt(DAY, j, s0 - 1); }
+      lr += revAt(LW, j, s1 - 1) - revAt(LW, j, s0 - 1); ln += rcAt(LW, j, s1 - 1) - rcAt(LW, j, s0 - 1);
+    }
+    sp.rev.push(sc ? r * sc : NaN); sp.rc.push(sc ? n * sc : NaN); sp.bk.push(sc && n ? r / n : NaN); sp.lwRev.push(lr); sp.lwRc.push(ln); sp.lwBk.push(ln ? lr / ln : NaN);
+  }
+  o.spark = sp;
+  var mi = Math.max(0, Math.min(NM, Math.floor((fl - OPEN) / 60)));
+  o.products = PRODUCTS.map(function (p) {
+    var u = 0, lu = 0; idx.forEach(function (i) { u += UN[p.i][i][mi]; lu += UL[p.i][i][mi]; });
+    return { p: p, code: p.code, u: u, lu: lu, rev: u * p.price, lwRev: lu * p.price, d: lu ? u / lu - 1 : NaN };
+  }).sort(function (a, b) { return b.rev - a.rev || a.p.i - b.p.i; });
+  o.feed = function (count) {
+    var out = [], q, D;
+    if (sel < 0) for (q = upTo(AT, fl) - 1; q >= 0 && out.length < count; q--) { D = DAY[AS[q]]; out.push({ t: AT[q], s: AS[q], a: D.amt[AI[q]], n: D.items[AI[q]] }); }
+    else for (D = DAY[sel], q = upTo(D.ts, fl) - 1; q >= 0 && out.length < count; q--) out.push({ t: D.ts[q], s: sel, a: D.amt[q], n: D.items[q] });
+    return out;
+  };
+  o.last15 = { n: 0, rev: 0 };
+  idx.forEach(function (i) { o.last15.n += rcAt(DAY, i, fl) - rcAt(DAY, i, fl - 900); o.last15.rev += revAt(DAY, i, fl) - revAt(DAY, i, fl - 900); });
+  o.alerts = EV.filter(function (ev) { return ev.ts <= fl && (sel < 0 || ev.s === sel); });
+
+  /* reconciliation (spec §7.7): must hold at every second and for every store */
+  Kit.assert(Math.abs(o.hours.reduce(function (x, r) { return x + r.cur; }, 0) - o.rev) < .5, 'hour bars must sum to the revenue tile');
+  Kit.assert(o.hours.reduce(function (x, r) { return x + r.rc; }, 0) === o.rc, 'hourly receipts must sum to the receipts tile');
+  Kit.assert(sel >= 0 || Math.abs(o.chainRev - o.rev) < .5, 'store rows must sum to the chain revenue');
+  Kit.assert(!o.rc || Math.abs(o.basket * o.rc - o.rev) < .01, 'average basket = revenue ÷ receipts');
+  Kit.assert(!o.rc || !o.lwRc || Math.abs((o.rev / o.lwRev) - (o.rc / o.lwRc) * (o.basket / o.lwBasket)) < 1e-9, 'revenue change = receipts change × basket change (one comparison base)');
+  Kit.assert(Math.abs(o.hours.reduce(function (x, r) { return x + r.plan; }, 0) - o.plan) < .5, 'hourly plan must sum to the day plan');
+  Kit.assert(o.products.reduce(function (x, r) { return x + r.rev; }, 0) <= o.rev + 1 || o.rev < 500, 'tracked products cannot sell more than the store');
+  return o;
+}
+var dl = function (cur, base) { return base > 0 ? cur / base - 1 : NaN; };
+var yCache = {};
+function yMax(sel) {                                                                       // a stable axis: the tallest hour of last week, of the plan and of today’s full day
+  if (yCache[sel] == null) { var o = calc(CLOSE, sel); yCache[sel] = Math.max.apply(null, o.hours.map(function (x) { return Math.max(x.cur, x.lw, x.plan); })); }
+  return yCache[sel];
+}
+
+/* events of the day, in order. Text is produced at render time (language). s = store index, -1 = chain */
+var EV = [];
+(function events() {
+  var push = function (ts, kind, s, text) { EV.push({ ts: ts, kind: kind, s: s, text: text }); };
+  push(OPEN + 40, 'flat', -1, function () { return at('a.open'); });
+  var g = SI[OUT.store], a = OPEN + OUT.a * 60, b = OPEN + OUT.b * 60;
+  push(a + 312, 'bad', g, function () { return at('a.quiet', nm(OUT.store), 5); });
+  push(b + 38, 'good', g, function () { return at('a.back', nm(OUT.store), OUT.b - OUT.a, clockT(a) + '–' + clockT(b)); });
+  push(OPEN + SOUT.a * 60 + 17, 'bad', SI.vake, function () { return t(isTV() ? 'a.stockTV' : 'a.stock'); });
+  push(OPEN + SOUT.b * 60 + 41, 'good', SI.vake, function () { return at('a.restock'); });
+  /* milestones of the day plan, with the time last Monday reached the same amount */
+  var cum = 0, marks = [.25, .5, .75, 1], mk = 0, lwAt = function (x) { var v = 0; for (var i = 0; i < NS; i++) v += revAt(LW, i, x); return v; };
+  for (var q = 0; q < AT.length && mk < marks.length; q++) {
+    cum += DAY[AS[q]].amt[AI[q]];
+    if (cum >= marks[mk] * PLAN) {
+      (function (p, ts, amount) {
+        var lo = OPEN, hi = CLOSE; if (lwAt(CLOSE) < amount) lo = -1; else while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (lwAt(mid) >= amount) hi = mid; else lo = mid; }
+        var diff = lo < 0 ? null : Math.round((hi - ts) / 60);
+        push(ts, 'good', -1, function () { return isTV() ? t('a.mileTV', F.pct(p, 0)) : diff == null ? t('a.mileNo', F.pct(p, 0)) : t('a.mile', F.pct(p, 0), diff); });
+      })(marks[mk], AT[q], cum);
+      mk++;
+    }
+  }
+  /* a store drops more than 10% behind the plan for the time: once, until it recovers above −7% */
+  STORES.forEach(function (st) {
+    var flagged = false;
+    for (var x = OPEN + 7200; x < CLOSE; x += 300) {
+      var d = revAt(DAY, st.i, x) / paceAt(st.i, x) - 1;
+      if (!flagged && d < -.10) { flagged = true; (function (ts, dd) { push(ts, 'bad', st.i, function () { return at('a.behind', nm(st.key), F.pct(-dd)); }); })(x + 7 + st.i * 3, d); }
+      else if (flagged && d > -.07) { flagged = false; (function (ts, dd) { push(ts, 'good', st.i, function () { return at('a.recover', nm(st.key), F.pct(-dd)); }); })(x + 11 + st.i * 3, d); }   // and says so when the gap closes, so an old red line is never the last word on a store
+    }
+  });
+  STORES.forEach(function (st) { var D = DAY[st.i]; for (var i = 0; i < D.ts.length; i++) if (D.amt[i] >= 350) (function (ts, a, n) { push(ts, 'flat', st.i, function () { return at('a.big', nm(st.key), F.gel(a, 2), n); }); })(D.ts[i], D.amt[i], D.items[i]); });
+  EV.sort(function (x, y) { return x.ts - y.ts; });
+})();
+/* the designed opening state (spec §7.8): at 13:40 most stores are on plan, one is behind, the chain is near 98% */
+(function design() {
+  var o = calc(START, -1), n = { ok: 0, warn: 0, bad: 0, early: 0 }; o.all.forEach(function (r) { n[r.status]++; });
+  Kit.assert(n.bad < 2 && n.ok >= 4 && n.ok + n.warn + n.bad === NS, 'opening state: mostly on plan, fewer than two stores behind');
+  Kit.assert(o.d > -.04 && o.d < 0, 'opening state: the chain is close to the plan for the time');
+  for (var i = 1; i < AT.length; i++) if (AT[i] <= AT[i - 1]) { Kit.assert(false, 'feed timestamps must be strictly increasing'); break; }
+  var e = calc(CLOSE, -1); Kit.assert(e.rev / e.plan > .97 && e.rev / e.plan < 1.04, 'the day must end near its plan');
+})();
+
+/* =====================================================================================
+   3. State and the board clock
+   ===================================================================================== */
+var DEF = { t: '1340', sp: '60', run: '1', s: 'all', tv: '0', log: '', sku: '' };
+var S = Kit.state.init(DEF);
+var $ = function (id) { return document.getElementById(id); };
+var main = $('main');
+function parseT(s) { var m = /^(\d\d)(\d\d)(\d\d)?$/.exec(s || ''); if (!m) return START; return Math.max(OPEN, Math.min(CLOSE, +m[1] * 3600 + +m[2] * 60 + +(m[3] || 0))); }
+function tStr(sec) { sec = Math.floor(sec); var p = function (n) { return String(n).padStart(2, '0'); }, s = sec % 60; return p(Math.floor(sec / 3600)) + p(Math.floor(sec / 60) % 60) + (s ? p(s) : ''); }
+function clean() {
+  if (S.s !== 'all' && SI[S.s] == null) S.s = 'all';
+  if (['1', '60', '300'].indexOf(S.sp) < 0) S.sp = '60';
+  if (S.run !== '0') S.run = '1';
+  if (S.tv !== '1') S.tv = '0';
+  if (S.sku && PI[S.sku] == null) S.sku = '';
+}
+var now = parseT(S.t), M = null, dragging = false;
+var isTV = function () { return S.tv === '1' && innerWidth >= 900; };
+var sel = function () { return S.s === 'all' ? -1 : SI[S.s]; };
+var who = function () { return S.s === 'all' ? t('allStores') : nm(S.s); };
+/* every explicit action also stores the board time, so a copied link reopens the same moment */
+function setS(patch) { patch.t = tStr(now); Kit.state.set(patch); }
+function jumpTo(sec) { now = Math.max(OPEN, Math.min(CLOSE, sec)); Kit.state.set({ t: tStr(now) }, { silent: true }); render(); Kit.flash(main); }
+function clearFilters() { setS({ s: 'all' }); }
+function resetAll() { now = START; Kit.state.set({ t: DEF.t, s: 'all', run: '1' }); }
+
+/* =====================================================================================
+   4. Chrome: header status, filter bar
+   ===================================================================================== */
+function setText(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+function statusTick(o) {
+  var closed = o.phase === 'closed', paused = S.run === '0' && !closed, tv = isTV();
+  $('lv-st').classList.toggle('is-off', closed || paused);
+  setText($('lv-l'), closed ? t('closed') : paused ? t('paused') : t('live'));
+  setText($('lv-clock'), clockT(o.now, true));
+  setText($('lv-date'), F.date(TODAY, 'wdy') + (tv ? '' : ' · ' + (closed ? t('sim.closed') : t('sim.' + S.sp))));
+  var inp = $('f-time');
+  if (!dragging) inp.value = Math.floor(o.now / 60);
+  inp.setAttribute('aria-valuetext', clockT(o.now));
+  $('f-time-f').style.setProperty('--p', ((o.now - OPEN) / (CLOSE - OPEN)).toFixed(4));
+  setText($('f-time-o'), clockT(o.now));
+  setText($('f-run'), closed ? t('again') : S.run === '1' ? t('pause') : t('play'));
+}
+function chrome(o) {
+  var tv = isTV();
+  document.title = 'MarketDemo: ' + t('title') + t('doc');
+  root.classList.toggle('tv', tv);
+  $('h-title').textContent = tv ? t('titleTV') + (S.s !== 'all' ? ' · ' + nm(S.s) : '') : t('title');   // the wall has the LIVE mark next to the clock, the title can be short
+  $('fbar').setAttribute('aria-label', t('kit.filters'));
+  Kit.seg($('f-speed'), { label: t('speed'), value: S.sp, onChange: function (v) { setS({ sp: v }); },
+    options: ['1', '60', '300'].map(function (v) { return { value: v, label: '×' + v, title: t('sim.' + v) }; }) });
+  $('f-run').setAttribute('aria-pressed', String(S.run === '0'));
+  $('l-time').textContent = t('time'); $('f-time').title = t('time.hint'); $('f-time').setAttribute('aria-label', t('time'));
+  $('l-store').textContent = t('store');
+  $('f-store').innerHTML = '<option value="all">' + esc(t('all')) + '</option>' + STORES.map(function (s) { return '<option value="' + s.key + '">' + esc(nm(s.key)) + '</option>'; }).join('');
+  $('f-store').value = S.s; Kit.fitSelect($('f-store'));
+  var chips = [];
+  if (S.s !== 'all') chips.push({ label: t('store'), value: nm(S.s), onRemove: clearFilters });
+  Kit.chips($('f-chips'), chips);   // one filter, one chip: its × (or Esc) clears it, a separate "clear" link would only widen the bar
+  $('f-open').textContent = t('kit.filters') + (chips.length ? ' · ' + chips.length : '');
+  $('f-tv').textContent = t('tv'); $('f-csv').textContent = t('kit.csv'); $('tv-exit').textContent = t('tv.exit');
+  if (!$('f-link').__t) $('f-link').textContent = t('kit.link');
+  $('f-link').dataset.label = t('kit.link');
+  statusTick(o);
+}
+function restart() { now = OPEN; Kit.state.set({ t: tStr(OPEN), run: '1' }, { silent: true }); render(); Kit.flash(main); }
+$('f-run').addEventListener('click', function () { if (now >= CLOSE) restart(); else setS({ run: S.run === '1' ? '0' : '1' }); });
+$('f-store').addEventListener('change', function (e) { setS({ s: e.target.value }); });
+$('f-time').addEventListener('input', function (e) { dragging = true; now = Math.max(OPEN, Math.min(CLOSE, +e.target.value * 60)); if (phaseOf(now) !== M.phase) render(); else tick(); });
+$('f-time').addEventListener('change', function () { dragging = false; Kit.state.set({ t: tStr(now) }); });
+$('f-link').addEventListener('click', function () { Kit.state.set({ t: tStr(now) }, { silent: true }); Kit.copyLink($('f-link')); });
+$('f-csv').addEventListener('click', exportCSV);
+$('f-tv').addEventListener('click', enterTV);
+$('tv-exit').addEventListener('click', exitTV);
+Kit.filterSheet($('f-open'), { nodes: [$('f-more'), $('f-act')] });
+Kit.keys({
+  Escape: function () { if (S.tv === '1') { exitTV(); return; } if (S.s === 'all') return false; clearFilters(); },
+  ArrowLeft: function () { if (S.tv === '1') return false; jumpTo(now - 900); },
+  ArrowRight: function () { if (S.tv === '1') return false; jumpTo(now + 900); }
+});
+function phaseOf(x) { return x <= OPEN ? 'pre' : x >= CLOSE ? 'closed' : 'run'; }
+
+/* =====================================================================================
+   5. Widgets. Each has a builder (called by render) and a tick that patches numbers in place,
+      so hover, focus and an open tooltip survive the board updating four times a second.
+   ===================================================================================== */
+function panel(id, cls, body) {
+  return '<section class="panel ' + cls + '" id="' + id + '"><header class="panel-h"><div class="panel-hd"><h2 class="panel-t" id="' + id + '-t"></h2><p class="panel-s" id="' + id + '-s"></p></div><div class="panel-a"></div></header>' + body + '</section>';
+}
+function heads(id, title, sub) { setText($(id + '-t'), title); setText($(id + '-s'), (sub || '').replace(/ · /g, NB + '· ')); }
+function keepFocus(box, fn) {
+  var a = document.activeElement, fk = a && box.contains(a) && a.dataset ? a.dataset.fk : null;
+  fn();
+  if (fk) { var n = box.querySelector('[data-fk="' + fk + '"]'); if (n) n.focus({ preventScroll: true }); }
+}
+/* delta against the plan: the glyph follows the sign, the colour follows the thresholds */
+function paceDelta(d, status) {
+  if (!isFinite(d)) return { text: '–', cls: 'flat' };
+  if (Math.abs(d) < .0005) return { text: '=' + NB + F.pct(0, 1, false, true), cls: 'flat' };
+  return { text: (d > 0 ? '▲' : '▼') + NB + F.pct(d, 1, true, true), cls: status === 'bad' ? 'bad' : status === 'warn' ? 'warn' : d > 0 ? 'good' : 'flat' };
+}
+var nbd = function (s) { return s.replace(/ · /g, NB + '· '); };                            // a wrapped line never starts with the dot
+var signed = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + F.num(Math.abs(v)); };
+var bstat = function (s) { return s === 'bad' ? 'bad' : s === 'warn' ? 'warn' : ''; };
+
+/* ---- KPI strip ---- */
+function kpis(o) {
+  var tv = isTV(), end = o.phase === 'closed', time = clockT(o.now);
+  var brief = tv || innerWidth < 640;                                                      // short notes on the wall and on a phone
+  var base = function (v) { return brief ? t('k.baseTV', v) : end ? t('k.baseEnd', v) : t('k.base', time, v); };
+  var has = o.rc > 0, pd = paceDelta(o.d, o.status), pct = o.plan ? o.rev / o.plan : 0;
+  Kit.kpis($('kpis'), [
+    { key: 'rev', label: t('k.rev'), raw: o.rev, value: Kit.kpiValue(Math.round(o.rev), 'gel'), delta: F.delta(dl(o.rev, o.lwRev)), abs: o.lwRev ? F.gelSigned(o.rev - o.lwRev) : '',
+      base: base(F.gel(o.lwRev)), spark: { values: o.spark.rev, compare: o.spark.lwRev } },
+    { key: 'rc', label: t('k.rc'), raw: o.rc, value: Kit.kpiValue(o.rc, 'num'), delta: F.delta(dl(o.rc, o.lwRc)), abs: o.lwRc ? signed(o.rc - o.lwRc) : '',
+      base: base(F.num(o.lwRc)), spark: { values: o.spark.rc, compare: o.spark.lwRc } },
+    { key: 'bk', label: t('k.bk'), raw: has ? o.basket : 0, value: has ? { html: Kit.lang() === 'ka' ? esc(F.num(o.basket, 2)) + '<small>' + NB + '₾</small>' : '<small>₾</small>' + esc(F.num(o.basket, 2)), title: F.gel(o.basket, 2) } : '–',
+      delta: F.delta(has ? dl(o.basket, o.lwBasket) : NaN), abs: has && o.lwRc ? F.gelSigned(o.basket - o.lwBasket, 2) : '',
+      base: base(o.lwRc ? F.gel(o.lwBasket, 2) : '–'), spark: { values: o.spark.bk, compare: o.spark.lwBk } },
+    { key: 'plan', label: t('k.plan'), raw: pct, value: { html: esc(F.num(pct * 100, 1)) + '<small>%</small>', title: F.gel(o.rev) + ' / ' + F.gel(o.plan) }, delta: pd, abs: isFinite(o.d) ? F.gelSigned(o.rev - o.pace) : '',
+      base: end ? t('k.planL', F.gel(o.plan)) : brief ? t('k.paceTV', F.gel(o.pace)) : t('k.pace', time, F.gel(o.pace), F.pct(o.pace / o.plan)),
+      bullet: { value: o.rev, target: o.pace, max: Math.max(o.plan, o.rev), status: bstat(o.status), label: end ? '' : t('k.planL', F.gel(o.plan)) } }
+  ]);
+  var k = $('kpis'); k.querySelector('[data-kpi=rev]').dataset.base = o.lwRev; k.querySelector('[data-kpi=rc]').dataset.base = o.lwRc;
+  k.querySelector('[data-kpi=plan]').dataset.pace = o.pace; k.querySelector('[data-kpi=plan]').dataset.plan = o.plan;
+}
+
+/* ---- alert strip (running) / day summary (closed) ---- */
+function alertHtml(ev) {
+  return '<li class="al-i is-' + ev.kind + '"><i class="al-g ' + ev.kind + '" aria-hidden="true">' + (ev.kind === 'bad' ? '!' : '') + '</i><time class="num">' + clockT(ev.ts, true) + '</time><p>' + esc(ev.text()) + '</p></li>';
+}
+function topBuild(o) {
+  if (o.phase !== 'closed') return '<section class="panel al" id="p-alerts"><h2 class="al-h" id="al-h"></h2><ul class="al-l" id="al-l"></ul><button type="button" class="link-go" id="al-all" data-fk="al-all"></button></section>';
+  return '<section class="panel sum" id="p-alerts"><header class="panel-h"><div class="panel-hd"><h2 class="panel-t" id="p-alerts-t"></h2><p class="panel-s" id="p-alerts-s"></p></div><div class="panel-a"><button type="button" class="link-go" id="sum-again" data-fk="sum-again"></button></div></header><div class="sum-g" id="sum-g"></div></section>';
+}
+var alSig = '';
+function topTick(o) {
+  if (o.phase === 'closed') {
+    var best = o.all.slice().sort(function (a, b) { return b.rev / b.plan - a.rev / a.plan; }), peak = o.hours.slice().sort(function (a, b) { return b.cur - a.cur; })[0];
+    var pct = o.rev / o.plan, cell = function (l, v, b) { return '<div class="sum-c"><div class="sum-l">' + esc(l) + '</div><div class="sum-v num">' + v + '</div><div class="sum-b num">' + esc(b) + '</div></div>'; };
+    heads('p-alerts', t('sum.h', F.pct(pct)), t('sum.s', F.date(TODAY, 'wdy'), who()));
+    setText($('sum-again'), t('sum.again'));
+    var mid = o.sel < 0 ? cell(t('sum.best'), esc(nm(best[0].key)), t('sum.ofPlan', F.pct(best[0].rev / best[0].plan)))
+      : cell(t('sum.rank'), (best.map(function (r) { return r.i; }).indexOf(o.sel) + 1) + '<small> / ' + NS + '</small>', t('sum.rankB'));
+    var h = cell(t('sum.plan'), esc(F.num(pct * 100, 1)) + '<small>%</small>', F.gel(o.rev) + ' / ' + F.gel(o.plan)) + mid +
+      cell(t('sum.hour'), clockT(peak.a) + '–' + clockT(peak.b), F.gel(peak.cur) + ' · ' + t('sum.rc', F.num(peak.rc)));
+    var g = $('sum-g'); if (g.__h !== h) { g.innerHTML = h; g.__h = h; }
+    g.dataset.best = best[0].key; g.dataset.hour = peak.h + 8; g.dataset.pct = pct;
+    return;
+  }
+  var tv = isTV(), list = o.alerts, show = list.slice(-2).reverse(), sig = Kit.lang() + tv + show.map(function (e) { return e.ts; }).join() + '|' + list.length + S.s;
+  if (sig === alSig && $('al-l').firstChild) return;
+  alSig = sig;
+  setText($('al-h'), t('al.h'));
+  $('al-l').className = 'al-l' + (show.length < 2 ? ' is-one' : '');
+  $('al-l').innerHTML = show.length ? show.map(alertHtml).join('') : '<li class="al-e">' + esc(S.s === 'all' ? t('al.none') : t('al.noneS', nm(S.s))) + '</li>';
+  var b = $('al-all'); b.hidden = list.length < 1 || tv; setText(b, t('al.all', list.length));
+}
+function openLog(o) {
+  var list = o.alerts.slice().reverse();
+  var d = Kit.drawer.open({ title: t('al.log'), sub: t('al.sub', clockT(o.now, true), who()),
+    html: list.length ? '<ul class="log">' + list.map(alertHtml).join('') + '</ul>' : '<p class="al-e">' + esc(S.s === 'all' ? t('al.none') : t('al.noneS', nm(S.s))) + '</p>',
+    onClose: function () { if (S.log) { S.log = ''; Kit.state.set({ log: '' }, { silent: true }); } } });
+  if (d && d.body) { d.body.tabIndex = 0; d.body.setAttribute('role', 'group'); d.body.setAttribute('aria-label', t('al.log')); }   // a long list scrolls from the keyboard too
+}
+
+/* ---- hourly chart: today inside last week’s outline, forecast as a dashed ghost ---- */
+function r1(v) { return Math.round(v * 10) / 10; }
+function barD(x, w, yTop, yBase) {
+  var h = yBase - yTop; if (!(h > .4)) return '';
+  var r = Math.min(2, h, w / 2);
+  return 'M' + r1(x) + ' ' + r1(yBase) + 'V' + r1(yTop + r) + 'q0 ' + r1(-r) + ' ' + r1(r) + ' ' + r1(-r) + 'h' + r1(w - 2 * r) + 'q' + r1(r) + ' 0 ' + r1(r) + ' ' + r1(r) + 'V' + r1(yBase) + 'z';
+}
+function axisTicks(max, few) {
+  if (!few) return Kit.niceTicks(0, max, 5);
+  var best = null;
+  [2, 3, 4].forEach(function (n) { var q = Kit.niceTicks(0, max, n); if (q.ticks.length >= 3 && (!best || q.max < best.max || (q.max === best.max && q.ticks.length > best.ticks.length))) best = q; });
+  return best || Kit.niceTicks(0, max, 4);
+}
+var cvs = null;
+function meas(s, px, w) { if (!cvs) cvs = document.createElement('canvas').getContext('2d'); cvs.font = (w || 400) + ' ' + px + 'px "Ctrl GO", sans-serif'; return cvs.measureText(s).width; }
+function hoursHeadline(o, tv) {
+  var d = F.delta(dl(o.rev, o.lwRev)).text, time = clockT(o.now);
+  if (o.phase === 'pre') return tv ? t('h.hoursTVPre', F.gelShort(o.plan)) : t('h.hoursPre', F.gel(o.plan), F.gel(calc(CLOSE, o.sel).lwRev));
+  if (o.phase === 'closed') { var peak = o.hours.slice().sort(function (a, b) { return b.cur - a.cur; })[0]; return tv ? t('h.hoursTVEnd', F.gel(o.rev), d) : t('h.hoursEnd', F.gel(o.rev), d, clockT(peak.a) + '–' + clockT(peak.b)); }
+  return tv ? t('h.hoursTV', time, d, F.gelShort(o.fc)) : t('h.hours', time, F.gel(o.rev), d, F.gelShort(o.fc));
+}
+function hourTip(o, i) {
+  var x = o.hours[i], rng = clockT(x.a) + '–' + clockT(x.b), time = clockT(o.now), d;
+  var lw = { name: t('lwDat'), value: F.gel(x.lw), color: 'var(--d-compare)' }, hint = isTV() ? '' : t('tip.jump');
+  if (x.state === 'past') { d = F.delta(dl(x.cur, x.lw)).text;
+    return { title: F.date(TODAY, 'wd') + ' · ' + rng, rows: [{ name: t('today'), value: F.gel(x.cur), color: 'var(--d-primary-fill)' }, lw], note: nbd(t('tip.vs', d, F.num(x.rc))), hint: hint, short: F.gel(x.cur) + ' · ' + t('lwDat') + ' ' + F.gel(x.lw) + ' · ' + d }; }
+  if (x.state === 'now') { d = F.delta(dl(x.cur, x.lwSame)).text;
+    return { title: F.date(TODAY, 'wd') + ' · ' + rng + t('tip.part', time), rows: [{ name: t('tip.to', time), value: F.gel(x.cur), color: 'var(--d-primary-fill)' }, { name: t('tip.fcH'), value: F.gel(x.fc), color: 'var(--d-primary)', cls: 'is-compare' }, lw],
+      note: t('tip.same', time, F.gel(x.lwSame), d), hint: hint, short: F.gel(x.cur) + ' · ' + t('fc') + ' ' + F.gel(x.fc) + ' · ' + t('lwDat') + ' ' + F.gel(x.lw) }; }
+  return { title: F.date(TODAY, 'wd') + ' · ' + rng, rows: [{ name: t('fc'), value: F.gel(x.fc), color: 'var(--d-primary)', cls: 'is-compare' }, lw], note: t('tip.fut'), hint: hint, short: t('fc') + ' ' + F.gel(x.fc) + ' · ' + t('lwDat') + ' ' + F.gel(x.lw) };
+}
+function HoursChart(el) {
+  var sig = '', geo = null, hov = null, tip = null, api = {};
+  el.classList.add('chart', 'hc');
+  function annRows(o, narrow) { return o.phase !== 'closed' && outNote(o) && !narrow ? 2 : 1; }
+  function outNote(o) { return (o.sel < 0 || o.sel === SI[OUT.store]) && o.now >= OPEN + OUT.a * 60; }
+  function wantH(svgTop) {
+    if (isTV()) return Math.max(120, Math.floor(el.getBoundingClientRect().bottom - svgTop));
+    var nb = $('c-stores');
+    if (innerWidth >= 1024 && nb && !nb.hidden) return Math.round(Math.max(300, Math.min(560, nb.getBoundingClientRect().bottom - svgTop)));
+    return el.clientWidth < 520 ? 240 : 300;
+  }
+  function signature(o, W, H) { return [W, H, annRows(o, W < 520), outNote(o), yMax(o.sel), Kit.lang(), o.phase, isTV()].join('|'); }
+  api.draw = function () {
+    var o = M, W = Math.round(el.clientWidth); if (!W || !o) return;
+    var tv = isTV(), narrow = W < 520, touch = matchMedia('(hover: none)').matches && !tv;
+    el.innerHTML = '<div class="ch-key"><span><i class="is-bar" style="--c:var(--d-primary-fill)"></i>' + esc(t('today')) + '</span><span><i class="k-lw"></i>' + esc(t('lwDat')) + '</span>' +
+      (o.phase === 'closed' ? '' : '<span><i class="k-fc"></i>' + esc(t('fcKey')) + '</span>') + '</div>' +
+      (touch ? '<div class="ch-readout" role="status">' + esc(t('kit.tap')) + '</div>' : '') +
+      '<svg class="ch' + (tv ? '' : ' is-click') + '" role="img" tabindex="0" width="' + W + '" height="0"></svg>';
+    var svg = el.querySelector('svg'), px = parseFloat(getComputedStyle(el).fontSize) || 13, lh = px + 4;
+    var H = wantH(svg.getBoundingClientRect().top), rows = annRows(o, narrow);
+    sig = signature(o, W, H);
+    var nt = axisTicks(yMax(o.sel), tv || narrow), ylab = F.axis(nt.ticks, 'gel');
+    var inset = Math.max(24, Math.ceil(Math.max.apply(null, ylab.slice(0, -1).map(function (s) { return meas(s, px); })) + 10));
+    var x0 = inset, x1 = W - 1, band = (x1 - x0) / NH, y0 = Math.round(px * .55) + rows * lh, y1 = H - (2 * lh + 6);
+    var Y = function (v) { return y1 - v / nt.max * (y1 - y0); };
+    geo = { W: W, H: H, px: px, lh: lh, x0: x0, x1: x1, band: band, y0: y0, y1: y1, Y: Y, rows: rows, narrow: narrow, topW: meas(ylab[ylab.length - 1], px) };
+    var g = '', i;
+    if (outNote(o)) g += '<rect class="ch-band" x="' + r1(x0 + band * OUT.a / 60) + '" y="' + y0 + '" width="' + r1(band * (OUT.b - OUT.a) / 60) + '" height="' + Math.max(0, y1 - y0) + '"/>';
+    nt.ticks.forEach(function (v, k) {
+      var y = Math.round(Y(v)) + .5;
+      g += '<line class="' + (v === 0 ? 'ch-zero' : 'ch-grid') + '" x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '"/><text class="ch-ylab" data-tick="' + v + '" x="0" y="' + r1(y - px * .35) + '">' + esc(ylab[k]) + '</text>';
+    });
+    var step = band >= 2.2 * px ? 1 : band >= 1.3 * px ? 2 : 3;
+    for (i = 0; i < NH; i++) {
+      g += '<path class="hc-lw" data-i="' + i + '"/><path class="hc-fc" data-i="' + i + '"/><path class="ch-bar" data-i="' + i + '" style="--c:var(--d-primary-fill)"/>';
+      if (i % step === 0) g += '<text class="hc-x" data-i="' + i + '" text-anchor="middle" x="' + r1(x0 + band * (i + .5)) + '" y="' + r1(y1 + lh) + '">' + (i + 8) + '</text>';
+    }
+    g += '<text class="hc-part" text-anchor="middle" y="' + r1(y1 + 2 * lh) + '"></text>';
+    g += '<line class="ch-rule hc-now" y1="' + (y0 - (rows > 1 ? lh : 0)) + '" y2="' + y1 + '"/><text class="ch-note hc-nown" y="' + r1(y0 - px * .35) + '"></text>';
+    if (outNote(o) && (rows > 1 || o.phase === 'closed')) {
+      var txt = t(narrow || o.sel >= 0 ? 'note.outS' : 'note.out'), w = meas(txt, px), cx = x0 + band * (OUT.a + OUT.b) / 120, lx = Math.max(o.phase === 'closed' ? geo.topW + 12 : 0, Math.min(W - w, cx - w / 2));
+      g += '<text class="ch-note" x="' + r1(lx) + '" y="' + r1(y0 - px * .35 - (rows > 1 ? lh : 0)) + '">' + esc(txt) + '</text>';
+    }
+    g += '<g class="ch-dots"></g><rect class="ch-hit" x="0" y="0" width="' + W + '" height="' + H + '"/>';
+    svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.innerHTML = g;
+    geo.lw = svg.querySelectorAll('.hc-lw'); geo.fcs = svg.querySelectorAll('.hc-fc'); geo.bars = svg.querySelectorAll('.ch-bar'); geo.xs = svg.querySelectorAll('.hc-x');
+    geo.part = svg.querySelector('.hc-part'); geo.nowL = svg.querySelector('.hc-now'); geo.nowT = svg.querySelector('.hc-nown'); geo.svg = svg;
+    hov = null;
+    tip = Kit.tooltip.attach(svg, {
+      host: el, count: NH, readout: el.querySelector('.ch-readout'), start: function () { return M.phase === 'run' ? M.hi : 0; },   // keyboard focus lands on the current hour
+      xOf: function (k) { return x0 + band * (k + .5); },
+      yOf: function (k) { var x = M.hours[k]; return Y(Math.max(x.cur, x.lw, x.fc)) + 8; },
+      content: function (k) { return hourTip(M, k); },
+      onIndex: function (k) { hov = k; svg.querySelectorAll('[data-i]').forEach(function (n) { if (n.tagName !== 'text') n.classList.toggle('is-dim', k != null && +n.dataset.i !== k); }); },
+      onClick: tv ? null : function (k) { jumpTo(Math.min(CLOSE, OPEN + (k + 1) * 3600)); }
+    });
+    patch();
+  };
+  function patch() {
+    var o = M, q = geo, i; if (!q) return;
+    for (i = 0; i < NH; i++) {
+      var x = o.hours[i], bx = q.x0 + q.band * i;
+      q.lw[i].setAttribute('d', barD(bx + q.band * .12, q.band * .76, q.Y(x.lw), q.y1));
+      q.bars[i].setAttribute('d', x.cur > 0 ? barD(bx + q.band * .25, q.band * .5, q.Y(x.cur), q.y1) : '');
+      q.fcs[i].setAttribute('d', x.state === 'past' ? '' : barD(bx + q.band * .25, q.band * .5, q.Y(x.fc), q.y1));
+    }
+    q.xs.forEach(function (n) { n.classList.toggle('is-now', o.phase === 'run' && +n.dataset.i === o.hi); });
+    var run = o.phase === 'run', nx = q.x0 + q.band * (o.now - OPEN) / 3600;
+    q.nowL.setAttribute('visibility', run ? 'visible' : 'hidden'); q.nowT.setAttribute('visibility', run ? 'visible' : 'hidden'); q.part.setAttribute('visibility', run ? 'visible' : 'hidden');
+    if (run) {
+      var ax = Math.round(nx) + .5, txt = t('note.now', clockT(o.now)), w = meas(txt, q.px), lx = ax + 5;
+      if (lx + w > q.W) lx = ax - 5 - w;
+      lx = Math.max(q.topW + 12, lx);
+      q.nowL.setAttribute('x1', ax); q.nowL.setAttribute('x2', ax); q.nowL.setAttribute('y1', q.y0);
+      q.nowT.setAttribute('x', r1(lx)); setText(q.nowT, txt);
+      var pw = meas(t('kit.partial'), q.px), pc = Math.max(pw / 2, Math.min(q.W - pw / 2, q.x0 + q.band * (o.hi + .5)));
+      q.part.setAttribute('x', r1(pc)); setText(q.part, t('kit.partial'));
+    }
+    q.svg.setAttribute('aria-label', t('aria.hours', hoursHeadline(o, false), F.gel(o.rev), F.gel(o.lwRev)));
+    if (hov != null && tip) { var k = hov; tip.set(null); tip.set(k); }
+  }
+  api.update = function () {
+    if (!el.isConnected || el.hidden) return;
+    var W = Math.round(el.clientWidth); if (!W) return;
+    var svg = el.querySelector('svg'), H = svg ? wantH(svg.getBoundingClientRect().top) : 0;
+    if (!svg || signature(M, W, H) !== sig) api.draw(); else patch();
+  };
+  el.__draw = api.draw;
+  return api;
+}
+var HC = null;
+function hoursRows(o) {
+  return o.hours.map(function (x) {
+    var d = x.state === 'past' ? dl(x.cur, x.lw) : x.state === 'now' ? dl(x.cur, x.lwSame) : NaN;
+    return [clockT(x.a) + '–' + clockT(x.b) + (x.state === 'now' ? ' ' + t('kit.partial') : ''), x.state === 'future' ? '–' : F.num(x.cur), x.state === 'past' ? '–' : F.num(x.fc), F.num(x.lw), F.delta(d, false, true).text];
+  });
+}
+
+/* ---- store board ---- */
+function storesHeadline(o, tv) {
+  var end = o.phase === 'closed', rows = o.all, ok = rows.filter(function (r) { return r.status === 'ok'; }).length;
+  var sorted = rows.slice().sort(function (a, b) { return a.d - b.d; }), worst = sorted[0], best = sorted[NS - 1];
+  if (o.early) return t(tv ? 'h.storesTVEarly' : 'h.storesEarly');
+  if (o.sel >= 0) { var r = rows[o.sel], rp = F.pct(r.rev / r.plan), rd = paceDelta(r.d, r.status).text; return tv ? t('h.storeOneTV', rp, rd) : t(end ? 'h.storeOneEnd' : 'h.storeOne', nm(r.key), rp, rd); }
+  if (end) { var done = rows.filter(function (r) { return r.rev >= r.plan; }).length; return tv ? t('h.storesTVEnd', NS, done) : t('h.storesEnd', NS, done, nm(best.key), paceDelta(best.d, best.status).text); }
+  if (tv) return t('h.storesTV', NS, ok);
+  return ok === NS ? t('h.storesOk', nm(best.key), paceDelta(best.d, best.status).text) : t('h.stores', NS, ok, nm(worst.key), paceDelta(worst.d, worst.status).text);
+}
+function storesBuild() {
+  $('c-stores').innerHTML = '<div class="sb" role="group">' + STORES.map(function (s) { return '<button type="button" class="sb-row" data-key="' + s.key + '" data-fk="sb-' + s.key + '"></button>'; }).join('') + '</div>';
+  var box = $('c-stores').firstChild;
+  box.addEventListener('click', function (e) { var b = e.target.closest('.sb-row'); if (b) setS({ s: S.s === b.dataset.key ? 'all' : b.dataset.key }); });
+  Kit.tooltip.bind(box, '.sb-row', function (b) {
+    var r = M.all[SI[b.dataset.key]], end = M.phase === 'closed', pd = paceDelta(r.d, r.status);
+    return { title: nm(r.key), rows: [{ name: t('r.rev'), value: F.gel(r.rev), color: 'var(--d-primary-fill)' }, { name: t(end ? 'r.plan' : 'r.pace'), value: F.gel(r.pace), color: 'var(--d-text)' }].concat(
+      end ? [] : [{ name: t('r.plan'), value: F.gel(r.plan) }, { name: t('r.fc'), value: F.gel(r.fc) }], [{ name: t('r.rc'), value: F.num(r.rc) }, { name: t('r.bk'), value: r.rc ? F.gel(r.rev / r.rc, 2) : '–' }, { name: t('r.lw'), value: F.gel(r.lwRev) }]),
+      note: nbd((issueOf(r.key, M.now) ? issueOf(r.key, M.now) + ' · ' : '') + t('st.' + r.status) + (isFinite(r.d) ? ' · ' + pd.text + ' · ' + F.gelSigned(r.rev - r.pace) : '')), hint: t('kit.clickFilter') };
+  });
+}
+/* an open exception in a store right now: the row carries the same mark as the alert strip */
+function issueOf(key, x) {
+  if (key === OUT.store && x >= OPEN + OUT.a * 60 + 312 && x < OPEN + OUT.b * 60) return t('is.out');
+  if (key === SOUT.store && x >= OPEN + SOUT.a * 60 + 17 && x < OPEN + SOUT.b * 60) return t('is.stock');
+  return '';
+}
+function storesTick(o) {
+  var box = $('c-stores').firstChild, tv = isTV(); if (!box) return;
+  box.setAttribute('aria-label', storesHeadline(o, false));
+  Array.prototype.forEach.call(box.children, function (row) {
+    var r = o.all[SI[row.dataset.key]], pd = paceDelta(r.d, r.status), on = S.s === r.key, ctx = S.s !== 'all' && !on;
+    var issue = issueOf(r.key, o.now);
+    var h = '<span class="sb-n">' + esc(nm(r.key)) + (issue ? '<i class="al-g bad" aria-hidden="true">!</i>' : '') + '</span> <span class="sb-m">' +
+      Kit.chart.bullet({ value: r.rev, target: r.pace, max: Math.max(r.plan, r.rev), status: bstat(r.status), label: F.num(r.rev) + ' / ' + F.gel(r.plan) }) + '</span> ' +
+      (tv ? '<span class="sb-p num">' + F.pct(r.rev / r.plan, 0) + '</span> ' : '') + '<span class="sb-d num ' + (ctx ? '' : pd.cls) + '">' + esc(pd.text) + '</span>';
+    if (row.__h !== h) { row.innerHTML = h; row.__h = h; }
+    row.className = 'sb-row' + (on ? ' is-on' : '') + (ctx ? ' is-context' : ''); row.setAttribute('aria-pressed', String(on));
+    row.setAttribute('aria-label', nm(r.key) + ' ' + F.num(r.rev) + ' / ' + F.gel(r.plan) + ' ' + pd.text + ', ' + t('st.' + r.status) + (issue ? ', ' + issue : ''));
+    row.dataset.value = r.rev; row.dataset.pace = r.pace; row.dataset.plan = r.plan; row.dataset.status = r.status; row.dataset.d = r.d;
+  });
+}
+function storesRows(o) {
+  return o.all.map(function (r) { return [nm(r.key), F.num(r.rev), F.num(r.pace), paceDelta(r.d, r.status).text, F.num(r.plan)]; });
+}
+
+/* ---- best sellers ---- */
+function bestN() { return isTV() ? 6 : 8; }
+function bestHeadline(o, tv) {
+  var top = o.products.slice(0, bestN()), lead = top[0], mover = top.filter(function (r) { return isFinite(r.d) && r.lu >= 5; }).sort(function (a, b) { return b.d - a.d; })[0];
+  if (!lead || !lead.u || !mover) return '';
+  if (tv) return t('h.bestTV', pshort(mover.p), F.delta(mover.d).text);
+  return mover.code === lead.code ? t('h.bestSame', pshort(lead.p), F.gel(lead.rev), F.delta(lead.d).text) : t('h.best', pshort(mover.p), F.delta(mover.d).text, pshort(lead.p), F.gel(lead.rev));
+}
+function bestBuild(o) {
+  var el = $('c-best');
+  if (!o.rc) { Kit.empty(el, { text: t('empty.pre'), resetLabel: t('empty.reset'), onReset: resetAll, height: 280 }); return; }
+  var h = '<div class="bs" role="group"><div class="bs-head"><span>' + esc(t('col.prod')) + '</span><span>' + esc(t('r.rev')) + ', ₾</span><span>' + esc(t('col.vsLw')) + '</span></div>';
+  for (var i = 0; i < bestN(); i++) h += '<button type="button" class="bs-row" data-fk="bs-' + i + '"></button>';
+  el.innerHTML = h + '</div>';
+  var box = el.firstChild;
+  box.addEventListener('click', function (e) { var b = e.target.closest('.bs-row'); if (b && b.dataset.key) Kit.state.set({ sku: b.dataset.key }); });
+  Kit.tooltip.bind(box, '.bs-row', function (b) {
+    var r = M.products.filter(function (x) { return x.code === b.dataset.key; })[0]; if (!r) return null;
+    return { title: pname(r.p), rows: [{ name: t('today'), value: F.gel(r.rev), color: 'var(--d-primary-fill)' }, { name: t('lwDat'), value: F.gel(r.lwRev), color: 'var(--d-compare)' },
+      { name: t('dr.units'), value: F.num(r.u) }, { name: t('dr.price'), value: F.gel(r.p.price, 2) }], note: nbd(r.code + ' · ' + F.delta(r.d).text + ' ' + t('lwVs')), hint: t('tip.detail') };
+  });
+}
+function bestTick(o) {
+  var box = $('c-best').querySelector('.bs'); if (!box) return;
+  var top = o.products.slice(0, bestN()), max = top[0] ? top[0].rev : 1;
+  box.setAttribute('aria-label', bestHeadline(o, false));
+  box.querySelectorAll('.bs-row').forEach(function (row, i) {
+    var r = top[i], d = F.delta(r.d);
+    var h = '<span class="bs-n">' + esc(pname(r.p)) + '</span><span class="bs-t"><i style="--f:' + (max ? r.rev / max : 0).toFixed(3) + '"></i><span class="num">' + F.num(r.rev) + '</span></span><span class="bs-d num ' + d.cls + '">' + esc(d.text) + '</span>';
+    if (row.__h !== h) { row.innerHTML = h; row.__h = h; }
+    row.dataset.key = r.code; row.dataset.value = r.rev;
+  });
+}
+
+/* ---- receipt feed ---- */
+function feedN() { return isTV() ? 6 : innerWidth < 640 ? 6 : 8; }
+function feedBuild(o) {
+  var el = $('c-feed');
+  if (!o.rc) { Kit.empty(el, { text: t('empty.pre'), resetLabel: t('empty.reset'), onReset: resetAll, height: 280 }); return; }
+  el.innerHTML = '<div class="tbl-wrap"><table class="tbl fd"><thead><tr><th scope="col">' + esc(t('col.time')) + '</th><th scope="col">' + esc(t('col.store')) + '</th><th scope="col" class="n">' + esc(t('col.items')) + '</th><th scope="col" class="n">' + esc(t('col.amt')) + '</th></tr></thead><tbody></tbody></table></div>';
+}
+var feedSig = '';
+function feedTick(o) {
+  var tb = $('c-feed').querySelector('tbody'); if (!tb) return;
+  var rows = o.feed(feedN()), sig = Kit.lang() + S.s + rows.length + ':' + (rows[0] ? rows[0].t : 0);
+  if (sig === feedSig && tb.firstChild) return;
+  feedSig = sig;
+  tb.innerHTML = rows.map(function (r, i) {
+    var ret = r.a < 0;
+    return '<tr class="' + (i === 0 ? 'is-new' : '') + '" data-t="' + r.t + '" data-a="' + r.a + '" data-n="' + r.n + '"><td class="num">' + clockT(r.t, true) + '</td><td>' + esc(nm(STORES[r.s].key)) + (ret ? '<span class="tag">' + esc(t('ret')) + '</span>' : '') +
+      '</td><td class="n">' + r.n + '</td><td class="n' + (ret ? ' bad' : '') + '">' + (ret ? '▼' + NB : '') + F.num(r.a, 2) + '</td></tr>';
+  }).join('');
+}
+function feedHeadline(o, tv) {
+  if (tv) return t('h.feedTV');
+  if (o.phase === 'closed') return t('h.feedEnd', F.num(o.rc));
+  if (!o.last15.n) { var last = o.feed(1)[0]; return last ? t('h.feedNone', clockT(last.t)) : t('h.feedTV'); }
+  return t('h.feed', F.num(o.last15.n), F.gel(o.last15.rev));
+}
+
+/* ---- findings: at most three, recomputed from the clock and the store filter ---- */
+var findSig = '';
+function findingsTick(o) {
+  var el = $('c-find'); if (!el) return;
+  var rows = [], end = o.phase === 'closed', show = function (k) { return function () { setS({ s: k }); }; };
+  var outage = function (r) { return r.key === OUT.store && o.now >= OPEN + OUT.b * 60 ? t('f.why', F.gelSigned(-(paceAt(r.i, OPEN + OUT.b * 60) - paceAt(r.i, OPEN + OUT.a * 60)))) : ''; };
+  if (o.phase === 'pre') rows.push({ status: 'flat', num: F.gel(o.plan), text: t('f.pre') });
+  else if (o.early) {
+    rows.push({ status: 'flat', num: F.gel(o.rev), text: t('f.early', clockT(o.now)) });
+    if (o.lwRev > 0) rows.push({ status: o.rev >= o.lwRev ? 'good' : 'warn', num: F.delta(dl(o.rev, o.lwRev)).text, text: t('f.lw', F.gel(o.rev) + ' / ' + F.gel(o.lwRev)) });
+  }
+  else if (o.sel < 0) {
+    var sorted = o.all.slice().sort(function (a, b) { return a.d - b.d; }), worst = sorted[0], best = sorted[NS - 1];
+    if (end) {
+      if (worst.d < 0) rows.push({ status: worst.status === 'bad' ? 'bad' : 'warn', num: paceDelta(worst.d, worst.status).text, text: t('f.endWorst', nm(worst.key), F.gel(worst.rev) + ' / ' + F.gel(worst.plan)), onShow: show(worst.key) });
+      if (best.d > 0) rows.push({ status: 'good', num: paceDelta(best.d, best.status).text, text: t('f.endBest', nm(best.key), F.gel(best.rev) + ' / ' + F.gel(best.plan)), onShow: show(best.key) });
+      rows.push({ status: o.rev >= o.lwRev ? 'good' : 'bad', num: F.delta(dl(o.rev, o.lwRev)).text, text: t('f.endLw', F.gel(o.rev) + ' / ' + F.gel(o.lwRev)) });
+    } else {
+      rows.push(worst.status === 'ok' ? { status: 'good', num: paceDelta(worst.d, worst.status).text, text: t('f.weak', nm(worst.key)), onShow: show(worst.key) }
+        : { status: worst.status === 'bad' ? 'bad' : 'warn', num: paceDelta(worst.d, worst.status).text, text: t('f.worst', nm(worst.key), outage(worst)), onShow: show(worst.key) });
+      if (best.d > 0 && best.key !== worst.key) rows.push({ status: 'good', num: paceDelta(best.d, best.status).text, text: t('f.best', nm(best.key), F.gel(best.rev / best.rc, 2)), onShow: show(best.key) });
+      rows.push({ status: o.fc >= o.plan * .97 ? 'good' : 'warn', num: F.gelShort(o.fc), text: t('f.fc', F.pct(o.fc / o.plan)) });
+    }
+  } else {
+    var r = o.all[o.sel], peak = o.hours.filter(function (x) { return x.state === 'past'; }).sort(function (a, b) { return b.cur - a.cur; })[0];
+    rows.push({ status: r.status === 'bad' ? 'bad' : r.status === 'warn' ? 'warn' : 'good', num: paceDelta(r.d, r.status).text, text: end ? t('f.endOne', F.gel(r.rev), F.gel(r.plan)) : t('f.one', F.gel(r.rev), F.gel(r.pace), outage(r)) });
+    if (peak) rows.push({ status: peak.cur >= peak.lw ? 'good' : 'warn', num: clockT(peak.a) + '–' + clockT(peak.b), text: t('f.hour', F.gel(peak.cur), F.delta(dl(peak.cur, peak.lw)).text) });
+    rows.push(end ? { status: o.rev >= o.lwRev ? 'good' : 'bad', num: F.delta(dl(o.rev, o.lwRev)).text, text: t('f.endLw', F.gel(o.rev) + ' / ' + F.gel(o.lwRev)) }
+      : { status: o.fc >= o.plan * .97 ? 'good' : 'warn', num: F.gelShort(o.fc), text: t('f.fc', F.pct(o.fc / o.plan)) });
+  }
+  var sig = JSON.stringify(rows.map(function (x) { return [x.status, x.num, x.text]; }));
+  if (sig === findSig && el.firstChild) return;
+  findSig = sig;
+  keepFocus(el, function () { Kit.findings(el, rows); });
+}
+
+/* ---- product drawer: a snapshot at the moment it is opened ---- */
+function openSku(o) {
+  var p = PRODUCTS[PI[S.sku]], r = o.products.filter(function (x) { return x.code === p.code; })[0], idx = o.sel < 0 ? STORES.map(function (s) { return s.i; }) : [o.sel];
+  var mi = Math.max(0, Math.min(NM, Math.floor((o.fl - OPEN) / 60))), hrs = [], lws = [], part = [];
+  for (var h = 0; h < NH; h++) {
+    var a = h * 60, b = a + 60, u = 0, lu = 0;
+    idx.forEach(function (i) { u += UN[p.i][i][Math.min(mi, b)] - UN[p.i][i][Math.min(mi, a)]; lu += UL[p.i][i][b] - UL[p.i][i][a]; });
+    hrs.push(mi > a ? u : null); lws.push(lu); if (mi > a && mi < b) part.push(h);
+  }
+  var so = SOUT.codes.indexOf(p.code) >= 0 && (o.sel < 0 || o.sel === SI[SOUT.store]) && o.now >= OPEN + SOUT.a * 60;
+  var d = F.delta(r.d);
+  var dr = Kit.drawer.open({
+    title: pname(p), sub: p.code + ' · ' + t('dr.asof', clockT(o.now, true), who()),
+    onClose: function () { if (S.sku) { S.sku = ''; Kit.state.set({ sku: '' }, { silent: true }); } },
+    html: '<dl class="dl"><dt>' + esc(t('dr.price')) + '</dt><dd>' + F.gel(p.price, 2) + '</dd><dt>' + esc(t('dr.sold')) + '</dt><dd>' + F.num(r.u) + ' ' + esc(t('pcs')) + '</dd>' +
+      '<dt>' + esc(t('dr.rev')) + '</dt><dd>' + F.gel(r.rev) + '</dd><dt>' + esc(t('dr.lw')) + '</dt><dd>' + F.num(r.lu) + ' ' + esc(t('pcs')) + ' · ' + F.gel(r.lwRev) + '</dd>' +
+      '<dt>' + esc(t('dr.chg')) + '</dt><dd><span class="' + d.cls + '">' + esc(d.text) + '</span></dd><dt>' + esc(t('dr.share')) + '</dt><dd>' + F.pct(o.rev ? r.rev / o.rev : 0) + '</dd></dl>' +
+      (so ? '<p class="dr-note" id="dr-note">' + (o.now >= OPEN + SOUT.b * 60 ? esc(t('dr.outEnd')) : '<b>' + esc(t('dr.out')) + '</b>') + '</p>' : '') +
+      '<div id="dr-chart"><div class="dr-h"><h3>' + esc(t('dr.hours')) + '</h3><span class="panel-a"></span></div><div data-view="chart" id="dr-hours"></div></div>' +
+      (o.sel < 0 ? '<h3 id="dr-stores-h">' + esc(t('dr.stores')) + '</h3><div id="dr-stores"></div>' : '')
+  });
+  var cats = []; for (h = 0; h < NH; h++) cats.push(String(h + 8));
+  var st = part.length ? 3 : 2, xt = cats.map(function (c, i) { return { i: i, label: c }; }).filter(function (q) { return (q.i - (part[0] || 0) + 15) % st === 0; });   // every third hour, counted from the open one: its „(არასრული)“ note is wide and would otherwise knock out its neighbours and leave an uneven axis
+  Kit.chart.bars(dr.body.querySelector('#dr-hours'), { x: cats, yKind: 'num', height: 170, ticks: 3, partial: part, xTicks: xt,
+    series: [{ name: t('today'), values: hrs, type: 'bar', role: 'primary' }, { name: t('lwDat'), values: lws, type: 'tick', role: 'compare' }],
+    ariaLabel: t('dr.aria', pname(p), F.num(r.u)),
+    tooltip: function (i) { return { title: clockT(OPEN + i * 3600) + '–' + clockT(OPEN + (i + 1) * 3600), rows: (hrs[i] == null ? [] : [{ name: t('today'), value: F.num(hrs[i]) + ' ' + t('pcs'), color: 'var(--d-primary-fill)' }]).concat([{ name: t('lwDat'), value: F.num(lws[i]) + ' ' + t('pcs'), color: 'var(--d-text)' }]),
+      short: (hrs[i] == null ? '' : t('today') + ' ' + F.num(hrs[i]) + ' · ') + t('lwDat') + ' ' + F.num(lws[i]) }; } });
+  Kit.asTable(dr.body.querySelector('#dr-chart'), { id: 'sku-hours', actions: dr.body.querySelector('#dr-chart .panel-a'), columns: [{ label: t('col.hour') }, { label: t('today'), num: true }, { label: t('lwDat'), num: true }],
+    rows: cats.map(function (c, i) { return [clockT(OPEN + i * 3600) + '–' + clockT(OPEN + (i + 1) * 3600), hrs[i] == null ? '–' : F.num(hrs[i]), F.num(lws[i])]; }) });
+  if (o.sel < 0) Kit.table(dr.body.querySelector('#dr-stores'), {
+    rows: STORES.map(function (s) { var u = UN[p.i][s.i][mi], lu = UL[p.i][s.i][mi]; return { key: s.key, u: u, rev: u * p.price, d: lu ? u / lu - 1 : NaN }; }), sort: { key: 'u', dir: 'desc' },
+    columns: [{ key: 'key', label: t('col.store'), html: function (x) { return esc(nm(x.key)); } }, { key: 'u', label: t('dr.units'), num: true, html: function (x) { return F.num(x.u); } },
+      { key: 'rev', label: t('r.rev') + ', ₾', num: true, html: function (x) { return F.num(x.rev); } }, { key: 'd', label: t('col.vsLw'), num: true, html: function (x) { var q = F.delta(x.d, false, true); return '<span class="' + q.cls + '">' + q.text + '</span>'; } }]
+  });
+}
+
+/* =====================================================================================
+   6. View: build once per render, then tick
+   ===================================================================================== */
+function view(o) {
+  main.innerHTML = '<div id="kpis"></div>' + topBuild(o) +
+    '<div class="grid" id="row-a">' + panel('p-hours', 'col-7', '<div data-view="chart" id="c-hours"></div>') + panel('p-stores', 'col-5', '<div data-view="chart" id="c-stores"></div>') + '</div>' +
+    '<div class="grid" id="row-b">' + panel('p-best', 'col-4', '<div id="c-best"></div>') + panel('p-feed', 'col-4', '<div id="c-feed"></div>') + panel('p-find', 'col-4', '<div id="c-find"></div>') + '</div><div id="built"></div>';
+  alSig = feedSig = findSig = '';
+  storesBuild(); bestBuild(o); feedBuild(o);
+  HC = HoursChart($('c-hours'));
+  if ($('al-all')) $('al-all').addEventListener('click', function () { Kit.state.set({ log: '1' }); });
+  if ($('sum-again')) $('sum-again').addEventListener('click', restart);
+  viewTick(o, true);
+  Kit.asTable($('p-hours'), { id: 'hours', columns: [{ label: t('col.hour') }, { label: t('col.today'), num: true }, { label: t('col.fc'), num: true }, { label: t('col.lw'), num: true }, { label: t('col.chg'), num: true }], rows: hoursRows(o) });
+  Kit.asTable($('p-stores'), { id: 'stores', columns: [{ label: t('col.store') }, { label: t('col.rev'), num: true }, { label: t(o.phase === 'closed' ? 'col.dplan' : 'col.pace'), num: true }, { label: t('col.d'), num: true }, { label: t('col.dplan'), num: true }], rows: storesRows(o) });
+  main.querySelectorAll('[data-fk^="astable-"]').forEach(function (b) { b.addEventListener('click', function () { tablesTick(M); if (HC) HC.update(); }); });
+  HC.draw();
+  Kit.builtFrom($('built'), t('built'));
+}
+function tablesTick(o) {
+  [['p-hours', hoursRows], ['p-stores', storesRows]].forEach(function (x) {
+    var tb = $(x[0]).querySelector('[data-view="table"] tbody'); if (!tb || tb.closest('[hidden]')) return;
+    var h = x[1](o).map(function (r) { return '<tr>' + r.map(function (v, i) { return '<td' + (i ? ' class="n"' : '') + '>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('');
+    if (tb.__h !== h) { tb.innerHTML = h; tb.__h = h; }
+  });
+}
+function viewTick(o, first) {
+  var tv = isTV(), time = clockT(o.now), T = matchMedia('(hover: none)').matches ? 'T' : '';   // a phone has no click
+  kpis(o); topTick(o);
+  heads('p-hours', hoursHeadline(o, tv), t('sub.hours', F.date(TODAY, 'wd'), F.date(LWDAY, 'wd'), who()));
+  heads('p-stores', storesHeadline(o, tv), t(o.phase === 'closed' ? 'sub.storesEnd' : 'sub.stores', t('act.filter' + T)));
+  heads('p-best', bestHeadline(o, tv) || t('h.bestNone'), t('sub.best', time, who(), t('act.detail' + T)));
+  heads('p-feed', feedHeadline(o, tv), t('sub.feed', who()));
+  heads('p-find', t('kit.main'), time + ' · ' + who());
+  storesTick(o); bestTick(o); feedTick(o); findingsTick(o); tablesTick(o);
+  if (!first && HC) HC.update();
+}
+
+/* =====================================================================================
+   7. Wallboard mode: no hover, two pages that rotate every 20 s, a 1–2 px shift every 5 min
+   ===================================================================================== */
+var tvPage = 1, tvTimers = [], shiftK = 0, uiTimer = 0;
+function tvPaint() {
+  root.dataset.page = tvPage;
+  $('tv-pg').innerHTML = '<i class="' + (tvPage === 1 ? 'is-on' : '') + '"></i><i class="' + (tvPage === 2 ? 'is-on' : '') + '"></i><span>' + tvPage + ' / 2</span>';
+  $('tv-pg').setAttribute('aria-label', tvPage + ' / 2 · ' + t('tv.p' + tvPage));
+  if (HC) HC.update();
+}
+function tvSetPage(n) { tvPage = n === 2 ? 2 : 1; tvPaint(); }
+function tvShift() { shiftK++; var steps = [[0, 0], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [2, -1]], s = steps[shiftK % steps.length]; root.style.setProperty('--sx', s[0] + 'px'); root.style.setProperty('--sy', s[1] + 'px'); }
+function tvSync() {
+  var on = isTV();
+  tvTimers.forEach(clearInterval); tvTimers = [];
+  if (!on) { delete root.dataset.page; root.style.removeProperty('--sx'); root.style.removeProperty('--sy'); root.classList.remove('tv-ui'); return; }
+  if (!root.dataset.page) { root.classList.add('tv-ui'); clearTimeout(uiTimer); uiTimer = setTimeout(function () { root.classList.remove('tv-ui'); }, 4000); }   /* on entering (also by a #tv=1 link): show the way out once */
+  tvPaint();
+  tvTimers.push(setInterval(function () { tvSetPage(tvPage === 1 ? 2 : 1); }, 20000), setInterval(tvShift, 300000));
+}
+function enterTV() {
+  var p = root.requestFullscreen ? root.requestFullscreen() : null;
+  if (p && p.catch) p.catch(function () {});
+  tvPage = 1; setS({ tv: '1' });
+}
+function exitTV() { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); if (S.tv === '1') setS({ tv: '0' }); }
+document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && S.tv === '1' && enterTV.fs) { enterTV.fs = false; setS({ tv: '0' }); } else if (document.fullscreenElement) enterTV.fs = true; });
+addEventListener('pointermove', function () { if (S.tv !== '1') return; root.classList.add('tv-ui'); clearTimeout(uiTimer); uiTimer = setTimeout(function () { root.classList.remove('tv-ui'); }, 4000); });
+
+/* =====================================================================================
+   8. CSV, render cycle, the clock
+   ===================================================================================== */
+function exportCSV() {
+  var o = M, rows = [[t('col.hour'), t('col.today'), t('col.rc'), t('col.fc'), t('col.lw'), t('col.plan')]].concat(o.hours.map(function (x) {
+    return [clockT(x.a) + '–' + clockT(x.b), x.state === 'future' ? '' : Math.round(x.cur * 100) / 100, x.state === 'future' ? '' : x.rc, Math.round(x.fc * 100) / 100, Math.round(x.lw * 100) / 100, Math.round(x.plan)];
+  }));
+  Kit.exportCSV(rows, 'marketdemo-' + (S.s === 'all' ? 'chain' : S.s) + '-' + tStr(o.now));
+}
+function render() {
+  S = Kit.state.get(); clean();
+  M = calc(now, sel());
+  Kit.rerender(document.body, function () { chrome(M); view(M); });
+  tvSync();
+  if (HC) HC.update();
+  if ((S.sku || S.log === '1') && !Kit.drawer.isOpen() && !isTV()) { if (S.sku) openSku(M); else openLog(M); }
+  window.__live = { state: S, model: M, calc: calc, events: EV, stores: STORES, products: PRODUCTS, setPage: tvSetPage, shift: tvShift, now: function () { return now; }, OPEN: OPEN, CLOSE: CLOSE };
+}
+function tick() {
+  var ph = phaseOf(now);
+  if (!M || ph !== M.phase) { render(); return; }
+  M = calc(now, sel());
+  statusTick(M); viewTick(M);
+  window.__live.model = M;
+}
+Kit.state.onChange(function (s, changed) {
+  var only = changed.length === 1 ? changed[0] : '';
+  if ((only === 'sku' || only === 'log') && !s[only]) { Kit.drawer.close(); return; }
+  var jumped = false;
+  if (changed.indexOf('t') >= 0) { var x = parseT(s.t); if (Math.abs(x - now) > 1) { now = x; jumped = true; } }
+  render();
+  if (jumped || changed.indexOf('s') >= 0) Kit.flash(main);                                // speed, pause and wallboard mode do not change a single number, so they do not flash
+});
+['(min-width:1024px)', '(min-width:640px)', '(min-width:900px)', '(min-width:1200px)'].forEach(function (q) { matchMedia(q).addEventListener('change', function () { render(); }); });
+addEventListener('resize', function () { if (isTV() && HC) HC.update(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (HC) HC.draw(); });
+Kit.onLang(function () {
+  var k = S.sku, lg = S.log;
+  if (Kit.drawer.isOpen()) { Kit.drawer.close(); Kit.state.set({ sku: k, log: lg }, { silent: true }); }
+  render();
+});
+render();
+Kit.endBand();
+/* The board clock: simulated seconds advance by real time × speed. The real clock is never read for data. */
+var last = performance.now(), saved = last;
+setInterval(function () {
+  var n = performance.now(), dt = Math.min(1000, n - last); last = n;
+  if (S.run !== '1' || dragging || now >= CLOSE) return;
+  var before = Math.floor(now);
+  now = Math.min(CLOSE, now + dt / 1000 * +S.sp);
+  if (Math.floor(now) !== before) tick();
+  if (n - saved > 2000 || now >= CLOSE) { saved = n; Kit.state.set({ t: tStr(now) }, { silent: true }); }   // the hash follows the running clock: a reload or a copied address reopens this moment
+}, 250);
 })();
 </script>
 </body>
