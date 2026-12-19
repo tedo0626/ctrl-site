@@ -223,7 +223,7 @@ ka: {
     rx: 'რეცეპტური', otc: 'ურეცეპტო', vit: 'ვიტამინები', cos: 'კოსმეტიკა', baby: 'ბავშვის მოვლა', med: 'მედტექნიკა',
     store: 'აფთიაქი', online: 'ონლაინი', corp: 'კორპორატიული',
     rioni: 'რიონი ფარმა', algeti: 'ალგეთი მედი', vita: 'ვიტაბაღი', iasamani: 'იასამანი', patsia: 'პაწია', zusti: 'ზუსტი მედი', enguri: 'ენგური ფარმა' },
-  built: ['1C: РегистрНакопления.Продажи', '1C: Справочник.Номенклатура', '1C: Справочник.Склады', '1C: Справочник.Контрагенты', 'ონლაინ შეკვეთები.csv']
+  built: ['1C: AccumulationRegister.Sales', '1C: Catalog.Products', '1C: Catalog.Warehouses', '1C: Catalog.Counterparties', 'ონლაინ შეკვეთები.csv']
 },
 en: {
   title: 'Report builder',
@@ -291,7 +291,7 @@ en: {
     rx: 'Prescription', otc: 'OTC', vit: 'Vitamins', cos: 'Cosmetics', baby: 'Baby care', med: 'Medical devices',
     store: 'In store', online: 'Online', corp: 'Corporate',
     rioni: 'Rioni Pharma', algeti: 'Algeti Medi', vita: 'Vitabaghi', iasamani: 'Iasamani', patsia: 'Patsia', zusti: 'Zusti Medi', enguri: 'Enguri Pharma' },
-  built: ['1C: РегистрНакопления.Продажи', '1C: Справочник.Номенклатура', '1C: Справочник.Склады', '1C: Справочник.Контрагенты', 'online orders.csv']
+  built: ['1C: AccumulationRegister.Sales', '1C: Catalog.Products', '1C: Catalog.Warehouses', '1C: Catalog.Counterparties', 'online orders.csv']
 }});
 
 /* =====================================================================================
@@ -1018,10 +1018,10 @@ function buildSQL(o) {
   var use = function (d) { if (d === 'br') need.b = 1; if (d === 'cat') need.i = 1; if (d === 'sup') { need.i = 1; need.s = 1; } };
   dims.forEach(use); o.fl.forEach(function (x) { use(x.d); });
   var ME2 = { rev: ['SUM(l.amount)', 'revenue'], gp: ['SUM(l.amount - l.cost)', 'gross_profit'], mg: ['SUM(l.amount - l.cost) / NULLIF(SUM(l.amount), 0)', 'margin'], qty: ['SUM(l.qty)', 'units'], yoy: ['', 'growth'] };
-  var L = ['-- read-only user: ctrl_reader (SELECT only)', '-- РегистрНакопления.Продажи → sales_lines'];
-  if (need.b) L.push('-- Справочник.Склады → branches');
-  if (need.i) L.push('-- Справочник.Номенклатура → items');
-  if (need.s) L.push('-- Справочник.Контрагенты → suppliers');
+  var L = ['-- read-only user: ctrl_reader (SELECT only)', '-- AccumulationRegister.Sales → sales_lines'];
+  if (need.b) L.push('-- Catalog.Warehouses → branches');
+  if (need.i) L.push('-- Catalog.Products → items');
+  if (need.s) L.push('-- Catalog.Counterparties → suppliers');
   if (dims.indexOf('wk') >= 0) L.push('SET DATEFIRST 1;');
   var sel = dims.map(function (d) { return COL[d][0] + ' AS ' + COL[d][1]; });
   if (m === 'yoy') sel.push('SUM(CASE WHEN YEAR(l.period) = 2026 THEN l.amount END)\n         / NULLIF(SUM(CASE WHEN YEAR(l.period) = 2025 THEN l.amount END), 0) - 1 AS growth');
@@ -1045,37 +1045,37 @@ function buildSQL(o) {
 }
 function build1C(o) {
   var m = o.m, dims = [S.r].concat(o.two ? [S.c] : []), a = o.a <= o.b ? o.a : 0, b = o.a <= o.b ? o.b : LAST[o.yi], yoy = m === 'yoy';
-  var FLD = { br: ['Продажи.Склад', 'Филиал'], cat: ['Продажи.Номенклатура.ВидНоменклатуры', 'Категория'], sup: ['Продажи.Номенклатура.ОсновнойПоставщик', 'Поставщик'], ch: ['Продажи.КаналПродаж', 'Канал'],
-    mon: [yoy ? 'МЕСЯЦ(Продажи.Период)' : 'Продажи.Период', 'Месяц'], q: [yoy ? 'КВАРТАЛ(Продажи.Период)' : 'Продажи.Период', 'Квартал'], wk: [yoy ? 'НЕДЕЛЯ(Продажи.Период)' : 'Продажи.Период', 'Неделя'] };
-  var per = yoy ? 'День' : S.r === 'mon' ? 'Месяц' : S.r === 'q' ? 'Квартал' : S.r === 'wk' ? 'Неделя' : S.c === 'q' ? 'Квартал' : '';
-  var dt = function (yi, doy, end) { var d = new Date(day(yi, doy)); return 'ДАТАВРЕМЯ(' + d.getUTCFullYear() + ', ' + (d.getUTCMonth() + 1) + ', ' + d.getUTCDate() + (end ? ', 23, 59, 59' : '') + ')'; };
-  var sum = function (y) { return 'СУММА(ВЫБОР КОГДА ГОД(Продажи.Период) = ' + y + ' ТОГДА Продажи.СуммаОборот ИНАЧЕ 0 КОНЕЦ)'; };
-  var ME2 = { rev: ['СУММА(Продажи.СуммаОборот)', 'Выручка'], gp: ['СУММА(Продажи.СуммаОборот - Продажи.СебестоимостьОборот)', 'ВаловаяПрибыль'], qty: ['СУММА(Продажи.КоличествоОборот)', 'Количество'],
-    mg: ['ВЫБОР КОГДА СУММА(Продажи.СуммаОборот) = 0 ТОГДА 0\n        ИНАЧЕ СУММА(Продажи.СуммаОборот - Продажи.СебестоимостьОборот)\n            / СУММА(Продажи.СуммаОборот) КОНЕЦ', 'Маржа'],
-    yoy: ['ВЫБОР КОГДА ' + sum(2025) + ' = 0 ТОГДА NULL\n        ИНАЧЕ ' + sum(2026) + '\n            / ' + sum(2025) + ' - 1 КОНЕЦ', 'Рост'] };
-  var L = ['// только чтение: пользователь ctrl_reader', 'ВЫБРАТЬ'];
-  L.push(dims.map(function (d) { return '    ' + FLD[d][0] + ' КАК ' + FLD[d][1]; }).concat(['    ' + ME2[m][0] + ' КАК ' + ME2[m][1]]).join(',\n'));
-  L.push('ИЗ');
-  /* filters go into the virtual table's condition parameter (the register is then read already filtered), not into ГДЕ */
+  var FLD = { br: ['Sales.Warehouse', 'Branch'], cat: ['Sales.Products.ProductType', 'Category'], sup: ['Sales.Products.MainSupplier', 'Supplier'], ch: ['Sales.SalesChannel', 'Channel'],
+    mon: [yoy ? 'MONTH(Sales.Period)' : 'Sales.Period', 'Month'], q: [yoy ? 'QUARTER(Sales.Period)' : 'Sales.Period', 'Quarter'], wk: [yoy ? 'WEEK(Sales.Period)' : 'Sales.Period', 'Week'] };
+  var per = yoy ? 'Day' : S.r === 'mon' ? 'Month' : S.r === 'q' ? 'Quarter' : S.r === 'wk' ? 'Week' : S.c === 'q' ? 'Quarter' : '';
+  var dt = function (yi, doy, end) { var d = new Date(day(yi, doy)); return 'DATETIME(' + d.getUTCFullYear() + ', ' + (d.getUTCMonth() + 1) + ', ' + d.getUTCDate() + (end ? ', 23, 59, 59' : '') + ')'; };
+  var sum = function (y) { return 'SUM(CASE WHEN YEAR(Sales.Period) = ' + y + ' THEN Sales.AmountTurnover ELSE 0 END)'; };
+  var ME2 = { rev: ['SUM(Sales.AmountTurnover)', 'Revenue'], gp: ['SUM(Sales.AmountTurnover - Sales.CostTurnover)', 'GrossProfit'], qty: ['SUM(Sales.QuantityTurnover)', 'Quantity'],
+    mg: ['CASE WHEN SUM(Sales.AmountTurnover) = 0 THEN 0\n        ELSE SUM(Sales.AmountTurnover - Sales.CostTurnover)\n            / SUM(Sales.AmountTurnover) END', 'Margin'],
+    yoy: ['CASE WHEN ' + sum(2025) + ' = 0 THEN NULL\n        ELSE ' + sum(2026) + '\n            / ' + sum(2025) + ' - 1 END', 'Growth'] };
+  var L = ['// read-only: user ctrl_reader', 'SELECT'];
+  L.push(dims.map(function (d) { return '    ' + FLD[d][0] + ' AS ' + FLD[d][1]; }).concat(['    ' + ME2[m][0] + ' AS ' + ME2[m][1]]).join(',\n'));
+  L.push('FROM');
+  /* filters go into the virtual table's condition parameter (the register is then read already filtered), not into WHERE */
   var cond = [], w = [];
   o.fl.forEach(function (x) {
-    if (x.d === 'ch') cond.push('КаналПродаж = ЗНАЧЕНИЕ(Перечисление.КаналыПродаж.' + ['Аптека', 'Онлайн', 'Корпоративный'][x.k] + ')');
-    else if (!isTime(x.d)) cond.push(FLD[x.d][0].replace('Продажи.', '') + '.Наименование = "' + nm(x.d, x.k) + '"');
+    if (x.d === 'ch') cond.push('SalesChannel = VALUE(Enum.SalesChannels.' + ['Pharmacy', 'Online', 'Corporate'][x.k] + ')');
+    else if (!isTime(x.d)) cond.push(FLD[x.d][0].replace('Sales.', '') + '.Description = "' + nm(x.d, x.k) + '"');
   });
   var args = [dt(yoy ? 0 : o.yi, yoy ? 0 : a), dt(yoy ? 1 : o.yi, b, true)];
   if (per || cond.length) args.push(per);
-  if (cond.length) args.push(cond.join('\n            И '));
-  L.push('    РегистрНакопления.Продажи.Обороты(\n        ' + args.join(',\n        ') + ') КАК Продажи');
-  if (yoy) w.push('ДЕНЬГОДА(Продажи.Период) МЕЖДУ ' + (a + 1) + ' И ' + (b + 1));
-  if (w.length) { L.push('ГДЕ'); L.push('    ' + w.join('\n    И ')); }
-  L.push('СГРУППИРОВАТЬ ПО'); L.push(dims.map(function (d) { return '    ' + FLD[d][0]; }).join(',\n'));
-  L.push('УПОРЯДОЧИТЬ ПО'); L.push('    ' + (o.timeR ? FLD[S.r][1] + (o.two ? ', ' + ME2[m][1] + ' УБЫВ' : '') : ME2[m][1] + ' УБЫВ'));
+  if (cond.length) args.push(cond.join('\n            AND '));
+  L.push('    AccumulationRegister.Sales.Turnovers(\n        ' + args.join(',\n        ') + ') AS Sales');
+  if (yoy) w.push('DAYOFYEAR(Sales.Period) BETWEEN ' + (a + 1) + ' AND ' + (b + 1));
+  if (w.length) { L.push('WHERE'); L.push('    ' + w.join('\n    AND ')); }
+  L.push('GROUP BY'); L.push(dims.map(function (d) { return '    ' + FLD[d][0]; }).join(',\n'));
+  L.push('ORDER BY'); L.push('    ' + (o.timeR ? FLD[S.r][1] + (o.two ? ', ' + ME2[m][1] + ' DESC' : '') : ME2[m][1] + ' DESC'));
   return L.join('\n');
 }
-var KW = {}; ('SELECT FROM JOIN ON WHERE AND OR GROUP BY ORDER AS DESC CASE WHEN THEN END SET SUM NULLIF MONTH YEAR DATEPART DATEFIRST N ' +
-  'ВЫБРАТЬ КАК ИЗ ГДЕ И ИЛИ СГРУППИРОВАТЬ ПО УПОРЯДОЧИТЬ УБЫВ ВЫБОР КОГДА ТОГДА ИНАЧЕ КОНЕЦ МЕЖДУ NULL СУММА ДАТАВРЕМЯ ЗНАЧЕНИЕ ГОД МЕСЯЦ КВАРТАЛ НЕДЕЛЯ ДЕНЬГОДА').split(' ').forEach(function (k) { KW[k] = 1; });
+var KW = {}; ('SELECT FROM JOIN ON WHERE AND OR GROUP BY ORDER AS DESC CASE WHEN THEN ELSE END SET SUM NULL NULLIF MONTH YEAR DATEPART DATEFIRST N ' +
+  'BETWEEN DATETIME VALUE QUARTER WEEK DAYOFYEAR').split(' ').forEach(function (k) { KW[k] = 1; });
 function paintCode(text) {
-  return text.replace(/(--[^\n]*|\/\/[^\n]*)|(N?'[^'\n]*'|"[^"\n]*")|([A-Za-z_Ѐ-ӿ][\wЀ-ӿ]*)|[&<>]/g, function (x, c, s, w) {
+  return text.replace(/(--[^\n]*|\/\/[^\n]*)|(N?'[^'\n]*'|"[^"\n]*")|([A-Za-z_]\w*)|[&<>]/g, function (x, c, s, w) {
     if (c) return '<span class="c">' + esc(c) + '</span>';
     if (s) return '<span class="s">' + esc(s) + '</span>';
     if (w) return KW[w] && w !== 'N' ? '<span class="k">' + w + '</span>' : w;

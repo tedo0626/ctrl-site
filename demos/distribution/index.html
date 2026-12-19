@@ -315,7 +315,7 @@ ka: {
   'act.stop': 'მიწოდების შეჩერება', 'act.call': 'ზარი, გადახდის თარიღის შეთანხმება', 'act.ok': '',
   'aria.aging': function (h, bal) { return h + '. სულ ვალი ' + bal + '.'; }, 'aria.fc': function (h, due) { return h + '. ვადით პირველ კვირაში: ' + due + '.'; },
   'csv.week': 'კვირა',
-  built: ['1C: РегистрНакопления.РасчетыСКлиентами', '1C: Документ.РеализацияТоваровУслуг', 'ბანკის ამონაწერი.csv', 'აგენტების გეგმა_2026.xlsx']
+  built: ['1C: AccumulationRegister.CustomerSettlements', '1C: Document.SalesOfGoodsAndServices', 'ბანკის ამონაწერი.csv', 'აგენტების გეგმა_2026.xlsx']
 },
 en: {
   title: 'Receivables and sales agents',
@@ -387,7 +387,7 @@ en: {
   'act.stop': 'Hold deliveries', 'act.call': 'Call, agree a payment date', 'act.ok': '',
   'aria.aging': function (h, bal) { return h + '. Total receivables ' + bal + '.'; }, 'aria.fc': function (h, due) { return h + '. Due by contract in the first week: ' + due + '.'; },
   'csv.week': 'Week',
-  built: ['1C: РегистрНакопления.РасчетыСКлиентами', '1C: Документ.РеализацияТоваровУслуг', 'bank statement.csv', 'agent plan_2026.xlsx']
+  built: ['1C: AccumulationRegister.CustomerSettlements', '1C: Document.SalesOfGoodsAndServices', 'bank statement.csv', 'agent plan_2026.xlsx']
 }});
 var cn = function (c) { return c.n[Kit.lang()]; };
 var rg = function (k) { return t('reg')[k]; }, an = function (k) { return t('ag')[k]; }, sn = function (k) { return t('sg')[k]; }, ct = function (k) { return t('city')[k]; };
@@ -482,7 +482,7 @@ var IS = [], ID = [], IA = [], IP = [], IC = [], INO = [];                     /
   });
   /* 1C-style document numbers, counted per year in the order of issue */
   var order = IS.map(function (_, k) { return k; }).sort(function (a, b) { return IS[a] - IS[b] || IC[a] - IC[b]; }), yr = 0, n = 0;
-  order.forEach(function (k) { var y = new Date(dt(IS[k])).getUTCFullYear(); if (y !== yr) { yr = y; n = 0; } n += 3; INO[k] = 'РТУ-' + String(n).padStart(6, '0'); });
+  order.forEach(function (k) { var y = new Date(dt(IS[k])).getUTCFullYear(); if (y !== yr) { yr = y; n = 0; } n += 3; INO[k] = 'SR-' + String(n).padStart(6, '0'); });
 })();
 /* daily balances (end of day) and running sums of flows, per client */
 var BAL = [], ODA = [], SALP = [], PAYP = [], PLANP = [];
